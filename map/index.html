@@ -183,6 +183,19 @@ body.game #game{display:block}body.game #board,body.game #rankBtn,body.game #sea
 @media (max-width:760px){#game{top:auto;bottom:8px;max-height:60vh;overflow:auto}}
 #gameBtn{margin-left:8px;background:linear-gradient(180deg,#f0cf7a,#b88d3c);color:#1a1206;border:none;border-radius:16px;padding:6px 13px;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap;font-family:inherit;box-shadow:0 0 12px rgba(240,207,122,.35)}#gameBtn:hover{filter:brightness(1.1)}
 @media (max-width:760px){#gameBtn{padding:5px 9px;font-size:12px}}
+
+#shareBtn{margin-left:8px;background:rgba(94,200,245,.14);color:#bfe9ff;border:1px solid rgba(94,200,245,.6);border-radius:16px;padding:6px 13px;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap;font-family:inherit}#shareBtn:hover{background:rgba(94,200,245,.28)}
+@media (max-width:760px){#shareBtn{padding:5px 9px;font-size:12px;margin-left:6px}}
+#shareBox{display:none;position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.55);align-items:center;justify-content:center}#shareBox.on{display:flex}
+#shareBox .sbx{width:min(470px,94vw);max-height:92vh;overflow:auto;background:linear-gradient(180deg,#1d2430,#121821);border:1.5px solid rgba(217,178,95,.7);border-radius:16px;padding:14px 16px;color:#f3ead6;box-shadow:0 16px 50px rgba(0,0,0,.6)}
+#shareBox h3{margin:0 0 6px;color:#ffd86b;font-family:"Noto Serif SC",serif;font-size:19px;display:flex;justify-content:space-between;align-items:center}#shareBox .x{background:none;border:none;color:#aaa;font-size:22px;cursor:pointer}
+#shareBox .sdesc{font-size:13px;color:#cdbf9f;margin-bottom:10px;line-height:1.5}
+#shareBox .srow{display:flex;gap:14px;align-items:center}#shQR{background:#fff;border-radius:8px;padding:6px;flex:none;width:132px;height:132px}
+#shareBox .sbtns{flex:1;display:flex;flex-direction:column;gap:7px}#shareBox .sbtns button{background:rgba(217,178,95,.14);border:1px solid rgba(217,178,95,.7);color:#ffe7a3;border-radius:10px;padding:8px 10px;font-size:14px;cursor:pointer;font-family:inherit;text-align:left}#shareBox .sbtns button:hover{background:rgba(217,178,95,.28)}
+#shareBox .shint{font-size:12px;color:#9fb3c8;margin-top:8px}
+#shareBox .sext{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}#shareBox .sext a{flex:1;text-align:center;font-size:12.5px;color:#cfe3f5;border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:6px;text-decoration:none;white-space:nowrap}#shareBox .sext a:hover{background:rgba(255,255,255,.08)}
+#shPv{margin-top:10px;text-align:center}#shPv img{width:100%;border-radius:10px;border:1px solid rgba(255,255,255,.15)}#shPv .pvh{font-size:12px;color:#9fb3c8;margin:6px 0}#shPv a{display:inline-block;margin-top:4px;background:linear-gradient(180deg,#f0cf7a,#b88d3c);color:#1a1206;border-radius:10px;padding:8px 18px;font-weight:700;text-decoration:none;font-size:14px}
+body.rec #shareBtn,body.rec #gameBtn{display:none}
 </style>
 </head>
 <body>
@@ -195,6 +208,7 @@ body.game #game{display:block}body.game #board,body.game #rankBtn,body.game #sea
   <div class="stat"><span class="ico" style="background:#f0c24a">¥</span>GDP合计 <b id="sGdp"></b></div>
   <div class="stat hm"><span class="ico" style="background:#a6d07a">⬡</span>地块 <b id="sHex"></b></div>
   <input id="search" placeholder="搜索城市，如 深圳" autocomplete="off">
+  <button id="shareBtn" title="分享当前地图">🔗 分享</button>
   <button id="gameBtn" title="猜城市 / 城市对决">🎮 小游戏</button>
 </div>
 <div id="sugg"></div>
@@ -205,6 +219,7 @@ body.game #game{display:block}body.game #board,body.game #rankBtn,body.game #sea
 <div id="yrBig"></div>
 <div id="panel"></div>
 <div id="game"></div>
+<div id="shareBox"><div class="sbx"><h3>🔗 分享中国文明地图<button class="x" id="shX">×</button></h3><div class="sdesc" id="shDesc"></div><div class="srow"><canvas id="shQR" width="132" height="132"></canvas><div class="sbtns"><button id="shNative">📤 发送给朋友</button><button id="shLink">🔗 复制链接</button><button id="shText">📝 复制分享文案</button><button id="shPoster">🖼 生成分享海报</button></div></div><div class="shint" id="shHint">微信扫一扫二维码，直接打开当前这张地图</div><div class="sext"><a id="shWeibo" target="_blank" rel="noopener">微博</a><a id="shX2" target="_blank" rel="noopener">X / Twitter</a><a id="shFb" target="_blank" rel="noopener">Facebook</a></div><div id="shPv"></div></div></div>
 <div id="recOv"><div class="rt serif" id="recTitle"></div><div class="rs" id="recSub"></div><div class="rcard" id="recCard"></div><div class="rwm">brucetools.com/map · 审图号 GS(2024)0650号（行政边界）</div></div>
 <div id="recCtl"><div class="h">🎬 视频素材模式</div>
 <label>标题<input id="rcT" value="中国城市 GDP 巡礼"></label>
@@ -245,7 +260,7 @@ body.game #game{display:block}body.game #board,body.game #rankBtn,body.game #sea
 <button id="rankBtn">🏆 排行榜</button>
 <div id="zoom"><button id="zin" title="放大">＋</button><button id="zout" title="缩小">－</button><button id="zfit" title="全国">⌂</button></div>
 <script src="/map/data.js?v=00f273e826"></script>
-<script src="/map/app.js?v=87ce35e905"></script>
+<script src="/map/app.js?v=2f42ef0c81"></script>
 <script src="/assets/la.js?v=2" defer></script>
 
 </body>
