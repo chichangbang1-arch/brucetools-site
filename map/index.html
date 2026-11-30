@@ -77,6 +77,16 @@ body.po #zoom{right:354px}@media (max-width:760px){body.po #zoom{right:14px;top:
 .wd i{font-style:normal;font-size:22px;width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#2a1a06;border:1.5px solid #f2c94c;flex:none}
 .wd b{display:block;color:#ffe7a3;font-size:14px}.wd small{display:block;opacity:.75;font-size:12px;line-height:1.35;margin-top:1px}
 .wgs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.wgs span{font-size:12px;padding:3px 8px;border-radius:10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12)}
+#panel .cmpb{margin-top:8px;background:rgba(242,201,76,.12);border:1px solid rgba(242,201,76,.5);color:#ffe7a3;border-radius:14px;padding:4px 12px;font-size:12px;cursor:pointer}
+#panel .cmpb:hover{background:rgba(242,201,76,.25)}
+#panel .vs{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:4px}#panel .vs h2{margin:2px 0}#panel .vsx{font-weight:800;color:#888;font-size:14px}
+#panel .cr{display:flex;align-items:baseline;justify-content:space-between;font-size:13px;margin-top:7px}#panel .cr .cl{color:var(--dim);font-size:11.5px;text-align:center;flex:1}
+#panel .cr .cv{width:96px;font-weight:600}#panel .cr .cv:last-child{text-align:right}#panel .cr .cv.w{color:#fff}#panel .cr .cv.w::after{content:' ▲';font-size:9px;color:#9fe07a}
+#panel .cbar{display:flex;gap:4px;margin-top:3px}#panel .cbar>div{flex:1;height:5px;background:rgba(255,255,255,.06);border-radius:3px;overflow:hidden;display:flex}
+#panel .cbar .ca{justify-content:flex-end}#panel .cbar .ca i{background:#f2c94c}#panel .cbar .cb i{background:#5ec8f5}#panel .cbar i{display:block;height:100%}
+#panel .cw{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12.5px}#panel .cw>div:last-child{text-align:right}#panel .cw div div{margin:3px 0}
+#cmpToast{position:fixed;top:60px;left:50%;transform:translateX(-50%);z-index:20;display:none;align-items:center;gap:10px;background:rgba(40,28,8,.95);border:1px solid #f2c94c;color:#ffe7a3;padding:8px 14px;border-radius:20px;font-size:13px;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+#cmpToast button{background:none;border:1px solid rgba(255,255,255,.3);color:#ddd;border-radius:10px;padding:2px 8px;cursor:pointer}
 </style>
 </head>
 <body>
