@@ -158,6 +158,7 @@ function render(){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#1d3f5e';ctx.
  drawRivers(L);
  // prefecture borders
  if(s>0.9){ctx.strokeStyle='rgba(255,245,220,.22)';ctx.lineWidth=0.8;ctx.setLineDash([3,3]);ctx.beginPath();D.prefLines.forEach(r=>poly(r,true));ctx.stroke();ctx.setLineDash([])}
+ if(s>1.25){if(!CTY)loadCounties();else drawCounties(s)}
  // province borders
  ctx.strokeStyle='rgba(20,15,8,.55)';ctx.lineWidth=Math.min(5,Math.max(2,s*3.2));ctx.beginPath();D.provLines.forEach(p=>poly(p.rings,true));ctx.stroke();
  ctx.strokeStyle='rgba(245,230,190,.75)';ctx.lineWidth=Math.min(2,Math.max(1,s*1.4));ctx.beginPath();D.provLines.forEach(p=>poly(p.rings,true));ctx.stroke();
@@ -233,7 +234,7 @@ function openCity(c){if(cmpA&&c!==cmpA){const a=cmpA;cmpA=null;cmpToast(false);o
  <div class="yields" style="padding-top:0"><div class="y"><div class="v" style="color:#8fd3ff">${c.tech||0}</div><div class="l">🔬 科技</div></div><div class="y"><div class="v" style="color:#f0a6c8">${c.cult||0}</div><div class="l">🏛 文化</div></div><div class="y"><div class="v" style="color:#e8d9a8">${c.inc?(c.inc/10000).toFixed(1)+'万':'—'}</div><div class="l">💼 城镇收入</div></div></div>
  <div class="yields" style="padding-top:0"><div class="y"><div class="v" style="color:#c9e07a">${c.food?fmtG(c.food):'—'}</div><div class="l">🌾 食物·一产</div></div><div class="y"><div class="v" style="color:#f0a868">${c.prod?fmtG(c.prod):'—'}</div><div class="l">⚙️ 生产·二产</div></div><div class="y"><div class="v" style="color:#9fc7ff">${c.serv?fmtG(c.serv):'—'}</div><div class="l">🏪 服务·三产</div></div></div>
  ${c.sc?`<div class="sec" style="padding-top:0"><div style="display:flex;height:10px;border-radius:5px;overflow:hidden"><div style="width:${c.sc[0]}%;background:#9cbf5c"></div><div style="width:${c.sc[1]}%;background:#e08a48"></div><div style="width:${c.sc[2]}%;background:#6f9fe0"></div></div><div style="display:flex;justify-content:space-between;font-size:11px;color:#9aa3a8;margin-top:4px"><span>三产结构 ${c.sc.join(' : ')}</span><span>${c.scYear}年公报</span></div></div>`:''}
- ${c.gh?`<div class="sec"><h4>GDP 历年变化（亿元）<span style="float:right;font-weight:400;font-size:12px;color:#9fe07a">年均 ${cagr(c)>=0?'+':''}${cagr(c).toFixed(1)}%</span></h4>${ghSVG(c)}</div>`:''}<div class="sec"><h4>城市五维 <span style="float:right;font-weight:400;font-size:12px;opacity:.85">${(()=>{const t=cityType(c);return `<b style="color:#ffd86b">${t[0]}</b> · ${t[1]}`})()}</span></h4>${radarSVG(c)}<div style="font-size:11px;opacity:.6;text-align:center;margin-top:-2px">数值为全国 ${cities.length} 城百分位（50 = 中位数，虚线圈）</div></div>
+ ${c.gh?`<div class="sec"><h4>GDP 历年变化（亿元）<span style="float:right;font-weight:400;font-size:12px;color:#9fe07a">年均 ${cagr(c)>=0?'+':''}${cagr(c).toFixed(1)}%</span></h4>${ghSVG(c)}</div>`:''}<div class="sec"><h4>下辖区县 <span class="cnt" style="float:right;font-weight:400;font-size:12px;opacity:.7"></span></h4><div id="ctyBox"></div></div><div class="sec"><h4>城市五维 <span style="float:right;font-weight:400;font-size:12px;opacity:.85">${(()=>{const t=cityType(c);return `<b style="color:#ffd86b">${t[0]}</b> · ${t[1]}`})()}</span></h4>${radarSVG(c)}<div style="font-size:11px;opacity:.6;text-align:center;margin-top:-2px">数值为全国 ${cities.length} 城百分位（50 = 中位数，虚线圈）</div></div>
  ${(c.wd&&c.wd.length)||(c.wg&&c.wg.length)?`<div class="sec"><h4>城市奇观</h4>${(c.wd||[]).map(t=>`<div class="wd"><i>${t[0]}</i><div><b>${t[1]}</b><small>${t[2]}</small></div></div>`).join('')}${c.wg&&c.wg.length?`<div class="wgs">${c.wg.map(t=>`<span>${t[0]} ${t[1]}</span>`).join('')}</div>`:''}</div>`:''}
  <div class="sec"><h4>科技与文化</h4>
  <div class="kv"><span>“双一流”建设高校</span><span>${c.sy||0} 所</span></div>
@@ -255,7 +256,7 @@ function openCity(c){if(cmpA&&c!==cmpA){const a=cmpA;cmpA=null;cmpToast(false);o
  ${terr.map(([t,v])=>`<div class="tb"><i style="background:${TCOL[t]}"></i><span style="width:62px">${TNAME[t]}</span><div class="b"><div style="width:${(v/tot*100).toFixed(0)}%"></div></div><span class="p">${(v/tot*100).toFixed(0)}%</span></div>`).join('')}</div>
  ${c.rail&&c.rail.length?`<div class="sec"><h4>途经高铁</h4>${c.rail.map(n=>`<div class="kv"><span>🚄 ${n}</span><span></span></div>`).join('')}</div>`:''}
  ${c.gdp==null?'<div class="sec" style="color:#9aa3a8;font-size:12px">该地区经济数据暂未收录，下一版补充。</div>':''}`;
- panel.style.display='block';panelExtras();document.getElementById('cmpBtn').onclick=()=>{cmpA=c;cmpToast(true)};document.body.classList.add('po');draw()}
+ panel.style.display='block';panelExtras();document.getElementById('cmpBtn').onclick=()=>{cmpA=c;cmpToast(true)};fillCty(c);document.body.classList.add('po');draw()}
 window.__close=()=>{panel.style.display='none';document.body.classList.remove('po');sel=null;sel2=null;selP=null;draw()};
 function drawProvFlags(){const s=view.s;flagRects=[];const fs=Math.round(Math.max(12,Math.min(15,10+s*6)));ctx.textBaseline='middle';const occ=[];
  PV.slice().sort((a,b)=>(b.gdp||0)-(a.gdp||0)).forEach(p=>{const c=provCenter[p.name];if(!c||!p.gdp)return;let X=sx(c[0]),Y=sy(c[1]);
@@ -384,6 +385,25 @@ const _pe0=panelExtras;panelExtras=function(){_pe0();if(!panel.querySelector('.g
  panel.addEventListener('touchend',e=>{if(y0==null)return;const dy=e.changedTouches[0].clientY-y0;y0=null;if(dy<-40){if(panel.classList.contains('peek'))panel.classList.remove('peek');else panel.classList.add('full')}else if(dy>40){if(panel.classList.contains('full'))panel.classList.remove('full');else if(!panel.classList.contains('peek'))panel.classList.add('peek');else window.__close()}},{passive:true})}
 
 
+
+// ---------- county layer (天地图 county boundaries, lazy-loaded) ----------
+let CTY=null,ctyLoading=false;
+function loadCounties(){if(CTY||ctyLoading)return;ctyLoading=true;fetch(window.COUNTY_URL||'county.json').then(r=>r.json()).then(a=>{const U=a=>{const r=[];let x=0,y=0;for(let i=0;i<a.length;i+=2){x+=a[i];y+=a[i+1];r.push([x,y])}return r};a.forEach(o=>{o.r=o.r.map(U)});CTY=a;draw();if(sel&&!sel2&&panel.style.display==='block')fillCty(sel)}).catch(()=>{ctyLoading=false;CTY=[]})}
+function drawCounties(s){const x0=wx(-50),x1=wx(W+50),y0=wy(-50),y1=wy(H+50);const vis=CTY.filter(o=>o.l[0]>x0-150&&o.l[0]<x1+150&&o.l[1]>y0-150&&o.l[1]<y1+150);
+ ctx.save();ctx.strokeStyle='rgba(255,250,235,.42)';ctx.lineWidth=0.9;ctx.setLineDash([3,3]);ctx.beginPath();vis.forEach(o=>poly(o.r,true));ctx.stroke();ctx.setLineDash([]);
+ if(s>1.9){const fr=typeof flagRects!=='undefined'?flagRects:[];const placed=[];const fs=Math.round(Math.max(10,Math.min(13,8+s*1.2)));ctx.textAlign='center';ctx.textBaseline='middle';
+  vis.forEach(o=>{const X=sx(o.l[0]),Y=sy(o.l[1]);if(X<0||X>W||Y<50||Y>H-60)return;const hasG=o.g&&s>2.4;const w=Math.max(o.n.length*fs,hasG?60:0)+8,h=hasG?fs*2+6:fs+4;const r=[X-w/2,Y-h/2,X+w/2,Y+h/2];
+   if(fr.some(f=>!(r[2]<f[0]||r[0]>f[2]||r[3]<f[1]||r[1]>f[3]))||placed.some(f=>!(r[2]<f[0]||r[0]>f[2]||r[3]<f[1]||r[1]>f[3])))return;placed.push(r);
+   ctx.font=`500 ${fs}px "Noto Sans SC",sans-serif`;ctx.lineWidth=3;ctx.strokeStyle='rgba(10,14,20,.75)';ctx.strokeText(o.n,X,hasG?Y-fs/2:Y);ctx.fillStyle='#eae2cc';ctx.fillText(o.n,X,hasG?Y-fs/2:Y);
+   if(hasG){const t=o.g>=10000?(o.g/10000).toFixed(2)+'万亿':Math.round(o.g)+'亿';ctx.font=`700 ${fs-1}px sans-serif`;ctx.strokeText(t,X,Y+fs/2+2);ctx.fillStyle='#ffd86b';ctx.fillText(t,X,Y+fs/2+2)}})}
+ ctx.restore()}
+function fillCty(c){const box=document.getElementById('ctyBox');if(!box)return;if(!CTY){box.innerHTML='<div style="font-size:12px;opacity:.6">区县数据加载中…</div>';loadCounties();return}
+ const ci=cities.indexOf(c);const cs=CTY.filter(o=>o.c===ci);if(!cs.length){box.parentElement.style.display='none';return}
+ const wg=cs.filter(o=>o.g).sort((a,b)=>b.g-a.g),ng=cs.filter(o=>!o.g);const mx=wg.length?wg[0].g:1;
+ box.innerHTML=(wg.length?`<ol class="plist">${wg.map((o,i)=>`<li data-k="${CTY.indexOf(o)}"><span class="n">${i+1}</span><span class="c" style="width:78px">${o.n}</span><span class="b"><i style="width:${o.g/mx*100}%"></i></span><span class="v">${o.g>=10000?(o.g/10000).toFixed(2)+'万亿':Math.round(o.g)+'亿'}</span></li>`).join('')}</ol><div style="font-size:11px;opacity:.6;margin-top:4px">区县 GDP 为 ${Math.max(...wg.map(o=>o.y))} 年数据（买购网整理自统计公报）· 点名称在地图上定位</div>`:'')+
+ (ng.length?`<div class="wgs" style="margin-top:6px">${ng.map(o=>`<span data-k="${CTY.indexOf(o)}" style="cursor:pointer">${o.n}</span>`).join('')}</div>${wg.length?'':'<div style="font-size:11px;opacity:.6;margin-top:4px">该市区县 GDP 暂无数据，仅显示行政区划 · 点名称定位</div>'}`:'');
+ box.querySelectorAll('[data-k]').forEach(e=>e.onclick=()=>{const o=CTY[+e.dataset.k];fly({__box:1,x:o.l[0],y:o.l[1]+(W<=760?H*0.22/3:0)},3)});
+ box.parentElement.querySelector('h4 .cnt').textContent=`${cs.length} 个`}
 // ---------- timeline ----------
 const tlR=document.getElementById('tlR'),tlY=document.getElementById('tlY'),yrBig=document.getElementById('yrBig');let tlTimer=null;
 function setYear(y){yr=+y;tlR.value=yr;tlY.textContent=yr;yrBig.textContent=yr;board();legend();draw();if(sel&&!sel2&&panel.style.display==='block'){}}

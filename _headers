@@ -22,3 +22,6 @@
 
 /map/app.js
   Cache-Control: public, max-age=31536000, immutable
+
+/map/county.json
+  Cache-Control: public, max-age=31536000, immutable
