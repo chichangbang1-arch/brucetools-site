@@ -118,8 +118,7 @@ function render(){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#1d3f5e';ctx.
  ctx.strokeStyle='#e0b85a';ctx.lineWidth=Math.min(4,Math.max(2,s*3));ctx.beginPath();poly(D.nationLines,true);ctx.stroke();
  ctx.fillStyle='#e0b85a';ctx.strokeStyle='rgba(120,20,20,.6)';ctx.lineWidth=1;ctx.beginPath();poly(D.jdLines,true);ctx.fill();ctx.stroke();
  // HSR
- if(showHSR||lens==='hsr'){ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='rgba(60,10,10,.55)';ctx.lineWidth=Math.min(10,Math.max(4,s*9));ctx.beginPath();D.hsr.forEach(h=>poly([h.pts],false));ctx.stroke();
-  ctx.strokeStyle='#ffd35a';ctx.lineWidth=Math.min(5,Math.max(2,s*4));ctx.setLineDash([Math.min(24,Math.max(6,s*14)),Math.min(14,Math.max(4,s*8))]);ctx.beginPath();D.hsr.forEach(h=>poly([h.pts],false));ctx.stroke();ctx.setLineDash([])}
+ if(showHSR||lens==='hsr')drawRail();
  // labels: provinces at low zoom
  if(s<0.9){ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=`600 ${Math.max(11,Math.min(18,s*40))}px "Noto Serif SC","Songti SC",serif`;D.provLines.forEach(p=>{const c=provCenter[p.name];if(!c)return;const X=sx(c[0]),Y=sy(c[1]);ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.55)';ctx.strokeText(p.name.replace(/(省|市|自治区|维吾尔|壮族|回族|特别行政区)/g,''),X,Y+22);ctx.fillStyle='rgba(255,244,214,.85)';ctx.fillText(p.name.replace(/(省|市|自治区|维吾尔|壮族|回族|特别行政区)/g,''),X,Y+22)})}
  if(sel){const c=sel;const[x,y]=hc(c.hex);ctx.strokeStyle='#fff3c4';ctx.lineWidth=3;ctx.beginPath();hexPath(ctx,sx(x),sy(y),s,1.3);ctx.stroke()}
@@ -128,6 +127,16 @@ function render(){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#1d3f5e';ctx.
 // ---------- rivers ----------
 const RLAB=(()=>{const best={};D.rivers.forEach(r=>{if(!r.n)return;let len=0;for(let i=1;i<r.pts.length;i++)len+=Math.hypot(r.pts[i][0]-r.pts[i-1][0],r.pts[i][1]-r.pts[i-1][1]);if(!best[r.n]||len>best[r.n].len)best[r.n]={len,r}});
  return Object.values(best).map(({len,r})=>{let acc=0,i=1;for(;i<r.pts.length;i++){acc+=Math.hypot(r.pts[i][0]-r.pts[i-1][0],r.pts[i][1]-r.pts[i-1][1]);if(acc>=len/2)break}i=Math.min(i,r.pts.length-1);const p0=r.pts[i-1],p1=r.pts[i];let ang=Math.atan2(p1[1]-p0[1],p1[0]-p0[0]);if(ang>Math.PI/2)ang-=Math.PI;if(ang<-Math.PI/2)ang+=Math.PI;return{n:r.n,rk:r.r,x:(p0[0]+p1[0])/2,y:(p0[1]+p1[1])/2,ang,len}})})();
+function flagHit(X,Y){return (typeof flagRects!=="undefined"?flagRects:[]).some(r=>X>r[0]-30&&X<r[2]+30&&Y>r[1]-14&&Y<r[3]+14)}
+function drawRail(){const s=view.s;ctx.save();ctx.lineCap='round';ctx.lineJoin='round';const R1=D.rail.filter(r=>r.k===1),R2=s>0.3?D.rail.filter(r=>r.k===2):[];
+ const pass=(arr,w,col)=>{ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath();arr.forEach(r=>poly([r.pts],false));ctx.stroke()};
+ const w1=Math.min(7.5,Math.max(3.2,2.8+s*3)),w2=w1*0.6;
+ pass(R2,w2+2.4,'rgba(50,10,10,.55)');pass(R1,w1+2.8,'rgba(50,10,10,.6)');
+ pass(R2,w2,'#e9b949');pass(R1,w1,'#ffd35a');
+ ctx.setLineDash([Math.max(3,w1*1.6),Math.max(3,w1*1.6)]);pass(R1,Math.max(1,w1*0.38),'rgba(120,40,20,.9)');ctx.setLineDash([]);
+ if(s>0.12){ctx.textAlign='center';ctx.textBaseline='middle';const fs=Math.round(Math.max(11,Math.min(15,10+s*2)));ctx.font=`700 ${fs}px "Noto Sans SC","PingFang SC",sans-serif`;const placed=[];const sp=s<0.3?380:s<0.6?300:s<1.2?340:420;const accN={};
+  (s>0.55?D.rail:R1).forEach(r=>{let acc=accN[r.n]??sp*0.5;for(let k=1;k<r.pts.length;k++){const x0=sx(r.pts[k-1][0]),y0=sy(r.pts[k-1][1]),x1=sx(r.pts[k][0]),y1=sy(r.pts[k][1]);const d=Math.hypot(x1-x0,y1-y0);acc+=d;if(acc<sp||d<6)continue;acc=0;const X=(x0+x1)/2,Y=(y0+y1)/2;if(X<20||X>W-20||Y<60||Y>H-60)continue;if(placed.some(p=>Math.hypot(p[0]-X,p[1]-Y)<(p[2]===r.n?sp*0.8:90))||flagHit(X,Y))continue;placed.push([X,Y,r.n]);let ang=Math.atan2(y1-y0,x1-x0);if(ang>Math.PI/2)ang-=Math.PI;if(ang<-Math.PI/2)ang+=Math.PI;ctx.save();ctx.translate(X,Y);ctx.rotate(ang);const t='🚄 '+r.n;ctx.lineWidth=3.5;ctx.strokeStyle='rgba(40,8,8,.85)';ctx.strokeText(t,0,-w1-8);ctx.fillStyle='#ffe28a';ctx.fillText(t,0,-w1-8);ctx.restore()}accN[r.n]=acc})}
+ ctx.restore()}
 function drawRivers(L){const s=view.s;const maxR=s<0.35?6:s<0.9?8:9;const dim=L!=='terrain'&&L!=='elev';ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
  const groups=[];for(let r=1;r<=maxR;r++)groups.push(D.rivers.filter(x=>x.r===r));
  const wOf=r=>Math.min(10,(10.5-r)/9*(2.0+s*2.8));
@@ -189,13 +198,13 @@ function openCity(c){sel=c;const p=D.prefs[c.prefIdx];const cm=comp[c.prefIdx];c
  <div class="kv"><span>人口密度</span><span>${c.dens?Math.round(c.dens).toLocaleString()+' 人/km²':'—'}</span></div>
  <div class="kv"><span>平均海拔</span><span>${p.meanElev?p.meanElev.toLocaleString()+' 米':'—'}</span></div>
  ${terr.map(([t,v])=>`<div class="tb"><i style="background:${TCOL[t]}"></i><span style="width:62px">${TNAME[t]}</span><div class="b"><div style="width:${(v/tot*100).toFixed(0)}%"></div></div><span class="p">${(v/tot*100).toFixed(0)}%</span></div>`).join('')}</div>
- ${(()=>{const hs=D.hsr.filter(h=>h.cities.includes(c.short));return hs.length?`<div class="sec"><h4>高铁主通道</h4>${[...new Set(hs.map(h=>h.name))].map(n=>`<div class="kv"><span>🚄 ${n}</span><span>八纵八横</span></div>`).join('')}</div>`:''})()}
+ ${c.rail&&c.rail.length?`<div class="sec"><h4>途经高铁</h4>${c.rail.map(n=>`<div class="kv"><span>🚄 ${n}</span><span></span></div>`).join('')}</div>`:''}
  ${c.gdp==null?'<div class="sec" style="color:#9aa3a8;font-size:12px">该地区经济数据暂未收录，下一版补充。</div>':''}`;
  panel.style.display='block';document.getElementById('pclose').onclick=()=>window.__close();document.body.classList.add('po');draw()}
 window.__close=()=>{panel.style.display='none';document.body.classList.remove('po');sel=null;draw()};
 // ---------- legend ----------
 const lg=document.getElementById('legend');
-function legend(){if(lens==='terrain'||lens==='hsr'){lg.innerHTML=`<div class="t serif">${lens==='hsr'?'高铁“八纵八横”主通道（示意）':'地形'}</div><div class="sw">${[2,3,4,5,6,7,8,9,10,11].map(t=>`<span><i style="background:${TCOL[t]}"></i>${TNAME[t]}</span>`).join('')}</div>`;return}
+function legend(){if(lens==='terrain'||lens==='hsr'){lg.innerHTML=`<div class="t serif">${lens==='hsr'?'中国高铁网（真实线路）':'地形'}</div><div class="sw">${[2,3,4,5,6,7,8,9,10,11].map(t=>`<span><i style="background:${TCOL[t]}"></i>${TNAME[t]}</span>`).join('')}</div>`;return}
  if(lens==='elev'){lg.innerHTML=`<div class="t serif">海拔（米）</div><div class="bar" style="background:linear-gradient(90deg,${[0,.2,.4,.6,.8,1].map(t=>ramp(R_EL,t)).join(',')})"></div><div class="row"><span>0</span><span>3000</span><span>6000+</span></div>`;return}
  const L=LENS[lens];lg.innerHTML=`<div class="t serif">${L.t}</div><div class="bar" style="background:linear-gradient(90deg,${[0,.2,.4,.6,.8,1].map(t=>ramp(L.ramp,t)).join(',')})"></div><div class="row"><span>${L.unit(L.min)}</span><span>${L.unit(L.max)}</span></div><div style="color:#9aa3a8;margin-top:4px">按地级行政区着色${L.log?'（对数刻度）':''}</div>`}
 // ---------- board ----------
@@ -207,7 +216,7 @@ document.getElementById('bhd').onclick=()=>{const b=document.getElementById('boa
 // ---------- lens buttons ----------
 document.querySelectorAll('#lens button').forEach(b=>b.onclick=()=>{const l=b.dataset.l;if(l==='hsr'){showHSR=!showHSR;b.classList.toggle('on',showHSR);if(showHSR&&lens!=='terrain'){} legendHS();draw();return}
  document.querySelectorAll('#lens button[data-l]:not(#hsrBtn)').forEach(x=>x.classList.remove('on'));b.classList.add('on');lens=l;legend();draw()});
-function legendHS(){if(showHSR&&lens==='terrain'){lg.innerHTML=`<div class="t serif">高铁“八纵八横”主通道（示意）</div><div style="display:flex;align-items:center;gap:8px"><span style="width:36px;height:4px;background:repeating-linear-gradient(90deg,#ffd35a 0 10px,transparent 10px 16px);display:inline-block"></span>国家高铁规划主通道</div>`}else legend()}
+function legendHS(){if(showHSR&&lens==='terrain'){lg.innerHTML=`<div class="t serif">中国高铁网（真实线路）</div><div style="display:flex;align-items:center;gap:8px"><span style="width:36px;height:5px;background:#ffd35a;display:inline-block;border:1px solid #5a1a0a"></span>干线（≥350 km）</div><div style="display:flex;align-items:center;gap:8px;margin-top:4px"><span style="width:36px;height:3px;background:#e9b949;display:inline-block"></span>其他高铁/城际</div><div style="font-size:11px;opacity:.7;margin-top:4px">数据：OpenStreetMap highspeed 线路</div>`}else legend()}
 // ---------- fly ----------
 let anim=null;function fly(c,zoom){const s1=zoom||Math.max(view.s,2.2),x1=c.x,y1=c.y,s0=view.s,x0=view.cx,y0=view.cy,t0=performance.now();cancelAnimationFrame(anim);
  const step=t=>{let u=Math.min(1,(t-t0)/900);u=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;view.s=s0*Math.pow(s1/s0,u);view.cx=x0+(x1-x0)*u;view.cy=y0+(y1-y0)*u;render();if(u<1)anim=requestAnimationFrame(step)};anim=requestAnimationFrame(step);openCity(c)}
