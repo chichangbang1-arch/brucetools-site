@@ -87,6 +87,10 @@ body.po #zoom{right:354px}@media (max-width:760px){body.po #zoom{right:14px;top:
 #panel .cw{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12.5px}#panel .cw>div:last-child{text-align:right}#panel .cw div div{margin:3px 0}
 #cmpToast{position:fixed;top:60px;left:50%;transform:translateX(-50%);z-index:20;display:none;align-items:center;gap:10px;background:rgba(40,28,8,.95);border:1px solid #f2c94c;color:#ffe7a3;padding:8px 14px;border-radius:20px;font-size:13px;box-shadow:0 6px 24px rgba(0,0,0,.5)}
 #cmpToast button{background:none;border:1px solid rgba(255,255,255,.3);color:#ddd;border-radius:10px;padding:2px 8px;cursor:pointer}
+#board .lvs{display:flex;margin:0 10px 8px;border:1px solid var(--line);border-radius:7px;overflow:hidden}#board .lvs button{flex:1;background:transparent;border:none;color:var(--dim);padding:5px 0;font-size:12px;cursor:pointer;font-family:inherit}#board .lvs button.on{background:rgba(217,178,95,.2);color:var(--gold2)}
+#board.min .lvs{display:none}
+#panel .plist li{display:flex;align-items:center;gap:8px;padding:4px 2px;cursor:pointer;border-radius:6px;font-size:13px}#panel .plist li:hover{background:rgba(217,178,95,.12)}
+#panel .plist{list-style:none;margin:0;padding:0}#panel .plist .n{width:20px;color:var(--dim);font-size:11px;text-align:center}#panel .plist .c{width:64px}#panel .plist .b{flex:1;height:7px;background:rgba(255,255,255,.06);border-radius:4px;overflow:hidden}#panel .plist .b i{display:block;height:100%;background:linear-gradient(90deg,#b8862f,#f2c94c)}#panel .plist .v{width:62px;text-align:right;color:var(--gold2);font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -100,7 +104,8 @@ body.po #zoom{right:354px}@media (max-width:760px){body.po #zoom{right:14px;top:
   <input id="search" placeholder="搜索城市，如 深圳" autocomplete="off">
 </div>
 <div id="sugg"></div>
-<div id="board"><div class="hd serif" id="bhd"><span>城市排行榜</span><span id="btog">－</span></div>
+<div id="board"><div class="hd serif" id="bhd"><span id="btitle">城市排行榜</span><span id="btog">－</span></div>
+  <div class="lvs"><button data-lv="city" class="on">按城市</button><button data-lv="prov">按省份</button></div>
   <div class="tabs"><button data-k="gdp" class="on">GDP</button><button data-k="pop">人口</button><button data-k="pc">人均</button><button data-k="tech">科技</button><button data-k="cult">文化</button></div><ol id="blist"></ol></div>
 <div id="panel"></div>
 <div id="legend"></div>
@@ -116,6 +121,7 @@ body.po #zoom{right:354px}@media (max-width:760px){body.po #zoom{right:14px;top:
   <button data-l="inc">💼 收入</button>
   <button data-l="urb">🏙 城镇化</button>
   <button data-l="elev">⛰ 海拔</button>
+  <button id="lvBtn">🗺 省级</button>
   <button data-l="wd" id="wdBtn">🏛 奇观</button>
   <button data-l="hsr" id="hsrBtn">🚄 高铁网</button>
 </div>
