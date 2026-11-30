@@ -2681,13 +2681,21 @@ const isWX=/MicroMessenger/i.test(navigator.userAgent);
 function openShare(){T('打开分享');const u=shUrl(),d=shDesc();document.getElementById('shDesc').innerHTML=`当前分享：<b style="color:#ffd86b">${d[0]}</b><br>${d[1]}`;
  const qc=document.getElementById('shQR');const k=2;qc.width=132*k;qc.height=132*k;drawQR(qc,u,132*k,6*k);
  const nb=document.getElementById('shNative');nb.style.display=(navigator.share&&!isWX)?'':'none';
- document.getElementById('shHint').textContent=isWX?'在微信里：点右上角「···」→ 发送给朋友 / 分享到朋友圈；或生成海报后长按保存':'微信扫一扫二维码，直接打开当前这张地图';
+ document.getElementById('shHint').textContent=isWX?'点上面的绿色按钮看怎么发给朋友；发朋友圈也可以生成海报后长按保存':'微信扫一扫二维码，直接打开当前这张地图';
  const t=encodeURIComponent(shText().replace(/ 👉 .*$/,'')),eu=encodeURIComponent(u);
  document.getElementById('shWeibo').href=`https://service.weibo.com/share/share.php?url=${eu}&title=${t}`;
  document.getElementById('shX2').href=`https://twitter.com/intent/tweet?text=${t}&url=${eu}`;
  document.getElementById('shFb').href=`https://www.facebook.com/sharer/sharer.php?u=${eu}`;
  document.getElementById('shPv').innerHTML='';shareBox.classList.add('on')}
 document.getElementById('shareBtn').onclick=openShare;
+const isMobUA=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+document.getElementById('shWx').onclick=()=>{T('分享到微信',{环境:isWX?'微信内':isMobUA?'手机浏览器':'电脑'});
+ if(isWX){shareBox.classList.remove('on');document.getElementById('wxGuide').classList.add('on');return}
+ if(isMobUA&&navigator.share){const d=shDesc();navigator.share({title:'中国文明地图 · '+d[0],text:shText().replace(/ 👉 .*$/,''),url:shUrl()}).catch(()=>{});return}
+ const h=document.getElementById('shHint');h.innerHTML='<b style="color:#5fe08a">用手机微信扫描左边二维码</b>，打开后点右上角「···」即可发给朋友或朋友圈';const q=document.getElementById('shQR');q.classList.remove('flash');void q.offsetWidth;q.classList.add('flash');
+ if(isMobUA){const b=document.getElementById('shWx');copyTxt(shText(),b,'💬 分享到微信 / 朋友圈');h.innerHTML='<b style="color:#5fe08a">分享文案和链接已复制</b>，打开微信粘贴给朋友即可'}};
+document.getElementById('wxGuide').onclick=()=>document.getElementById('wxGuide').classList.remove('on');
+
 document.getElementById('shX').onclick=()=>shareBox.classList.remove('on');
 shareBox.onclick=e=>{if(e.target===shareBox)shareBox.classList.remove('on')};
 document.getElementById('shLink').onclick=e=>{T('复制分享链接');copyTxt(shUrl(),e.currentTarget,'🔗 复制链接')};
