@@ -233,7 +233,7 @@ function drawFlags(){const s=view.s;flagRects=[];const occ=[];const lim=(s<0.32?
 function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
 // ---------- panel ----------
 let sel=null,sel2=null,cmpA=null,selP=null;const panel=document.getElementById('panel');
-function openCity(c){if(cmpA&&c!==cmpA){const a=cmpA;cmpA=null;cmpToast(false);openCompare(a,c);return}sel=c;sel2=null;const p=D.prefs[c.prefIdx];const cm=comp[c.prefIdx];const tot=cm.reduce((a,b)=>a+b,0)||1;
+function openCity(c){if(!REC&&!GAME)T('打开城市',{城市:c.short});if(cmpA&&c!==cmpA){const a=cmpA;cmpA=null;cmpToast(false);openCompare(a,c);return}sel=c;sel2=null;const p=D.prefs[c.prefIdx];const cm=comp[c.prefIdx];const tot=cm.reduce((a,b)=>a+b,0)||1;
  const terr=[...cm].map((v,i)=>[i,v]).filter(a=>a[1]>0&&a[0]>1&&a[0]!==12).sort((a,b)=>b[1]-a[1]).slice(0,5);
  const kind=c.national?'首都 · 直辖市':c.kind==='muni'?'直辖市':c.kind==='sar'?(c.short==='台湾'?'省':'特别行政区'):c.capital?'省会城市':'地级行政区';
  const y=(c.gdpYear&&c.gdpYear!=='2025'?`（${c.gdpYear}年）`:'')+(['香港','澳门','台湾'].includes(c.short)?'<br><small style="opacity:.7">按年均汇率折人民币</small>':'');
@@ -276,7 +276,7 @@ function drawProvFlags(){const s=view.s;flagRects=[];const fs=Math.round(Math.ma
   ctx.fillStyle='#f6ecd3';ctx.font=`700 ${fs}px "Noto Serif SC","Songti SC",serif`;ctx.textAlign='left';ctx.fillText(p.short,x0+8,y0+h/2+0.5);
   ctx.fillStyle='#e9c46a';rr(x0+nw+13,y0+4,gw,h-8,(h-8)/2);ctx.fill();ctx.fillStyle='#2a1606';ctx.font=`700 ${fs-3}px sans-serif`;ctx.textAlign='center';ctx.fillText(g,x0+nw+13+gw/2,y0+h/2+0.5);
   flagRects.push([x0,y0,x0+w,y0+h,p])})}
-function openProv(P,doFly){selP=P;sel=null;sel2=null;cmpA=null;cmpToast(false);
+function openProv(P,doFly){if(!REC)T('打开省份',{省份:P.short||P.name});selP=P;sel=null;sel2=null;cmpA=null;cmpToast(false);
  const cs=P.cities.filter(c=>c.gdp).sort((a,b)=>b.gdp-a.gdp);const mx=cs.length?cs[0].gdp:1;const nP=PVm.length;
  const rk=k=>P['rk_'+k]?`第 ${P['rk_'+k]} / ${nP}`:'—';
  const kind=P.cities.length<=1&&!['北京市','天津市','上海市','重庆市'].includes(P.name)?'特别行政区 / 省':(['北京市','天津市','上海市','重庆市'].includes(P.name)?'直辖市':'省级行政区');
@@ -297,7 +297,7 @@ function openProv(P,doFly){selP=P;sel=null;sel2=null;cmpA=null;cmpToast(false);
  draw()}
 function cmpToast(on){let t=document.getElementById('cmpToast');if(!t){t=document.createElement('div');t.id='cmpToast';document.body.appendChild(t)}
  if(!on){t.style.display='none';return}t.innerHTML=`⚖ 已选 <b>${cmpA.short}</b>，点地图上另一个城市或搜索城市名进行对比 <button id="cmpX">取消</button>`;t.style.display='flex';document.getElementById('cmpX').onclick=()=>{cmpA=null;cmpToast(false)}}
-function openCompare(A,B){sel=A;sel2=B;
+function openCompare(A,B){if(!REC)T('两城对比',{城市对:A.short+' vs '+B.short});sel=A;sel2=B;
  const pcv=c=>c.pc,row=(lab,fa,fb,fmt,lowBetter)=>{const a=fa,b=fb;const has=a!=null&&b!=null;const mx=has?Math.max(Math.abs(a),Math.abs(b))||1:1;const wa=a!=null?Math.max(2,Math.abs(a)/mx*100):0,wb=b!=null?Math.max(2,Math.abs(b)/mx*100):0;const win=has&&a!==b?((a>b)!==!!lowBetter?'a':'b'):'';
   return `<div class="cr"><div class="cv ${win==='a'?'w':''}">${a==null?'—':fmt(a)}</div><div class="cl">${lab}</div><div class="cv ${win==='b'?'w':''}">${b==null?'—':fmt(b)}</div></div><div class="cbar"><div class="ca"><i style="width:${wa}%"></i></div><div class="cb"><i style="width:${wb}%"></i></div></div>`};
  const f1=v=>v.toFixed(1),fi=v=>Math.round(v).toLocaleString(),rk=v=>'第'+v+'名';
@@ -328,11 +328,11 @@ function board(){document.getElementById('btitle').textContent=(level==='prov'?'
 const arr=(bk==='gdp'&&yr<2025)?cities.filter(c=>c.gh).sort((a,b)=>gAt(b)-gAt(a)):{gdp:byG,pop:byP,pc:byPC,tech:byT,cult:byC}[bk];const fv=c=>bk==='gdp'?fmtG(gAt(c)):bk==='pop'?fmtW(c.pop):bk==='pc'?(c.pc/10000).toFixed(1)+'万':bk==='tech'?c.tech+' 个':c.cult+' 个';blist.innerHTML=arr.filter(c=>c.kind!=='sar').slice(0,30).map((c,i)=>`<li data-i="${cities.indexOf(c)}"><span class="n">${i+1}</span><span class="c">${c.short}</span><span class="v">${fv(c)}</span></li>`).join('')}
 document.querySelectorAll('#board .tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#board .tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');bk=b.dataset.k;board()});
 blist.onclick=e=>{const li=e.target.closest('li');if(!li)return;if(li.dataset.p!=null)openProv(PV[+li.dataset.p],true);else fly(cities[+li.dataset.i])};
-function setLevel(l){level=l;document.querySelectorAll('#board .lvs button').forEach(b=>b.classList.toggle('on',b.dataset.lv===l));document.getElementById('lvBtn').classList.toggle('on',l==='prov');board();legend();draw()}
+function setLevel(l){if(l==='prov')T('省级视图');level=l;document.querySelectorAll('#board .lvs button').forEach(b=>b.classList.toggle('on',b.dataset.lv===l));document.getElementById('lvBtn').classList.toggle('on',l==='prov');board();legend();draw()}
 document.querySelectorAll('#board .lvs button').forEach(b=>b.onclick=()=>setLevel(b.dataset.lv));document.getElementById('lvBtn').onclick=()=>setLevel(level==='prov'?'city':'prov');
 document.getElementById('bhd').onclick=()=>{const b=document.getElementById('board');b.classList.toggle('min');document.getElementById('btog').textContent=b.classList.contains('min')?'＋':'－'};
 // ---------- lens buttons ----------
-document.querySelectorAll('#lens button[data-l]').forEach(b=>b.onclick=()=>{const l=b.dataset.l;if(l==='wd'){showWD=!showWD;b.classList.toggle('on',showWD);draw();return}if(l==='hsr'){showHSR=!showHSR;b.classList.toggle('on',showHSR);if(showHSR&&lens!=='terrain'){} legendHS();draw();return}
+document.querySelectorAll('#lens button[data-l]').forEach(b=>b.onclick=()=>{const l=b.dataset.l;T('切换图层',{图层:b.textContent.trim().slice(0,20)});if(l==='wd'){showWD=!showWD;b.classList.toggle('on',showWD);draw();return}if(l==='hsr'){showHSR=!showHSR;b.classList.toggle('on',showHSR);if(showHSR&&lens!=='terrain'){} legendHS();draw();return}
  document.querySelectorAll('#lens button[data-l]:not(#hsrBtn):not(#wdBtn)').forEach(x=>x.classList.remove('on'));b.classList.add('on');lens=l;legend();draw()});
 function legendHS(){if(showHSR&&lens==='terrain'){lg.innerHTML=`<div class="t serif">中国高铁网（真实线路）</div><div style="display:flex;align-items:center;gap:8px"><span style="width:36px;height:5px;background:#ffd35a;display:inline-block;border:1px solid #5a1a0a"></span>干线（≥350 km）</div><div style="display:flex;align-items:center;gap:8px;margin-top:4px"><span style="width:36px;height:3px;background:#e9b949;display:inline-block"></span>其他高铁/城际</div><div style="font-size:11px;opacity:.7;margin-top:4px">数据：OpenStreetMap highspeed 线路</div>`}else legend()}
 // ---------- fly ----------
@@ -366,7 +366,7 @@ cv.addEventListener('dblclick',e=>zoomBy(2.2,(e.clientX-OX),(e.clientY-OY)));
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='+'||e.key==='=')zoomBy(1.6);else if(e.key==='-'||e.key==='_')zoomBy(1/1.6)});
 addEventListener('resize',resize);
 // ---------- shareable link state ----------
-function panelExtras(){const pc=document.getElementById('pclose');if(pc)pc.onclick=()=>window.__close();const hd=panel.querySelector('.hd');if(hd&&!hd.querySelector('.shareb')){const b=document.createElement('button');b.className='shareb';b.textContent='🔗 复制链接';b.onclick=()=>{syncHash(true);const u=location.href;const done=()=>{b.textContent='✓ 已复制';setTimeout(()=>b.textContent='🔗 复制链接',1600)};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(done,()=>{prompt('复制这个链接：',u)});else prompt('复制这个链接：',u)};hd.appendChild(b)}}
+function panelExtras(){const pc=document.getElementById('pclose');if(pc)pc.onclick=()=>window.__close();const hd=panel.querySelector('.hd');if(hd&&!hd.querySelector('.shareb')){const b=document.createElement('button');b.className='shareb';b.textContent='🔗 复制链接';b.onclick=()=>{syncHash(true);const u=location.href;const done=()=>{b.textContent='✓ 已复制';setTimeout(()=>b.textContent='🔗 复制链接',1600)};T('复制分享链接');if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(done,()=>{prompt('复制这个链接：',u)});else prompt('复制这个链接：',u)};hd.appendChild(b)}}
 let lastHash='';
 function stateHash(){const p=[];if(sel&&sel2)p.push('vs='+encodeURIComponent(sel.short+','+sel2.short));else if(sel)p.push('c='+encodeURIComponent(sel.short));else if(selP)p.push('p='+encodeURIComponent(selP.short));
  if(lens&&lens!=='terrain')p.push('l='+lens);if(level==='prov')p.push('lv=prov');if(showHSR)p.push('hsr=1');if(showWD)p.push('wd=1');return p.length?'#'+p.join('&'):''}
@@ -416,14 +416,14 @@ function fillCty(c){const box=document.getElementById('ctyBox');if(!box)return;i
  box.parentElement.querySelector('h4 .cnt').textContent=`${cs.length} 个`}
 
 // ---------- airports ----------
-let showAP=false;document.getElementById('apBtn').onclick=()=>{showAP=!showAP;document.getElementById('apBtn').classList.toggle('on',showAP);draw()};
+let showAP=false;document.getElementById('apBtn').onclick=()=>{showAP=!showAP;if(showAP)T('机场图层');document.getElementById('apBtn').classList.toggle('on',showAP);draw()};
 function drawAirports(s){if(!D.airports)return;ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';D.airports.forEach(a=>{if(a.k===2&&s<0.8)return;const X=sx(a.x),Y=sy(a.y);if(X<-20||X>W+20||Y<-20||Y>H+20)return;const r=a.k===1?Math.max(7,Math.min(12,6+s*3)):Math.max(5,Math.min(9,4+s*2.5));
  ctx.fillStyle=a.k===1?'rgba(20,60,110,.92)':'rgba(30,60,90,.85)';ctx.beginPath();ctx.arc(X,Y,r,0,7);ctx.fill();ctx.strokeStyle=a.k===1?'#9fd6f2':'rgba(159,214,242,.7)';ctx.lineWidth=1.2;ctx.stroke();ctx.fillStyle='#fff';ctx.font=`${Math.round(r*1.15)}px sans-serif`;ctx.fillText('✈',X,Y+0.5);
  if(s>1.1&&a.i){ctx.font=`700 ${Math.round(Math.max(10,r*1.1))}px sans-serif`;ctx.lineWidth=3;ctx.strokeStyle='rgba(8,14,22,.85)';ctx.strokeText(a.i,X,Y+r+8);ctx.fillStyle='#bfe6fa';ctx.fillText(a.i,X,Y+r+8)}});ctx.restore()}
 // ---------- timeline ----------
 const tlR=document.getElementById('tlR'),tlY=document.getElementById('tlY'),yrBig=document.getElementById('yrBig');let tlTimer=null;
 function setYear(y){yr=+y;tlR.value=yr;tlY.textContent=yr;yrBig.textContent=yr;board();legend();draw();if(sel&&!sel2&&panel.style.display==='block'){}}
-function tlOn(on){document.body.classList.toggle('tl',on);document.getElementById('tlBtn').classList.toggle('on',on);if(on){if(lens!=='gdp'){const b=document.querySelector('#lens button[data-l="gdp"]');b&&b.click()}if(bk!=='gdp'){const t=document.querySelector('#board .tabs button[data-k="gdp"]');t&&t.click()}setYear(yr)}else{tlStop();setYear(2025)}}
+function tlOn(on){if(on)T('时间轴');document.body.classList.toggle('tl',on);document.getElementById('tlBtn').classList.toggle('on',on);if(on){if(lens!=='gdp'){const b=document.querySelector('#lens button[data-l="gdp"]');b&&b.click()}if(bk!=='gdp'){const t=document.querySelector('#board .tabs button[data-k="gdp"]');t&&t.click()}setYear(yr)}else{tlStop();setYear(2025)}}
 function tlStop(){clearInterval(tlTimer);tlTimer=null;document.getElementById('tlPlay').textContent='▶'}
 function tlPlay(cb,ms){if(tlTimer){tlStop();return}if(yr>=2025)setYear(2019);document.getElementById('tlPlay').textContent='❚❚';tlTimer=setInterval(()=>{if(yr>=2025){tlStop();cb&&cb();return}setYear(yr+1)},ms||1100)}
 document.getElementById('tlBtn').onclick=()=>tlOn(!document.body.classList.contains('tl'));
@@ -431,17 +431,18 @@ document.getElementById('tlX').onclick=()=>tlOn(false);
 document.getElementById('tlPlay').onclick=()=>tlPlay();
 tlR.oninput=()=>{tlStop();setYear(tlR.value)};
 
+function T(n,p){try{if(/localhost|127\.0\.0\.1|file:/.test(location.href))return;if(window.__laReady&&window.LA&&LA.track)LA.track(n,p||{});else(window.__laq=window.__laq||[]).push([n,p||{}])}catch(e){}}
 // ---------- mini games ----------
 let GAME=null;const gEl=document.getElementById('game');
 const gPool=()=>cities.filter(c=>c.gdp&&c.pop&&c.kind!=='sar'&&c.short!=='台湾').sort((a,b)=>b.gdp-a.gdp).slice(0,160);
 const grnd=a=>a[Math.floor(Math.random()*a.length)];
 function gameExit(){GAME=null;document.body.classList.remove('game');gEl.innerHTML='';window.__close&&window.__close();draw()}
-function gameMenu(){GAME={hide:false};document.body.classList.add('game');window.__close&&window.__close();
+function gameMenu(){T('小游戏菜单');GAME={hide:false};document.body.classList.add('game');window.__close&&window.__close();
  gEl.innerHTML=`<h3>🎮 中国文明地图 · 小游戏<button class="x" id="gg_gx">×</button></h3><div class="btns" style="flex-direction:column"><button id="gg_g1">🗺 猜城市<br><small>看线索，在地图上点出是哪座城市 · 5 轮</small></button><button id="gg_g2">⚔ 城市对决<br><small>两座城谁的 GDP / 人口 / 房价更高？连胜挑战</small></button></div>`;
  document.getElementById('gg_gx').onclick=gameExit;document.getElementById('gg_g1').onclick=guessStart;document.getElementById('gg_g2').onclick=duelStart}
 document.getElementById('gameBtn').onclick=gameMenu;window.__game={get g(){return GAME},cities,menu:gameMenu};
 const dirOf=(a,b)=>{const dx=b.x-a.x,dy=b.y-a.y;const ang=Math.atan2(-dy,dx)*180/Math.PI;const d=['东','东北','北','西北','西','西南','南','东南'];return d[Math.round(((ang+360)%360)/45)%8]};
-function guessStart(){document.body.classList.add('game');window.__close&&window.__close();const pool=gPool();const picks=[];while(picks.length<5){const c=grnd(pool);if(!picks.includes(c))picks.push(c)}GAME={hide:true,round:0,score:0,picks};const t=fitTarget();fly({__box:1,x:t.x,y:t.y},t.s);guessRound()}
+function guessStart(){T('猜城市开始');document.body.classList.add('game');window.__close&&window.__close();const pool=gPool();const picks=[];while(picks.length<5){const c=grnd(pool);if(!picks.includes(c))picks.push(c)}GAME={hide:true,round:0,score:0,picks};const t=fitTarget();fly({__box:1,x:t.x,y:t.y},t.s);guessRound()}
 function guessClues(c){const t=cityType(c);const cl=[`🏷 城市类型：<b>${t[0]}</b>（${t[1]}）`,`🪙 GDP <b>${fmtG(c.gdp)}</b> · 👥 常住人口 <b>${fmtW(c.pop)}</b>`];
  cl.push(c.wd&&c.wd.length?`🏛 城市名片：<b>${c.wd[0][1]}</b>${c.wd[1]?` · ${c.wd[1][1]}`:''}`:c.clim?`🌡 年均气温 <b>${c.clim[0]}℃</b>，年降水 ${Math.round(c.clim[1])} 毫米`:`🚄 途经高铁：${(c.rail||[]).slice(0,2).join('、')||'无'}`);
  cl.push(`📍 所在省份：<b>${c.prov}</b>`);return cl}
@@ -451,25 +452,25 @@ function guessRound(){const g=GAME;const c=g.picks[g.round];g.tries=0;g.shown=1;
  const reveal=(ok,pts)=>{g.done=true;g.hide=false;sel=c;fly(c,0.7);render(ok?`🎉 猜对了！就是 <b>${c.short}</b>（${c.prov}），+${pts} 分`:`答案是 <b>${c.short}</b>（${c.prov}）`,ok?'ok':'no')};
  g.pick=p=>{if(g.done){return}if(!p)return;if(p===c){const pts=Math.max(1,5-g.tries-(g.shown-1));g.score+=pts;reveal(true,pts);return}g.tries++;const km=Math.round(Math.hypot(p.x-c.x,p.y-c.y));if(g.tries>=3){reveal(false);return}if(g.shown<4)g.shown++;render(`❌ 不是 ${p.short}。答案在它的<b>${dirOf(p,c)}</b>方向，约 <b>${km}</b> 公里（还剩 ${3-g.tries} 次）`,'no')};
  render()}
-function guessEnd(){const g=GAME;GAME={hide:false};const t=fitTarget();fly({__box:1,x:t.x,y:t.y},t.s);sel=null;const share=`我在「中国文明地图」猜城市拿了 ${g.score}/25 分，你能超过我吗？ ${location.origin}${location.pathname}#game=guess`;
+function guessEnd(){const g=GAME;T('猜城市完成',{得分:String(g.score)});GAME={hide:false};const t=fitTarget();fly({__box:1,x:t.x,y:t.y},t.s);sel=null;const share=`我在「中国文明地图」猜城市拿了 ${g.score}/25 分，你能超过我吗？ ${location.origin}${location.pathname}#game=guess`;
  gEl.innerHTML=`<h3>🏆 猜城市 · 总分<button class="x" id="gg_gx">×</button></h3><div class="q" style="font-size:40px;color:#ffd86b;font-family:'Noto Serif SC',serif">${g.score}<span style="font-size:18px;color:#cdbf9f"> / 25</span></div><div class="q">${g.score>=20?'🌟 中国地理大师！':g.score>=12?'👍 相当不错':'💪 再来一局试试'}</div><div class="btns"><button id="gg_gr">🔁 再玩一次</button><button id="gg_gc">🔗 复制战绩去挑战好友</button><button id="gg_gm">返回</button></div>`;
- document.getElementById('gg_gx').onclick=gameExit;document.getElementById('gg_gr').onclick=guessStart;document.getElementById('gg_gm').onclick=gameMenu;document.getElementById('gg_gc').onclick=e=>{navigator.clipboard?navigator.clipboard.writeText(share).then(()=>e.target.textContent='✓ 已复制'):prompt('复制分享文字',share)}}
+ document.getElementById('gg_gx').onclick=gameExit;document.getElementById('gg_gr').onclick=guessStart;document.getElementById('gg_gm').onclick=gameMenu;document.getElementById('gg_gc').onclick=e=>{T('复制游戏战绩');navigator.clipboard?navigator.clipboard.writeText(share).then(()=>e.target.textContent='✓ 已复制'):prompt('复制分享文字',share)}}
 const DUELM=[['GDP',c=>c.gdp,fmtG],['常住人口',c=>c.pop,fmtW],['人均 GDP',c=>c.pc,v=>(v/10000).toFixed(1)+'万'],['二手房均价',c=>c.hp,v=>v.toLocaleString()+' 元/㎡'],['年均气温',c=>c.clim?c.clim[0]:null,v=>v+'℃'],['年降水量',c=>c.clim?c.clim[1]:null,v=>Math.round(v)+' 毫米'],['GDP 年均增速',c=>cagr(c),v=>v.toFixed(1)+'%']];
-function duelStart(){document.body.classList.add('game');window.__close&&window.__close();let best=0;try{best=+localStorage.getItem('cnciv_duel')||0}catch(e){}GAME={hide:false,streak:0,best};duelRound()}
+function duelStart(){T('城市对决开始');document.body.classList.add('game');window.__close&&window.__close();let best=0;try{best=+localStorage.getItem('cnciv_duel')||0}catch(e){}GAME={hide:false,streak:0,best};duelRound()}
 function duelRound(){const g=GAME;const pool=gPool();let a,b,m,va,vb,n=0;do{m=grnd(DUELM);a=grnd(pool);b=grnd(pool);va=m[1](a);vb=m[1](b);n++}while((a===b||va==null||vb==null||va===vb||Math.abs(va-vb)/Math.max(Math.abs(va),Math.abs(vb),1e-9)<0.04)&&n<200);
  g.a=a;g.b=b;g.m=m;g.done=false;sel=a;sel2=b;const L0=W>760?60:10,R0=W>760?W-60:W-10,T0=W>760?380:80,B0=W>760?H-90:H*0.5;const dx=Math.abs(a.x-b.x)+400,dy=Math.abs(a.y-b.y)+300;const z=Math.max(0.12,Math.min(1.4,(R0-L0)/dx,(B0-T0)/dy));fly({__box:1,x:(a.x+b.x)/2-((L0+R0)/2-W/2)/z,y:(a.y+b.y)/2-((T0+B0)/2-H/2)/z},z);
  const card=(c,id)=>`<button id="${id}"><b>${c.short}</b><span>${c.prov}</span><i></i></button>`;
  gEl.innerHTML=`<h3>⚔ 城市对决 <small>连胜 ${g.streak} · 最高 ${g.best}</small><button class="x" id="gg_gx">×</button></h3><div class="q">哪座城市的 <b>${m[0]}</b> 更高？</div><div class="duel">${card(a,'gg_da')}<div class="vs">VS</div>${card(b,'gg_db')}</div><div class="msg" id="gg_dm"></div><div class="btns" id="gg_dbt"></div>`;
  document.getElementById('gg_gx').onclick=gameExit;const choose=w=>{if(g.done)return;g.done=true;const ok=(w==='a')===(va>vb);document.querySelector('#gg_da i').textContent=m[2](va);document.querySelector('#gg_db i').textContent=m[2](vb);document.getElementById(va>vb?'gg_da':'gg_db').classList.add('win');document.getElementById(va>vb?'gg_db':'gg_da').classList.add('lose');
   const dm=document.getElementById('gg_dm');if(ok){g.streak++;if(g.streak>g.best){g.best=g.streak;try{localStorage.setItem('cnciv_duel',g.best)}catch(e){}}dm.className='msg ok';dm.innerHTML=`✅ 答对！连胜 <b>${g.streak}</b>`;document.getElementById('gg_dbt').innerHTML='<button id="gg_dn">下一题 ▶</button>';document.getElementById('gg_dn').onclick=duelRound}
-  else{dm.className='msg no';dm.innerHTML=`❌ 答错了，本局连胜 <b>${g.streak}</b>`;const share=`我在「中国文明地图」城市对决连胜 ${g.streak} 场，你能超过吗？ ${location.origin}${location.pathname}#game=duel`;document.getElementById('gg_dbt').innerHTML='<button id="gg_dr">🔁 重新开始</button><button id="gg_dc">🔗 复制战绩</button><button id="gg_dmn">返回</button>';g.streak=0;document.getElementById('gg_dr').onclick=duelRound;document.getElementById('gg_dmn').onclick=gameMenu;document.getElementById('gg_dc').onclick=e=>{navigator.clipboard?navigator.clipboard.writeText(share).then(()=>e.target.textContent='✓ 已复制'):prompt('复制分享文字',share)}}};
+  else{T('城市对决结束',{连胜:String(g.streak)});dm.className='msg no';dm.innerHTML=`❌ 答错了，本局连胜 <b>${g.streak}</b>`;const share=`我在「中国文明地图」城市对决连胜 ${g.streak} 场，你能超过吗？ ${location.origin}${location.pathname}#game=duel`;document.getElementById('gg_dbt').innerHTML='<button id="gg_dr">🔁 重新开始</button><button id="gg_dc">🔗 复制战绩</button><button id="gg_dmn">返回</button>';g.streak=0;document.getElementById('gg_dr').onclick=duelRound;document.getElementById('gg_dmn').onclick=gameMenu;document.getElementById('gg_dc').onclick=e=>{T('复制游戏战绩');navigator.clipboard?navigator.clipboard.writeText(share).then(()=>e.target.textContent='✓ 已复制'):prompt('复制分享文字',share)}}};
  document.getElementById('gg_da').onclick=()=>choose('a');document.getElementById('gg_db').onclick=()=>choose('b')}
 // ---------- video material mode ----------
 const recOv=document.getElementById('recOv'),recCard=document.getElementById('recCard');
 function recLayout(){if(!REC)return;recOv.style.left=OX+'px';recOv.style.width=W+'px';recOv.style.height=H+'px';recOv.style.setProperty('--rw',W+'px')}
 function recText(){document.getElementById('recTitle').textContent=document.getElementById('rcT').value;document.getElementById('recSub').textContent=document.getElementById('rcS').value}
 ['rcT','rcS'].forEach(id=>document.getElementById(id).addEventListener('input',recText));
-function setRec(on){REC=on;document.body.classList.toggle('rec',on);if(!on){recStop();recCard.classList.remove('on')}window.__close&&window.__close();resize();fit();draw();recText()}
+function setRec(on){if(on)T('视频模式');REC=on;document.body.classList.toggle('rec',on);if(!on){recStop();recCard.classList.remove('on')}window.__close&&window.__close();resize();fit();draw();recText()}
 document.getElementById('recBtn').onclick=()=>setRec(true);document.getElementById('rcExit').onclick=()=>setRec(false);
 const ty=c=>cityType(c)[0];
 function cardCity(c){const w=(c.wd&&c.wd[0])?`<div class="w">${c.wd[0][0]} ${c.wd[0][1]} · ${ty(c)}</div>`:`<div class="w">${ty(c)}</div>`;
@@ -491,7 +492,7 @@ function recPlay(){if(recTimer){recStop();return}const d=Math.max(2,+document.ge
  if(document.getElementById('rcTL').checked){const b=document.querySelector('#lens button[data-l="gdp"]');if(lens!=='gdp'&&b)b.click();document.body.classList.add('tl');setYear(2019);recCard.innerHTML=`<div class="nm serif" style="text-align:center;font-size:calc(var(--rw) * .06)">各城市 GDP 变化</div><div class="pv" style="text-align:center">2019 → 2025 · 颜色越亮 GDP 越高</div>`;if(document.getElementById('rcC').checked)recCard.classList.add('on');let yy=2019;const iv=setInterval(()=>{yy++;setYear(yy);if(yy>=2025){clearInterval(iv);recTimer=setTimeout(()=>{document.body.classList.remove('tl');recCard.classList.remove('on');next()},1600)}},1300);recTimer=1;return}
  recTimer=setTimeout(next,1600)}
 document.getElementById('rcPlay').onclick=recPlay;
-function recShot(){const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;const g=c.getContext('2d');g.drawImage(cv,0,0);const k=c.width/W;g.textAlign='center';
+function recShot(){T('视频模式导出PNG');const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;const g=c.getContext('2d');g.drawImage(cv,0,0);const k=c.width/W;g.textAlign='center';
  const t=document.getElementById('rcT').value,st=document.getElementById('rcS').value;g.shadowColor='rgba(0,0,0,.85)';g.shadowBlur=14*k;
  g.font=`700 ${W*.085*k}px "Noto Serif SC","Songti SC",serif`;g.fillStyle='#f2c94c';g.fillText(t,c.width/2,H*.055*k+W*.085*k);
  g.font=`${W*.04*k}px "Noto Sans SC",sans-serif`;g.fillStyle='#f3ead6';g.fillText(st,c.width/2,H*.055*k+W*.17*k);
@@ -502,7 +503,7 @@ document.getElementById('rcLink').onclick=()=>{const q=new URLSearchParams({rec:
 addEventListener('keydown',e=>{if(!REC||e.target.closest('#recCtl input,#recCtl textarea'))return;if(e.key===' '){e.preventDefault();recPlay()}else if(e.key==='s'||e.key==='S')recShot();else if(e.key==='Escape')setRec(false)});
 function recFromHash(){const h=location.hash.slice(1);if(!/(^|&)rec=1/.test(h))return false;const q=new URLSearchParams(h);if(q.get('t')!=null)document.getElementById('rcT').value=q.get('t');if(q.get('s')!=null)document.getElementById('rcS').value=q.get('s');if(q.get('r'))document.getElementById('rcR').value=q.get('r');if(q.get('d'))document.getElementById('rcD').value=q.get('d');setRec(true);if(q.get('play')==='1')setTimeout(recPlay,800);return true}
 addEventListener('hashchange',()=>{if(location.hash!==lastHash){lastHash=location.hash;applyHash()}});
-resize();fit();legend();board();draw();setTimeout(()=>{if(recFromHash())return;if(/game=guess/.test(location.hash)){guessStart();return}if(/game=duel/.test(location.hash)){duelStart();return}applyHash()},50);
+resize();fit();legend();board();draw();setTimeout(()=>{{const h=location.hash;const src=/game=/.test(h)?'游戏链接':/rec=1/.test(h)?'视频模式链接':/(^#|&)(c|p|vs)=/.test(h)?'城市分享链接':h.length>1?'其他链接':'直接打开';T('进入地图',{来源:src,设备:innerWidth<760?'手机':'电脑'})}if(recFromHash())return;if(/game=guess/.test(location.hash)){guessStart();return}if(/game=duel/.test(location.hash)){duelStart();return}applyHash()},50);
 requestAnimationFrame(()=>requestAnimationFrame(()=>{const l=document.getElementById('loader');if(l){l.classList.add('out');setTimeout(()=>l.remove(),700)}}));
 // deep link: #city=深圳
 const m=location.hash.match(/city=([^&]+)/);if(m){const c=cities.find(x=>x.short===decodeURIComponent(m[1]));if(c)setTimeout(()=>fly(c),300)}
