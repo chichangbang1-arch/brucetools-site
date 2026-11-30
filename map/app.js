@@ -107,6 +107,7 @@ function render(){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#1d3f5e';ctx.
   if(L==='terrain'&&R*s>9){for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*COLS+i;if(TER[k]===12)continue;const[x,y]=hc(k);deco(k,sx(x),sy(y),s)}}
   else if(R*s>9){for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*COLS+i;if(URB[k]){const[x,y]=hc(k);drawCity(k,sx(x),sy(y),R*s)}}}
  }
+ drawRivers(L);
  // prefecture borders
  if(s>0.9){ctx.strokeStyle='rgba(255,245,220,.22)';ctx.lineWidth=0.8;ctx.setLineDash([3,3]);ctx.beginPath();D.prefLines.forEach(r=>poly(r,true));ctx.stroke();ctx.setLineDash([])}
  // province borders
@@ -124,6 +125,16 @@ function render(){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#1d3f5e';ctx.
  if(sel){const c=sel;const[x,y]=hc(c.hex);ctx.strokeStyle='#fff3c4';ctx.lineWidth=3;ctx.beginPath();hexPath(ctx,sx(x),sy(y),s,1.3);ctx.stroke()}
  drawFlags();
 }
+// ---------- rivers ----------
+const RLAB=(()=>{const best={};D.rivers.forEach(r=>{if(!r.n)return;let len=0;for(let i=1;i<r.pts.length;i++)len+=Math.hypot(r.pts[i][0]-r.pts[i-1][0],r.pts[i][1]-r.pts[i-1][1]);if(!best[r.n]||len>best[r.n].len)best[r.n]={len,r}});
+ return Object.values(best).map(({len,r})=>{let acc=0,i=1;for(;i<r.pts.length;i++){acc+=Math.hypot(r.pts[i][0]-r.pts[i-1][0],r.pts[i][1]-r.pts[i-1][1]);if(acc>=len/2)break}i=Math.min(i,r.pts.length-1);const p0=r.pts[i-1],p1=r.pts[i];let ang=Math.atan2(p1[1]-p0[1],p1[0]-p0[0]);if(ang>Math.PI/2)ang-=Math.PI;if(ang<-Math.PI/2)ang+=Math.PI;return{n:r.n,rk:r.r,x:(p0[0]+p1[0])/2,y:(p0[1]+p1[1])/2,ang,len}})})();
+function drawRivers(L){const s=view.s;const maxR=s<0.35?6:s<0.9?8:9;const dim=L!=='terrain'&&L!=='elev';ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+ const groups=[];for(let r=1;r<=maxR;r++)groups.push(D.rivers.filter(x=>x.r===r));
+ const wOf=r=>Math.min(10,(10.5-r)/9*(2.0+s*2.8));
+ [['rgba(18,45,72,'+(dim?.35:.55)+')',1.0,1.9],[dim?'rgba(80,150,210,.6)':'#4b97d3',0,1],[dim?'rgba(170,215,245,.35)':'rgba(170,215,245,.75)',0,0.35]].forEach(([col,add,mul])=>{ctx.strokeStyle=col;groups.forEach((g,i)=>{if(!g.length)return;const w=wOf(i+1)*mul+add;if(w<0.4)return;ctx.lineWidth=w;ctx.beginPath();g.forEach(r=>{ctx.moveTo(sx(r.pts[0][0]),sy(r.pts[0][1]));for(let k=1;k<r.pts.length;k++)ctx.lineTo(sx(r.pts[k][0]),sy(r.pts[k][1]))});ctx.stroke()})});
+ if(s>0.17){ctx.textAlign='center';ctx.textBaseline='middle';const placed=[];const lim=s<0.35?3:s<0.7?4:s<1.2?6:9;const sp=s<0.7?200:300;const fs=Math.round(Math.max(12,Math.min(17,11+s*2)));ctx.font=`italic 600 ${fs}px "Noto Serif SC","Songti SC",serif`;
+  const accN={};D.rivers.forEach(r=>{if(!r.n||r.r>lim)return;let acc=accN[r.n]??sp*0.6;for(let k=1;k<r.pts.length;k++){const x0=sx(r.pts[k-1][0]),y0=sy(r.pts[k-1][1]),x1=sx(r.pts[k][0]),y1=sy(r.pts[k][1]);const d=Math.hypot(x1-x0,y1-y0);acc+=d;if(acc<sp)continue;acc=0;const X=(x0+x1)/2,Y=(y0+y1)/2;if(X<20||X>W-20||Y<60||Y>H-60)continue;if(placed.some(p=>Math.hypot(p[0]-X,p[1]-Y)<(p[2]===r.n?sp*0.8:60)))continue;placed.push([X,Y,r.n]);let ang=Math.atan2(y1-y0,x1-x0);if(ang>Math.PI/2)ang-=Math.PI;if(ang<-Math.PI/2)ang+=Math.PI;ctx.save();ctx.translate(X,Y);ctx.rotate(ang);const off=-wOf(r.r)-7;ctx.lineWidth=3;ctx.strokeStyle='rgba(10,30,50,.75)';ctx.strokeText(r.n,0,off);ctx.fillStyle='#c6e6ff';ctx.fillText(r.n,0,off);ctx.restore()}accN[r.n]=acc})}
+ ctx.restore()}
 const provCenter={};{const acc={};for(let k=0;k<N;k++){const p=PROV[k];if(p<0)continue;const[x,y]=hc(k);const a=acc[p]||(acc[p]=[0,0,0]);a[0]+=x;a[1]+=y;a[2]++}for(const p in acc){provCenter[D.provNames[p]]=[acc[p][0]/acc[p][2],acc[p][1]/acc[p][2]]}}
 // ---------- flags ----------
 const fscore=c=>(c.national?1e9:0)+(c.gdp||0)*(c.capital?2.2:1)*(c.kind==='sar'?0.0:1)+(c.kind==='sar'?30000:0);const flagOrder=cities.slice().sort((a,b)=>fscore(b)-fscore(a));
