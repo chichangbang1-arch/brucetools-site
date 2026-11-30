@@ -181,6 +181,8 @@ body.game #game{display:block}body.game #board,body.game #rankBtn,body.game #sea
 #game .q{font-size:15px;margin-top:4px;text-align:center}#game .q b{color:#ffd86b}
 #game .score{font-size:13px;color:#cdbf9f}
 @media (max-width:760px){#game{top:auto;bottom:8px;max-height:60vh;overflow:auto}}
+#gameBtn{margin-left:8px;background:linear-gradient(180deg,#f0cf7a,#b88d3c);color:#1a1206;border:none;border-radius:16px;padding:6px 13px;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap;font-family:inherit;box-shadow:0 0 12px rgba(240,207,122,.35)}#gameBtn:hover{filter:brightness(1.1)}
+@media (max-width:760px){#gameBtn{padding:5px 9px;font-size:12px}}
 </style>
 </head>
 <body>
@@ -193,6 +195,7 @@ body.game #game{display:block}body.game #board,body.game #rankBtn,body.game #sea
   <div class="stat"><span class="ico" style="background:#f0c24a">¥</span>GDP合计 <b id="sGdp"></b></div>
   <div class="stat hm"><span class="ico" style="background:#a6d07a">⬡</span>地块 <b id="sHex"></b></div>
   <input id="search" placeholder="搜索城市，如 深圳" autocomplete="off">
+  <button id="gameBtn" title="猜城市 / 城市对决">🎮 小游戏</button>
 </div>
 <div id="sugg"></div>
 <div id="board"><div class="hd serif" id="bhd"><span id="btitle">城市排行榜</span><span id="btog">－</span></div>
@@ -234,7 +237,6 @@ body.game #game{display:block}body.game #board,body.game #rankBtn,body.game #sea
   <button id="tlBtn">📅 时间轴</button>
   <button id="lvBtn">🗺 省级</button>
   <button data-l="wd" id="wdBtn">🏛 奇观</button>
-  <button id="gameBtn">🎮 小游戏</button>
   <button id="recBtn">🎬 视频模式</button>
   <button data-l="hsr" id="hsrBtn">🚄 高铁网</button>
 </div>
@@ -243,7 +245,7 @@ body.game #game{display:block}body.game #board,body.game #rankBtn,body.game #sea
 <button id="rankBtn">🏆 排行榜</button>
 <div id="zoom"><button id="zin" title="放大">＋</button><button id="zout" title="缩小">－</button><button id="zfit" title="全国">⌂</button></div>
 <script src="/map/data.js?v=00f273e826"></script>
-<script src="/map/app.js?v=f1851e8ba9"></script>
+<script src="/map/app.js?v=dd7942c1d6"></script>
 <script src="/assets/la.js" defer></script>
 
 </body>
