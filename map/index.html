@@ -120,6 +120,22 @@ body.po #zoom{right:354px}@media (max-width:760px){body.po #zoom{right:14px;top:
 @keyframes ldb{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
 #gs{position:fixed;left:12px;bottom:4px;z-index:4;font-size:10.5px;color:rgba(230,220,200,.75);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px}
 @media (max-width:760px){#gs{bottom:58px;font-size:9.5px}}
+
+@media (max-width:760px){
+ #top{gap:8px;padding:0 10px}#top .stat{display:none!important}#top .logo{font-size:16px;letter-spacing:1px}#search{flex:1;width:auto!important;min-width:0;margin-left:auto}
+ #zoom{display:none}
+ #legend{left:8px;bottom:66px;padding:6px 10px;max-width:62vw;font-size:11px}#legend.mini>*:not(.t){display:none}#legend .t{cursor:pointer}#legend.mini .t::after{content:' ▸';opacity:.7}#legend:not(.mini) .t::after{content:' ▾';opacity:.7}
+ #gs{top:50px;bottom:auto;left:10px;font-size:9px;opacity:.8}
+ #lens{bottom:8px;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent);scrollbar-width:none}#lens::-webkit-scrollbar{display:none}
+ #panel{left:0!important;right:0!important;bottom:0!important;width:auto;top:auto;max-height:none!important;height:56vh;border-radius:16px 16px 0 0;z-index:9;transition:height .25s ease;padding-top:14px}
+ #panel.full{height:88vh}#panel.peek{height:150px;overflow:hidden}
+ #panel .grab{position:absolute;left:0;right:0;top:0;height:22px;display:flex;justify-content:center;align-items:center;cursor:pointer;z-index:2}#panel .grab::before{content:'';width:42px;height:5px;border-radius:3px;background:rgba(255,255,255,.28)}
+ body.po #lens,body.po #legend{display:none}
+ #rankBtn{display:flex!important}body.bo #lens,body.bo #legend{display:none}
+ #board{display:none;left:0;right:0;top:auto;bottom:0;width:auto;border-radius:16px 16px 0 0;z-index:9;max-height:70vh}#board.show{display:block}#board ol{max-height:46vh}
+ #cmpToast{top:52px;max-width:92vw;font-size:12px}
+}
+#rankBtn{display:none;position:fixed;left:10px;top:66px;z-index:6;align-items:center;gap:4px;background:var(--panel);border:1px solid var(--gold);color:var(--gold2);border-radius:18px;padding:6px 12px;font-size:13px;font-family:inherit}
 </style>
 </head>
 <body>
@@ -158,9 +174,10 @@ body.po #zoom{right:354px}@media (max-width:760px){body.po #zoom{right:14px;top:
 </div>
 <div id="src">GDP、常住人口：2025年各地统计公报（经聚汇数据整理，个别城市为更早年份并已标注） · 地形：Esri/Impact Observatory 哨兵2号 10米土地覆盖（2024）+ Terrarium 高程，25公里六边形网格 · 行政边界：天地图·国家基础地理信息中心 2024 版行政区划数据（审图号 GS(2024)0650号） · 三次产业结构：各市统计公报（经红黑统计公报库读取，少数城市暂缺） · 城镇收入、城镇化率：聚汇数据 · 双一流、高新区、5A景区、世界遗产、历史文化名城：维基百科名单按城市统计 · 河流：Natural Earth · 高铁：OpenStreetMap 高速铁路线路（highspeed=yes，2026-11）</div>
 <div id="tip"></div>
+<button id="rankBtn">🏆 排行榜</button>
 <div id="zoom"><button id="zin" title="放大">＋</button><button id="zout" title="缩小">－</button><button id="zfit" title="全国">⌂</button></div>
 <script src="/map/data.js?v=eaa8866dc5"></script>
-<script src="/map/app.js?v=7d97ce72c5"></script>
+<script src="/map/app.js?v=b4e5ae0be4"></script>
 <script src="/assets/la.js" defer></script>
 
 </body>
