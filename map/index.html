@@ -164,6 +164,23 @@ body.tl #tl{display:flex}#tl input{width:min(46vw,420px);accent-color:#f2c94c}#t
 body.tl #yrBig{display:block}body.po #yrBig{left:calc(50% - 170px)}
 body.rec #tl{display:none!important}body.rec.tl #yrBig{display:block;top:calc(5.5% + var(--rw, 400px) * .2)}
 @media (max-width:760px){#tl{bottom:62px;left:8px;right:8px;transform:none}#tl input{flex:1;width:auto}#yrBig{font-size:44px;top:84px}body.po #yrBig{left:50%}}
+
+#game{display:none;position:fixed;left:50%;top:58px;transform:translateX(-50%);z-index:12;width:min(460px,94vw);background:linear-gradient(180deg,rgba(32,24,10,.97),rgba(16,12,6,.97));border:2px solid #d9b25f;border-radius:16px;padding:14px 16px;color:#f3ead6;box-shadow:0 12px 40px rgba(0,0,0,.6)}
+body.game #game{display:block}body.game #board,body.game #rankBtn,body.game #search,body.game #panel,body.game #legend,body.game #tl,body.game #yrBig{display:none!important}
+#game h3{margin:0 0 6px;color:#ffd86b;font-family:"Noto Serif SC",serif;font-size:20px;display:flex;justify-content:space-between;align-items:center}#game h3 small{font-family:inherit;font-size:12px;color:#cdbf9f;font-weight:400}
+#game .x{background:none;border:none;color:#a99;font-size:20px;cursor:pointer}
+#game .clue{margin:5px 0;padding:6px 10px;background:rgba(255,255,255,.06);border-radius:8px;font-size:13.5px;animation:gin .4s}
+@keyframes gin{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+#game .msg{margin-top:8px;font-size:14px;min-height:20px}#game .msg.ok{color:#9fe07a}#game .msg.no{color:#ff9a7a}
+#game .btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}#game .btns button,#game .big{flex:1;background:rgba(217,178,95,.16);border:1px solid #d9b25f;color:#ffe7a3;border-radius:10px;padding:9px 10px;font-size:14px;cursor:pointer;font-family:inherit}
+#game .btns button:hover,#game .big:hover{background:rgba(217,178,95,.3)}
+#game .duel{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:stretch;margin-top:8px}#game .duel .vs{align-self:center;color:#888;font-weight:800}
+#game .duel button{background:rgba(255,255,255,.06);border:1.5px solid rgba(217,178,95,.5);border-radius:12px;padding:14px 8px;color:#f3ead6;cursor:pointer;font-family:inherit}
+#game .duel button b{display:block;font-family:"Noto Serif SC",serif;font-size:22px;color:#ffd86b}#game .duel button span{font-size:12px;opacity:.75}#game .duel button i{display:block;font-style:normal;margin-top:6px;font-size:15px;color:#fff;min-height:20px}
+#game .duel button.win{border-color:#9fe07a;background:rgba(120,200,90,.15)}#game .duel button.lose{border-color:#ff9a7a;background:rgba(220,100,80,.12)}
+#game .q{font-size:15px;margin-top:4px;text-align:center}#game .q b{color:#ffd86b}
+#game .score{font-size:13px;color:#cdbf9f}
+@media (max-width:760px){#game{top:auto;bottom:8px;max-height:60vh;overflow:auto}}
 </style>
 </head>
 <body>
@@ -184,6 +201,7 @@ body.rec #tl{display:none!important}body.rec.tl #yrBig{display:block;top:calc(5.
 <div id="tl"><button id="tlPlay">▶</button><input id="tlR" type="range" min="2019" max="2025" step="1" value="2025"><div id="tlY">2025</div><button id="tlX">✕</button></div>
 <div id="yrBig"></div>
 <div id="panel"></div>
+<div id="game"></div>
 <div id="recOv"><div class="rt serif" id="recTitle"></div><div class="rs" id="recSub"></div><div class="rcard" id="recCard"></div><div class="rwm">brucetools.com/map · 审图号 GS(2024)0650号（行政边界）</div></div>
 <div id="recCtl"><div class="h">🎬 视频素材模式</div>
 <label>标题<input id="rcT" value="中国城市 GDP 巡礼"></label>
@@ -216,6 +234,7 @@ body.rec #tl{display:none!important}body.rec.tl #yrBig{display:block;top:calc(5.
   <button id="tlBtn">📅 时间轴</button>
   <button id="lvBtn">🗺 省级</button>
   <button data-l="wd" id="wdBtn">🏛 奇观</button>
+  <button id="gameBtn">🎮 小游戏</button>
   <button id="recBtn">🎬 视频模式</button>
   <button data-l="hsr" id="hsrBtn">🚄 高铁网</button>
 </div>
@@ -224,7 +243,7 @@ body.rec #tl{display:none!important}body.rec.tl #yrBig{display:block;top:calc(5.
 <button id="rankBtn">🏆 排行榜</button>
 <div id="zoom"><button id="zin" title="放大">＋</button><button id="zout" title="缩小">－</button><button id="zfit" title="全国">⌂</button></div>
 <script src="/map/data.js?v=00f273e826"></script>
-<script src="/map/app.js?v=efdae23cfb"></script>
+<script src="/map/app.js?v=f1851e8ba9"></script>
 <script src="/assets/la.js" defer></script>
 
 </body>

@@ -182,7 +182,7 @@ function render(){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#1d3f5e';ctx.
  if(sel){const c=sel;const[x,y]=hc(c.hex);ctx.strokeStyle=sel2?'#f2c94c':'#fff3c4';ctx.lineWidth=3;ctx.beginPath();hexPath(ctx,sx(x),sy(y),s,1.3);ctx.stroke()}
  if(selP){const pl=D.provLines.find(p=>p.name===selP.name);if(pl){ctx.save();ctx.lineJoin='round';ctx.strokeStyle='rgba(0,0,0,.6)';ctx.lineWidth=7;ctx.beginPath();poly(pl.rings,true);ctx.stroke();ctx.strokeStyle='#ffe28a';ctx.lineWidth=3;ctx.beginPath();poly(pl.rings,true);ctx.stroke();ctx.restore()}}
  if(sel2){const[x,y]=hc(sel2.hex);ctx.strokeStyle='#5ec8f5';ctx.lineWidth=3;ctx.beginPath();hexPath(ctx,sx(x),sy(y),s,1.3);ctx.stroke()}
- if(level==='prov'&&view.s<0.75&&!sel)drawProvFlags();else drawFlags();
+ if(GAME&&GAME.hide){flagRects=[]}else if(level==='prov'&&view.s<0.75&&!sel)drawProvFlags();else drawFlags();
 }
 // ---------- rivers ----------
 const RLAB=(()=>{const best={};D.rivers.forEach(r=>{if(!r.n)return;let len=0;for(let i=1;i<r.pts.length;i++)len+=Math.hypot(r.pts[i][0]-r.pts[i-1][0],r.pts[i][1]-r.pts[i-1][1]);if(!best[r.n]||len>best[r.n].len)best[r.n]={len,r}});
@@ -355,9 +355,9 @@ cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
 function clampS(s){return Math.max(view.min||0.1,Math.min(14,s))}
 cv.addEventListener('wheel',e=>{e.preventDefault();const f=Math.exp(-e.deltaY*(e.ctrlKey?0.012:0.0025));const ns=clampS(view.s*f);const wxm=wx((e.clientX-OX)),wym=wy((e.clientY-OY));view.s=ns;view.cx=wxm-((e.clientX-OX)-W/2)/ns;view.cy=wym-((e.clientY-OY)-H/2)/ns;draw()},{passive:false});
 function pick(X,Y){for(let i=flagRects.length-1;i>=0;i--){const r=flagRects[i];if(X>=r[0]&&X<=r[2]&&Y>=r[1]&&Y<=r[3])return r[4]}const k=hexAt(wx(X),wy(Y));if(k<0)return null;if(level==='prov'){const q=PROV[k];return q>=0?PV[q]:null}const p=PREF[k];return p>=0?prefCity[p]:null}
-function click(e){const c=pick((e.clientX-OX),(e.clientY-OY));if(c&&c.isProv)openProv(c);else if(c)openCity(c);else window.__close()}
+function click(e){if(GAME&&GAME.pick&&GAME.hide){const k=hexAt(wx(e.clientX-OX),wy(e.clientY-OY));const p=k>=0?PREF[k]:-1;GAME.pick(p>=0?prefCity[p]:null);return}const c=pick((e.clientX-OX),(e.clientY-OY));if(c&&c.isProv)openProv(c);else if(c)openCity(c);else window.__close()}
 const tip=document.getElementById('tip');
-function hover(e){const X=(e.clientX-OX),Y=(e.clientY-OY);const k=hexAt(wx(X),wy(Y));if(k<0||TER[k]===12||TER[k]<=1&&PREF[k]<0){tip.style.display='none';return}const p=PREF[k];const c=p>=0?prefCity[p]:null;const pn=p>=0?D.prefs[p]:null;
+function hover(e){if(GAME&&GAME.hide){tip.style.display='none';return}const X=(e.clientX-OX),Y=(e.clientY-OY);const k=hexAt(wx(X),wy(Y));if(k<0||TER[k]===12||TER[k]<=1&&PREF[k]<0){tip.style.display='none';return}const p=PREF[k];const c=p>=0?prefCity[p]:null;const pn=p>=0?D.prefs[p]:null;
  tip.innerHTML=`<b style="color:#f3d58c">${c?c.short:(pn?pn.short:'')}</b> <span style="color:#9aa3a8">${pn?pn.prov:''}</span><br>${TNAME[TER[k]]} · 海拔约 ${(ELV[k]*10).toLocaleString()} 米`;tip.style.display='block';tip.style.left=(X+14)+'px';tip.style.top=(Y+14)+'px'}
 cv.addEventListener('pointerleave',()=>tip.style.display='none');
 function zoomBy(f,X,Y){X=X??W/2;Y=Y??H/2;const ns=clampS(view.s*f);const wxm=wx(X),wym=wy(Y);const s0=view.s,c0=[view.cx,view.cy];const tx=wxm-(X-W/2)/ns,ty=wym-(Y-H/2)/ns;const t0=performance.now();cancelAnimationFrame(anim);const st=t=>{let u=Math.min(1,(t-t0)/250);view.s=s0*Math.pow(ns/s0,u);view.cx=c0[0]+(tx-c0[0])*u;view.cy=c0[1]+(ty-c0[1])*u;render();if(u<1)anim=requestAnimationFrame(st)};anim=requestAnimationFrame(st)}
@@ -401,7 +401,7 @@ let CTY=null,ctyLoading=false;
 function loadCounties(){if(CTY||ctyLoading)return;ctyLoading=true;fetch(window.COUNTY_URL||'county.json').then(r=>r.json()).then(a=>{const U=a=>{const r=[];let x=0,y=0;for(let i=0;i<a.length;i+=2){x+=a[i];y+=a[i+1];r.push([x,y])}return r};a.forEach(o=>{o.r=o.r.map(U)});CTY=a;draw();if(sel&&!sel2&&panel.style.display==='block')fillCty(sel)}).catch(()=>{ctyLoading=false;CTY=[];if(sel&&!sel2)fillCty(sel)})}
 function drawCounties(s){const x0=wx(-50),x1=wx(W+50),y0=wy(-50),y1=wy(H+50);const vis=CTY.filter(o=>o.l[0]>x0-150&&o.l[0]<x1+150&&o.l[1]>y0-150&&o.l[1]<y1+150);
  ctx.save();ctx.strokeStyle='rgba(255,250,235,.42)';ctx.lineWidth=0.9;ctx.setLineDash([3,3]);ctx.beginPath();vis.forEach(o=>poly(o.r,true));ctx.stroke();ctx.setLineDash([]);
- if(s>1.9){const fr=typeof flagRects!=='undefined'?flagRects:[];const placed=[];const fs=Math.round(Math.max(10,Math.min(13,8+s*1.2)));ctx.textAlign='center';ctx.textBaseline='middle';
+ if(s>1.9&&!(GAME&&GAME.hide)){const fr=typeof flagRects!=='undefined'?flagRects:[];const placed=[];const fs=Math.round(Math.max(10,Math.min(13,8+s*1.2)));ctx.textAlign='center';ctx.textBaseline='middle';
   vis.forEach(o=>{const X=sx(o.l[0]),Y=sy(o.l[1]);if(X<0||X>W||Y<50||Y>H-60)return;const hasG=o.g&&s>2.4;const w=Math.max(o.n.length*fs,hasG?60:0)+8,h=hasG?fs*2+6:fs+4;const r=[X-w/2,Y-h/2,X+w/2,Y+h/2];
    if(fr.some(f=>!(r[2]<f[0]||r[0]>f[2]||r[3]<f[1]||r[1]>f[3]))||placed.some(f=>!(r[2]<f[0]||r[0]>f[2]||r[3]<f[1]||r[1]>f[3])))return;placed.push(r);
    ctx.font=`500 ${fs}px "Noto Sans SC",sans-serif`;ctx.lineWidth=3;ctx.strokeStyle='rgba(10,14,20,.75)';ctx.strokeText(o.n,X,hasG?Y-fs/2:Y);ctx.fillStyle='#eae2cc';ctx.fillText(o.n,X,hasG?Y-fs/2:Y);
@@ -430,6 +430,40 @@ document.getElementById('tlBtn').onclick=()=>tlOn(!document.body.classList.conta
 document.getElementById('tlX').onclick=()=>tlOn(false);
 document.getElementById('tlPlay').onclick=()=>tlPlay();
 tlR.oninput=()=>{tlStop();setYear(tlR.value)};
+
+// ---------- mini games ----------
+let GAME=null;const gEl=document.getElementById('game');
+const gPool=()=>cities.filter(c=>c.gdp&&c.pop&&c.kind!=='sar'&&c.short!=='台湾').sort((a,b)=>b.gdp-a.gdp).slice(0,160);
+const grnd=a=>a[Math.floor(Math.random()*a.length)];
+function gameExit(){GAME=null;document.body.classList.remove('game');gEl.innerHTML='';window.__close&&window.__close();draw()}
+function gameMenu(){GAME={hide:false};document.body.classList.add('game');window.__close&&window.__close();
+ gEl.innerHTML=`<h3>🎮 中国文明地图 · 小游戏<button class="x" id="gg_gx">×</button></h3><div class="btns" style="flex-direction:column"><button id="gg_g1">🗺 猜城市<br><small>看线索，在地图上点出是哪座城市 · 5 轮</small></button><button id="gg_g2">⚔ 城市对决<br><small>两座城谁的 GDP / 人口 / 房价更高？连胜挑战</small></button></div>`;
+ document.getElementById('gg_gx').onclick=gameExit;document.getElementById('gg_g1').onclick=guessStart;document.getElementById('gg_g2').onclick=duelStart}
+document.getElementById('gameBtn').onclick=gameMenu;window.__game={get g(){return GAME},cities,menu:gameMenu};
+const dirOf=(a,b)=>{const dx=b.x-a.x,dy=b.y-a.y;const ang=Math.atan2(-dy,dx)*180/Math.PI;const d=['东','东北','北','西北','西','西南','南','东南'];return d[Math.round(((ang+360)%360)/45)%8]};
+function guessStart(){const pool=gPool();const picks=[];while(picks.length<5){const c=grnd(pool);if(!picks.includes(c))picks.push(c)}GAME={hide:true,round:0,score:0,picks};const t=fitTarget();fly({__box:1,x:t.x,y:t.y},t.s);guessRound()}
+function guessClues(c){const t=cityType(c);const cl=[`🏷 城市类型：<b>${t[0]}</b>（${t[1]}）`,`🪙 GDP <b>${fmtG(c.gdp)}</b> · 👥 常住人口 <b>${fmtW(c.pop)}</b>`];
+ cl.push(c.wd&&c.wd.length?`🏛 城市名片：<b>${c.wd[0][1]}</b>${c.wd[1]?` · ${c.wd[1][1]}`:''}`:c.clim?`🌡 年均气温 <b>${c.clim[0]}℃</b>，年降水 ${Math.round(c.clim[1])} 毫米`:`🚄 途经高铁：${(c.rail||[]).slice(0,2).join('、')||'无'}`);
+ cl.push(`📍 所在省份：<b>${c.prov}</b>`);return cl}
+function guessRound(){const g=GAME;const c=g.picks[g.round];g.tries=0;g.shown=1;g.done=false;g.hide=true;sel=null;
+ const render=(msg,cls)=>{const cl=guessClues(c).slice(0,g.shown);gEl.innerHTML=`<h3>🗺 猜城市 <small>第 ${g.round+1}/5 轮 · 得分 ${g.score}</small><button class="x" id="gg_gx">×</button></h3>${cl.map(x=>`<div class="clue">${x}</div>`).join('')}<div class="msg ${cls||''}">${msg||'👉 在地图上点出你猜的城市（3 次机会，越早猜中分越高）'}</div><div class="btns">${g.done?`<button id="gg_gn">${g.round<4?'下一轮 ▶':'看总分 🏆'}</button>`:`<button id="gg_gh">💡 再给条线索（-1 分）</button><button id="gg_gs">🏳 放弃</button>`}</div>`;
+  document.getElementById('gg_gx').onclick=gameExit;if(g.done)document.getElementById('gg_gn').onclick=()=>{g.round++;g.round<5?guessRound():guessEnd()};else{document.getElementById('gg_gh').onclick=()=>{if(g.shown<4){g.shown++;render()}};document.getElementById('gg_gs').onclick=()=>reveal(false)}};
+ const reveal=(ok,pts)=>{g.done=true;g.hide=false;sel=c;fly(c,0.7);render(ok?`🎉 猜对了！就是 <b>${c.short}</b>（${c.prov}），+${pts} 分`:`答案是 <b>${c.short}</b>（${c.prov}）`,ok?'ok':'no')};
+ g.pick=p=>{if(g.done){return}if(!p)return;if(p===c){const pts=Math.max(1,5-g.tries-(g.shown-1));g.score+=pts;reveal(true,pts);return}g.tries++;const km=Math.round(Math.hypot(p.x-c.x,p.y-c.y));if(g.tries>=3){reveal(false);return}if(g.shown<4)g.shown++;render(`❌ 不是 ${p.short}。答案在它的<b>${dirOf(p,c)}</b>方向，约 <b>${km}</b> 公里（还剩 ${3-g.tries} 次）`,'no')};
+ render()}
+function guessEnd(){const g=GAME;GAME={hide:false};const t=fitTarget();fly({__box:1,x:t.x,y:t.y},t.s);sel=null;const share=`我在「中国文明地图」猜城市拿了 ${g.score}/25 分，你能超过我吗？ ${location.origin}${location.pathname}#game=guess`;
+ gEl.innerHTML=`<h3>🏆 猜城市 · 总分<button class="x" id="gg_gx">×</button></h3><div class="q" style="font-size:40px;color:#ffd86b;font-family:'Noto Serif SC',serif">${g.score}<span style="font-size:18px;color:#cdbf9f"> / 25</span></div><div class="q">${g.score>=20?'🌟 中国地理大师！':g.score>=12?'👍 相当不错':'💪 再来一局试试'}</div><div class="btns"><button id="gg_gr">🔁 再玩一次</button><button id="gg_gc">🔗 复制战绩去挑战好友</button><button id="gg_gm">返回</button></div>`;
+ document.getElementById('gg_gx').onclick=gameExit;document.getElementById('gg_gr').onclick=guessStart;document.getElementById('gg_gm').onclick=gameMenu;document.getElementById('gg_gc').onclick=e=>{navigator.clipboard?navigator.clipboard.writeText(share).then(()=>e.target.textContent='✓ 已复制'):prompt('复制分享文字',share)}}
+const DUELM=[['GDP',c=>c.gdp,fmtG],['常住人口',c=>c.pop,fmtW],['人均 GDP',c=>c.pc,v=>(v/10000).toFixed(1)+'万'],['二手房均价',c=>c.hp,v=>v.toLocaleString()+' 元/㎡'],['年均气温',c=>c.clim?c.clim[0]:null,v=>v+'℃'],['年降水量',c=>c.clim?c.clim[1]:null,v=>Math.round(v)+' 毫米'],['GDP 年均增速',c=>cagr(c),v=>v.toFixed(1)+'%']];
+function duelStart(){let best=0;try{best=+localStorage.getItem('cnciv_duel')||0}catch(e){}GAME={hide:false,streak:0,best};duelRound()}
+function duelRound(){const g=GAME;const pool=gPool();let a,b,m,va,vb,n=0;do{m=grnd(DUELM);a=grnd(pool);b=grnd(pool);va=m[1](a);vb=m[1](b);n++}while((a===b||va==null||vb==null||va===vb||Math.abs(va-vb)/Math.max(Math.abs(va),Math.abs(vb),1e-9)<0.04)&&n<200);
+ g.a=a;g.b=b;g.m=m;g.done=false;sel=a;sel2=b;const L0=W>760?60:10,R0=W>760?W-60:W-10,T0=W>760?380:80,B0=W>760?H-90:H*0.5;const dx=Math.abs(a.x-b.x)+400,dy=Math.abs(a.y-b.y)+300;const z=Math.max(0.12,Math.min(1.4,(R0-L0)/dx,(B0-T0)/dy));fly({__box:1,x:(a.x+b.x)/2-((L0+R0)/2-W/2)/z,y:(a.y+b.y)/2-((T0+B0)/2-H/2)/z},z);
+ const card=(c,id)=>`<button id="${id}"><b>${c.short}</b><span>${c.prov}</span><i></i></button>`;
+ gEl.innerHTML=`<h3>⚔ 城市对决 <small>连胜 ${g.streak} · 最高 ${g.best}</small><button class="x" id="gg_gx">×</button></h3><div class="q">哪座城市的 <b>${m[0]}</b> 更高？</div><div class="duel">${card(a,'gg_da')}<div class="vs">VS</div>${card(b,'gg_db')}</div><div class="msg" id="gg_dm"></div><div class="btns" id="gg_dbt"></div>`;
+ document.getElementById('gg_gx').onclick=gameExit;const choose=w=>{if(g.done)return;g.done=true;const ok=(w==='a')===(va>vb);document.querySelector('#gg_da i').textContent=m[2](va);document.querySelector('#gg_db i').textContent=m[2](vb);document.getElementById(va>vb?'gg_da':'gg_db').classList.add('win');document.getElementById(va>vb?'gg_db':'gg_da').classList.add('lose');
+  const dm=document.getElementById('gg_dm');if(ok){g.streak++;if(g.streak>g.best){g.best=g.streak;try{localStorage.setItem('cnciv_duel',g.best)}catch(e){}}dm.className='msg ok';dm.innerHTML=`✅ 答对！连胜 <b>${g.streak}</b>`;document.getElementById('gg_dbt').innerHTML='<button id="gg_dn">下一题 ▶</button>';document.getElementById('gg_dn').onclick=duelRound}
+  else{dm.className='msg no';dm.innerHTML=`❌ 答错了，本局连胜 <b>${g.streak}</b>`;const share=`我在「中国文明地图」城市对决连胜 ${g.streak} 场，你能超过吗？ ${location.origin}${location.pathname}#game=duel`;document.getElementById('gg_dbt').innerHTML='<button id="gg_dr">🔁 重新开始</button><button id="gg_dc">🔗 复制战绩</button><button id="gg_dmn">返回</button>';g.streak=0;document.getElementById('gg_dr').onclick=duelRound;document.getElementById('gg_dmn').onclick=gameMenu;document.getElementById('gg_dc').onclick=e=>{navigator.clipboard?navigator.clipboard.writeText(share).then(()=>e.target.textContent='✓ 已复制'):prompt('复制分享文字',share)}}};
+ document.getElementById('gg_da').onclick=()=>choose('a');document.getElementById('gg_db').onclick=()=>choose('b')}
 // ---------- video material mode ----------
 const recOv=document.getElementById('recOv'),recCard=document.getElementById('recCard');
 function recLayout(){if(!REC)return;recOv.style.left=OX+'px';recOv.style.width=W+'px';recOv.style.height=H+'px';recOv.style.setProperty('--rw',W+'px')}
@@ -468,7 +502,7 @@ document.getElementById('rcLink').onclick=()=>{const q=new URLSearchParams({rec:
 addEventListener('keydown',e=>{if(!REC||e.target.closest('#recCtl input,#recCtl textarea'))return;if(e.key===' '){e.preventDefault();recPlay()}else if(e.key==='s'||e.key==='S')recShot();else if(e.key==='Escape')setRec(false)});
 function recFromHash(){const h=location.hash.slice(1);if(!/(^|&)rec=1/.test(h))return false;const q=new URLSearchParams(h);if(q.get('t')!=null)document.getElementById('rcT').value=q.get('t');if(q.get('s')!=null)document.getElementById('rcS').value=q.get('s');if(q.get('r'))document.getElementById('rcR').value=q.get('r');if(q.get('d'))document.getElementById('rcD').value=q.get('d');setRec(true);if(q.get('play')==='1')setTimeout(recPlay,800);return true}
 addEventListener('hashchange',()=>{if(location.hash!==lastHash){lastHash=location.hash;applyHash()}});
-resize();fit();legend();board();draw();setTimeout(()=>{if(!recFromHash())applyHash()},50);
+resize();fit();legend();board();draw();setTimeout(()=>{if(recFromHash())return;if(/game=guess/.test(location.hash)){guessStart();return}if(/game=duel/.test(location.hash)){duelStart();return}applyHash()},50);
 requestAnimationFrame(()=>requestAnimationFrame(()=>{const l=document.getElementById('loader');if(l){l.classList.add('out');setTimeout(()=>l.remove(),700)}}));
 // deep link: #city=深圳
 const m=location.hash.match(/city=([^&]+)/);if(m){const c=cities.find(x=>x.short===decodeURIComponent(m[1]));if(c)setTimeout(()=>fly(c),300)}
