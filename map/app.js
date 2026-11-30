@@ -1,5 +1,6 @@
 const D=window.MAPDATA;
 (function(){
+if(D.enc){const U=a=>{const r=[];let x=0,y=0;for(let i=0;i<a.length;i+=2){x+=a[i];y+=a[i+1];r.push([x,y])}return r};D.prefLines=D.prefLines.map(rs=>rs.map(U));D.nationLines=D.nationLines.map(U);D.jdLines=D.jdLines.map(U);D.provLines.forEach(o=>o.rings=o.rings.map(U));D.rail.forEach(o=>o.pts=U(o.pts));D.rivers.forEach(o=>o.pts=U(o.pts));D.enc=0}
 const M=D.meta,R=M.hexR,HW=Math.sqrt(3)*R,VH=1.5*R,COLS=M.cols,ROWS=M.rows,N=COLS*ROWS;
 function b64(s,T){const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new T(u.buffer)}
 const TER=b64(D.terrain,Uint8Array),ELV=b64(D.elev,Uint16Array),PREF=b64(D.pref,Int16Array),PROV=b64(D.prov,Int8Array);
@@ -360,6 +361,7 @@ function applyHash(){const h=decodeURIComponent(location.hash.slice(1));if(!h)re
  if(q.p){const P=PV.find(p=>p.short===q.p||p.name===q.p);if(P){openProv(P,true);return}}}
 addEventListener('hashchange',()=>{if(location.hash!==lastHash){lastHash=location.hash;applyHash()}});
 resize();fit();legend();board();draw();setTimeout(applyHash,50);
+requestAnimationFrame(()=>requestAnimationFrame(()=>{const l=document.getElementById('loader');if(l){l.classList.add('out');setTimeout(()=>l.remove(),700)}}));
 // deep link: #city=深圳
 const m=location.hash.match(/city=([^&]+)/);if(m){const c=cities.find(x=>x.short===decodeURIComponent(m[1]));if(c)setTimeout(()=>fly(c),300)}
 })();

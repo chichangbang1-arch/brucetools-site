@@ -16,3 +16,9 @@
 /radar/latest.json
   Cache-Control: no-cache
   Access-Control-Allow-Origin: *
+
+/map/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/app.js
+  Cache-Control: public, max-age=31536000, immutable
