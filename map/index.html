@@ -13,7 +13,7 @@
 <meta property="og:url" content="https://brucetools.com/map/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://brucetools.com/map/">
-<link rel="preload" href="/map/data.js?v=4822e448b4" as="script">
+<link rel="preload" href="/map/data.js?v=eaa8866dc5" as="script">
 <style>
 :root{--gold:#d9b25f;--gold2:#f3d58c;--ink:#0e1620;--panel:rgba(16,24,34,.92);--line:rgba(217,178,95,.35);--txt:#e9e2cf;--dim:#9aa3a8}
 *{box-sizing:border-box}
@@ -118,6 +118,8 @@ body.po #zoom{right:354px}@media (max-width:760px){body.po #zoom{right:14px;top:
 .ld-bar{width:200px;height:3px;background:rgba(255,255,255,.08);border-radius:2px;margin:16px auto 0;overflow:hidden}
 .ld-bar div{width:40%;height:100%;background:linear-gradient(90deg,transparent,#f2c94c,transparent);animation:ldb 1.2s linear infinite}
 @keyframes ldb{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+#gs{position:fixed;left:12px;bottom:4px;z-index:4;font-size:10.5px;color:rgba(230,220,200,.75);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px}
+@media (max-width:760px){#gs{bottom:58px;font-size:9.5px}}
 </style>
 </head>
 <body>
@@ -136,6 +138,7 @@ body.po #zoom{right:354px}@media (max-width:760px){body.po #zoom{right:14px;top:
   <div class="lvs"><button data-lv="city" class="on">按城市</button><button data-lv="prov">按省份</button></div>
   <div class="tabs"><button data-k="gdp" class="on">GDP</button><button data-k="pop">人口</button><button data-k="pc">人均</button><button data-k="tech">科技</button><button data-k="cult">文化</button></div><ol id="blist"></ol></div>
 <div id="panel"></div>
+<div id="gs">审图号：GS(2024)0650号（行政边界）· 本图为统计数据可视化示意</div>
 <div id="legend"></div>
 <div id="lens">
   <button data-l="terrain" class="on">🗺 地形</button>
@@ -153,11 +156,11 @@ body.po #zoom{right:354px}@media (max-width:760px){body.po #zoom{right:14px;top:
   <button data-l="wd" id="wdBtn">🏛 奇观</button>
   <button data-l="hsr" id="hsrBtn">🚄 高铁网</button>
 </div>
-<div id="src">GDP、常住人口：2025年各地统计公报（经聚汇数据整理，个别城市为更早年份并已标注） · 地形：Esri/Impact Observatory 哨兵2号 10米土地覆盖（2024）+ Terrarium 高程，25公里六边形网格 · 行政边界：阿里云 DataV 行政区划数据 · 三次产业结构：各市统计公报（经红黑统计公报库读取，少数城市暂缺） · 城镇收入、城镇化率：聚汇数据 · 双一流、高新区、5A景区、世界遗产、历史文化名城：维基百科名单按城市统计 · 河流：Natural Earth · 高铁：OpenStreetMap 高速铁路线路（highspeed=yes，2026-11）</div>
+<div id="src">GDP、常住人口：2025年各地统计公报（经聚汇数据整理，个别城市为更早年份并已标注） · 地形：Esri/Impact Observatory 哨兵2号 10米土地覆盖（2024）+ Terrarium 高程，25公里六边形网格 · 行政边界：天地图·国家基础地理信息中心 2024 版行政区划数据（审图号 GS(2024)0650号） · 三次产业结构：各市统计公报（经红黑统计公报库读取，少数城市暂缺） · 城镇收入、城镇化率：聚汇数据 · 双一流、高新区、5A景区、世界遗产、历史文化名城：维基百科名单按城市统计 · 河流：Natural Earth · 高铁：OpenStreetMap 高速铁路线路（highspeed=yes，2026-11）</div>
 <div id="tip"></div>
 <div id="zoom"><button id="zin" title="放大">＋</button><button id="zout" title="缩小">－</button><button id="zfit" title="全国">⌂</button></div>
-<script src="/map/data.js?v=4822e448b4"></script>
-<script src="/map/app.js?v=0d09cfc883"></script>
+<script src="/map/data.js?v=eaa8866dc5"></script>
+<script src="/map/app.js?v=7d97ce72c5"></script>
 <script src="/assets/la.js" defer></script>
 
 </body>
