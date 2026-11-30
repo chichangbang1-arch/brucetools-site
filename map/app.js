@@ -368,10 +368,10 @@ addEventListener('resize',resize);
 // ---------- shareable link state ----------
 function panelExtras(){const pc=document.getElementById('pclose');if(pc)pc.onclick=()=>window.__close();const hd=panel.querySelector('.hd');if(hd&&!hd.querySelector('.shareb')){const b=document.createElement('button');b.className='shareb';b.textContent='🔗 复制链接';b.onclick=()=>{syncHash(true);const u=location.href;const done=()=>{b.textContent='✓ 已复制';setTimeout(()=>b.textContent='🔗 复制链接',1600)};T('复制分享链接');if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(done,()=>{prompt('复制这个链接：',u)});else prompt('复制这个链接：',u)};hd.appendChild(b)}}
 let lastHash='';
-function stateHash(){const p=[];if(sel&&sel2)p.push('vs='+encodeURIComponent(sel.short+','+sel2.short));else if(sel)p.push('c='+encodeURIComponent(sel.short));else if(selP)p.push('p='+encodeURIComponent(selP.short));
+function stateHash(){if(typeof GAME!=='undefined'&&GAME&&GAME.kind)return '#game='+GAME.kind;const p=[];if(sel&&sel2)p.push('vs='+encodeURIComponent(sel.short+','+sel2.short));else if(sel)p.push('c='+encodeURIComponent(sel.short));else if(selP)p.push('p='+encodeURIComponent(selP.short));
  if(lens&&lens!=='terrain')p.push('l='+lens);if(level==='prov')p.push('lv=prov');if(showHSR)p.push('hsr=1');if(showWD)p.push('wd=1');return p.length?'#'+p.join('&'):''}
 function syncHash(force){if(REC)return;const h=stateHash();if(h===lastHash&&!force)return;lastHash=h;try{history.replaceState(null,'',location.pathname+location.search+h)}catch(e){}
- const t=sel&&sel2?`${sel.short} vs ${sel2.short}`:sel?sel.short:selP?selP.short:'';document.title=(t?t+' · ':'')+'中国文明地图 · 用真实数据玩转中国'}
+ const t=(typeof GAME!=='undefined'&&GAME&&GAME.kind)?({guess:'猜城市',duel:'城市对决',menu:'小游戏'})[GAME.kind]:sel&&sel2?`${sel.short} vs ${sel2.short}`:sel?sel.short:selP?selP.short:'';document.title=(t?t+' · ':'')+'中国文明地图 · 用真实数据玩转中国'}
 const _draw0=draw;draw=function(){_draw0();syncHash()};
 const findCity=n=>cities.find(c=>c.short===n)||cities.find(c=>c.name===n)||cities.find(c=>c.short.includes(n));
 function applyHash(){const h=decodeURIComponent(location.hash.slice(1));if(!h)return;const q={};h.split('&').forEach(kv=>{const i=kv.indexOf('=');if(i>0)q[kv.slice(0,i)]=kv.slice(i+1)});
@@ -2669,12 +2669,12 @@ var qrcode = function() {
 return qrcode})();
 const shareBox=document.getElementById('shareBox');
 const shUrl=()=>location.origin+location.pathname+(typeof stateHash==='function'?stateHash():'');
-function shDesc(){const L=LENS[lens]?LENS[lens].t.replace(/（.*?）/,''):'';
+function shDesc(){if(GAME&&GAME.kind){const k=GAME.kind;if(k==='guess')return ['猜城市小游戏',GAME.final!=null?`我在猜城市拿了 ${GAME.final}/25 分，你能超过我吗？看线索在地图上点出是哪座城市`:'看 GDP、人口、城市名片等线索，在中国地图上点出是哪座城市，5 轮满分 25，来挑战'];if(k==='duel')return ['城市对决小游戏',`${GAME.best?'我在城市对决最高连胜 '+GAME.best+' 场，你能超过吗？':''}两座城市比 GDP、人口、房价、气温……猜谁更高，看你能连胜几场`];return ['中国文明地图小游戏','猜城市 / 城市对决：用真实数据考考你对中国城市的了解']}const L=LENS[lens]?LENS[lens].t.replace(/（.*?）/,''):'';
  if(sel&&sel2)return [`${sel.short} vs ${sel2.short}`,`${sel.short} 和 ${sel2.short} 谁更强？GDP ${fmtG(sel.gdp)} vs ${fmtG(sel2.gdp)}，人口 ${fmtW(sel.pop)} vs ${fmtW(sel2.pop)}`];
  if(sel)return [sel.short,`${sel.short}（${sel.prov}）：GDP ${fmtG(sel.gdp)}，常住人口 ${fmtW(sel.pop)}，全国 GDP 第 ${byG.indexOf(sel)+1} 名`];
  if(selP)return [selP.short||selP.name,`${selP.name}：GDP ${fmtG(selP.gdp)}，常住人口 ${fmtW(selP.pop)}，下辖 ${selP.cities.length} 个城市`];
  return [lens&&lens!=='terrain'?'全国'+L+'地图':'全国 337 城',`《文明》风格的中国数据地图：337 个城市的 GDP、人口、产业、科技、文化${lens&&lens!=='terrain'?'，当前图层：'+L:''}`]}
-function shText(){const d=shDesc();return `【中国文明地图】${d[1]}。六边形地形、真实高铁网、城市奇观，还能玩猜城市小游戏 👉 ${shUrl()}`}
+function shText(){const d=shDesc();if(GAME&&GAME.kind)return `【中国文明地图 · ${d[0]}】${d[1]} 👉 ${shUrl()}`;return `【中国文明地图】${d[1]}。六边形地形、真实高铁网、城市奇观，还能玩猜城市小游戏 👉 ${shUrl()}`}
 function drawQR(canvas,text,size,pad){const q=qrcode(0,'M');q.addData(text);q.make();const n=q.getModuleCount();const g=canvas.getContext('2d');const cs=(size-2*pad)/n;g.fillStyle='#fff';g.fillRect(0,0,size,size);g.fillStyle='#111';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))g.fillRect(Math.floor(pad+c*cs),Math.floor(pad+r*cs),Math.ceil(cs),Math.ceil(cs))}
 function copyTxt(t,btn,label){const done=()=>{btn.textContent='✓ 已复制';setTimeout(()=>btn.textContent=label,1600)};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,()=>prompt('复制：',t));else prompt('复制：',t)}
 const isWX=/MicroMessenger/i.test(navigator.userAgent);
@@ -2698,7 +2698,7 @@ function poster(){T('生成分享海报');const PW=1080,PH=1440,TOP=190,BOT=290,
  const bg=g.createLinearGradient(0,0,0,PH);bg.addColorStop(0,'#1b2230');bg.addColorStop(1,'#0e131b');g.fillStyle=bg;g.fillRect(0,0,PW,PH);
  // map crop (cover)
  const k0=cv.width/W,ar=PW/MH;let cx,cy,cw,ch;
- if(!sel&&!selP){const pts=cities.filter(c=>c.lat>17.5);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;pts.forEach(c=>{const X=sx(c.x),Y=sy(c.y);x0=Math.min(x0,X);x1=Math.max(x1,X);y0=Math.min(y0,Y);y1=Math.max(y1,Y)});x0-=40;x1+=60;y0-=40;y1+=60;cx=(x0+x1)/2*k0;cy=(y0+y1)/2*k0;cw=Math.max(x1-x0,(y1-y0)*ar)*k0;ch=cw/ar}
+ if((!sel&&!selP)||(GAME&&GAME.kind)){const pts=cities.filter(c=>c.lat>17.5);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;pts.forEach(c=>{const X=sx(c.x),Y=sy(c.y);x0=Math.min(x0,X);x1=Math.max(x1,X);y0=Math.min(y0,Y);y1=Math.max(y1,Y)});x0-=40;x1+=60;y0-=40;y1+=60;cx=(x0+x1)/2*k0;cy=(y0+y1)/2*k0;cw=Math.max(x1-x0,(y1-y0)*ar)*k0;ch=cw/ar}
  else{const pOpen=W>760&&panel.style.display==='block';const fx0=W>760?250:0,fx1=pOpen?W-360:W;cw=(fx1-fx0)*k0;ch=cw/ar;if(ch>cv.height){ch=cv.height;cw=ch*ar}cx=(fx0+fx1)/2*k0;cy=cv.height/2}
  g.drawImage(cv,cx-cw/2,cy-ch/2,cw,ch,0,TOP,PW,MH);
  const fade=(y0,y1,a,b)=>{const gr=g.createLinearGradient(0,y0,0,y1);gr.addColorStop(0,a);gr.addColorStop(1,b);g.fillStyle=gr;g.fillRect(0,y0,PW,y1-y0)};
@@ -2708,23 +2708,23 @@ function poster(){T('生成分享海报');const PW=1080,PH=1440,TOP=190,BOT=290,
  g.fillStyle='#f3ead6';g.font='500 40px "Noto Sans SC",sans-serif';g.fillText(d[0],PW/2,170);
  // bottom
  const qs=210,qx=PW-60-qs,qy=PH-BOT+30;const qc=document.createElement('canvas');qc.width=qc.height=qs;drawQR(qc,shUrl(),qs,10);g.drawImage(qc,qx,qy);
- g.textAlign='left';g.fillStyle='#ffd86b';g.font='700 40px "Noto Sans SC",sans-serif';g.fillText('扫码玩这张地图',64,qy+58);
+ g.textAlign='left';g.fillStyle='#ffd86b';g.font='700 40px "Noto Sans SC",sans-serif';g.fillText(GAME&&GAME.kind?'扫码来挑战':'扫码玩这张地图',64,qy+58);
  g.fillStyle='#e9dfc8';g.font='30px "Noto Sans SC",sans-serif';const lines=['337 城真实数据 · 卫星地形 · 高铁网','猜城市 / 城市对决小游戏'];lines.forEach((l,i)=>g.fillText(l,64,qy+112+i*44));
  g.fillStyle='#8fa6bd';g.font='26px sans-serif';g.fillText('brucetools.com/map',64,qy+200);
  g.fillStyle='rgba(200,200,200,.55)';g.font='18px sans-serif';g.textAlign='center';g.fillText('审图号 GS(2024)0650号（行政边界） · 统计数据可视化示意',PW/2,PH-30);
  {const url=c.toDataURL('image/jpeg',0.9);const pv=document.getElementById('shPv');pv.innerHTML=`<div class="pvh">${isWX||innerWidth<760?'长按图片保存或发送给朋友':'海报已生成（1080×1440）'}</div><img alt="分享海报" src="${url}"><br><a href="${url}" download="中国文明地图-${d[0].replace(/\s/g,'')}.jpg">⬇ 下载海报</a>`;pv.scrollIntoView({behavior:'smooth',block:'nearest'})}}
 document.getElementById('shPoster').onclick=()=>{draw();requestAnimationFrame(()=>requestAnimationFrame(poster))};
 // ---------- mini games ----------
-let GAME=null;const gEl=document.getElementById('game');
+let GAME=null;const _gS=()=>setTimeout(()=>{try{syncHash(true)}catch(e){}},0);const gEl=document.getElementById('game');
 const gPool=()=>cities.filter(c=>c.gdp&&c.pop&&c.kind!=='sar'&&c.short!=='台湾').sort((a,b)=>b.gdp-a.gdp).slice(0,160);
 const grnd=a=>a[Math.floor(Math.random()*a.length)];
-function gameExit(){GAME=null;document.body.classList.remove('game');gEl.innerHTML='';window.__close&&window.__close();draw()}
-function gameMenu(){T('小游戏菜单');GAME={hide:false};document.body.classList.add('game');window.__close&&window.__close();
+function gameExit(){_gS();GAME=null;document.body.classList.remove('game');gEl.innerHTML='';window.__close&&window.__close();draw()}
+function gameMenu(){_gS();T('小游戏菜单');GAME={hide:false,kind:'menu'};document.body.classList.add('game');window.__close&&window.__close();
  gEl.innerHTML=`<h3>🎮 中国文明地图 · 小游戏<button class="x" id="gg_gx">×</button></h3><div class="btns" style="flex-direction:column"><button id="gg_g1">🗺 猜城市<br><small>看线索，在地图上点出是哪座城市 · 5 轮</small></button><button id="gg_g2">⚔ 城市对决<br><small>两座城谁的 GDP / 人口 / 房价更高？连胜挑战</small></button></div>`;
  document.getElementById('gg_gx').onclick=gameExit;document.getElementById('gg_g1').onclick=guessStart;document.getElementById('gg_g2').onclick=duelStart}
 document.getElementById('gameBtn').onclick=gameMenu;window.__game={get g(){return GAME},cities,menu:gameMenu};
 const dirOf=(a,b)=>{const dx=b.x-a.x,dy=b.y-a.y;const ang=Math.atan2(-dy,dx)*180/Math.PI;const d=['东','东北','北','西北','西','西南','南','东南'];return d[Math.round(((ang+360)%360)/45)%8]};
-function guessStart(){T('猜城市开始');document.body.classList.add('game');window.__close&&window.__close();const pool=gPool();const picks=[];while(picks.length<5){const c=grnd(pool);if(!picks.includes(c))picks.push(c)}GAME={hide:true,round:0,score:0,picks};const t=fitTarget();fly({__box:1,x:t.x,y:t.y},t.s);guessRound()}
+function guessStart(){_gS();T('猜城市开始');document.body.classList.add('game');window.__close&&window.__close();const pool=gPool();const picks=[];while(picks.length<5){const c=grnd(pool);if(!picks.includes(c))picks.push(c)}GAME={hide:true,kind:'guess',round:0,score:0,picks};const t=fitTarget();fly({__box:1,x:t.x,y:t.y},t.s);guessRound()}
 function guessClues(c){const t=cityType(c);const cl=[`🏷 城市类型：<b>${t[0]}</b>（${t[1]}）`,`🪙 GDP <b>${fmtG(c.gdp)}</b> · 👥 常住人口 <b>${fmtW(c.pop)}</b>`];
  cl.push(c.wd&&c.wd.length?`🏛 城市名片：<b>${c.wd[0][1]}</b>${c.wd[1]?` · ${c.wd[1][1]}`:''}`:c.clim?`🌡 年均气温 <b>${c.clim[0]}℃</b>，年降水 ${Math.round(c.clim[1])} 毫米`:`🚄 途经高铁：${(c.rail||[]).slice(0,2).join('、')||'无'}`);
  cl.push(`📍 所在省份：<b>${c.prov}</b>`);return cl}
@@ -2734,18 +2734,18 @@ function guessRound(){const g=GAME;const c=g.picks[g.round];g.tries=0;g.shown=1;
  const reveal=(ok,pts)=>{g.done=true;g.hide=false;sel=c;fly(c,0.7);render(ok?`🎉 猜对了！就是 <b>${c.short}</b>（${c.prov}），+${pts} 分`:`答案是 <b>${c.short}</b>（${c.prov}）`,ok?'ok':'no')};
  g.pick=p=>{if(g.done){return}if(!p)return;if(p===c){const pts=Math.max(1,5-g.tries-(g.shown-1));g.score+=pts;reveal(true,pts);return}g.tries++;const km=Math.round(Math.hypot(p.x-c.x,p.y-c.y));if(g.tries>=3){reveal(false);return}if(g.shown<4)g.shown++;render(`❌ 不是 ${p.short}。答案在它的<b>${dirOf(p,c)}</b>方向，约 <b>${km}</b> 公里（还剩 ${3-g.tries} 次）`,'no')};
  render()}
-function guessEnd(){const g=GAME;T('猜城市完成',{得分:String(g.score)});GAME={hide:false};const t=fitTarget();fly({__box:1,x:t.x,y:t.y},t.s);sel=null;const share=`我在「中国文明地图」猜城市拿了 ${g.score}/25 分，你能超过我吗？ ${location.origin}${location.pathname}#game=guess`;
- gEl.innerHTML=`<h3>🏆 猜城市 · 总分<button class="x" id="gg_gx">×</button></h3><div class="q" style="font-size:40px;color:#ffd86b;font-family:'Noto Serif SC',serif">${g.score}<span style="font-size:18px;color:#cdbf9f"> / 25</span></div><div class="q">${g.score>=20?'🌟 中国地理大师！':g.score>=12?'👍 相当不错':'💪 再来一局试试'}</div><div class="btns"><button id="gg_gr">🔁 再玩一次</button><button id="gg_gc">🔗 复制战绩去挑战好友</button><button id="gg_gm">返回</button></div>`;
- document.getElementById('gg_gx').onclick=gameExit;document.getElementById('gg_gr').onclick=guessStart;document.getElementById('gg_gm').onclick=gameMenu;document.getElementById('gg_gc').onclick=e=>{T('复制游戏战绩');navigator.clipboard?navigator.clipboard.writeText(share).then(()=>e.target.textContent='✓ 已复制'):prompt('复制分享文字',share)}}
+function guessEnd(){_gS();const g=GAME;T('猜城市完成',{得分:String(g.score)});GAME={hide:false,kind:'guess',final:g.score};const t=fitTarget();fly({__box:1,x:t.x,y:t.y},t.s);sel=null;const share=`我在「中国文明地图」猜城市拿了 ${g.score}/25 分，你能超过我吗？ ${location.origin}${location.pathname}#game=guess`;
+ gEl.innerHTML=`<h3>🏆 猜城市 · 总分<button class="x" id="gg_gx">×</button></h3><div class="q" style="font-size:40px;color:#ffd86b;font-family:'Noto Serif SC',serif">${g.score}<span style="font-size:18px;color:#cdbf9f"> / 25</span></div><div class="q">${g.score>=20?'🌟 中国地理大师！':g.score>=12?'👍 相当不错':'💪 再来一局试试'}</div><div class="btns"><button id="gg_gr">🔁 再玩一次</button><button id="gg_gc">🔗 复制战绩去挑战好友</button><button id="gg_gsh">📤 分享 / 海报</button><button id="gg_gm">返回</button></div>`;
+ document.getElementById('gg_gx').onclick=gameExit;document.getElementById('gg_gr').onclick=guessStart;document.getElementById('gg_gm').onclick=gameMenu;document.getElementById('gg_gsh').onclick=openShare;document.getElementById('gg_gc').onclick=e=>{T('复制游戏战绩');navigator.clipboard?navigator.clipboard.writeText(share).then(()=>e.target.textContent='✓ 已复制'):prompt('复制分享文字',share)}}
 const DUELM=[['GDP',c=>c.gdp,fmtG],['常住人口',c=>c.pop,fmtW],['人均 GDP',c=>c.pc,v=>(v/10000).toFixed(1)+'万'],['二手房均价',c=>c.hp,v=>v.toLocaleString()+' 元/㎡'],['年均气温',c=>c.clim?c.clim[0]:null,v=>v+'℃'],['年降水量',c=>c.clim?c.clim[1]:null,v=>Math.round(v)+' 毫米'],['GDP 年均增速',c=>cagr(c),v=>v.toFixed(1)+'%']];
-function duelStart(){T('城市对决开始');document.body.classList.add('game');window.__close&&window.__close();let best=0;try{best=+localStorage.getItem('cnciv_duel')||0}catch(e){}GAME={hide:false,streak:0,best};duelRound()}
+function duelStart(){_gS();T('城市对决开始');document.body.classList.add('game');window.__close&&window.__close();let best=0;try{best=+localStorage.getItem('cnciv_duel')||0}catch(e){}GAME={hide:false,kind:'duel',streak:0,best};duelRound()}
 function duelRound(){const g=GAME;const pool=gPool();let a,b,m,va,vb,n=0;do{m=grnd(DUELM);a=grnd(pool);b=grnd(pool);va=m[1](a);vb=m[1](b);n++}while((a===b||va==null||vb==null||va===vb||Math.abs(va-vb)/Math.max(Math.abs(va),Math.abs(vb),1e-9)<0.04)&&n<200);
  g.a=a;g.b=b;g.m=m;g.done=false;sel=a;sel2=b;const L0=W>760?60:10,R0=W>760?W-60:W-10,T0=W>760?380:80,B0=W>760?H-90:H*0.5;const dx=Math.abs(a.x-b.x)+400,dy=Math.abs(a.y-b.y)+300;const z=Math.max(0.12,Math.min(1.4,(R0-L0)/dx,(B0-T0)/dy));fly({__box:1,x:(a.x+b.x)/2-((L0+R0)/2-W/2)/z,y:(a.y+b.y)/2-((T0+B0)/2-H/2)/z},z);
  const card=(c,id)=>`<button id="${id}"><b>${c.short}</b><span>${c.prov}</span><i></i></button>`;
  gEl.innerHTML=`<h3>⚔ 城市对决 <small>连胜 ${g.streak} · 最高 ${g.best}</small><button class="x" id="gg_gx">×</button></h3><div class="q">哪座城市的 <b>${m[0]}</b> 更高？</div><div class="duel">${card(a,'gg_da')}<div class="vs">VS</div>${card(b,'gg_db')}</div><div class="msg" id="gg_dm"></div><div class="btns" id="gg_dbt"></div>`;
  document.getElementById('gg_gx').onclick=gameExit;const choose=w=>{if(g.done)return;g.done=true;const ok=(w==='a')===(va>vb);document.querySelector('#gg_da i').textContent=m[2](va);document.querySelector('#gg_db i').textContent=m[2](vb);document.getElementById(va>vb?'gg_da':'gg_db').classList.add('win');document.getElementById(va>vb?'gg_db':'gg_da').classList.add('lose');
   const dm=document.getElementById('gg_dm');if(ok){g.streak++;if(g.streak>g.best){g.best=g.streak;try{localStorage.setItem('cnciv_duel',g.best)}catch(e){}}dm.className='msg ok';dm.innerHTML=`✅ 答对！连胜 <b>${g.streak}</b>`;document.getElementById('gg_dbt').innerHTML='<button id="gg_dn">下一题 ▶</button>';document.getElementById('gg_dn').onclick=duelRound}
-  else{T('城市对决结束',{连胜:String(g.streak)});dm.className='msg no';dm.innerHTML=`❌ 答错了，本局连胜 <b>${g.streak}</b>`;const share=`我在「中国文明地图」城市对决连胜 ${g.streak} 场，你能超过吗？ ${location.origin}${location.pathname}#game=duel`;document.getElementById('gg_dbt').innerHTML='<button id="gg_dr">🔁 重新开始</button><button id="gg_dc">🔗 复制战绩</button><button id="gg_dmn">返回</button>';g.streak=0;document.getElementById('gg_dr').onclick=duelRound;document.getElementById('gg_dmn').onclick=gameMenu;document.getElementById('gg_dc').onclick=e=>{T('复制游戏战绩');navigator.clipboard?navigator.clipboard.writeText(share).then(()=>e.target.textContent='✓ 已复制'):prompt('复制分享文字',share)}}};
+  else{T('城市对决结束',{连胜:String(g.streak)});g.last=g.streak;dm.className='msg no';dm.innerHTML=`❌ 答错了，本局连胜 <b>${g.streak}</b>`;const share=`我在「中国文明地图」城市对决连胜 ${g.streak} 场，你能超过吗？ ${location.origin}${location.pathname}#game=duel`;document.getElementById('gg_dbt').innerHTML='<button id="gg_dr">🔁 重新开始</button><button id="gg_dc">🔗 复制战绩</button><button id="gg_dsh">📤 分享</button><button id="gg_dmn">返回</button>';g.streak=0;document.getElementById('gg_dr').onclick=duelRound;document.getElementById('gg_dmn').onclick=gameMenu;document.getElementById('gg_dsh').onclick=openShare;document.getElementById('gg_dc').onclick=e=>{T('复制游戏战绩');navigator.clipboard?navigator.clipboard.writeText(share).then(()=>e.target.textContent='✓ 已复制'):prompt('复制分享文字',share)}}};
  document.getElementById('gg_da').onclick=()=>choose('a');document.getElementById('gg_db').onclick=()=>choose('b')}
 // ---------- video material mode ----------
 const recOv=document.getElementById('recOv'),recCard=document.getElementById('recCard');
@@ -2785,7 +2785,7 @@ document.getElementById('rcLink').onclick=()=>{const q=new URLSearchParams({rec:
 addEventListener('keydown',e=>{if(!REC||e.target.closest('#recCtl input,#recCtl textarea'))return;if(e.key===' '){e.preventDefault();recPlay()}else if(e.key==='s'||e.key==='S')recShot();else if(e.key==='Escape')setRec(false)});
 function recFromHash(){const h=location.hash.slice(1);if(!/(^|&)rec=1/.test(h))return false;const q=new URLSearchParams(h);if(q.get('t')!=null)document.getElementById('rcT').value=q.get('t');if(q.get('s')!=null)document.getElementById('rcS').value=q.get('s');if(q.get('r'))document.getElementById('rcR').value=q.get('r');if(q.get('d'))document.getElementById('rcD').value=q.get('d');setRec(true);if(q.get('play')==='1')setTimeout(recPlay,800);return true}
 addEventListener('hashchange',()=>{if(location.hash!==lastHash){lastHash=location.hash;applyHash()}});
-resize();fit();legend();board();draw();setTimeout(()=>{{const h=location.hash;const src=/game=/.test(h)?'游戏链接':/rec=1/.test(h)?'视频模式链接':/(^#|&)(c|p|vs)=/.test(h)?'城市分享链接':h.length>1?'其他链接':'直接打开';T('进入地图',{来源:src,设备:innerWidth<760?'手机':'电脑'})}if(recFromHash())return;if(/game=guess/.test(location.hash)){guessStart();return}if(/game=duel/.test(location.hash)){duelStart();return}applyHash()},50);
+resize();fit();legend();board();draw();setTimeout(()=>{{const h=location.hash;const src=/game=/.test(h)?'游戏链接':/rec=1/.test(h)?'视频模式链接':/(^#|&)(c|p|vs)=/.test(h)?'城市分享链接':h.length>1?'其他链接':'直接打开';T('进入地图',{来源:src,设备:innerWidth<760?'手机':'电脑'})}if(recFromHash())return;if(/game=guess/.test(location.hash)){guessStart();return}if(/game=duel/.test(location.hash)){duelStart();return}if(/game=(menu|1)/.test(location.hash)){gameMenu();return}applyHash()},50);
 requestAnimationFrame(()=>requestAnimationFrame(()=>{const l=document.getElementById('loader');if(l){l.classList.add('out');setTimeout(()=>l.remove(),700)}}));
 // deep link: #city=深圳
 const m=location.hash.match(/city=([^&]+)/);if(m){const c=cities.find(x=>x.short===decodeURIComponent(m[1]));if(c)setTimeout(()=>fly(c),300)}
