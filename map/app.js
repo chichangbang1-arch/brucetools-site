@@ -11,6 +11,21 @@ const prefCity=new Array(D.prefs.length).fill(null);cities.forEach(c=>prefCity[c
 cities.forEach(c=>{c.tech=(c.sy||0)+(c.gx||0);c.cult=(c.a5||0)+(c.wh||0)+(c.mc||0);c.pc=(c.gdp&&c.pop)?c.gdp*1e8/(c.pop*1e4):null;const p=D.prefs[c.prefIdx];c.area=p.areaKm2;c.dens=(c.pop&&c.area)?c.pop*1e4/c.area:null;c.meanElev=p.meanElev});
 function rankBy(k){const a=cities.filter(c=>c[k]!=null).sort((x,y)=>y[k]-x[k]);a.forEach((c,i)=>c['rk_'+k]=i+1);return a}
 const byG=rankBy('gdp'),byP=rankBy('pop'),byPC=rankBy('pc'),byT=rankBy('tech'),byC=rankBy('cult'),byI=rankBy('inc');
+// five-axis percentile scores
+cities.forEach(c=>{c.ax_food=c.food;c.ax_prod=c.prod;c.ax_gold=c.serv!=null?c.serv:(c.gdp!=null?c.gdp*0.5:null);c.ax_tech=c.tech*10+(c.sy||0)*5+(c.gdp||0)/1e5;c.ax_cult=c.cult*10+(c.wd?c.wd.length:0)*3+(c.wh||0)*5});
+const AX=[['food','食物','#9cd16b'],['prod','生产','#e8945a'],['gold','金币','#f2c94c'],['tech','科技','#6cc3f0'],['cult','文化','#c99cf0']];
+AX.forEach(([k])=>{const a=cities.filter(c=>c['ax_'+k]!=null).map(c=>c['ax_'+k]).sort((x,y)=>x-y);const n=a.length;cities.forEach(c=>{const v=c['ax_'+k];if(v==null){c['pc_'+k]=null;return}let lo=0,hi=n;{let l=0,r=n;while(l<r){const m=(l+r)>>1;if(a[m]<v)l=m+1;else r=m}lo=l}{let l=0,r=n;while(l<r){const m=(l+r)>>1;if(a[m]<=v)l=m+1;else r=m}hi=l}c['pc_'+k]=Math.round(100*(lo+(hi-lo)/2)/n)})});
+function radarSVG(c){const S=240,cx=S/2,cy=118,R=78;const pt=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/5;return[cx+Math.cos(a)*r,cy+Math.sin(a)*r]};
+ let g='';[25,50,75,100].forEach(p=>{g+=`<polygon points="${AX.map((_,i)=>pt(i,R*p/100).join(',')).join(' ')}" fill="${p===100?'rgba(255,255,255,.03)':'none'}" stroke="rgba(255,255,255,${p===50?.28:.12})" ${p===50?'stroke-dasharray="3 3"':''}/>`});
+ AX.forEach((_,i)=>{const[x,y]=pt(i,R);g+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="rgba(255,255,255,.12)"/>`});
+ const vals=AX.map(([k])=>c['pc_'+k]??0);
+ g+=`<polygon points="${vals.map((v,i)=>pt(i,R*Math.max(4,v)/100).join(',')).join(' ')}" fill="rgba(242,201,76,.28)" stroke="#f2c94c" stroke-width="2" stroke-linejoin="round"/>`;
+ vals.forEach((v,i)=>{const[x,y]=pt(i,R*Math.max(4,v)/100);g+=`<circle cx="${x}" cy="${y}" r="3.2" fill="${AX[i][2]}" stroke="#1a1208" stroke-width="1"/>`});
+ AX.forEach(([k,n,col],i)=>{const[x,y]=pt(i,R+22);const v=c['pc_'+k];g+=`<text x="${x}" y="${y-3}" text-anchor="middle" fill="${col}" font-size="12.5" font-weight="700">${n}</text><text x="${x}" y="${y+12}" text-anchor="middle" fill="#e9dcc0" font-size="11.5">${v==null?'—':v}</text>`});
+ return `<svg viewBox="0 0 ${S} 236" width="100%" style="max-width:300px;display:block;margin:0 auto">${g}</svg>`}
+function cityType(c){const v=AX.map(([k,n])=>[n,c['pc_'+k]??0]);const avg=v.reduce((a,b)=>a+b[1],0)/5;const top=[...v].sort((a,b)=>b[1]-a[1]);
+ if(avg>=85)return['全能型','五项都在全国前列'];const T={食物:'粮仓型',生产:'工业型',金币:'商贸型',科技:'科创型',文化:'文旅型'};
+ if(top[0][1]-top[1][1]<6&&top[1][1]>=70)return[T[top[0][0]].slice(0,2)+T[top[1][0]].slice(0,2)+'型',`${top[0][0]}、${top[1][0]}突出`];return[T[top[0][0]],`${top[0][0]}最强，${top[4][0]}偏弱`]}
 const provRank={};byG.forEach(c=>{provRank[c.prov]=(provRank[c.prov]||0)+1;c.provRk=provRank[c.prov]});
 // terrain composition per pref
 const comp=D.prefs.map(()=>new Uint32Array(14));for(let k=0;k<N;k++){const p=PREF[k];if(p>=0)comp[p][TER[k]]++}
@@ -182,6 +197,7 @@ function openCity(c){sel=c;const p=D.prefs[c.prefIdx];const cm=comp[c.prefIdx];c
  <div class="yields" style="padding-top:0"><div class="y"><div class="v" style="color:#8fd3ff">${c.tech||0}</div><div class="l">🔬 科技</div></div><div class="y"><div class="v" style="color:#f0a6c8">${c.cult||0}</div><div class="l">🏛 文化</div></div><div class="y"><div class="v" style="color:#e8d9a8">${c.inc?(c.inc/10000).toFixed(1)+'万':'—'}</div><div class="l">💼 城镇收入</div></div></div>
  <div class="yields" style="padding-top:0"><div class="y"><div class="v" style="color:#c9e07a">${c.food?fmtG(c.food):'—'}</div><div class="l">🌾 食物·一产</div></div><div class="y"><div class="v" style="color:#f0a868">${c.prod?fmtG(c.prod):'—'}</div><div class="l">⚙️ 生产·二产</div></div><div class="y"><div class="v" style="color:#9fc7ff">${c.serv?fmtG(c.serv):'—'}</div><div class="l">🏪 服务·三产</div></div></div>
  ${c.sc?`<div class="sec" style="padding-top:0"><div style="display:flex;height:10px;border-radius:5px;overflow:hidden"><div style="width:${c.sc[0]}%;background:#9cbf5c"></div><div style="width:${c.sc[1]}%;background:#e08a48"></div><div style="width:${c.sc[2]}%;background:#6f9fe0"></div></div><div style="display:flex;justify-content:space-between;font-size:11px;color:#9aa3a8;margin-top:4px"><span>三产结构 ${c.sc.join(' : ')}</span><span>${c.scYear}年公报</span></div></div>`:''}
+ <div class="sec"><h4>城市五维 <span style="float:right;font-weight:400;font-size:12px;opacity:.85">${(()=>{const t=cityType(c);return `<b style="color:#ffd86b">${t[0]}</b> · ${t[1]}`})()}</span></h4>${radarSVG(c)}<div style="font-size:11px;opacity:.6;text-align:center;margin-top:-2px">数值为全国 ${cities.length} 城百分位（50 = 中位数，虚线圈）</div></div>
  ${(c.wd&&c.wd.length)||(c.wg&&c.wg.length)?`<div class="sec"><h4>城市奇观</h4>${(c.wd||[]).map(t=>`<div class="wd"><i>${t[0]}</i><div><b>${t[1]}</b><small>${t[2]}</small></div></div>`).join('')}${c.wg&&c.wg.length?`<div class="wgs">${c.wg.map(t=>`<span>${t[0]} ${t[1]}</span>`).join('')}</div>`:''}</div>`:''}
  <div class="sec"><h4>科技与文化</h4>
  <div class="kv"><span>“双一流”建设高校</span><span>${c.sy||0} 所</span></div>
