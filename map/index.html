@@ -136,6 +136,26 @@ body.po #zoom{right:354px}@media (max-width:760px){body.po #zoom{right:14px;top:
  #cmpToast{top:52px;max-width:92vw;font-size:12px}
 }
 #rankBtn{display:none;position:fixed;left:10px;top:66px;z-index:6;align-items:center;gap:4px;background:var(--panel);border:1px solid var(--gold);color:var(--gold2);border-radius:18px;padding:6px 12px;font-size:13px;font-family:inherit}
+
+body.rec{background:#05080b}body.rec #top,body.rec #board,body.rec #lens,body.rec #zoom,body.rec #src,body.rec #rankBtn,body.rec #legend,body.rec #panel,body.rec #tip,body.rec #cmpToast,body.rec #gs,body.rec #sugg{display:none!important}
+#recOv,#recCtl{display:none}body.rec #recOv{display:block;position:fixed;top:0;pointer-events:none;z-index:8;overflow:hidden}
+#recOv .rt{position:absolute;left:0;right:0;top:5.5%;text-align:center;font-size:calc(var(--rw) * .085);font-weight:700;color:#f2c94c;letter-spacing:.06em;text-shadow:0 3px 14px rgba(0,0,0,.85),0 0 2px #000}
+#recOv .rs{position:absolute;left:0;right:0;top:calc(5.5% + var(--rw) * .115);text-align:center;font-size:calc(var(--rw) * .04);color:#f3ead6;letter-spacing:.2em;text-shadow:0 2px 8px #000}
+#recOv .rwm{position:absolute;left:0;right:0;bottom:1.2%;text-align:center;font-size:calc(var(--rw) * .022);color:rgba(240,230,210,.7);text-shadow:0 1px 3px #000}
+#recOv .rcard{position:absolute;left:5%;right:5%;bottom:5%;background:linear-gradient(180deg,rgba(30,22,8,.92),rgba(14,10,4,.95));border:2px solid #d9b25f;border-radius:calc(var(--rw) * .04);padding:calc(var(--rw) * .04) calc(var(--rw) * .05);color:#f3ead6;opacity:0;transform:translateY(20px);transition:opacity .5s,transform .5s;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+#recOv .rcard.on{opacity:1;transform:none}
+#recOv .rcard .nm{font-size:calc(var(--rw) * .085);font-weight:700;color:#ffd86b;line-height:1.1}#recOv .rcard .pv{font-size:calc(var(--rw) * .032);opacity:.8;margin:.3em 0 .6em}
+#recOv .rcard .g{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--rw) * .02)}#recOv .rcard .g div{background:rgba(255,255,255,.06);border-radius:calc(var(--rw) * .02);padding:.45em .3em;text-align:center}
+#recOv .rcard .g b{display:block;font-size:calc(var(--rw) * .05);color:#fff}#recOv .rcard .g span{font-size:calc(var(--rw) * .028);opacity:.75}
+#recOv .rcard .w{margin-top:.7em;font-size:calc(var(--rw) * .036);color:#ffe7a3}
+#recOv .rcard .vs{display:flex;justify-content:space-between;align-items:baseline}#recOv .rcard .vs .nm:last-child{color:#5ec8f5}#recOv .rcard .vx{font-size:calc(var(--rw) * .05);opacity:.6}
+#recOv .rcard .row{display:flex;justify-content:space-between;font-size:calc(var(--rw) * .042);padding:.25em 0;border-bottom:1px dashed rgba(255,255,255,.1)}#recOv .rcard .row span:nth-child(2){opacity:.7;font-size:.8em}#recOv .rcard .row .a{color:#ffd86b}#recOv .rcard .row .b{color:#5ec8f5}
+body.rec #recCtl{display:block;position:fixed;left:14px;top:14px;width:250px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;z-index:9;font-size:12.5px;color:var(--txt)}
+#recCtl .h{color:var(--gold2);font-weight:700;margin-bottom:8px}#recCtl label{display:block;margin:7px 0;color:var(--dim)}#recCtl label small{opacity:.7}#recCtl input:not([type=checkbox]),#recCtl textarea{width:100%;box-sizing:border-box;margin-top:3px;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--txt);border-radius:6px;padding:6px;font-family:inherit;font-size:13px}
+#recCtl .ck{display:flex;align-items:center;gap:6px}#recCtl .btns{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}#recCtl .btns button{background:rgba(217,178,95,.15);border:1px solid var(--gold);color:var(--gold2);border-radius:8px;padding:7px 0;cursor:pointer;font-family:inherit}
+#recCtl .tip{margin-top:10px;font-size:11px;color:var(--dim);line-height:1.5}
+@media (max-width:760px){body.rec #recCtl{left:6px;right:6px;top:auto;bottom:6px;width:auto;opacity:.92}}
+body.rec.playing #recCtl{opacity:.15}body.rec.playing #recCtl:hover{opacity:1}
 </style>
 </head>
 <body>
@@ -154,6 +174,15 @@ body.po #zoom{right:354px}@media (max-width:760px){body.po #zoom{right:14px;top:
   <div class="lvs"><button data-lv="city" class="on">按城市</button><button data-lv="prov">按省份</button></div>
   <div class="tabs"><button data-k="gdp" class="on">GDP</button><button data-k="pop">人口</button><button data-k="pc">人均</button><button data-k="tech">科技</button><button data-k="cult">文化</button></div><ol id="blist"></ol></div>
 <div id="panel"></div>
+<div id="recOv"><div class="rt serif" id="recTitle"></div><div class="rs" id="recSub"></div><div class="rcard" id="recCard"></div><div class="rwm">brucetools.com/map · 审图号 GS(2024)0650号（行政边界）</div></div>
+<div id="recCtl"><div class="h">🎬 视频素材模式</div>
+<label>标题<input id="rcT" value="中国城市 GDP 巡礼"></label>
+<label>副标题<input id="rcS" value="2025 年真实数据"></label>
+<label>镜头路线 <small>逗号分隔，对比写成 深圳vs广州</small><textarea id="rcR" rows="3">北京,上海,深圳vs广州,成都,西安</textarea></label>
+<label>每站停留（秒）<input id="rcD" type="number" min="2" max="20" value="4"></label>
+<label class="ck"><input id="rcC" type="checkbox" checked> 显示数据卡片</label>
+<div class="btns"><button id="rcPlay">▶ 播放</button><button id="rcShot">📷 导出截图</button><button id="rcLink">🔗 复制链接</button><button id="rcExit">✕ 退出</button></div>
+<div class="tip">画面是中间的 9:16 竖屏区域，录屏时只框选这一块。快捷键：空格 播放/停止，S 截图，Esc 退出。</div></div>
 <div id="gs">审图号：GS(2024)0650号（行政边界）· 本图为统计数据可视化示意</div>
 <div id="legend"></div>
 <div id="lens">
@@ -170,6 +199,7 @@ body.po #zoom{right:354px}@media (max-width:760px){body.po #zoom{right:14px;top:
   <button data-l="elev">⛰ 海拔</button>
   <button id="lvBtn">🗺 省级</button>
   <button data-l="wd" id="wdBtn">🏛 奇观</button>
+  <button id="recBtn">🎬 视频模式</button>
   <button data-l="hsr" id="hsrBtn">🚄 高铁网</button>
 </div>
 <div id="src">GDP、常住人口：2025年各地统计公报（经聚汇数据整理，个别城市为更早年份并已标注） · 地形：Esri/Impact Observatory 哨兵2号 10米土地覆盖（2024）+ Terrarium 高程，25公里六边形网格 · 行政边界：天地图·国家基础地理信息中心 2024 版行政区划数据（审图号 GS(2024)0650号） · 三次产业结构：各市统计公报（经红黑统计公报库读取，少数城市暂缺） · 城镇收入、城镇化率：聚汇数据 · 双一流、高新区、5A景区、世界遗产、历史文化名城：维基百科名单按城市统计 · 河流：Natural Earth · 高铁：OpenStreetMap 高速铁路线路（highspeed=yes，2026-11）</div>
@@ -177,7 +207,7 @@ body.po #zoom{right:354px}@media (max-width:760px){body.po #zoom{right:14px;top:
 <button id="rankBtn">🏆 排行榜</button>
 <div id="zoom"><button id="zin" title="放大">＋</button><button id="zout" title="缩小">－</button><button id="zfit" title="全国">⌂</button></div>
 <script src="/map/data.js?v=eaa8866dc5"></script>
-<script src="/map/app.js?v=b4e5ae0be4"></script>
+<script src="/map/app.js?v=eb300519ef"></script>
 <script src="/assets/la.js" defer></script>
 
 </body>

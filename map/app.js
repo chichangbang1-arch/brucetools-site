@@ -96,7 +96,8 @@ let lens='terrain',showHSR=false,showWD=false;
 // ---------- view ----------
 const cv=document.getElementById('map'),ctx=cv.getContext('2d');let W=0,H=0,DPR=1;
 let view={s:0.2,cx:0,cy:0};
-function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;draw()}
+let OX=0,OY=0,REC=false;
+function resize(){DPR=Math.min(2,window.devicePixelRatio||1);if(REC){H=innerHeight;W=Math.round(Math.min(innerWidth,H*9/16));OX=Math.round((innerWidth-W)/2);OY=0;DPR=Math.max(DPR,Math.min(3,1080/W))}else{W=innerWidth;H=innerHeight;OX=0;OY=0}cv.style.left=OX+'px';cv.style.width=W+'px';cv.style.height=H+'px';cv.width=W*DPR;cv.height=H*DPR;if(typeof recLayout==='function')recLayout();draw()}
 function fit(){const b=[-2700,-5300,2200,-1100];// approx China bbox in proj km (x: west/east, y)
  let minx=1e9,maxx=-1e9,miny=1e9,maxy=-1e9;D.nationLines.forEach(r=>r.forEach(p=>{if(p[0]<minx)minx=p[0];if(p[0]>maxx)maxx=p[0];if(p[1]<miny)miny=p[1];if(p[1]>maxy)maxy=p[1]}));
  view.cx=(minx+maxx)/2;view.cy=(miny+maxy)/2;view.s=Math.min((W-40)/(maxx-minx),(H-140)/(maxy-miny));view.min=view.s*0.7;
@@ -295,7 +296,7 @@ function openCompare(A,B){sel=A;sel2=B;
   ${comm.length?`<div style="font-size:12px;opacity:.8;margin-top:6px">🚄 两城共同经过：${comm.join('、')}</div>`:''}</div>
   <div class="sec"><h4>城市奇观</h4><div class="cw"><div>${wl(A)}</div><div>${wl(B)}</div></div></div>`;
  panel.style.display='block';panelExtras();const pc=document.getElementById('pclose');if(pc)pc.onclick=()=>window.__close();panel.scrollTop=0;document.body.classList.add('po');
- const L0=W>760?290:10,R0=W>760?W-390:W-10,T0=70,B0=W>760?H-90:H*0.42;const dx=Math.abs(A.x-B.x)+320,dy=Math.abs(A.y-B.y)+260;const z=Math.max(0.12,Math.min(3,(R0-L0)/dx,(B0-T0)/dy));const cxs=(L0+R0)/2,cys=(T0+B0)/2;fly({__box:1,x:(A.x+B.x)/2-(cxs-W/2)/z,y:(A.y+B.y)/2-(cys-H/2)/z},z);}
+ const L0=REC?20:W>760?290:10,R0=REC?W-20:W>760?W-390:W-10,T0=REC?H*0.2:70,B0=REC?H*0.6:W>760?H-90:H*0.42;const dx=Math.abs(A.x-B.x)+320,dy=Math.abs(A.y-B.y)+260;const z=Math.max(0.12,Math.min(3,(R0-L0)/dx,(B0-T0)/dy));const cxs=(L0+R0)/2,cys=(T0+B0)/2;fly({__box:1,x:(A.x+B.x)/2-(cxs-W/2)/z,y:(A.y+B.y)/2-(cys-H/2)/z},z);}
 // ---------- legend ----------
 const lg=document.getElementById('legend');
 function legend(){if(lens==='terrain'||lens==='hsr'){lg.innerHTML=`<div class="t serif">${lens==='hsr'?'中国高铁网（真实线路）':'地形'}</div><div class="sw">${[2,3,4,5,6,7,8,9,10,11].map(t=>`<span><i style="background:${TCOL[t]}"></i>${TNAME[t]}</span>`).join('')}</div>`;return}
@@ -316,7 +317,7 @@ document.querySelectorAll('#lens button[data-l]').forEach(b=>b.onclick=()=>{cons
  document.querySelectorAll('#lens button[data-l]:not(#hsrBtn):not(#wdBtn)').forEach(x=>x.classList.remove('on'));b.classList.add('on');lens=l;legend();draw()});
 function legendHS(){if(showHSR&&lens==='terrain'){lg.innerHTML=`<div class="t serif">中国高铁网（真实线路）</div><div style="display:flex;align-items:center;gap:8px"><span style="width:36px;height:5px;background:#ffd35a;display:inline-block;border:1px solid #5a1a0a"></span>干线（≥350 km）</div><div style="display:flex;align-items:center;gap:8px;margin-top:4px"><span style="width:36px;height:3px;background:#e9b949;display:inline-block"></span>其他高铁/城际</div><div style="font-size:11px;opacity:.7;margin-top:4px">数据：OpenStreetMap highspeed 线路</div>`}else legend()}
 // ---------- fly ----------
-let anim=null;function fly(c,zoom){const s1=zoom||Math.max(view.s,2.2),x1=c.x,y1=c.y+((!c.__box&&W<=760)?H*0.22/s1:0),s0=view.s,x0=view.cx,y0=view.cy,t0=performance.now();cancelAnimationFrame(anim);
+let anim=null;function fly(c,zoom){const s1=zoom||Math.max(view.s,2.2),x1=c.x,y1=c.y+((!c.__box&&W<=760)?(REC?H*0.06:H*0.22)/s1:0),s0=view.s,x0=view.cx,y0=view.cy,t0=performance.now();cancelAnimationFrame(anim);
  const step=t=>{let u=Math.min(1,(t-t0)/900);u=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;view.s=s0*Math.pow(s1/s0,u);view.cx=x0+(x1-x0)*u;view.cy=y0+(y1-y0)*u;render();if(u<1)anim=requestAnimationFrame(step)};anim=requestAnimationFrame(step);if(!c.__box)openCity(c)}
 // ---------- search ----------
 const se=document.getElementById('search'),sg=document.getElementById('sugg');
@@ -325,24 +326,24 @@ sg.onclick=e=>{const d=e.target.closest('div[data-i]');if(d){fly(cities[+d.datas
 se.onkeydown=e=>{if(e.key==='Enter'){const d=sg.querySelector('div[data-i]');if(d)d.click()}};
 // ---------- interaction ----------
 let drag=null,moved=false;const pts=new Map();
-cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===1){drag={x:e.clientX,y:e.clientY,cx:view.cx,cy:view.cy};moved=false;cv.classList.add('drag')}else if(pts.size===2){const[a,b]=[...pts.values()];drag={pinch:Math.hypot(a[0]-b[0],a[1]-b[1]),s:view.s,mx:(a[0]+b[0])/2,my:(a[1]+b[1])/2,cx:view.cx,cy:view.cy}}});
-cv.addEventListener('pointermove',e=>{if(pts.has(e.pointerId))pts.set(e.pointerId,[e.clientX,e.clientY]);
- if(drag&&pts.size===1&&!drag.pinch){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>4)moved=true;view.cx=drag.cx-dx/view.s;view.cy=drag.cy-dy/view.s;draw();tip.style.display='none';return}
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[(e.clientX-OX),(e.clientY-OY)]);if(pts.size===1){drag={x:(e.clientX-OX),y:(e.clientY-OY),cx:view.cx,cy:view.cy};moved=false;cv.classList.add('drag')}else if(pts.size===2){const[a,b]=[...pts.values()];drag={pinch:Math.hypot(a[0]-b[0],a[1]-b[1]),s:view.s,mx:(a[0]+b[0])/2,my:(a[1]+b[1])/2,cx:view.cx,cy:view.cy}}});
+cv.addEventListener('pointermove',e=>{if(pts.has(e.pointerId))pts.set(e.pointerId,[(e.clientX-OX),(e.clientY-OY)]);
+ if(drag&&pts.size===1&&!drag.pinch){const dx=(e.clientX-OX)-drag.x,dy=(e.clientY-OY)-drag.y;if(Math.abs(dx)+Math.abs(dy)>4)moved=true;view.cx=drag.cx-dx/view.s;view.cy=drag.cy-dy/view.s;draw();tip.style.display='none';return}
  if(drag&&drag.pinch&&pts.size===2){const[a,b]=[...pts.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);const ns=clampS(drag.s*d/drag.pinch);const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;const wxm=(drag.mx-W/2)/drag.s+drag.cx,wym=(drag.my-H/2)/drag.s+drag.cy;view.s=ns;view.cx=wxm-(mx-W/2)/ns;view.cy=wym-(my-H/2)/ns;moved=true;draw();return}
  hover(e)});
 function end(e){pts.delete(e.pointerId);if(pts.size===0){cv.classList.remove('drag');if(drag&&!moved&&!drag.pinch)click(e);drag=null}else if(pts.size===1){const[a]=[...pts.values()];drag={x:a[0],y:a[1],cx:view.cx,cy:view.cy}}}
 cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
 function clampS(s){return Math.max(view.min||0.1,Math.min(14,s))}
-cv.addEventListener('wheel',e=>{e.preventDefault();const f=Math.exp(-e.deltaY*(e.ctrlKey?0.012:0.0025));const ns=clampS(view.s*f);const wxm=wx(e.clientX),wym=wy(e.clientY);view.s=ns;view.cx=wxm-(e.clientX-W/2)/ns;view.cy=wym-(e.clientY-H/2)/ns;draw()},{passive:false});
+cv.addEventListener('wheel',e=>{e.preventDefault();const f=Math.exp(-e.deltaY*(e.ctrlKey?0.012:0.0025));const ns=clampS(view.s*f);const wxm=wx((e.clientX-OX)),wym=wy((e.clientY-OY));view.s=ns;view.cx=wxm-((e.clientX-OX)-W/2)/ns;view.cy=wym-((e.clientY-OY)-H/2)/ns;draw()},{passive:false});
 function pick(X,Y){for(let i=flagRects.length-1;i>=0;i--){const r=flagRects[i];if(X>=r[0]&&X<=r[2]&&Y>=r[1]&&Y<=r[3])return r[4]}const k=hexAt(wx(X),wy(Y));if(k<0)return null;if(level==='prov'){const q=PROV[k];return q>=0?PV[q]:null}const p=PREF[k];return p>=0?prefCity[p]:null}
-function click(e){const c=pick(e.clientX,e.clientY);if(c&&c.isProv)openProv(c);else if(c)openCity(c);else window.__close()}
+function click(e){const c=pick((e.clientX-OX),(e.clientY-OY));if(c&&c.isProv)openProv(c);else if(c)openCity(c);else window.__close()}
 const tip=document.getElementById('tip');
-function hover(e){const X=e.clientX,Y=e.clientY;const k=hexAt(wx(X),wy(Y));if(k<0||TER[k]===12||TER[k]<=1&&PREF[k]<0){tip.style.display='none';return}const p=PREF[k];const c=p>=0?prefCity[p]:null;const pn=p>=0?D.prefs[p]:null;
+function hover(e){const X=(e.clientX-OX),Y=(e.clientY-OY);const k=hexAt(wx(X),wy(Y));if(k<0||TER[k]===12||TER[k]<=1&&PREF[k]<0){tip.style.display='none';return}const p=PREF[k];const c=p>=0?prefCity[p]:null;const pn=p>=0?D.prefs[p]:null;
  tip.innerHTML=`<b style="color:#f3d58c">${c?c.short:(pn?pn.short:'')}</b> <span style="color:#9aa3a8">${pn?pn.prov:''}</span><br>${TNAME[TER[k]]} · 海拔约 ${(ELV[k]*10).toLocaleString()} 米`;tip.style.display='block';tip.style.left=(X+14)+'px';tip.style.top=(Y+14)+'px'}
 cv.addEventListener('pointerleave',()=>tip.style.display='none');
 function zoomBy(f,X,Y){X=X??W/2;Y=Y??H/2;const ns=clampS(view.s*f);const wxm=wx(X),wym=wy(Y);const s0=view.s,c0=[view.cx,view.cy];const tx=wxm-(X-W/2)/ns,ty=wym-(Y-H/2)/ns;const t0=performance.now();cancelAnimationFrame(anim);const st=t=>{let u=Math.min(1,(t-t0)/250);view.s=s0*Math.pow(ns/s0,u);view.cx=c0[0]+(tx-c0[0])*u;view.cy=c0[1]+(ty-c0[1])*u;render();if(u<1)anim=requestAnimationFrame(st)};anim=requestAnimationFrame(st)}
 document.getElementById('zin').onclick=()=>zoomBy(2);document.getElementById('zout').onclick=()=>zoomBy(0.5);document.getElementById('zfit').onclick=()=>{fit();draw()};
-cv.addEventListener('dblclick',e=>zoomBy(2.2,e.clientX,e.clientY));
+cv.addEventListener('dblclick',e=>zoomBy(2.2,(e.clientX-OX),(e.clientY-OY)));
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='+'||e.key==='=')zoomBy(1.6);else if(e.key==='-'||e.key==='_')zoomBy(1/1.6)});
 addEventListener('resize',resize);
 // ---------- shareable link state ----------
@@ -350,7 +351,7 @@ function panelExtras(){const pc=document.getElementById('pclose');if(pc)pc.oncli
 let lastHash='';
 function stateHash(){const p=[];if(sel&&sel2)p.push('vs='+encodeURIComponent(sel.short+','+sel2.short));else if(sel)p.push('c='+encodeURIComponent(sel.short));else if(selP)p.push('p='+encodeURIComponent(selP.short));
  if(lens&&lens!=='terrain')p.push('l='+lens);if(level==='prov')p.push('lv=prov');if(showHSR)p.push('hsr=1');if(showWD)p.push('wd=1');return p.length?'#'+p.join('&'):''}
-function syncHash(force){const h=stateHash();if(h===lastHash&&!force)return;lastHash=h;try{history.replaceState(null,'',location.pathname+location.search+h)}catch(e){}
+function syncHash(force){if(REC)return;const h=stateHash();if(h===lastHash&&!force)return;lastHash=h;try{history.replaceState(null,'',location.pathname+location.search+h)}catch(e){}
  const t=sel&&sel2?`${sel.short} vs ${sel2.short}`:sel?sel.short:selP?selP.short:'';document.title=(t?t+' · ':'')+'中国文明地图 · 用真实数据玩转中国'}
 const _draw0=draw;draw=function(){_draw0();syncHash()};
 const findCity=n=>cities.find(c=>c.short===n)||cities.find(c=>c.name===n)||cities.find(c=>c.short.includes(n));
@@ -373,8 +374,44 @@ const _pe0=panelExtras;panelExtras=function(){_pe0();if(!panel.querySelector('.g
  panel.classList.remove('full','peek');if(isMob())document.getElementById('board').classList.remove('show')};
 {let y0=null,h0=0;panel.addEventListener('touchstart',e=>{if(!isMob())return;const t=e.target;if(!(t.closest('.grab')||t.closest('.hd')))return;y0=e.touches[0].clientY},{passive:true});
  panel.addEventListener('touchend',e=>{if(y0==null)return;const dy=e.changedTouches[0].clientY-y0;y0=null;if(dy<-40){if(panel.classList.contains('peek'))panel.classList.remove('peek');else panel.classList.add('full')}else if(dy>40){if(panel.classList.contains('full'))panel.classList.remove('full');else if(!panel.classList.contains('peek'))panel.classList.add('peek');else window.__close()}},{passive:true})}
+
+// ---------- video material mode ----------
+const recOv=document.getElementById('recOv'),recCard=document.getElementById('recCard');
+function recLayout(){if(!REC)return;recOv.style.left=OX+'px';recOv.style.width=W+'px';recOv.style.height=H+'px';recOv.style.setProperty('--rw',W+'px')}
+function recText(){document.getElementById('recTitle').textContent=document.getElementById('rcT').value;document.getElementById('recSub').textContent=document.getElementById('rcS').value}
+['rcT','rcS'].forEach(id=>document.getElementById(id).addEventListener('input',recText));
+function setRec(on){REC=on;document.body.classList.toggle('rec',on);if(!on){recStop();recCard.classList.remove('on')}window.__close&&window.__close();resize();fit();draw();recText()}
+document.getElementById('recBtn').onclick=()=>setRec(true);document.getElementById('rcExit').onclick=()=>setRec(false);
+const ty=c=>cityType(c)[0];
+function cardCity(c){const w=(c.wd&&c.wd[0])?`<div class="w">${c.wd[0][0]} ${c.wd[0][1]} · ${ty(c)}</div>`:`<div class="w">${ty(c)}</div>`;
+ return `<div class="nm serif">${c.short}</div><div class="pv">${c.prov}${c.rk_gdp?` · GDP 全国第 ${c.rk_gdp} 名`:''}</div><div class="g"><div><b>${c.gdp?fmtG(c.gdp):'—'}</b><span>GDP</span></div><div><b>${c.pop?fmtW(c.pop):'—'}</b><span>常住人口</span></div><div><b>${c.pc?(c.pc/10000).toFixed(1)+'万':'—'}</b><span>人均GDP</span></div></div>${w}`}
+function cardVs(a,b){const r=(l,x,y,f)=>`<div class="row"><span class="a">${x==null?'—':f(x)}</span><span>${l}</span><span class="b">${y==null?'—':f(y)}</span></div>`;const pc=v=>(v/10000).toFixed(1)+'万';
+ return `<div class="vs"><div class="nm serif">${a.short}</div><div class="vx">VS</div><div class="nm serif">${b.short}</div></div>${r('GDP',a.gdp,b.gdp,fmtG)}${r('常住人口',a.pop,b.pop,fmtW)}${r('人均GDP',a.pc,b.pc,pc)}${r('工业（二产）',a.prod,b.prod,fmtG)}${r('城市类型',ty(a),ty(b),v=>v)}`}
+let recTimer=null,recIdx=0,recSteps=[];
+function recStop(){clearTimeout(recTimer);recTimer=null;document.body.classList.remove('playing')}
+function fitTarget(){const v={...view};fit();const t={x:view.cx,y:view.cy,s:view.s};Object.assign(view,v);return t}
+function recPlay(){if(recTimer){recStop();return}const d=Math.max(2,+document.getElementById('rcD').value||4)*1000;const showCard=document.getElementById('rcC').checked;
+ recSteps=document.getElementById('rcR').value.split(/[,，、\n]+/).map(x=>x.trim()).filter(Boolean);recIdx=-1;document.body.classList.add('playing');recCard.classList.remove('on');
+ const t=fitTarget();fly({__box:1,x:t.x,y:t.y},t.s);
+ const next=()=>{recIdx++;recCard.classList.remove('on');if(recIdx>=recSteps.length){window.__close();const t=fitTarget();fly({__box:1,x:t.x,y:t.y},t.s);recTimer=setTimeout(()=>{recCard.innerHTML=`<div class="nm serif" style="text-align:center;font-size:calc(var(--rw) * .06)">中国文明地图</div><div class="pv" style="text-align:center">337 座城市 · 真实数据 · brucetools.com/map</div>`;if(showCard)recCard.classList.add('on');recTimer=setTimeout(recStop,d)},1000);return}
+  const it=recSteps[recIdx];const m=it.split(/vs|VS|对比|:|：/).map(x=>x.trim()).filter(Boolean);
+  if(m.length===2){const a=findCity(m[0]),b=findCity(m[1]);if(a&&b){openCompare(a,b);setTimeout(()=>{recCard.innerHTML=cardVs(a,b);if(showCard)recCard.classList.add('on')},1100)}}
+  else{const c=findCity(it);if(c){fly(c,2.0);setTimeout(()=>{recCard.innerHTML=cardCity(c);if(showCard)recCard.classList.add('on')},1000)}else{const P=PV.find(p=>p.short===it||p.name===it);if(P){openProv(P,true)}}}
+  recTimer=setTimeout(next,d+1000)};
+ recTimer=setTimeout(next,1600)}
+document.getElementById('rcPlay').onclick=recPlay;
+function recShot(){const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;const g=c.getContext('2d');g.drawImage(cv,0,0);const k=c.width/W;g.textAlign='center';
+ const t=document.getElementById('rcT').value,st=document.getElementById('rcS').value;g.shadowColor='rgba(0,0,0,.85)';g.shadowBlur=14*k;
+ g.font=`700 ${W*.085*k}px "Noto Serif SC","Songti SC",serif`;g.fillStyle='#f2c94c';g.fillText(t,c.width/2,H*.055*k+W*.085*k);
+ g.font=`${W*.04*k}px "Noto Sans SC",sans-serif`;g.fillStyle='#f3ead6';g.fillText(st,c.width/2,H*.055*k+W*.17*k);
+ g.font=`${W*.022*k}px sans-serif`;g.fillStyle='rgba(240,230,210,.8)';g.shadowBlur=4*k;g.fillText('brucetools.com/map · 审图号 GS(2024)0650号（行政边界）',c.width/2,c.height-H*.015*k);
+ c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=(t||'中国文明地图')+'.png';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)},'image/png')}
+document.getElementById('rcShot').onclick=recShot;
+document.getElementById('rcLink').onclick=()=>{const q=new URLSearchParams({rec:1,t:document.getElementById('rcT').value,s:document.getElementById('rcS').value,r:document.getElementById('rcR').value,d:document.getElementById('rcD').value});const u=location.origin+location.pathname+'#'+q.toString();navigator.clipboard?navigator.clipboard.writeText(u).then(()=>{const b=document.getElementById('rcLink');b.textContent='✓ 已复制';setTimeout(()=>b.textContent='🔗 复制链接',1500)}):prompt('链接',u)};
+addEventListener('keydown',e=>{if(!REC||e.target.closest('#recCtl input,#recCtl textarea'))return;if(e.key===' '){e.preventDefault();recPlay()}else if(e.key==='s'||e.key==='S')recShot();else if(e.key==='Escape')setRec(false)});
+function recFromHash(){const h=location.hash.slice(1);if(!/(^|&)rec=1/.test(h))return false;const q=new URLSearchParams(h);if(q.get('t')!=null)document.getElementById('rcT').value=q.get('t');if(q.get('s')!=null)document.getElementById('rcS').value=q.get('s');if(q.get('r'))document.getElementById('rcR').value=q.get('r');if(q.get('d'))document.getElementById('rcD').value=q.get('d');setRec(true);if(q.get('play')==='1')setTimeout(recPlay,800);return true}
 addEventListener('hashchange',()=>{if(location.hash!==lastHash){lastHash=location.hash;applyHash()}});
-resize();fit();legend();board();draw();setTimeout(applyHash,50);
+resize();fit();legend();board();draw();setTimeout(()=>{if(!recFromHash())applyHash()},50);
 requestAnimationFrame(()=>requestAnimationFrame(()=>{const l=document.getElementById('loader');if(l){l.classList.add('out');setTimeout(()=>l.remove(),700)}}));
 // deep link: #city=深圳
 const m=location.hash.match(/city=([^&]+)/);if(m){const c=cities.find(x=>x.short===decodeURIComponent(m[1]));if(c)setTimeout(()=>fly(c),300)}
