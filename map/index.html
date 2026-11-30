@@ -13,7 +13,7 @@
 <meta property="og:url" content="https://brucetools.com/map/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://brucetools.com/map/">
-<link rel="preload" href="/map/data.js?v=eaa8866dc5" as="script">
+<link rel="preload" href="/map/data.js?v=c08083e91a" as="script">
 <style>
 :root{--gold:#d9b25f;--gold2:#f3d58c;--ink:#0e1620;--panel:rgba(16,24,34,.92);--line:rgba(217,178,95,.35);--txt:#e9e2cf;--dim:#9aa3a8}
 *{box-sizing:border-box}
@@ -156,6 +156,14 @@ body.rec #recCtl{display:block;position:fixed;left:14px;top:14px;width:250px;bac
 #recCtl .tip{margin-top:10px;font-size:11px;color:var(--dim);line-height:1.5}
 @media (max-width:760px){body.rec #recCtl{left:6px;right:6px;top:auto;bottom:6px;width:auto;opacity:.92}}
 body.rec.playing #recCtl{opacity:.15}body.rec.playing #recCtl:hover{opacity:1}
+
+#tl{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:72px;z-index:6;background:var(--panel);border:1px solid var(--gold);border-radius:24px;padding:6px 12px;align-items:center;gap:10px;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+body.tl #tl{display:flex}#tl input{width:min(46vw,420px);accent-color:#f2c94c}#tl button{background:none;border:1px solid var(--gold);color:var(--gold2);border-radius:50%;width:30px;height:30px;cursor:pointer;font-size:13px}#tl #tlX{border:none;color:var(--dim)}
+#tlY{font-family:"Noto Serif SC",serif;font-weight:700;color:#f2c94c;font-size:18px;width:52px;text-align:center}
+#yrBig{display:none;position:fixed;left:50%;top:58px;transform:translateX(-50%);z-index:4;pointer-events:none;font-family:"Noto Serif SC","Songti SC",serif;font-weight:800;font-size:64px;color:rgba(242,201,76,.85);text-shadow:0 4px 18px rgba(0,0,0,.8);letter-spacing:4px}
+body.tl #yrBig{display:block}body.po #yrBig{left:calc(50% - 170px)}
+body.rec #tl{display:none!important}body.rec.tl #yrBig{display:block;top:calc(5.5% + var(--rw, 400px) * .2)}
+@media (max-width:760px){#tl{bottom:62px;left:8px;right:8px;transform:none}#tl input{flex:1;width:auto}#yrBig{font-size:44px;top:84px}body.po #yrBig{left:50%}}
 </style>
 </head>
 <body>
@@ -173,6 +181,8 @@ body.rec.playing #recCtl{opacity:.15}body.rec.playing #recCtl:hover{opacity:1}
 <div id="board"><div class="hd serif" id="bhd"><span id="btitle">城市排行榜</span><span id="btog">－</span></div>
   <div class="lvs"><button data-lv="city" class="on">按城市</button><button data-lv="prov">按省份</button></div>
   <div class="tabs"><button data-k="gdp" class="on">GDP</button><button data-k="pop">人口</button><button data-k="pc">人均</button><button data-k="tech">科技</button><button data-k="cult">文化</button></div><ol id="blist"></ol></div>
+<div id="tl"><button id="tlPlay">▶</button><input id="tlR" type="range" min="2019" max="2025" step="1" value="2025"><div id="tlY">2025</div><button id="tlX">✕</button></div>
+<div id="yrBig"></div>
 <div id="panel"></div>
 <div id="recOv"><div class="rt serif" id="recTitle"></div><div class="rs" id="recSub"></div><div class="rcard" id="recCard"></div><div class="rwm">brucetools.com/map · 审图号 GS(2024)0650号（行政边界）</div></div>
 <div id="recCtl"><div class="h">🎬 视频素材模式</div>
@@ -181,6 +191,7 @@ body.rec.playing #recCtl{opacity:.15}body.rec.playing #recCtl:hover{opacity:1}
 <label>镜头路线 <small>逗号分隔，对比写成 深圳vs广州</small><textarea id="rcR" rows="3">北京,上海,深圳vs广州,成都,西安</textarea></label>
 <label>每站停留（秒）<input id="rcD" type="number" min="2" max="20" value="4"></label>
 <label class="ck"><input id="rcC" type="checkbox" checked> 显示数据卡片</label>
+<label class="ck"><input id="rcTL" type="checkbox"> 开头播放 2019→2025 GDP 时间轴</label>
 <div class="btns"><button id="rcPlay">▶ 播放</button><button id="rcShot">📷 导出截图</button><button id="rcLink">🔗 复制链接</button><button id="rcExit">✕ 退出</button></div>
 <div class="tip">画面是中间的 9:16 竖屏区域，录屏时只框选这一块。快捷键：空格 播放/停止，S 截图，Esc 退出。</div></div>
 <div id="gs">审图号：GS(2024)0650号（行政边界）· 本图为统计数据可视化示意</div>
@@ -197,6 +208,8 @@ body.rec.playing #recCtl{opacity:.15}body.rec.playing #recCtl:hover{opacity:1}
   <button data-l="inc">💼 收入</button>
   <button data-l="urb">🏙 城镇化</button>
   <button data-l="elev">⛰ 海拔</button>
+  <button data-l="gr">📈 增速</button>
+  <button id="tlBtn">📅 时间轴</button>
   <button id="lvBtn">🗺 省级</button>
   <button data-l="wd" id="wdBtn">🏛 奇观</button>
   <button id="recBtn">🎬 视频模式</button>
@@ -206,8 +219,8 @@ body.rec.playing #recCtl{opacity:.15}body.rec.playing #recCtl:hover{opacity:1}
 <div id="tip"></div>
 <button id="rankBtn">🏆 排行榜</button>
 <div id="zoom"><button id="zin" title="放大">＋</button><button id="zout" title="缩小">－</button><button id="zfit" title="全国">⌂</button></div>
-<script src="/map/data.js?v=eaa8866dc5"></script>
-<script src="/map/app.js?v=eb300519ef"></script>
+<script src="/map/data.js?v=c08083e91a"></script>
+<script src="/map/app.js?v=093b086076"></script>
 <script src="/assets/la.js" defer></script>
 
 </body>

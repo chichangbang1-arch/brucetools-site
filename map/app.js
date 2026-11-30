@@ -16,6 +16,9 @@ const byG=rankBy('gdp'),byP=rankBy('pop'),byPC=rankBy('pc'),byT=rankBy('tech'),b
 cities.forEach(c=>{c.ax_food=c.food;c.ax_prod=c.prod;c.ax_gold=c.serv!=null?c.serv:(c.gdp!=null?c.gdp*0.5:null);c.ax_tech=c.tech*10+(c.sy||0)*5+(c.gdp||0)/1e5;c.ax_cult=c.cult*10+(c.wd?c.wd.length:0)*3+(c.wh||0)*5});
 const AX=[['food','食物','#9cd16b'],['prod','生产','#e8945a'],['gold','金币','#f2c94c'],['tech','科技','#6cc3f0'],['cult','文化','#c99cf0']];
 AX.forEach(([k])=>{const a=cities.filter(c=>c['ax_'+k]!=null).map(c=>c['ax_'+k]).sort((x,y)=>x-y);const n=a.length;cities.forEach(c=>{const v=c['ax_'+k];if(v==null){c['pc_'+k]=null;return}let lo=0,hi=n;{let l=0,r=n;while(l<r){const m=(l+r)>>1;if(a[m]<v)l=m+1;else r=m}lo=l}{let l=0,r=n;while(l<r){const m=(l+r)>>1;if(a[m]<=v)l=m+1;else r=m}hi=l}c['pc_'+k]=Math.round(100*(lo+(hi-lo)/2)/n)})});
+function ghSVG(c){const v=c.isProv?[0,1,2,3,4,5].map(i=>c.cities.reduce((a,x)=>a+(x.gh?x.gh[i]:0),0)).concat([c.cities.reduce((a,x)=>a+(x.gh?x.gdp:0),0)]):c.gh.concat([c.gdp]);const S=260,H0=110,mx=Math.max(...v);let g='';
+ v.forEach((x,i)=>{const bw=26,gap=(S-7*bw)/8,X=gap+i*(bw+gap),h=Math.max(2,x/mx*(H0-30)),Y=H0-14-h;const cur=(2019+i)===yr;g+=`<rect x="${X}" y="${Y}" width="${bw}" height="${h}" rx="3" fill="${cur?'#ffd86b':'rgba(242,201,76,.45)'}"/><text x="${X+bw/2}" y="${H0-2}" text-anchor="middle" font-size="10" fill="#9aa3a8">${String(2019+i).slice(2)}</text>`;if(i===0||i===6||cur)g+=`<text x="${X+bw/2}" y="${Y-4}" text-anchor="middle" font-size="9.5" fill="#e9dcc0">${x>=10000?(x/10000).toFixed(2)+'万':Math.round(x)}</text>`});
+ return `<svg viewBox="0 0 ${S} ${H0}" width="100%" style="max-width:320px;display:block;margin:4px auto 0">${g}</svg>`}
 function radarSVG(c,c2){const S=240,cx=S/2,cy=118,R=78;const pt=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/5;return[cx+Math.cos(a)*r,cy+Math.sin(a)*r]};
  let g='';[25,50,75,100].forEach(p=>{g+=`<polygon points="${AX.map((_,i)=>pt(i,R*p/100).join(',')).join(' ')}" fill="${p===100?'rgba(255,255,255,.03)':'none'}" stroke="rgba(255,255,255,${p===50?.28:.12})" ${p===50?'stroke-dasharray="3 3"':''}/>`});
  AX.forEach((_,i)=>{const[x,y]=pt(i,R);g+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="rgba(255,255,255,.12)"/>`});
@@ -74,9 +77,13 @@ const R_GOLD=[[58,40,20],[120,80,25],[190,135,40],[240,195,80],[255,240,170]];
 const R_POP=[[30,40,70],[60,60,130],[140,70,150],[220,90,110],[255,170,90],[255,235,170]];
 const R_PC=[[40,30,60],[80,50,110],[50,110,140],[70,170,120],[200,220,90],[255,250,180]];
 const R_EL=[[60,120,70],[140,170,90],[210,200,120],[190,150,100],[150,110,90],[200,190,190],[250,250,255]];
+let yr=2025;const gAt=c=>(c.isProv?(yr<2025?c.cities.reduce((a,x)=>a+((x.gh?x.gh[yr-2019]:0)||0),0):c.gdp):((yr<2025&&c.gh)?c.gh[yr-2019]:c.gdp));
+const cagr=c=>{if(c.isProv){const a=c.cities.reduce((s,x)=>s+(x.gh?x.gh[0]:0),0),b=c.cities.reduce((s,x)=>s+(x.gh?x.gdp:0),0);return a>0?(Math.pow(b/a,1/6)-1)*100:null}return(c.gh&&c.gh[0]>0&&c.gdp)?(Math.pow(c.gdp/c.gh[0],1/6)-1)*100:null};
+const R_GR=[[150,40,40],[200,110,60],[220,190,110],[150,200,110],[60,170,110],[30,120,160]];
 const LENS={
  terrain:{t:'地形',col:k=>TCOL[TER[k]]},
- gdp:{t:'GDP（金币产出）',val:c=>c.gdp,log:true,ramp:R_GOLD,unit:v=>fmtG(v)},
+ gdp:{t:'GDP（金币产出）',val:c=>gAt(c),log:true,ramp:R_GOLD,unit:v=>fmtG(v)},
+ gr:{t:'GDP 年均名义增速 2019→2025',val:c=>cagr(c),log:false,ramp:R_GR,unit:v=>v.toFixed(1)+'%'},
  density:{t:'人口密度（人/平方公里）',val:c=>c.dens,log:true,ramp:R_POP,unit:v=>Math.round(v).toLocaleString()},
  pc:{t:'人均GDP（元）',val:c=>c.pc,log:false,ramp:R_PC,unit:v=>(v/10000).toFixed(1)+'万'},
  food:{t:'食物（第一产业增加值，农林牧渔）',val:c=>c.food,log:true,ramp:[[40,45,20],[90,110,30],[150,175,50],[205,220,90],[245,250,180]],unit:v=>fmtG(v)},
@@ -87,7 +94,7 @@ const LENS={
  urb:{t:'城镇化率（%）',val:c=>c.urb,log:false,ramp:R_POP,unit:v=>Math.round(v)+'%'},
  elev:{t:'海拔（米）',col:k=>{if(TER[k]<=1)return TCOL[TER[k]];if(TER[k]===12)return TCOL[12];return ramp(R_EL,Math.pow(ELV[k]*10/6000,0.8))}},
 };
-for(const key of['gdp','density','pc','food','prod','tech','cult','inc','urb']){const L=LENS[key];const vs=cities.map(L.val).filter(v=>v!=null&&v>0).sort((a,b)=>a-b);L.min=vs[Math.floor(vs.length*0.02)];L.max=vs[Math.min(vs.length-1,Math.floor(vs.length*0.98))];if(key==='tech'||key==='cult'){L.min=1;L.max=vs[vs.length-1]}
+for(const key of['gdp','density','pc','food','prod','tech','cult','inc','urb','gr']){const L=LENS[key];const vs=cities.map(L.val).filter(v=>v!=null&&(key==='gr'||v>0)).sort((a,b)=>a-b);L.min=vs[Math.floor(vs.length*0.02)];L.max=vs[Math.min(vs.length-1,Math.floor(vs.length*0.98))];if(key==='tech'||key==='cult'){L.min=1;L.max=vs[vs.length-1]}
  L.norm=v=>L.log?(Math.log(v)-Math.log(L.min))/(Math.log(L.max)-Math.log(L.min)):(v-L.min)/(L.max-L.min);
  {const pv=PVm.map(L.val).filter(v=>v!=null&&v>0).sort((a,b)=>a-b);L.pmin=pv[0];L.pmax=pv[pv.length-1];if(key==='tech'||key==='cult')L.pmin=Math.max(1,L.pmin)}
  L.pnorm=v=>L.log?(Math.log(v)-Math.log(L.pmin))/(Math.log(L.pmax)-Math.log(L.pmin)):(v-L.pmin)/(L.pmax-L.pmin);
@@ -116,7 +123,7 @@ function buildCache(L){const w=Math.ceil(COLS*HW*BS+HW*BS),h=Math.ceil(ROWS*VH*B
  // subtle grid inside china
  g.strokeStyle='rgba(0,0,0,0.10)';g.lineWidth=0.5;g.beginPath();for(let k=0;k<N;k++){if(PREF[k]<0)continue;const[x,y]=hc(k);hexPath(g,(x-M.minx+HW/2)*BS,(y-M.miny+R)*BS,BS,1)}g.stroke();
  return c}
-function getCache(L){const key=L+(L==='terrain'||L==='elev'?'':'|'+level);return cache[key]||(cache[key]=buildCache(L))}
+function getCache(L){const key=L+(L==='terrain'||L==='elev'?'':'|'+level)+(L==='gdp'?'|'+yr:'');return cache[key]||(cache[key]=buildCache(L))}
 // ---------- decorations ----------
 function deco(k,x,y,s){const t=TER[k];const hs=R*s;if(URB[k]){drawCity(k,x,y,hs);return}
  ctx.save();
@@ -211,7 +218,7 @@ function drawFlags(){const s=view.s;flagRects=[];const occ=[];const lim=(s<0.32?
   if(c.capital){ctx.fillStyle='#ffd866';ctx.font=`${fs-2}px sans-serif`;ctx.fillText('★',x0+bw+12+nw,y0+h/2)}
   if(hasW){const cx=x0+w-mw/2-2,cy=y0+h/2,rad=mw/2+1;ctx.fillStyle='#2a1a06';ctx.beginPath();ctx.arc(cx,cy,rad,0,7);ctx.fill();ctx.strokeStyle='#f2c94c';ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(cx,cy,rad,0,7);ctx.stroke();ctx.font=`${Math.round(mw*0.72)}px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif`;ctx.textAlign='center';ctx.fillText(c.wd[0][0],cx,cy+1)}
   if(tagOn){const ty=y0+h+2;ctx.fillStyle='rgba(58,36,6,.92)';rr(X-tagW/2,ty,tagW,15,7.5);ctx.fill();ctx.strokeStyle='rgba(242,201,76,.8)';ctx.lineWidth=1;rr(X-tagW/2,ty,tagW,15,7.5);ctx.stroke();ctx.fillStyle='#ffe7a3';ctx.font=`600 ${fs-2}px sans-serif`;ctx.textAlign='center';ctx.fillText(tagT,X,ty+8)}
-  if(s>1.6&&c.gdp){const gy=tagOn?17:0;const t='GDP '+fmtG(c.gdp);ctx.font=`600 ${fs-3}px sans-serif`;const tw=ctx.measureText(t).width+12;ctx.fillStyle='rgba(40,28,8,.9)';rr(X-tw/2,y0+h+2+gy,tw,14,7);ctx.fill();ctx.fillStyle='#ffd86b';ctx.textAlign='center';ctx.fillText(t,X,y0+h+9.5+gy)}
+  if(s>1.6&&c.gdp){const gy=tagOn?17:0;const t='GDP '+fmtG(gAt(c));ctx.font=`600 ${fs-3}px sans-serif`;const tw=ctx.measureText(t).width+12;ctx.fillStyle='rgba(40,28,8,.9)';rr(X-tw/2,y0+h+2+gy,tw,14,7);ctx.fill();ctx.fillStyle='#ffd86b';ctx.textAlign='center';ctx.fillText(t,X,y0+h+9.5+gy)}
   flagRects.push([x0,y0,x0+w,y0+h,c]);
  }}
 function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
@@ -226,7 +233,7 @@ function openCity(c){if(cmpA&&c!==cmpA){const a=cmpA;cmpA=null;cmpToast(false);o
  <div class="yields" style="padding-top:0"><div class="y"><div class="v" style="color:#8fd3ff">${c.tech||0}</div><div class="l">🔬 科技</div></div><div class="y"><div class="v" style="color:#f0a6c8">${c.cult||0}</div><div class="l">🏛 文化</div></div><div class="y"><div class="v" style="color:#e8d9a8">${c.inc?(c.inc/10000).toFixed(1)+'万':'—'}</div><div class="l">💼 城镇收入</div></div></div>
  <div class="yields" style="padding-top:0"><div class="y"><div class="v" style="color:#c9e07a">${c.food?fmtG(c.food):'—'}</div><div class="l">🌾 食物·一产</div></div><div class="y"><div class="v" style="color:#f0a868">${c.prod?fmtG(c.prod):'—'}</div><div class="l">⚙️ 生产·二产</div></div><div class="y"><div class="v" style="color:#9fc7ff">${c.serv?fmtG(c.serv):'—'}</div><div class="l">🏪 服务·三产</div></div></div>
  ${c.sc?`<div class="sec" style="padding-top:0"><div style="display:flex;height:10px;border-radius:5px;overflow:hidden"><div style="width:${c.sc[0]}%;background:#9cbf5c"></div><div style="width:${c.sc[1]}%;background:#e08a48"></div><div style="width:${c.sc[2]}%;background:#6f9fe0"></div></div><div style="display:flex;justify-content:space-between;font-size:11px;color:#9aa3a8;margin-top:4px"><span>三产结构 ${c.sc.join(' : ')}</span><span>${c.scYear}年公报</span></div></div>`:''}
- <div class="sec"><h4>城市五维 <span style="float:right;font-weight:400;font-size:12px;opacity:.85">${(()=>{const t=cityType(c);return `<b style="color:#ffd86b">${t[0]}</b> · ${t[1]}`})()}</span></h4>${radarSVG(c)}<div style="font-size:11px;opacity:.6;text-align:center;margin-top:-2px">数值为全国 ${cities.length} 城百分位（50 = 中位数，虚线圈）</div></div>
+ ${c.gh?`<div class="sec"><h4>GDP 历年变化（亿元）<span style="float:right;font-weight:400;font-size:12px;color:#9fe07a">年均 ${cagr(c)>=0?'+':''}${cagr(c).toFixed(1)}%</span></h4>${ghSVG(c)}</div>`:''}<div class="sec"><h4>城市五维 <span style="float:right;font-weight:400;font-size:12px;opacity:.85">${(()=>{const t=cityType(c);return `<b style="color:#ffd86b">${t[0]}</b> · ${t[1]}`})()}</span></h4>${radarSVG(c)}<div style="font-size:11px;opacity:.6;text-align:center;margin-top:-2px">数值为全国 ${cities.length} 城百分位（50 = 中位数，虚线圈）</div></div>
  ${(c.wd&&c.wd.length)||(c.wg&&c.wg.length)?`<div class="sec"><h4>城市奇观</h4>${(c.wd||[]).map(t=>`<div class="wd"><i>${t[0]}</i><div><b>${t[1]}</b><small>${t[2]}</small></div></div>`).join('')}${c.wg&&c.wg.length?`<div class="wgs">${c.wg.map(t=>`<span>${t[0]} ${t[1]}</span>`).join('')}</div>`:''}</div>`:''}
  <div class="sec"><h4>科技与文化</h4>
  <div class="kv"><span>“双一流”建设高校</span><span>${c.sy||0} 所</span></div>
@@ -253,7 +260,7 @@ window.__close=()=>{panel.style.display='none';document.body.classList.remove('p
 function drawProvFlags(){const s=view.s;flagRects=[];const fs=Math.round(Math.max(12,Math.min(15,10+s*6)));ctx.textBaseline='middle';const occ=[];
  PV.slice().sort((a,b)=>(b.gdp||0)-(a.gdp||0)).forEach(p=>{const c=provCenter[p.name];if(!c||!p.gdp)return;let X=sx(c[0]),Y=sy(c[1]);
   if(['北京市','天津市','上海市','香港','澳门'].includes(p.name)){X=sx(p.cap.x);Y=sy(p.cap.y)}
-  ctx.font=`700 ${fs}px "Noto Serif SC","Songti SC",serif`;const nw=ctx.measureText(p.short).width;const g=fmtG(p.gdp);ctx.font=`600 ${fs-3}px sans-serif`;const gw=ctx.measureText(g).width+12;const h=fs+10,w=nw+gw+18;const x0=X-w/2,y0=Y-h/2;
+  ctx.font=`700 ${fs}px "Noto Serif SC","Songti SC",serif`;const nw=ctx.measureText(p.short).width;const g=fmtG(gAt(p));ctx.font=`600 ${fs-3}px sans-serif`;const gw=ctx.measureText(g).width+12;const h=fs+10,w=nw+gw+18;const x0=X-w/2,y0=Y-h/2;
   const rect=[x0-2,y0-2,x0+w+2,y0+h+2];if(occ.some(o=>!(rect[2]<o[0]||rect[0]>o[2]||rect[3]<o[1]||rect[1]>o[3])))return;occ.push(rect);
   const gr=ctx.createLinearGradient(0,y0,0,y0+h);gr.addColorStop(0,'#4a2a10');gr.addColorStop(1,'#2a1606');ctx.fillStyle=gr;rr(x0,y0,w,h,6);ctx.fill();ctx.strokeStyle=selP===p?'#fff3c4':'#e9c46a';ctx.lineWidth=selP===p?2.2:1.3;rr(x0,y0,w,h,6);ctx.stroke();
   ctx.fillStyle='#f6ecd3';ctx.font=`700 ${fs}px "Noto Serif SC","Songti SC",serif`;ctx.textAlign='left';ctx.fillText(p.short,x0+8,y0+h/2+0.5);
@@ -268,6 +275,7 @@ function openProv(P,doFly){selP=P;sel=null;sel2=null;cmpA=null;cmpToast(false);
  <div class="yields"><div class="y"><div class="v" style="color:#ffd86b">${P.gdp?fmtG(P.gdp):'—'}</div><div class="l">🪙 GDP<br><small style="opacity:.7">${P.off?"2025 全省":"地市合计"}</small></div></div><div class="y"><div class="v" style="color:#9fd6f2">${P.pop?fmtW(P.pop):'—'}</div><div class="l">👥 常住人口</div></div><div class="y"><div class="v" style="color:#b9e08a">${P.pc?(P.pc/10000).toFixed(1)+'万':'—'}</div><div class="l">💰 人均GDP</div></div>
  <div class="y"><div class="v" style="color:#6cc3f0">${P.tech}</div><div class="l">🔬 科技</div></div><div class="y"><div class="v" style="color:#c99cf0">${P.cult}</div><div class="l">🏛 文化</div></div><div class="y"><div class="v">${P.dens?Math.round(P.dens):'—'}</div><div class="l">人/km²</div></div></div>
  ${P.sc?`<div class="sec" style="padding-top:0"><div style="display:flex;height:10px;border-radius:5px;overflow:hidden"><div style="width:${P.sc[0]}%;background:#9cbf5c"></div><div style="width:${P.sc[1]}%;background:#e8945a"></div><div style="width:${P.sc[2]}%;background:#6f9fd8"></div></div><div style="font-size:11px;color:var(--dim);margin-top:4px">三产结构 ${P.sc.map(v=>v.toFixed(1)).join(' : ')}（地市合计）</div></div>`:''}
+ ${P.cities.some(x=>x.gh)?`<div class="sec"><h4>GDP 历年变化（地市合计）<span style="float:right;font-weight:400;font-size:12px;color:#9fe07a">年均 +${cagr(P).toFixed(1)}%</span></h4>${ghSVG(P)}</div>`:''}
  <div class="sec"><h4>省份五维 <span style="float:right;font-weight:400;font-size:12px;opacity:.85"><b style="color:#ffd86b">${t[0]}</b> · ${t[1]}</span></h4>${radarSVG(P)}<div style="font-size:11px;opacity:.6;text-align:center;margin-top:-2px">数值为全国 ${nP} 个省级行政区百分位</div></div>
  <div class="sec"><h4>全国排名</h4><div class="kv"><span>GDP</span><span>${rk('gdp')}</span></div><div class="kv"><span>常住人口</span><span>${rk('pop')}</span></div><div class="kv"><span>人均GDP</span><span>${rk('pc')}</span></div><div class="kv"><span>科技</span><span>${rk('tech')}</span></div><div class="kv"><span>文化</span><span>${rk('cult')}</span></div></div>
  ${cs.length>1?`<div class="sec"><h4>省内城市 GDP 排名</h4><ol class="plist">${cs.map((c,i)=>`<li data-c="${cities.indexOf(c)}"><span class="n">${i+1}</span><span class="c">${c.short}${c.capital?' ★':''}</span><span class="b"><i style="width:${c.gdp/mx*100}%"></i></span><span class="v">${fmtG(c.gdp)}</span></li>`).join('')}</ol><div style="font-size:11px;opacity:.6;margin-top:4px">点城市名打开城市详情</div></div>`:''}
@@ -304,9 +312,9 @@ function legend(){if(lens==='terrain'||lens==='hsr'){lg.innerHTML=`<div class="t
  const L=LENS[lens];lg.innerHTML=`<div class="t serif">${L.t}</div><div class="bar" style="background:linear-gradient(90deg,${[0,.2,.4,.6,.8,1].map(t=>ramp(L.ramp,t)).join(',')})"></div><div class="row"><span>${L.unit(level==='prov'?L.pmin:L.min)}</span><span>${L.unit(level==='prov'?L.pmax:L.max)}</span></div><div style="color:#9aa3a8;margin-top:4px">按${level==='prov'?'省级行政区':'地级行政区'}着色${L.log?'（对数刻度）':''}</div>`}
 // ---------- board ----------
 const blist=document.getElementById('blist');let bk='gdp';
-function board(){document.getElementById('btitle').textContent=level==='prov'?'省份排行榜':'城市排行榜';
- if(level==='prov'){const arr={gdp:pvG,pop:pvP,pc:pvPC,tech:pvT,cult:pvC}[bk];const fv=c=>bk==='gdp'?fmtG(c.gdp):bk==='pop'?fmtW(c.pop):bk==='pc'?(c.pc/10000).toFixed(1)+'万':bk==='tech'?c.tech+' 个':c.cult+' 个';blist.innerHTML=arr.map((p,i)=>`<li data-p="${p.idx}"><span class="n">${i+1}</span><span class="c">${p.short}</span><span class="v">${fv(p)}</span></li>`).join('');return}
-const arr={gdp:byG,pop:byP,pc:byPC,tech:byT,cult:byC}[bk];const fv=c=>bk==='gdp'?fmtG(c.gdp):bk==='pop'?fmtW(c.pop):bk==='pc'?(c.pc/10000).toFixed(1)+'万':bk==='tech'?c.tech+' 个':c.cult+' 个';blist.innerHTML=arr.filter(c=>c.kind!=='sar').slice(0,30).map((c,i)=>`<li data-i="${cities.indexOf(c)}"><span class="n">${i+1}</span><span class="c">${c.short}</span><span class="v">${fv(c)}</span></li>`).join('')}
+function board(){document.getElementById('btitle').textContent=(level==='prov'?'省份排行榜':'城市排行榜')+(yr<2025&&bk==='gdp'?` · ${yr}`:'');
+ if(level==='prov'){const arr=(bk==='gdp'&&yr<2025)?PVm.slice().sort((a,b)=>gAt(b)-gAt(a)):{gdp:pvG,pop:pvP,pc:pvPC,tech:pvT,cult:pvC}[bk];const fv=c=>bk==='gdp'?fmtG(gAt(c)):bk==='pop'?fmtW(c.pop):bk==='pc'?(c.pc/10000).toFixed(1)+'万':bk==='tech'?c.tech+' 个':c.cult+' 个';blist.innerHTML=arr.map((p,i)=>`<li data-p="${p.idx}"><span class="n">${i+1}</span><span class="c">${p.short}</span><span class="v">${fv(p)}</span></li>`).join('');return}
+const arr=(bk==='gdp'&&yr<2025)?cities.filter(c=>c.gh).sort((a,b)=>gAt(b)-gAt(a)):{gdp:byG,pop:byP,pc:byPC,tech:byT,cult:byC}[bk];const fv=c=>bk==='gdp'?fmtG(gAt(c)):bk==='pop'?fmtW(c.pop):bk==='pc'?(c.pc/10000).toFixed(1)+'万':bk==='tech'?c.tech+' 个':c.cult+' 个';blist.innerHTML=arr.filter(c=>c.kind!=='sar').slice(0,30).map((c,i)=>`<li data-i="${cities.indexOf(c)}"><span class="n">${i+1}</span><span class="c">${c.short}</span><span class="v">${fv(c)}</span></li>`).join('')}
 document.querySelectorAll('#board .tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#board .tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');bk=b.dataset.k;board()});
 blist.onclick=e=>{const li=e.target.closest('li');if(!li)return;if(li.dataset.p!=null)openProv(PV[+li.dataset.p],true);else fly(cities[+li.dataset.i])};
 function setLevel(l){level=l;document.querySelectorAll('#board .lvs button').forEach(b=>b.classList.toggle('on',b.dataset.lv===l));document.getElementById('lvBtn').classList.toggle('on',l==='prov');board();legend();draw()}
@@ -375,6 +383,17 @@ const _pe0=panelExtras;panelExtras=function(){_pe0();if(!panel.querySelector('.g
 {let y0=null,h0=0;panel.addEventListener('touchstart',e=>{if(!isMob())return;const t=e.target;if(!(t.closest('.grab')||t.closest('.hd')))return;y0=e.touches[0].clientY},{passive:true});
  panel.addEventListener('touchend',e=>{if(y0==null)return;const dy=e.changedTouches[0].clientY-y0;y0=null;if(dy<-40){if(panel.classList.contains('peek'))panel.classList.remove('peek');else panel.classList.add('full')}else if(dy>40){if(panel.classList.contains('full'))panel.classList.remove('full');else if(!panel.classList.contains('peek'))panel.classList.add('peek');else window.__close()}},{passive:true})}
 
+
+// ---------- timeline ----------
+const tlR=document.getElementById('tlR'),tlY=document.getElementById('tlY'),yrBig=document.getElementById('yrBig');let tlTimer=null;
+function setYear(y){yr=+y;tlR.value=yr;tlY.textContent=yr;yrBig.textContent=yr;board();legend();draw();if(sel&&!sel2&&panel.style.display==='block'){}}
+function tlOn(on){document.body.classList.toggle('tl',on);document.getElementById('tlBtn').classList.toggle('on',on);if(on){if(lens!=='gdp'){const b=document.querySelector('#lens button[data-l="gdp"]');b&&b.click()}if(bk!=='gdp'){const t=document.querySelector('#board .tabs button[data-k="gdp"]');t&&t.click()}setYear(yr)}else{tlStop();setYear(2025)}}
+function tlStop(){clearInterval(tlTimer);tlTimer=null;document.getElementById('tlPlay').textContent='▶'}
+function tlPlay(cb,ms){if(tlTimer){tlStop();return}if(yr>=2025)setYear(2019);document.getElementById('tlPlay').textContent='❚❚';tlTimer=setInterval(()=>{if(yr>=2025){tlStop();cb&&cb();return}setYear(yr+1)},ms||1100)}
+document.getElementById('tlBtn').onclick=()=>tlOn(!document.body.classList.contains('tl'));
+document.getElementById('tlX').onclick=()=>tlOn(false);
+document.getElementById('tlPlay').onclick=()=>tlPlay();
+tlR.oninput=()=>{tlStop();setYear(tlR.value)};
 // ---------- video material mode ----------
 const recOv=document.getElementById('recOv'),recCard=document.getElementById('recCard');
 function recLayout(){if(!REC)return;recOv.style.left=OX+'px';recOv.style.width=W+'px';recOv.style.height=H+'px';recOv.style.setProperty('--rw',W+'px')}
@@ -398,6 +417,8 @@ function recPlay(){if(recTimer){recStop();return}const d=Math.max(2,+document.ge
   if(m.length===2){const a=findCity(m[0]),b=findCity(m[1]);if(a&&b){openCompare(a,b);setTimeout(()=>{recCard.innerHTML=cardVs(a,b);if(showCard)recCard.classList.add('on')},1100)}}
   else{const c=findCity(it);if(c){fly(c,2.0);setTimeout(()=>{recCard.innerHTML=cardCity(c);if(showCard)recCard.classList.add('on')},1000)}else{const P=PV.find(p=>p.short===it||p.name===it);if(P){openProv(P,true)}}}
   recTimer=setTimeout(next,d+1000)};
+
+ if(document.getElementById('rcTL').checked){const b=document.querySelector('#lens button[data-l="gdp"]');if(lens!=='gdp'&&b)b.click();document.body.classList.add('tl');setYear(2019);recCard.innerHTML=`<div class="nm serif" style="text-align:center;font-size:calc(var(--rw) * .06)">各城市 GDP 变化</div><div class="pv" style="text-align:center">2019 → 2025 · 颜色越亮 GDP 越高</div>`;if(document.getElementById('rcC').checked)recCard.classList.add('on');let yy=2019;const iv=setInterval(()=>{yy++;setYear(yy);if(yy>=2025){clearInterval(iv);recTimer=setTimeout(()=>{document.body.classList.remove('tl');recCard.classList.remove('on');next()},1600)}},1300);recTimer=1;return}
  recTimer=setTimeout(next,1600)}
 document.getElementById('rcPlay').onclick=recPlay;
 function recShot(){const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;const g=c.getContext('2d');g.drawImage(cv,0,0);const k=c.width/W;g.textAlign='center';
