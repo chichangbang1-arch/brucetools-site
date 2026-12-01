@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="蓝鲸 AI 工具箱 Windows 版：本地 AI 抠图换背景、智能证件照、改图片文字、批量抠图、压缩转格式。图片不上传，免费使用，官方下载与 SHA-256 校验。"><link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href="/assets/favicon.ico"><link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png"><link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png"><link rel="canonical" href="https://brucetools.com/cutout/"><title>蓝鲸 AI 工具箱 Windows 版下载 · 抠图 证件照 改图片文字 · BruceTools</title><style>
+/* Layout: the app's own deep-sea shell — dark ground, cyan ribbon, bordered panels. */
+:root {
+  --ground: #061625;
+  --ground-2: #04101c;
+  --panel: #0d2740;
+  --panel-2: #0a1f36;
+  --line: #14477a;
+  --line-soft: #0f3a63;
+  --ink: #e8f3fd;
+  --ink-soft: #9db6cf;
+  --ink-faint: #6f8ba6;
+  --cyan: #00b4fe;
+  --cyan-deep: #0a7ff0;
+  --green: #28cc88;
+  --amber: #e0b040;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --han: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB",
+         "Microsoft YaHei", "Source Han Sans SC", "Noto Sans CJK SC", sans-serif;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--han);
+  font-size: 16px;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap {
+  max-width: 50rem;
+  margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+a { color: var(--cyan); }
+
+/* ---- hero with the app's light ribbon ---- */
+.hero {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 88% -20%, rgba(0,180,254,.30), transparent 62%),
+    radial-gradient(70% 60% at 98% 10%, rgba(120,220,255,.16), transparent 70%),
+    linear-gradient(180deg, #0a2036, var(--ground));
+  border-bottom: 1px solid var(--line-soft);
+}
+.hero::after {
+  content: "";
+  position: absolute; inset: auto -10% 32% 42%;
+  height: 170px;
+  background:
+    radial-gradient(60% 100% at 30% 50%, rgba(0,180,254,.55), transparent 70%),
+    radial-gradient(45% 100% at 70% 46%, rgba(150,230,255,.40), transparent 72%);
+  filter: blur(26px);
+  transform: rotate(-11deg);
+  pointer-events: none;
+}
+.hero .wrap { position: relative; z-index: 1; padding-block: 2.6rem 2.9rem; }
+
+.brand { display: flex; align-items: center; gap: .85rem; margin-bottom: 2.2rem; }
+.brand svg { width: 54px; height: auto; flex: none; }
+.brand-name { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+.brand-name b { font-size: 1.375rem; font-weight: 700; letter-spacing: .01em; }
+.chip {
+  font-family: var(--mono); font-size: .75rem; font-weight: 600;
+  color: var(--cyan); background: rgba(0,180,254,.12);
+  border: 1px solid rgba(0,180,254,.4); border-radius: 999px;
+  padding: .08rem .6rem; letter-spacing: .02em;
+}
+.brand .sub { color: var(--ink-faint); font-size: .8125rem; margin-top: .1rem; }
+
+h1 {
+  font-size: clamp(1.9rem, 6.2vw, 2.75rem);
+  line-height: 1.22; margin: 0 0 .8rem;
+  letter-spacing: -.01em; text-wrap: balance;
+}
+.lede { color: var(--ink-soft); margin: 0 0 2rem; max-width: 34rem; }
+.lede b { color: var(--ink); font-weight: 600; }
+
+.get { display: flex; flex-wrap: wrap; align-items: center; gap: .9rem 1.3rem; }
+.btn {
+  display: inline-flex; align-items: center; gap: .55rem;
+  background: linear-gradient(135deg, #1ab6ff, var(--cyan-deep));
+  color: #04121f; font: inherit; font-weight: 700; font-size: 1.0625rem;
+  text-decoration: none; padding: .9rem 1.9rem;
+  border: 0; border-radius: 11px; cursor: pointer;
+  box-shadow: 0 10px 28px -12px rgba(0,180,254,.75);
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.btn:hover { transform: translateY(-1px); box-shadow: 0 14px 32px -12px rgba(0,180,254,.9); }
+.btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
+.btn svg { width: 19px; height: 19px; flex: none; }
+.get .alt { font-size: .9375rem; }
+
+.meta {
+  margin: 1.5rem 0 0; padding: 0; list-style: none;
+  display: flex; flex-wrap: wrap; gap: .3rem 1.3rem;
+  font-size: .8125rem; color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+.meta b { color: var(--ink-soft); font-weight: 600; }
+
+/* ---- panels, like the app's cards ---- */
+main .wrap { padding-block: 2.5rem; display: grid; gap: 1.1rem; }
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line-soft);
+  border-radius: 14px;
+  padding: 1.35rem 1.45rem 1.5rem;
+}
+.phead { display: flex; align-items: flex-start; gap: .8rem; margin-bottom: 1.2rem; }
+.picon {
+  width: 38px; height: 38px; flex: none;
+  border-radius: 10px; display: grid; place-items: center;
+  background: rgba(0,180,254,.12); border: 1px solid rgba(0,180,254,.3);
+}
+.picon svg { width: 19px; height: 19px; stroke: var(--cyan); fill: none;
+  stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.phead h2 { font-size: 1.0625rem; font-weight: 650; margin: 0; line-height: 1.5; }
+.phead p { font-size: .8125rem; color: var(--ink-faint); margin: 0; }
+
+/* platform rows, as in 平台授权 */
+.sites { margin: 0; padding: 0; list-style: none; display: grid; gap: .5rem; }
+.sites li {
+  display: flex; align-items: center; gap: .8rem; flex-wrap: wrap;
+  background: var(--panel-2); border: 1px solid var(--line-soft);
+  border-radius: 10px; padding: .6rem .85rem;
+}
+.sites .name { font-weight: 650; min-width: 5.5em; }
+.sites .how { color: var(--ink-soft); font-size: .875rem; flex: 1; min-width: 0; }
+.tag {
+  font-size: .75rem; padding: .05rem .55rem; border-radius: 999px;
+  border: 1px solid currentColor; white-space: nowrap;
+}
+.tag.free { color: var(--green); }
+.tag.login { color: var(--amber); }
+
+h3 { font-size: .9375rem; margin: 0 0 .25rem; font-weight: 650; }
+p { margin: 0 0 .9rem; }
+p:last-child { margin-bottom: 0; }
+.panel > .block + .block { margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--line-soft); }
+.block p { color: var(--ink-soft); font-size: .9375rem; }
+
+.caution {
+  background: rgba(224,176,64,.09);
+  border: 1px solid rgba(224,176,64,.35);
+  border-radius: 10px; padding: .9rem 1rem;
+}
+.caution h3 { color: var(--amber); }
+.caution p { color: #e7d3ab; }
+
+.cmd, .hash code {
+  font-family: var(--mono); font-size: .8125rem; line-height: 1.65;
+  background: var(--panel-2); border: 1px solid var(--line-soft);
+  border-radius: 8px; padding: .7rem .8rem; color: var(--ink);
+}
+.cmd { display: block; overflow-x: auto; white-space: pre; margin: 0 0 .9rem; }
+.hash { display: grid; gap: .6rem; }
+.hash code { display: block; word-break: break-all; color: var(--cyan); }
+.copy {
+  justify-self: start;
+  background: var(--panel-2); border: 1px solid var(--line); color: var(--cyan);
+  font: inherit; font-size: .8125rem; padding: .35rem .95rem;
+  border-radius: 8px; cursor: pointer;
+}
+.copy:hover { border-color: var(--cyan); }
+.copy:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+
+.faq { margin: 0; padding: 0; list-style: none; display: grid; gap: 1.25rem; }
+.faq p { color: var(--ink-soft); font-size: .9375rem; }
+
+footer { background: var(--ground-2); border-top: 1px solid var(--line-soft); }
+footer .wrap { padding-block: 1.8rem 2.4rem; }
+footer p { font-size: .8125rem; color: var(--ink-faint); max-width: 40rem; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+main .wrap{grid-template-columns:minmax(0,1fr)}.panel,.phead>div{min-width:0}@media(max-width:540px){.panel{padding:1rem}.sites .how{flex-basis:100%;order:3}}
+.sites .name{min-width:6.5em}.shot{display:block;width:100%;height:auto;border:1px solid #14477a;border-radius:12px}.cap{color:#9db6cf;font-size:.8rem;margin:.6rem 0 0}.brand img{width:54px;height:54px;flex:none}
+</style><link rel="stylesheet" href="/assets/brand.css"><script src="/assets/motion.js" defer></script><script src="/assets/la.js" defer></script><meta property="og:type" content="website"><meta property="og:site_name" content="BruceTools"><meta property="og:locale" content="zh_CN"><meta property="og:url" content="https://brucetools.com/cutout/"><meta property="og:title" content="蓝鲸 AI 工具箱 · 抠图 证件照 改图片文字"><meta property="og:description" content="本地 AI 抠图换背景、智能证件照、改图片文字、批量抠图、压缩转格式。图片不上传，Windows 免费使用。"><meta property="og:image" content="https://brucetools.com/assets/og-card.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "蓝鲸 AI 工具箱", "applicationCategory": "MultimediaApplication", "operatingSystem": "Windows 10, Windows 11", "inLanguage": "zh-CN", "description": "蓝鲸 AI 工具箱 Windows 版：本地 AI 抠图换背景、智能证件照、改图片文字、批量抠图、压缩转格式。图片不上传，免费使用，官方下载与 SHA-256 校验。", "url": "https://brucetools.com/cutout/", "image": "https://brucetools.com/assets/cutout-icon.png", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "CNY"}}</script></head><body class="download-page"><a class="skip" href="#main">跳到主要内容</a>
+
+<nav class="wrap" aria-label="主导航" style="padding-block:1rem;display:flex;flex-wrap:wrap;gap:1.5rem"><a class="wordmark brand-header" href="/" aria-label="BruceTools 首页"><img src="/assets/logo-header.webp" alt="BruceTools · brucetools.com" width="337" height="84"></a><a href="#guide">使用指南</a><a href="#faq">常见问题</a></nav><header class="hero">
+  <div class="wrap">
+    <div class="brand">
+      <img src="/assets/cutout-icon.png" alt="蓝鲸 AI 工具箱图标" width="54" height="54">
+      <div>
+        <div class="brand-name"><b>蓝鲸 AI 工具箱</b><span class="chip">v0.4.5</span><span class="chip">免费版</span></div>
+        <div class="sub">Windows 图片工具 · 本机处理 · 图片不上传</div>
+      </div>
+    </div>
+
+    <h1>抠图、证件照、改图上的字，一个软件搞定</h1>
+    <p class="lede">一键去背景换底色；随手拍的正脸照自动做成合格证件照；在图上框出文字，直接改成新的字，字体、大小、颜色、发光都跟原图对上。<b>全部在你电脑上处理，图片不上传，免费使用。</b></p>
+
+    <div class="get">
+      <a class="btn" href="https://download.brucetools.com/BlueWhaleCutout_Setup_v0.4.5.exe">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 20h16"/>
+        </svg>
+        下载 Windows 版
+      </a>
+      <span class="alt"><a href="#guide">安装与校验说明</a></span>
+    </div>
+
+    <ul class="meta">
+      <li><b>约 159 MB（167,036,253 字节）</b></li>
+      <li>Windows 10 / 11（64 位）</li>
+      <li>2026-12-01 更新</li>
+      <li>免费 · 不用注册</li>
+    </ul>
+  </div>
+</header>
+
+<main id="main"><div class="wrap" style="padding-top:2rem"><img class="shot" src="/assets/cutout-textedit.webp" alt="蓝鲸 AI 工具箱 v0.4.5 实际界面：改图片文字，把时钟截图里的 17 改成 28" width="1222" height="810"><p class="cap">实际软件界面 · v0.4.5 · 改图片文字：截图里的秒数改成 28，“2”直接取自图上现成的字，“8”照着旁边的字现画</p></div>
+  <div class="wrap">
+
+    <section class="panel">
+      <div class="phead">
+        <span class="picon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 9"/></svg></span>
+        <div>
+          <h2>它能帮你做什么</h2>
+          <p>右边标签说明是不是要联网、要不要 Key</p>
+        </div>
+      </div>
+      <ul class="sites">
+        <li><span class="name">AI 抠图换背景</span><span class="how">一键去掉背景，换成透明、白、证件蓝、证件红、灰、黑；按电商 1:1、3:4、9:16、16:9 或一寸、二寸尺寸导出</span><span class="tag free">本机</span></li>
+        <li><span class="name">智能证件照</span><span class="how">手机随手拍的正脸照，自动找脸、摆正、抠图、按规格构图、换底色、轻度美颜，并检查合不合格；一寸、二寸、小二寸、中国护照/签证、申根签证、西班牙 NIE/TIE、美国签证，可导出 6 寸排版直接冲印</span><span class="tag free">本机</span></li>
+        <li><span class="name">改图片文字</span><span class="how">在图上框出要改的字，输入新字：自动取字色、字号、粗细，擦掉原字再写上；发光、描边、阴影、倾斜跟着原字走。数字和英文字母会直接复制图上现成的字，没有的就照着旁边的字现画</span><span class="tag free">本机</span></li>
+        <li><span class="name">批量抠图</span><span class="how">一次选多张，统一去背景导出透明 PNG（免费版每次 5 张）</span><span class="tag free">本机</span></li>
+        <li><span class="name">压缩转格式</span><span class="how">批量压缩、改成 JPG / PNG / WEBP，可调质量和最长边；不限张数</span><span class="tag free">本机</span></li>
+        <li><span class="name">AI 重画</span><span class="how">花纹复杂、手写体、艺术字这类本机改不好的字，可以交给 AI 重画这一小块；在「AI 设置」里填你自己的阿里云百炼、OpenAI 或 Google Gemini Key，费用按该服务价格。目前是测试版</span><span class="tag login">自备 Key</span></li>
+      </ul>
+    </section>
+
+    <section class="panel">
+      <div class="phead">
+        <span class="picon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 4.4 3.4 8.1 8 9 4.6-.9 8-4.6 8-9V6l-8-3Z"/><path d="M9.5 11.5 11 13l3.5-3.5"/></svg></span>
+        <div>
+          <h2>图片放在哪，会不会上传</h2>
+          <p>先说清楚</p>
+        </div>
+      </div>
+      <div class="block">
+        <h3>默认全程本机处理</h3>
+        <p>抠图、证件照、改字、批量、压缩都在你自己电脑上算，不联网、不上传图片，结果保存到你选的文件夹。抠图用开源模型（rembg + u2netp），装好就能离线用。</p>
+      </div>
+      <div class="block">
+        <h3>只有点「AI 重画」才会联网</h3>
+        <p>你填了 Key 并点「AI 重画」时，框住的那一小块图片会发送给你选的 AI 服务商处理，结果再贴回原图。Key 只用 Windows 用户加密保存在本机。点右上角「意见反馈」时，只发送你写的话和你勾选的诊断信息（不含 Key、不含图片）。</p>
+      </div>
+      <div class="block">
+        <img class="shot" src="/assets/cutout-convert.webp" alt="蓝鲸 AI 工具箱压缩转格式页面：三张图片转成 WEBP，总大小减小 95%" width="1222" height="810" loading="lazy">
+        <p class="cap">压缩转格式：三张图转 WEBP，2.3 MB 压到 111 KB</p>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="phead">
+        <span class="picon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 20h16"/></svg></span>
+        <div>
+          <h2 id="guide">安装与使用</h2>
+          <p>第一次用，照这三步来</p>
+        </div>
+      </div>
+
+      <div class="block">
+        <h3>三步开始使用</h3><p>1. 下载安装包并核对校验值，安装（不需要管理员权限）。<br>2. 打开软件，左边选功能：抠图、证件照、改图片文字、批量抠图或压缩转格式。<br>3. 把图片拖进去，按提示操作，满意了点「导出」或「另存为」。</p>
+        <h3>支持 Windows 电脑</h3>
+        <p>当前安装包适用于 Windows 10 / 11（64 位），不能装在手机或 Mac 上。</p>
+      </div>
+
+      <div class="block">
+        <div class="caution">
+          <h3>安装包签名与文件校验</h3>
+          <p>当前安装包未做代码签名，Windows 或安全软件可能提示风险。本页提供 SHA-256 校验值及 PowerShell 核对方法，请自行判断是否继续。</p>
+        </div>
+      </div>
+
+      <div class="block">
+        <h3>下完可以核对一下文件</h3>
+        <p>在下载目录里按住 Shift 右键，选「在此处打开 PowerShell 窗口」，粘贴这条回车：</p>
+        <code class="cmd">Get-FileHash .\BlueWhaleCutout_Setup_v0.4.5.exe -Algorithm SHA256</code>
+        <p>出来的那串应该和下面这串一模一样：</p>
+        <div class="hash">
+          <code id="sha">99d5fb22a6835e51101307d98d787bc2f4e41c24fc1adc512272e409505dce0d</code>
+          <button class="copy" id="copy" type="button">复制校验值</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="phead">
+        <span class="picon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.3 9.3a2.8 2.8 0 0 1 5.4.9c0 1.9-2.7 2.3-2.7 4"/><path d="M12 17.5h.01"/></svg></span>
+        <div>
+          <h2 id="faq">常见问题</h2>
+          <p>开始之前你可能想知道</p>
+        </div>
+      </div>
+      <ul class="faq">
+        <li>
+          <h3>要钱吗？要注册吗？</h3>
+          <p>免费使用，不用注册。免费版抠图输出最长边 1080 像素、批量每次 5 张；压缩转格式不限。只有「AI 重画」需要你自己申请 AI 服务的 Key，费用按该服务的价格，不用也完全不影响其它功能。</p>
+        </li>
+        <li>
+          <h3>改图片文字能改什么样的字？</h3>
+          <p>最适合海报、产品图、招牌、截图里的印刷体文字和数字。框住要改的那几个字，输入新字点「本机替换」；改坏了点「撤销」。花纹复杂、手写体、艺术字本机可能改不像，可以试「AI 重画」。请只修改你有权修改的图片。</p>
+        </li>
+        <li>
+          <h3>证件照能直接用吗？</h3>
+          <p>软件会按规格自动构图，并检查额头遮挡、人脸太小、歪头等常见问题，给出提示。最终是否合格以办理机构的要求为准，导出前请自己再看一遍。</p>
+        </li>
+        <li>
+          <h3>用着出问题了怎么办？</h3>
+          <p>点软件右上角「意见反馈」，写一句话直接发给开发者，可以先看要发送的全部内容。也可以回到本页下载最新安装包，直接覆盖安装。</p>
+        </li>
+      </ul>
+    </section>
+
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="wordmark footer-brand" href="/" aria-label="BruceTools 首页"><span class="mark"><img src="/assets/logo-mark.png" alt="BruceTools BT 标志" width="36" height="36"></span>Bruce<span class="soft">Tools</span></a>
+    <p>同系列工具：<a href="/bluewhale/">蓝鲸视频下载器</a> · <a href="/radar/">蓝鲸选题雷达</a></p>
+    <p style="margin-top:.6rem">抠图模型 rembg（MIT）+ u2netp（Apache-2.0）；自带英文数字字体为 SIL OFL 开源字体。请只处理你有权使用的图片。</p>
+  </div>
+</footer>
+
+<script src="/assets/copy.js" defer></script>
+</body></html>
