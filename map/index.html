@@ -165,7 +165,7 @@ body.tl #yrBig{display:block}body.po #yrBig{left:calc(50% - 170px)}
 body.rec #tl{display:none!important}body.rec.tl #yrBig{display:block;top:calc(5.5% + var(--rw, 400px) * .2)}
 @media (max-width:760px){#tl{bottom:62px;left:8px;right:8px;transform:none}#tl input{flex:1;width:auto}#yrBig{font-size:44px;top:84px}body.po #yrBig{left:50%}}
 
-#game{display:none;position:fixed;left:50%;top:58px;transform:translateX(-50%);z-index:12;width:min(460px,94vw);background:linear-gradient(180deg,rgba(32,24,10,.97),rgba(16,12,6,.97));border:2px solid #d9b25f;border-radius:16px;padding:14px 16px;color:#f3ead6;box-shadow:0 12px 40px rgba(0,0,0,.6)}
+#game{display:none;position:fixed;left:50%;top:58px;max-height:calc(100vh - 76px);overflow:auto;transform:translateX(-50%);z-index:12;width:min(460px,94vw);background:linear-gradient(180deg,rgba(32,24,10,.97),rgba(16,12,6,.97));border:2px solid #d9b25f;border-radius:16px;padding:14px 16px;color:#f3ead6;box-shadow:0 12px 40px rgba(0,0,0,.6)}
 body.game #game{display:block}body.game #board,body.game #rankBtn,body.game #search,body.game #panel,body.game #legend,body.game #tl,body.game #yrBig{display:none!important}
 #game h3{margin:0 0 6px;color:#ffd86b;font-family:"Noto Serif SC",serif;font-size:20px;display:flex;justify-content:space-between;align-items:center}#game h3 small{font-family:inherit;font-size:12px;color:#cdbf9f;font-weight:400}
 #game .x{background:none;border:none;color:#a99;font-size:20px;cursor:pointer}
@@ -211,6 +211,14 @@ body.rec #shareBtn,body.rec #gameBtn{display:none}
 #game h3>span{display:flex;align-items:center;gap:2px}#game .snd{font-size:17px;opacity:.85}
 #panel .sub.ar{margin-top:4px;font-size:12.5px;opacity:.9}#panel .sub.ar b{color:#ffe7a3;font-weight:600}
 .ghb .bar,.ghb text{transition:fill .15s}.ghb:hover .bar{fill:#ffe9a0}.ghb.cur:hover .bar{fill:#fff1c2}.ghb:hover text{fill:#fff;font-weight:700}
+
+#game .lbx{margin-top:10px;padding:10px;border:1px solid rgba(217,178,95,.45);border-radius:12px;background:rgba(0,0,0,.2)}#game .lbt{font-size:14px;color:#ffd86b;font-weight:700}
+#game .lbm{font-size:13px;margin-top:6px;color:#e9dfc8}#game .lbm b{color:#ffd86b}#game .lbm .nf,#game .nf{color:#ff9a7a}
+#game .lbl{list-style:none;margin:8px 0 0;padding:0;max-height:300px;overflow:auto}#game .lbl li{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:8px;font-size:13.5px}#game .lbl li:nth-child(odd){background:rgba(255,255,255,.04)}#game .lbl li.me{background:rgba(255,216,107,.18);outline:1px solid rgba(255,216,107,.5)}
+#game .lbl .rk{width:26px;text-align:center;color:#cdbf9f}#game .lbl .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#game .lbl .nm small{color:#ffd86b}#game .lbl .sc{color:#ffd86b;font-weight:700}
+#game .lbe{font-size:13px;color:#cdbf9f;margin:10px 0;text-align:center}#game .lbs{font-size:12.5px;color:#cdbf9f;margin:6px 0}#game .lbs b{color:#ffd86b}
+#game .tbs{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}#game .tb{flex:1;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);color:#e9dfc8;border-radius:9px;padding:6px 4px;font-size:12.5px;cursor:pointer;font-family:inherit;white-space:nowrap}#game .tb.sm{flex:0 0 auto;padding:4px 12px}#game .tb.on{background:rgba(217,178,95,.28);border-color:#d9b25f;color:#ffe7a3}
+#game .lbv{min-height:60px}#game .gin button:disabled{opacity:.6;cursor:default}
 </style>
 </head>
 <body>
@@ -276,7 +284,7 @@ body.rec #shareBtn,body.rec #gameBtn{display:none}
 <button id="rankBtn">🏆 排行榜</button>
 <div id="zoom"><button id="zin" title="放大">＋</button><button id="zout" title="缩小">－</button><button id="zfit" title="全国">⌂</button></div>
 <script src="/map/data.js?v=1fd5af0402"></script>
-<script src="/map/app.js?v=3d804e1f20"></script>
+<script src="/map/app.js?v=99bd87d280"></script>
 <script src="/assets/la.js?v=2" defer></script>
 
 </body>
