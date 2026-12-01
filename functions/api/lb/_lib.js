@@ -1,0 +1,27 @@
+// 中国文明地图 · 小游戏排行榜（Cloudflare Pages Functions + D1，绑定名 DB）
+export const GAMES = {
+  guess:   { max: 25,   minSec: s => 10 },           // 标准赛：5 题，满分 25
+  endless: { max: 160,  minSec: s => s * 2.5 },      // 无尽模式：score = 猜对城市数
+  duel:    { max: 1000, minSec: s => s * 0.8 },      // 城市对决：score = 连胜数
+};
+export const json = (o, status = 200) => new Response(JSON.stringify(o), {
+  status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
+export const now = () => Math.floor(Date.now() / 1000);
+export async function ipHash(request) {
+  const ip = request.headers.get('cf-connecting-ip') || '0';
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('civ-map|' + ip));
+  return [...new Uint8Array(d)].slice(0, 8).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+export function cleanName(n) {
+  n = String(n || '').replace(/[\u0000-\u001f<>&"'`\\]/g, '').replace(/\s+/g, ' ').trim();
+  n = [...n].slice(0, 12).join('');
+  return n || '匿名玩家';
+}
+export const cleanUid = u => /^[a-z0-9]{8,32}$/i.test(String(u || '')) ? String(u) : null;
+export function since(period) { return period === 'week' ? now() - 7 * 86400 : period === 'day' ? now() - 86400 : 0; }
+export async function rankOf(DB, game, from, score) {
+  const r = await DB.prepare('SELECT COUNT(*) AS n FROM (SELECT MAX(score) AS m FROM scores WHERE game=?1 AND created>=?2 GROUP BY uid) WHERE m>?3')
+    .bind(game, from, score).first();
+  const t = await DB.prepare('SELECT COUNT(DISTINCT uid) AS n FROM scores WHERE game=?1 AND created>=?2').bind(game, from).first();
+  return { rank: (r ? r.n : 0) + 1, total: t ? t.n : 0 };
+}

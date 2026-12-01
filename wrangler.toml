@@ -1,0 +1,10 @@
+# Cloudflare Pages 配置（Git 自动部署时读取）
+name = "brucetools-site"
+pages_build_output_dir = "./"
+compatibility_date = "2024-11-01"
+
+# 中国文明地图小游戏排行榜数据库
+[[d1_databases]]
+binding = "DB"
+database_name = "civ-map-leaderboard"
+database_id = "8cab7bfd-8d1f-4353-9dba-e9fd89e8f8f0"
