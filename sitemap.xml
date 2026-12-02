@@ -961,4 +961,26 @@
   <url><loc>https://brucetools.com/map/daily/es/</loc><changefreq>daily</changefreq><priority>0.6</priority></url>
   <url><loc>https://brucetools.com/map/daily/fr/</loc><changefreq>daily</changefreq><priority>0.6</priority></url>
   <url><loc>https://brucetools.com/map/daily/ja/</loc><changefreq>daily</changefreq><priority>0.6</priority></url>
+
+  <url><loc>https://brucetools.com/map/kr/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/kr/cities/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/kr/city/seoul/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/kr/city/incheon/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/kr/city/gyeonggi/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/kr/city/gangwon/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/kr/city/daejeon/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/kr/city/sejong/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/kr/city/north-chungcheong/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/kr/city/south-chungcheong/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/kr/city/jeonbuk/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/kr/city/jeonnam-gwangju/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/kr/city/daegu/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/kr/city/north-gyeongsang/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/kr/city/busan/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/kr/city/ulsan/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/kr/city/south-gyeongsang/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/kr/city/jeju/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/daily/ko/</loc><changefreq>daily</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/kr/ko/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/kr/en/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
 </urlset>
