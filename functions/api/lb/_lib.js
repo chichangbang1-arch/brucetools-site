@@ -1,5 +1,6 @@
 // 中国文明地图 · 小游戏排行榜（Cloudflare Pages Functions + D1，绑定名 DB）
 export const GAMES = {
+  jp_daily: { max: 6, minSec: s => 5 }, jp_guess: { max: 25, minSec: s => 10 }, jp_endless: { max: 47, minSec: s => s * 2.5 }, jp_duel: { max: 1000, minSec: s => s * 0.8 },   // 日本版
   es_daily: { max: 6, minSec: s => 5 }, es_guess: { max: 25, minSec: s => 10 }, es_endless: { max: 52, minSec: s => s * 2.5 }, es_duel: { max: 1000, minSec: s => s * 0.8 },   // 西班牙版
   w_daily: { max: 6, minSec: s => 5 },   // 世界地球仪：每日一国
   w_quiz: { max: 10, minSec: s => s * 1.5 }, w_find: { max: 100, minSec: s => Math.min(40, s * 0.3) },   // 世界地球仪：认国家 / 找国家
