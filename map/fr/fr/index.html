@@ -271,13 +271,14 @@ body.rec #shareBtn,body.rec #gameBtn{display:none}
 <div id="shareBox"><div class="sbx"><h3>🔗 Partager la Carte Civ de la France<button class="x" id="shX">×</button></h3><div class="sdesc" id="shDesc"></div><div class="srow"><canvas id="shQR" width="132" height="132"></canvas><div class="sbtns"><button id="shWx" class="wx" style="background:linear-gradient(180deg,#25d366,#128c4a);border-color:#25d366">🟢 Partager sur WhatsApp</button><button id="shNative">📤 Plus de façons de partager</button><button id="shLink">🔗 Copier le lien</button><button id="shText">📝 Copier le texte</button><button id="shPoster">🖼 Créer une affiche</button><button id="shEmbed">&lt;/&gt;</button></div></div><div class="shint" id="shHint">Scannez le QR code avec votre téléphone pour ouvrir cette carte</div><div class="sext"><a id="sh_fb" target="_blank" rel="noopener">Facebook</a><a id="sh_x" target="_blank" rel="noopener">X</a><a id="sh_li" target="_blank" rel="noopener">LinkedIn</a><a id="sh_tg" target="_blank" rel="noopener">Telegram</a></div><div id="shPv"></div></div></div>
 <div id="recOv"><div class="rt serif" id="recTitle"></div><div class="rs" id="recSub"></div><div class="rcard" id="recCard"></div><div class="rwm">brucetools.com/map/fr · Données : Eurostat / INSEE</div></div>
 <div id="recCtl"><div class="h">🎬 Mode vidéo</div>
+<label id="rcTplL"><span id="rcTplT"></span><select id="rcTpl"></select><select id="rcTplP" style="display:none"></select></label>
 <label>Titre<input id="rcT" value="Tour de France du PIB"></label>
 <label>Sous-titre<input id="rcS" value="2024 données réelles"></label>
 <label>Parcours de caméra <small>séparés par des virgules, comparez avec Paris vs Rhône</small><textarea id="rcR" rows="3">Paris,Rhône vs Bouches-du-Rhône,Nord,Gironde</textarea></label>
 <label>Secondes par étape<input id="rcD" type="number" min="2" max="20" value="4"></label>
 <label class="ck"><input id="rcC" type="checkbox" checked> Afficher les fiches de données</label>
 <label class="ck"><input id="rcTL" type="checkbox"> Commencer par la frise du PIB 2019→2024</label>
-<div class="btns"><button id="rcPlay">▶ Lecture</button><button id="rcShot">📷 Exporter une capture</button><button id="rcLink">🔗 Copier le lien</button><button id="rcExit">✕ Quitter</button></div>
+<div class="btns"><button id="rcPlay">▶ Lecture</button><button id="rcShot">📷 Exporter une capture</button><button id="rcLink">🔗 Copier le lien</button><button id="rcVid"></button><button id="rcExit">✕ Quitter</button></div>
 <div class="tip">Le cadre 9:16 au centre est la zone d’enregistrement. Touches : Espace lecture/pause, S capture, Échap quitter.</div></div>
 <div id="gs">Visualisation statistique, pas une carte officielle · <a href="/map/fr/cities/">Fiches des départements</a></div>
 <div id="legend"></div>
@@ -309,7 +310,7 @@ body.rec #shareBtn,body.rec #gameBtn{display:none}
 <a id="globeSw" href="/map/world/en/" title="Globe mondial">🌏 Globe</a>
 <div id="zoom"><button id="zin" title="Zoom avant">＋</button><button id="zout" title="Zoom arrière">－</button><button id="zfit" title="Toute la France">⌂</button></div>
 <script src="/map/fr/fr/data.js?v=4328922298"></script>
-<script src="/map/fr/fr/app.js?v=fb6b3b85cd"></script>
+<script src="/map/fr/fr/app.js?v=15e6743c7c"></script>
 <script src="/assets/la.js?v=2" defer></script>
 
 </body>

@@ -271,13 +271,14 @@ body.rec #shareBtn,body.rec #gameBtn{display:none}
 <div id="shareBox"><div class="sbx"><h3>🔗 日本文明マップを共有<button class="x" id="shX">×</button></h3><div class="sdesc" id="shDesc"></div><div class="srow"><canvas id="shQR" width="132" height="132"></canvas><div class="sbtns"><button id="shWx" class="wx" style="background:linear-gradient(180deg,#06c755,#04a144);border-color:#06c755">💬 LINEで送る</button><button id="shNative">📤 その他の共有方法</button><button id="shLink">🔗 リンクをコピー</button><button id="shText">📝 共有文をコピー</button><button id="shPoster">🖼 共有ポスターを作成</button><button id="shEmbed">&lt;/&gt;</button></div></div><div class="shint" id="shHint">スマホで QR コードを読み取ると、この地図が開きます</div><div class="sext"><a id="sh_x" target="_blank" rel="noopener">X</a><a id="sh_fb" target="_blank" rel="noopener">Facebook</a><a id="sh_hb" target="_blank" rel="noopener">はてブ</a></div><div id="shPv"></div></div></div>
 <div id="recOv"><div class="rt serif" id="recTitle"></div><div class="rs" id="recSub"></div><div class="rcard" id="recCard"></div><div class="rwm">brucetools.com/map/jp · データ：内閣府 県民経済計算</div></div>
 <div id="recCtl"><div class="h">🎬 動画素材モード</div>
+<label id="rcTplL"><span id="rcTplT"></span><select id="rcTpl"></select><select id="rcTplP" style="display:none"></select></label>
 <label>タイトル<input id="rcT" value="日本の都道府県 GDP めぐり"></label>
 <label>サブタイトル<input id="rcS" value="2022 年の実データ"></label>
 <label>カメラルート <small>カンマ区切り、比較は 東京vs大阪 のように</small><textarea id="rcR" rows="3">東京都,大阪府 vs 愛知県,京都府,福岡県</textarea></label>
 <label>各地点の表示秒数<input id="rcD" type="number" min="2" max="20" value="4"></label>
 <label class="ck"><input id="rcC" type="checkbox" checked> データカードを表示</label>
 <label class="ck"><input id="rcTL" type="checkbox"> 最初に 2017→2022 GDP タイムラインを再生</label>
-<div class="btns"><button id="rcPlay">▶ 再生</button><button id="rcShot">📷 スクリーンショット</button><button id="rcLink">🔗 リンクをコピー</button><button id="rcExit">✕ 終了</button></div>
+<div class="btns"><button id="rcPlay">▶ 再生</button><button id="rcShot">📷 スクリーンショット</button><button id="rcLink">🔗 リンクをコピー</button><button id="rcVid"></button><button id="rcExit">✕ 終了</button></div>
 <div class="tip">中央の 9:16 縦長の枠が録画範囲です。ショートカット：Space 再生/停止、S 保存、Esc 終了。</div></div>
 <div id="gs">統計データの可視化（測量地図ではありません）· <a href="/map/jp/cities/">都道府県データページ</a></div>
 <div id="legend"></div>
@@ -309,7 +310,7 @@ body.rec #shareBtn,body.rec #gameBtn{display:none}
 <a id="globeSw" href="/map/world/en/" title="世界地球儀">🌏 地球儀</a>
 <div id="zoom"><button id="zin" title="拡大">＋</button><button id="zout" title="縮小">－</button><button id="zfit" title="全国">⌂</button></div>
 <script src="/map/jp/ja/data.js?v=74a276bc1a"></script>
-<script src="/map/jp/ja/app.js?v=2d09a60480"></script>
+<script src="/map/jp/ja/app.js?v=7e440c7be3"></script>
 <script src="/assets/la.js?v=2" defer></script>
 
 </body>

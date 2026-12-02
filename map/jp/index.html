@@ -271,13 +271,14 @@ body.rec #shareBtn,body.rec #gameBtn{display:none}
 <div id="shareBox"><div class="sbx"><h3>🔗 分享日本文明地图<button class="x" id="shX">×</button></h3><div class="sdesc" id="shDesc"></div><div class="srow"><canvas id="shQR" width="132" height="132"></canvas><div class="sbtns"><button id="shWx" class="wx">💬 分享到微信 / 朋友圈</button><button id="shNative">📤 更多分享方式</button><button id="shLink">🔗 复制链接</button><button id="shText">📝 复制分享文案</button><button id="shPoster">🖼 生成分享海报</button><button id="shEmbed">&lt;/&gt;</button></div></div><div class="shint" id="shHint">微信扫一扫二维码，直接打开当前这张地图</div><div class="sext"><a id="shWeibo" target="_blank" rel="noopener">微博</a><a id="shX2" target="_blank" rel="noopener">X / Twitter</a><a id="shFb" target="_blank" rel="noopener">Facebook</a></div><div id="shPv"></div></div></div>
 <div id="recOv"><div class="rt serif" id="recTitle"></div><div class="rs" id="recSub"></div><div class="rcard" id="recCard"></div><div class="rwm">brucetools.com/map/jp · 数据：日本内阁府县民经济计算</div></div>
 <div id="recCtl"><div class="h">🎬 视频素材模式</div>
+<label id="rcTplL"><span id="rcTplT"></span><select id="rcTpl"></select><select id="rcTplP" style="display:none"></select></label>
 <label>标题<input id="rcT" value="日本各都道府县 GDP 巡礼"></label>
 <label>副标题<input id="rcS" value="2022 年真实数据"></label>
 <label>镜头路线 <small>逗号分隔，对比写成 深圳vs广州</small><textarea id="rcR" rows="3">北京,上海,深圳vs广州,成都,西安</textarea></label>
 <label>每站停留（秒）<input id="rcD" type="number" min="2" max="20" value="4"></label>
 <label class="ck"><input id="rcC" type="checkbox" checked> 显示数据卡片</label>
 <label class="ck"><input id="rcTL" type="checkbox"> 开头播放 2017→2022 GDP 时间轴</label>
-<div class="btns"><button id="rcPlay">▶ 播放</button><button id="rcShot">📷 导出截图</button><button id="rcLink">🔗 复制链接</button><button id="rcExit">✕ 退出</button></div>
+<div class="btns"><button id="rcPlay">▶ 播放</button><button id="rcShot">📷 导出截图</button><button id="rcLink">🔗 复制链接</button><button id="rcVid"></button><button id="rcExit">✕ 退出</button></div>
 <div class="tip">画面是中间的 9:16 竖屏区域，录屏时只框选这一块。快捷键：空格 播放/停止，S 截图，Esc 退出。</div></div>
 <div id="gs">本图为统计数据可视化示意 · <a href="/map/jp/cities/">都道府县数据页</a></div>
 <div id="legend"></div>
@@ -309,7 +310,7 @@ body.rec #shareBtn,body.rec #gameBtn{display:none}
 <a id="globeSw" href="/map/world/" title="世界地球仪">🌏 地球仪</a>
 <div id="zoom"><button id="zin" title="放大">＋</button><button id="zout" title="缩小">－</button><button id="zfit" title="全日本">⌂</button></div>
 <script src="/map/jp/data.js?v=b320f0a097"></script>
-<script src="/map/jp/app.js?v=0de73b2780"></script>
+<script src="/map/jp/app.js?v=2a7d1a0bfb"></script>
 <script src="/assets/la.js?v=2" defer></script>
 
 </body>

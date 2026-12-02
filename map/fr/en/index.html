@@ -271,13 +271,14 @@ body.rec #shareBtn,body.rec #gameBtn{display:none}
 <div id="shareBox"><div class="sbx"><h3>🔗 Share the France Civ Map<button class="x" id="shX">×</button></h3><div class="sdesc" id="shDesc"></div><div class="srow"><canvas id="shQR" width="132" height="132"></canvas><div class="sbtns"><button id="shWx" class="wx" style="background:linear-gradient(180deg,#2a2f36,#0f1114);border-color:#2a2f36">𝕏 Post on X</button><button id="shNative">📤 More ways to share</button><button id="shLink">🔗 Copy link</button><button id="shText">📝 Copy share text</button><button id="shPoster">🖼 Make a poster</button><button id="shEmbed">&lt;/&gt;</button></div></div><div class="shint" id="shHint">Scan the QR code with your phone to open this map</div><div class="sext"><a id="sh_wa" target="_blank" rel="noopener">WhatsApp</a><a id="sh_fb" target="_blank" rel="noopener">Facebook</a><a id="sh_rd" target="_blank" rel="noopener">Reddit</a><a id="sh_li" target="_blank" rel="noopener">LinkedIn</a><a id="sh_tg" target="_blank" rel="noopener">Telegram</a></div><div id="shPv"></div></div></div>
 <div id="recOv"><div class="rt serif" id="recTitle"></div><div class="rs" id="recSub"></div><div class="rcard" id="recCard"></div><div class="rwm">brucetools.com/map/fr · Data: Eurostat / INSEE</div></div>
 <div id="recCtl"><div class="h">🎬 Video mode</div>
+<label id="rcTplL"><span id="rcTplT"></span><select id="rcTpl"></select><select id="rcTplP" style="display:none"></select></label>
 <label>Title<input id="rcT" value="Tour de France of GDP"></label>
 <label>Subtitle<input id="rcS" value="2024 real data"></label>
 <label>Camera route <small>comma-separated, compare with Paris vs Rhône</small><textarea id="rcR" rows="3">Paris,Rhône vs Bouches-du-Rhône,Nord,Gironde</textarea></label>
 <label>Seconds per stop<input id="rcD" type="number" min="2" max="20" value="4"></label>
 <label class="ck"><input id="rcC" type="checkbox" checked> Show data cards</label>
 <label class="ck"><input id="rcTL" type="checkbox"> Start with the 2019→2024 GDP timeline</label>
-<div class="btns"><button id="rcPlay">▶ Play</button><button id="rcShot">📷 Export screenshot</button><button id="rcLink">🔗 Copy link</button><button id="rcExit">✕ Exit</button></div>
+<div class="btns"><button id="rcPlay">▶ Play</button><button id="rcShot">📷 Export screenshot</button><button id="rcLink">🔗 Copy link</button><button id="rcVid"></button><button id="rcExit">✕ Exit</button></div>
 <div class="tip">The 9:16 frame in the middle is the recording area. Keys: Space play/stop, S screenshot, Esc exit.</div></div>
 <div id="gs">Statistical visualization, not a survey map · <a href="/map/fr/cities/">Department pages</a></div>
 <div id="legend"></div>
@@ -309,7 +310,7 @@ body.rec #shareBtn,body.rec #gameBtn{display:none}
 <a id="globeSw" href="/map/world/en/" title="World globe">🌏 Globe</a>
 <div id="zoom"><button id="zin" title="Zoom in">＋</button><button id="zout" title="Zoom out">－</button><button id="zfit" title="All of France">⌂</button></div>
 <script src="/map/fr/en/data.js?v=04036b3d04"></script>
-<script src="/map/fr/en/app.js?v=523a26846f"></script>
+<script src="/map/fr/en/app.js?v=6f751920d0"></script>
 <script src="/assets/la.js?v=2" defer></script>
 
 </body>

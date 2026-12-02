@@ -271,13 +271,14 @@ body.rec #shareBtn,body.rec #gameBtn{display:none}
 <div id="shareBox"><div class="sbx"><h3>🔗 Compartir el Mapa Civ de España<button class="x" id="shX">×</button></h3><div class="sdesc" id="shDesc"></div><div class="srow"><canvas id="shQR" width="132" height="132"></canvas><div class="sbtns"><button id="shWx" class="wx" style="background:linear-gradient(180deg,#25d366,#128c4a);border-color:#25d366">🟢 Compartir por WhatsApp</button><button id="shNative">📤 Más formas de compartir</button><button id="shLink">🔗 Copiar enlace</button><button id="shText">📝 Copiar texto</button><button id="shPoster">🖼 Crear póster</button><button id="shEmbed">&lt;/&gt;</button></div></div><div class="shint" id="shHint">Escanea el código QR con el móvil para abrir este mapa</div><div class="sext"><a id="sh_tg" target="_blank" rel="noopener">Telegram</a><a id="sh_x" target="_blank" rel="noopener">X</a><a id="sh_fb" target="_blank" rel="noopener">Facebook</a></div><div id="shPv"></div></div></div>
 <div id="recOv"><div class="rt serif" id="recTitle"></div><div class="rs" id="recSub"></div><div class="rcard" id="recCard"></div><div class="rwm">brucetools.com/map/es · Datos: INE</div></div>
 <div id="recCtl"><div class="h">🎬 Modo vídeo</div>
+<label id="rcTplL"><span id="rcTplT"></span><select id="rcTpl"></select><select id="rcTplP" style="display:none"></select></label>
 <label>Título<input id="rcT" value="Recorrido por el PIB de España"></label>
 <label>Subtítulo<input id="rcS" value="2024 datos reales"></label>
 <label>Ruta de cámara <small>separadas por comas, compara con Madrid vs Barcelona</small><textarea id="rcR" rows="3">Madrid,Barcelona vs Valencia,Sevilla,Málaga</textarea></label>
 <label>Segundos por parada<input id="rcD" type="number" min="2" max="20" value="4"></label>
 <label class="ck"><input id="rcC" type="checkbox" checked> Mostrar tarjetas de datos</label>
 <label class="ck"><input id="rcTL" type="checkbox"> Empezar con la línea temporal del PIB 2019→2024</label>
-<div class="btns"><button id="rcPlay">▶ Reproducir</button><button id="rcShot">📷 Exportar captura</button><button id="rcLink">🔗 Copiar enlace</button><button id="rcExit">✕ Salir</button></div>
+<div class="btns"><button id="rcPlay">▶ Reproducir</button><button id="rcShot">📷 Exportar captura</button><button id="rcLink">🔗 Copiar enlace</button><button id="rcVid"></button><button id="rcExit">✕ Salir</button></div>
 <div class="tip">El marco 9:16 central es la zona de grabación. Teclas: Espacio reproducir/parar, S captura, Esc salir.</div></div>
 <div id="gs">Visualización estadística, no es cartografía oficial · <a href="/map/es/cities/">Fichas de provincias</a></div>
 <div id="legend"></div>
@@ -309,7 +310,7 @@ body.rec #shareBtn,body.rec #gameBtn{display:none}
 <a id="globeSw" href="/map/world/es/" title="Globo mundial">🌏 Globo</a>
 <div id="zoom"><button id="zin" title="Acercar">＋</button><button id="zout" title="Alejar">－</button><button id="zfit" title="Toda España">⌂</button></div>
 <script src="/map/es/es/data.js?v=8fc849f7b8"></script>
-<script src="/map/es/es/app.js?v=72f1a103d7"></script>
+<script src="/map/es/es/app.js?v=100a62c288"></script>
 <script src="/assets/la.js?v=2" defer></script>
 
 </body>
