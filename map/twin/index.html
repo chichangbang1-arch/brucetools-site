@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>你的城市 ≈ 哪个国家 | BruceTools</title><meta name="description" content="选一座城市或一个省，看看它的 GDP、人口、人均 GDP 和面积分别相当于哪个国家，可下载分享图。"><link rel="icon" href="/assets/favicon.ico">
+<meta property="og:type" content="website"><meta property="og:title" content="你的城市 ≈ 哪个国家"><meta property="og:description" content="选一座城市或一个省，看看它的 GDP、人口、人均 GDP 和面积分别相当于哪个国家，可下载分享图。"><meta property="og:image" content="https://brucetools.com/map/world/og.jpg">
+<meta property="og:url" content="https://brucetools.com/map/twin/"><link rel="canonical" href="https://brucetools.com/map/twin/"><link rel="alternate" hreflang="zh-CN" href="https://brucetools.com/map/twin/"><link rel="alternate" hreflang="en" href="https://brucetools.com/map/twin/en/"><link rel="alternate" hreflang="es" href="https://brucetools.com/map/twin/es/">
+<style>*{box-sizing:border-box}body{margin:0;background:#0f1720;color:#e9e2cf;font:15px/1.5 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+a{color:#ffd86b}header{display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid rgba(217,178,95,.35);background:linear-gradient(#141e2a,#0f1720);position:sticky;top:0;z-index:5}
+header .home{color:#cdbf9f;text-decoration:none;font-size:13px}header h1{margin:0;font:700 20px "Noto Serif SC",Georgia,serif;color:#ffd86b;letter-spacing:1px;flex:1}
+#langSw{display:flex;gap:2px;border:1px solid rgba(217,178,95,.6);border-radius:14px;padding:3px;font-size:12px}#langSw a{color:#e9e2cf;text-decoration:none;padding:3px 8px;border-radius:10px}#langSw a.on{background:#d9b25f;color:#1a1408;font-weight:700}
+main{max-width:1100px;margin:0 auto;padding:18px}.lead{color:#cdbf9f;margin:0 0 14px}
+.srch{position:relative;max-width:560px}#q{width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid rgba(217,178,95,.7);background:#151e29;color:#fff;font-size:16px;outline:none}
+#sg{display:none;position:absolute;left:0;right:0;top:48px;background:#18212d;border:1px solid rgba(217,178,95,.5);border-radius:10px;z-index:9;max-height:360px;overflow:auto}
+#sg div{padding:8px 12px;cursor:pointer;display:flex;justify-content:space-between;gap:10px}#sg div:hover{background:rgba(217,178,95,.15)}#sg span{color:#9aa3a8;font-size:12px;text-align:right}
+.pre{margin:12px 0 18px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.pre>span{color:#9aa3a8;font-size:13px}#pre{display:contents}
+#pre button{background:rgba(217,178,95,.12);border:1px solid rgba(217,178,95,.5);color:#ffe7a3;border-radius:16px;padding:5px 12px;font-size:13px;cursor:pointer}
+#cmp{background:#121a24;border:1px solid rgba(217,178,95,.35);border-radius:14px;padding:6px 14px;overflow-x:auto}
+.row{display:grid;grid-template-columns:150px repeat(var(--n),minmax(150px,1fr));gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06);align-items:center}.row:last-child{border:0}
+.lab{color:#cdbf9f;font-size:13px}.cell b{font-size:15px;color:#fff}.cell small{color:#9aa3a8;font-weight:400}
+.bar{height:8px;background:rgba(255,255,255,.07);border-radius:4px;margin-bottom:4px;overflow:hidden}.bar i{display:block;height:100%;border-radius:4px}
+.stk{display:flex;height:8px;border-radius:4px;overflow:hidden;margin-bottom:4px}.stk i{display:block;height:100%}
+.head .nm{font:700 18px "Noto Serif SC",Georgia,serif;color:#ffd86b;border-left:4px solid;padding-left:8px;display:flex;justify-content:space-between;align-items:center}
+.rm{background:none;border:0;color:#9aa3a8;font-size:18px;cursor:pointer}.sb{color:#9aa3a8;font-size:12px;margin:2px 0 2px 12px}.go{font-size:12px;margin-left:12px;text-decoration:none}
+.empty{padding:30px;text-align:center;color:#9aa3a8}.tools{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;align-items:center}
+#copy{background:#d9b25f;color:#1a1408;border:0;border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer}#shr{display:contents}#shr a{border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:7px 12px;text-decoration:none;color:#cfe3f5;font-size:13px}
+#note{color:#8b96a0;font-size:12px;margin-top:14px}
+@media (max-width:700px){.row{grid-template-columns:90px repeat(var(--n),minmax(120px,1fr))}header{gap:8px;padding:10px 12px}header .home{display:none}header h1{font-size:16px;letter-spacing:0}main{padding:12px}}.hero{text-align:center;margin:18px 0 8px}.hn{font:700 44px "Noto Serif SC",Georgia,serif;color:#ffd86b}.hs{color:#9aa3a8}
+.eqr{display:grid;grid-template-columns:110px 1fr 40px 1.4fr auto;gap:12px;align-items:center;background:#121a24;border:1px solid rgba(217,178,95,.3);border-radius:12px;padding:14px 16px;margin:10px 0}
+.eqr .k{color:#cdbf9f;font-size:13px}.eqr .a{font-weight:700}.eqr .e{font:700 28px Georgia,serif;color:#ffd86b;text-align:center}.eqr .c b{display:block;font:700 22px "Noto Serif SC",Georgia,serif;color:#fff}.eqr .c small{color:#9aa3a8}.eqr .cm{font-size:12px;text-decoration:none;white-space:nowrap}
+#rand{background:rgba(217,178,95,.15);border:1px solid rgba(217,178,95,.6);color:#ffe7a3;border-radius:12px;padding:10px 14px;cursor:pointer;font-size:15px}
+.top{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start}.top .srch{flex:1;min-width:260px}#tools{display:none}#cardb{background:#d9b25f;color:#1a1408;border:0;border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer}
+@media (max-width:700px){.eqr{grid-template-columns:1fr 30px 1.3fr}.eqr .k{grid-column:1/-1}.eqr .cm{grid-column:1/-1}.hn{font-size:34px}}</style></head><body>
+<header><a class="home" href="/maps/">← 全部地图</a><h1>🌍 你的城市 ≈ 哪个国家</h1><div id="langSw"><a href="/map/twin/" class=on>中文</a><a href="/map/twin/en/">English</a><a href="/map/twin/es/">Español</a></div></header>
+<main><p class="lead" id="lead"></p>
+<div class="top"><div class="srch"><input id="q" autocomplete="off"><div id="sg"></div></div><button id="rand"></button></div>
+<div class="pre"><span id="pt"></span><div id="pre"></div></div>
+<div id="res"></div>
+<div class="tools" id="tools"><button id="cardb"></button><button id="copy"></button><div id="shr"></div></div>
+<p id="note"></p></main>
+<script src="/map/compare/data.js?v=68b58cb4da"></script><script src="/map/twin/twin.js?v=9f301fc398"></script><script src="/assets/la.js?v=2" defer></script>
+</body></html>
