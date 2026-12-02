@@ -184,6 +184,7 @@ function openPanel(ci){sel=ci;const c=C[ci];const p=$('panel');
  if(c.a3==='CHN'&&c.extra){const e=c.extra;const tot=c.gdp+e.HKG.gdp+e.MAC.gdp+e.TWN.gdp,tp=c.pop+e.HKG.pop+e.MAC.pop+e.TWN.pop;
   h+=`<div class="note">以上为中国大陆数据（世界银行）。另：<br>· 香港 GDP ${fmtMoney(e.HKG.gdp)}，人口 ${fmtPop(e.HKG.pop)}<br>· 澳门 GDP ${fmtMoney(e.MAC.gdp)}，人口 ${fmtPop(e.MAC.pop)}<br>· 台湾地区 GDP ${fmtMoney(e.TWN.gdp)}，人口 ${fmtPop(e.TWN.pop)}（IMF）<br>合计 GDP 约 ${fmtMoney(tot)}，人口约 ${fmtPop(tp)}</div><a class="go" href="/map/">进入中国城市地图 →</a>`}
  if(c.a3==='USA')h+=`<a class="go" href="/map/us/">进入美国都市区地图 →</a>`;
+ if(c.a3==='ESP')h+=`<a class="go" href="/map/es/">进入西班牙分省地图 →</a>`;
  p.innerHTML=h;p.style.display='block';document.body.classList.add('po');$('pclose').onclick=closePanel;resize();syncHash();draw()}
 function closePanel(){$('panel').style.display='none';document.body.classList.remove('po');sel=-1;resize();syncHash();draw()}
 function showRank(){const L=LENS[lens].k?LENS[lens]:LENS.gdp;$('rank').innerHTML=`<div class="t"><span>🏆 ${L.t}排行</span><button id="rclose">×</button></div>`+L.list.map((c,i)=>`<div class="r" data-i="${c.i}"><b>${i+1}</b><span>${c.zh}</span><span>${L.fmt(c[L.k])}</span></div>`).join('');$('rank').style.display='block';$('rclose').onclick=()=>{$('rank').style.display='none'}}
