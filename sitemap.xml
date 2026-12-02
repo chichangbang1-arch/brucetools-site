@@ -340,6 +340,7 @@
   <url><loc>https://brucetools.com/map/city/xianggang/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://brucetools.com/map/city/aomen/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
 
+  <url><loc>https://brucetools.com/map/world/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://brucetools.com/map/us/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://brucetools.com/map/us/cities/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://brucetools.com/map/us/city/abilene/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
