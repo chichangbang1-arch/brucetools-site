@@ -2772,6 +2772,21 @@ async function lbView(game,period){game=game||'daily';period=period||'all';T('�
  gEl.querySelectorAll('.tb[data-g]').forEach(b=>b.onclick=()=>lbView(b.dataset.g,period));gEl.querySelectorAll('.tb[data-p]').forEach(b=>b.onclick=()=>lbView(game,b.dataset.p));
  if(!LB_OK)return;try{const d=await (await fetch(`/api/lb?game=${game}&period=${period}&uid=${lbUid()}`)).json();const v=document.getElementById('gg_lbv');if(!v)return;
   v.innerHTML=`<div class="lbs">共 ${d.total} 人上榜${d.me?` · 我的最好：<b>${lbFmt(game,d.me)}</b>，第 <b>${d.me.rank}</b> 名`:''}</div>`+lbList(game,d)}catch(e){const v=document.getElementById('gg_lbv');if(v)v.textContent='加载失败，检查一下网络'}}
+
+// ---------- first-visit tour ----------
+function tourMaybe(force){let seen=false;try{seen=localStorage.getItem('cnciv_tour')==='1'}catch(e){}if((seen&&!force)||REC)return;
+ const bj=cities.find(c=>c.short==='北京')||cities[0];
+ const steps=[
+  {t:'👆 点城市，看详细数据',d:'点地图上任意城市的旗帜，右边会弹出它的 GDP、人口、面积、特产、历年变化，还能和别的城市对比。',tg:()=>{const X=sx(bj.x)+OX,Y=sy(bj.y)+OY;return {x:X-46,y:Y-34,w:92,h:68,r:34}}},
+  {t:'🎨 底栏切换图层',d:'GDP、人口密度、人均 GDP、房价、气温、科技、文化……点一下，整张地图换一种颜色看中国。',tg:()=>document.getElementById('lens')},
+  {t:'🎮 玩小游戏、上排行榜',d:'每日一城、猜城市、城市对决，看看你对中国城市有多熟，成绩还能上全国排行榜。',tg:()=>document.getElementById('gameBtn')}];
+ let k=0;const ov=document.createElement('div');ov.id='tour';document.body.appendChild(ov);
+ const end=()=>{ov.remove();try{localStorage.setItem('cnciv_tour','1')}catch(e){}removeEventListener('resize',show)};
+ function show(){const st=steps[k];let r=st.tg();if(r instanceof Element){const b=r.getBoundingClientRect();r={x:b.left-6,y:b.top-6,w:b.width+12,h:b.height+12,r:14}}
+  const vw=innerWidth,vh=innerHeight,bw=Math.min(320,vw-24);let bx=Math.min(Math.max(12,r.x+r.w/2-bw/2),vw-bw-12),by=r.y+r.h+14;const below=by+170<vh;if(!below)by=Math.max(12,r.y-14-170);
+  ov.innerHTML=`<div class="ring" style="left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;border-radius:${r.r}px"></div><div class="bub" style="left:${bx}px;top:${by}px;width:${bw}px"><div class="tt">${st.t}</div><div class="dd">${st.d}</div><div class="bb"><span>${k+1} / ${steps.length}</span><button class="sk">跳过</button><button class="nx">${k<steps.length-1?'下一步 ›':'开始探索 🚀'}</button></div></div>`;
+  ov.querySelector('.sk').onclick=()=>{T('新手引导跳过',{步骤:String(k+1)});end()};ov.querySelector('.nx').onclick=()=>{if(k<steps.length-1){k++;show()}else{T('新手引导完成');end()}}}
+ addEventListener('resize',show);T('新手引导开始');show()}
 // ---------- mini games ----------
 function drawGameDots(){const r=Math.max(3,Math.min(6,view.s*9));ctx.save();
  for(const c of cities){if(c.lat<=17.5&&c.short!=='三沙')continue;const X=sx(c.x),Y=sy(c.y);if(X<-10||Y<-10||X>W+10||Y>H+10)continue;const h=GAME.hov===c;ctx.beginPath();ctx.arc(X,Y,h?r+3:r,0,7);ctx.fillStyle=h?'#ffd86b':'rgba(255,248,225,.92)';ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle='rgba(40,25,5,.85)';ctx.stroke()}
@@ -2895,7 +2910,7 @@ document.getElementById('rcLink').onclick=()=>{const q=new URLSearchParams({rec:
 addEventListener('keydown',e=>{if(!REC||e.target.closest('#recCtl input,#recCtl textarea'))return;if(e.key===' '){e.preventDefault();recPlay()}else if(e.key==='s'||e.key==='S')recShot();else if(e.key==='Escape')setRec(false)});
 function recFromHash(){const h=location.hash.slice(1);if(!/(^|&)rec=1/.test(h))return false;const q=new URLSearchParams(h);if(q.get('t')!=null)document.getElementById('rcT').value=q.get('t');if(q.get('s')!=null)document.getElementById('rcS').value=q.get('s');if(q.get('r'))document.getElementById('rcR').value=q.get('r');if(q.get('d'))document.getElementById('rcD').value=q.get('d');setRec(true);if(q.get('play')==='1')setTimeout(recPlay,800);return true}
 addEventListener('hashchange',()=>{if(location.hash!==lastHash){lastHash=location.hash;applyHash()}});
-resize();fit();legend();board();draw();setTimeout(()=>{{const h=location.hash;const src=/game=/.test(h)?'游戏链接':/rec=1/.test(h)?'视频模式链接':/(^#|&)(c|p|vs)=/.test(h)?'城市分享链接':h.length>1?'其他链接':'直接打开';T('进入地图',{来源:src,设备:innerWidth<760?'手机':'电脑'})}if(recFromHash())return;if(/game=guess/.test(location.hash)){guessStart();return}if(/game=daily/.test(location.hash)){dailyStart();return}if(/game=endless/.test(location.hash)){guessStart('endless');return}if(/game=duel/.test(location.hash)){duelStart();return}if(/game=(menu|1)/.test(location.hash)){gameMenu();return}applyHash()},50);
+resize();fit();legend();board();draw();setTimeout(()=>{{const h=location.hash;const src=/game=/.test(h)?'游戏链接':/rec=1/.test(h)?'视频模式链接':/(^#|&)(c|p|vs)=/.test(h)?'城市分享链接':h.length>1?'其他链接':'直接打开';T('进入地图',{来源:src,设备:innerWidth<760?'手机':'电脑'})}if(recFromHash())return;if(/game=guess/.test(location.hash)){guessStart();return}if(/game=daily/.test(location.hash)){dailyStart();return}if(/game=endless/.test(location.hash)){guessStart('endless');return}if(/game=duel/.test(location.hash)){duelStart();return}if(/game=(menu|1)/.test(location.hash)){gameMenu();return}if(location.hash.length<2||/tour=1/.test(location.hash))setTimeout(()=>tourMaybe(/tour=1/.test(location.hash)),1300);applyHash()},50);
 requestAnimationFrame(()=>requestAnimationFrame(()=>{const l=document.getElementById('loader');if(l){l.classList.add('out');setTimeout(()=>l.remove(),700)}}));
 // deep link: #city=深圳
 const m=location.hash.match(/city=([^&]+)/);if(m){const c=cities.find(x=>x.short===decodeURIComponent(m[1]));if(c)setTimeout(()=>fly(c),300)}

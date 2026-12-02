@@ -227,6 +227,11 @@ body.rec #shareBtn,body.rec #gameBtn{display:none}
 #game .ddist div{display:flex;align-items:center;gap:6px;margin:2px 0;font-size:12px}#game .ddist span{width:12px;color:#cdbf9f}#game .ddist i{font-style:normal;background:rgba(255,255,255,.14);text-align:right;padding:1px 6px;border-radius:4px;min-width:18px}#game .ddist i.on{background:#2fa84f;color:#fff}
 #game .dnext{text-align:center;font-size:13px;color:#cdbf9f;margin-top:8px}#game .dnext b{color:#ffd86b;font-variant-numeric:tabular-nums}
 #panel a.plink{color:#ffd86b;text-decoration:none;font-size:12.5px}#panel a.plink:hover{text-decoration:underline}
+
+#tour{position:fixed;inset:0;z-index:50}#tour .ring{position:fixed;box-shadow:0 0 0 9999px rgba(5,8,14,.68),0 0 0 3px #ffd86b,0 0 24px 6px rgba(255,216,107,.55);transition:all .35s ease;pointer-events:none}
+#tour .bub{position:fixed;background:linear-gradient(180deg,#2a2111,#17120a);border:2px solid #d9b25f;border-radius:14px;padding:12px 14px;color:#f3ead6;box-shadow:0 12px 40px rgba(0,0,0,.6);animation:gin .35s}
+#tour .tt{font:700 17px "Noto Serif SC",serif;color:#ffd86b;margin-bottom:4px}#tour .dd{font-size:13.5px;line-height:1.6;color:#e9dfc8}
+#tour .bb{display:flex;align-items:center;gap:8px;margin-top:10px}#tour .bb span{font-size:12px;color:#a99c80;margin-right:auto}#tour button{font-family:inherit;cursor:pointer;border-radius:9px;padding:6px 12px;font-size:13.5px}#tour .sk{background:none;border:1px solid rgba(255,255,255,.25);color:#cdbf9f}#tour .nx{background:linear-gradient(180deg,#f0cf7a,#b88d3c);border:none;color:#1a1206;font-weight:700}
 </style>
 </head>
 <body>
@@ -292,7 +297,7 @@ body.rec #shareBtn,body.rec #gameBtn{display:none}
 <button id="rankBtn">🏆 排行榜</button>
 <div id="zoom"><button id="zin" title="放大">＋</button><button id="zout" title="缩小">－</button><button id="zfit" title="全国">⌂</button></div>
 <script src="/map/data.js?v=c4d4a0cae8"></script>
-<script src="/map/app.js?v=c2456a5837"></script>
+<script src="/map/app.js?v=60433ef9c7"></script>
 <script src="/assets/la.js?v=2" defer></script>
 
 </body>
