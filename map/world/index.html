@@ -13,7 +13,7 @@
 <meta property="og:url" content="https://brucetools.com/map/world/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://brucetools.com/map/world/">
-<link rel="preload" href="/map/world/data.js?v=ccde8ce97d" as="script">
+<link rel="preload" href="/map/world/data.js?v=c77633f8c3" as="script">
 <style>
 :root{--gold:#d9b25f;--gold2:#f3d58c;--panel:rgba(16,24,34,.93);--line:rgba(217,178,95,.35);--txt:#e9e2cf;--dim:#9aa3a8}
 *{box-sizing:border-box}
@@ -61,7 +61,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#05080d;color:var(--tx
 #hint{position:fixed;left:50%;top:58px;transform:translateX(-50%);font-size:12px;color:var(--dim);background:rgba(10,15,22,.7);padding:5px 12px;border-radius:12px;z-index:4;pointer-events:none;transition:opacity .6s}
 @media (max-width:700px){
  #top{gap:8px;padding:0 8px}#top .logo{font-size:15px;letter-spacing:1px}#top .stat{display:none}#search{width:110px}
- #top a.sw{padding:3px 6px;font-size:12px}#top .lg2{display:none}#search{width:96px;padding:5px 9px}
+ #top a.sw{padding:3px 5px;font-size:13px}#top{gap:6px}#top .lg2{display:none}#search{width:96px;padding:5px 9px}
  #legend.terr{display:none}#legend .bar{height:7px}
  #legend{left:8px;bottom:66px;min-width:0;max-width:200px;padding:7px 9px;font-size:11px}
  #panel{left:8px;right:8px;top:auto;bottom:62px;width:auto;max-height:52%}
@@ -104,7 +104,7 @@ body.game #lens,body.game #legend,body.game #panel,body.game #rank,body.game #bR
 <div id="top"><span class="logo">🌏 世界<span class="lg2">文明</span>地球仪</span>
 <span class="stat">世界 GDP <b id="sG"></b></span><span class="stat">人口 <b id="sP"></b></span><span class="stat">国家和地区 <b id="sN"></b></span>
 <input id="search" placeholder="搜国家，如 日本" autocomplete="off">
-<a class="sw" href="/map/">🇨🇳 中国<span class="lg2">版</span></a><a class="sw" href="/map/us/">🇺🇸 美国<span class="lg2">版</span></a><a class="sw" href="/map/es/">🇪🇸 西班牙<span class="lg2">版</span></a><a class="sw" href="/map/jp/">🇯🇵 日本<span class="lg2">版</span></a></div>
+<a class="sw" href="/map/" title="中国版">🇨🇳<span class="lg2"> 中国版</span></a><a class="sw" href="/map/us/" title="美国版">🇺🇸<span class="lg2"> 美国版</span></a><a class="sw" href="/map/es/" title="西班牙版">🇪🇸<span class="lg2"> 西班牙版</span></a><a class="sw" href="/map/jp/" title="日本版">🇯🇵<span class="lg2"> 日本版</span></a></div>
 <div id="sugg"></div>
 <div id="lens"></div>
 <div id="legend"></div>
@@ -114,9 +114,9 @@ body.game #lens,body.game #legend,body.game #panel,body.game #rank,body.game #bR
 <div id="tip"></div>
 <div id="gbox"></div><div id="gmenu"></div><div id="gend"></div>
 <div id="hint">拖动旋转地球 · 滚轮或双指缩放 · 点击国家看数据</div>
-<div id="src">数据：世界银行 WDI（2024 或最近年份）· 台湾地区：IMF · 地形：Esri/Impact Observatory 哨兵2号土地覆盖 + Terrarium 高程 · 国界：Natural Earth 中国视角版 + 天地图南海断续线，依据中国官方立场绘制，示意图，不作为权属依据</div>
-<script src="/map/world/data.js?v=ccde8ce97d"></script>
-<script src="/map/world/app.js?v=8cc1637599"></script>
+<div id="src">数据：世界银行 WDI（2024 或最近年份，碳排放为 EDGAR 数据）· 台湾地区：IMF · 地形：Esri/Impact Observatory 哨兵2号土地覆盖 + Terrarium 高程 · 国界：Natural Earth 中国视角版 + 天地图南海断续线，依据中国官方立场绘制，示意图，不作为权属依据</div>
+<script src="/map/world/data.js?v=c77633f8c3"></script>
+<script src="/map/world/app.js?v=88ce21e5c9"></script>
 <script src="/assets/la.js?v=2" defer></script>
 
 </body>

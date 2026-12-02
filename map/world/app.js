@@ -54,6 +54,10 @@ const R_PC=[[40,30,60],[80,50,110],[50,110,140],[70,170,120],[200,220,90],[255,2
 const R_GR=[[150,40,40],[200,110,60],[220,190,110],[150,200,110],[60,170,110],[30,120,160]];
 const R_URB=[[70,55,40],[120,95,60],[150,140,110],[110,160,170],[90,170,230],[200,235,255]];
 const R_LIFE=[[120,40,50],[180,90,60],[210,170,90],[150,190,110],[80,170,140],[150,230,210]];
+const R_CO2=[[40,60,50],[90,110,60],[170,150,60],[210,110,60],[180,50,60],[110,30,50]];
+const R_MIL=[[40,40,50],[80,70,60],[140,110,70],[200,140,70],[230,90,60],[255,220,160]];
+const R_FERT=[[150,40,70],[200,100,120],[220,190,150],[150,200,150],[60,170,140],[40,110,150]];
+const R_UNEMP=[[40,120,120],[110,180,140],[220,210,130],[230,150,80],[200,70,60],[140,30,50]];
 const lg=(v,a,b)=>(Math.log10(Math.max(v,1e-9))-a)/(b-a);
 const LENS={
  terrain:{t:'地形'},
@@ -64,7 +68,14 @@ const LENS={
  gr:{t:'GDP增速',k:'gr',ramp:R_GR,norm:v=>(v+4)/14,fmt:v=>(v>0?'+':'')+v.toFixed(1)+'%',leg:['-4%','+3%','+10%']},
  urb:{t:'城镇化率',k:'urb',ramp:R_URB,norm:v=>(v-15)/85,fmt:v=>v.toFixed(1)+'%',leg:['15%','57%','100%']},
  life:{t:'预期寿命',k:'life',ramp:R_LIFE,norm:v=>(v-55)/30,fmt:v=>v.toFixed(1)+' 岁',leg:['55','70','85 岁']},
- ppp:{t:'购买力人均',k:'ppp',ramp:R_PC,norm:v=>lg(v,2.9,5.2),fmt:fmtUSD,leg:['$800','$1.3万','$16万']}
+ ppp:{t:'购买力人均',k:'ppp',ramp:R_PC,norm:v=>lg(v,2.9,5.2),fmt:fmtUSD,leg:['$800','$1.3万','$16万']},
+ exp:{t:'出口额',k:'exp',ramp:R_GOLD,norm:v=>lg(v,8,12.6),fmt:fmtMoney,leg:['1亿','100亿','4万亿美元']},
+ co2t:{t:'碳排放',k:'co2t',ramp:R_CO2,norm:v=>lg(v,0,4.1),fmt:v=>v>=100?(v/100).toFixed(1)+' 亿吨':v.toFixed(v<10?1:0)+' 百万吨',leg:['100万吨','1亿吨','130亿吨']},
+ co2:{t:'人均碳排放',k:'co2',ramp:R_CO2,norm:v=>lg(v,-1,1.4),fmt:v=>v.toFixed(1)+' 吨/人',leg:['0.1','1.6','25 吨/人']},
+ net:{t:'互联网普及',k:'net',ramp:R_URB,norm:v=>(v-10)/90,fmt:v=>v.toFixed(0)+'%',leg:['10%','55%','100%']},
+ mil:{t:'军费',k:'mil',ramp:R_MIL,norm:v=>lg(v,7.5,12.05),fmt:fmtMoney,leg:['3000万','30亿','1万亿美元']},
+ fert:{t:'生育率',k:'fert',ramp:R_FERT,norm:v=>(v-0.7)/5,fmt:v=>v.toFixed(2)+' 孩/妇女',leg:['0.7','3.2','5.7']},
+ unemp:{t:'失业率',k:'unemp',ramp:R_UNEMP,norm:v=>(v-1)/19,fmt:v=>v.toFixed(1)+'%',leg:['1%','10%','20%+']}
 };
 // ranks
 for(const L of Object.values(LENS)){if(!L.k)continue;const arr=C.filter(c=>c[L.k]!=null&&c.n>0).sort((a,b)=>b[L.k]-a[L.k]);L.list=arr;arr.forEach((c,i)=>{(c.rk||(c.rk={}))[L.k]=i+1})}
@@ -177,7 +188,7 @@ function kv(label,c,key,fmt){if(c[key]==null)return'';const rk=c.rk&&c.rk[key];c
  return`<div class="kv"><span>${label}</span><span>${fmt(c[key])}${rk?`<i>第${rk}/${n}</i>`:''}</span></div>`}
 function openPanel(ci){sel=ci;const c=C[ci];const p=$('panel');
  let h=`<button class="x" id="pclose">×</button><h2>${c.zh}</h2><div class="sub">${c.en} · ${CONT[c.cont]||c.cont}${c.gdpY?` · 数据年份 ${c.gdpY}`:''}</div>`;
- h+=kv('GDP',c,'gdp',fmtMoney)+kv('人均GDP',c,'pc',fmtUSD)+kv('购买力平价人均',c,'ppp',fmtUSD)+kv('人口',c,'pop',fmtPop)+(c.area?`<div class="kv"><span>国土面积</span><span>${c.area>=1e4?(c.area/1e4).toFixed(1)+' 万':Math.round(c.area).toLocaleString()} km²</span></div>`:'')+kv('人口密度',c,'dens',LENS.dens.fmt)+kv('GDP增速',c,'gr',LENS.gr.fmt)+kv('城镇化率',c,'urb',LENS.urb.fmt)+kv('预期寿命',c,'life',LENS.life.fmt);
+ h+=kv('GDP',c,'gdp',fmtMoney)+kv('人均GDP',c,'pc',fmtUSD)+kv('购买力平价人均',c,'ppp',fmtUSD)+kv('人口',c,'pop',fmtPop)+(c.area?`<div class="kv"><span>国土面积</span><span>${c.area>=1e4?(c.area/1e4).toFixed(1)+' 万':Math.round(c.area).toLocaleString()} km²</span></div>`:'')+kv('人口密度',c,'dens',LENS.dens.fmt)+kv('GDP增速',c,'gr',LENS.gr.fmt)+kv('城镇化率',c,'urb',LENS.urb.fmt)+kv('预期寿命',c,'life',LENS.life.fmt)+kv('出口额',c,'exp',fmtMoney)+kv('碳排放',c,'co2t',LENS.co2t.fmt)+kv('人均碳排放',c,'co2',LENS.co2.fmt)+kv('互联网普及率',c,'net',LENS.net.fmt)+kv('军费',c,'mil',fmtMoney)+(c.milp!=null?`<div class="kv"><span>军费占 GDP</span><span>${c.milp.toFixed(1)}%</span></div>`:'')+kv('生育率',c,'fert',LENS.fert.fmt)+kv('失业率',c,'unemp',LENS.unemp.fmt);
  if(!c.gdp&&!c.pop)h+=`<div class="note">世界银行暂无该地区的经济数据。</div>`;
  if(c.gdp&&D.world.gdp)h+=`<div class="note">占世界 GDP ${(c.gdp/D.world.gdp[1]*100).toFixed(c.gdp/D.world.gdp[1]>0.01?1:2)}%${c.pop?`，占世界人口 ${(c.pop/D.world.pop[1]*100).toFixed(c.pop/D.world.pop[1]>0.01?1:2)}%`:''}</div>`;
  if(c.gdpS)h+=`<div class="note" style="margin-top:12px;color:var(--gold2)">GDP 走势（现价美元）</div>`+spark(c.gdpS);
