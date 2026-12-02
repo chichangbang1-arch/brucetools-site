@@ -1,0 +1,367 @@
+const D=window.WORLDDATA;
+// Geodesic hex grid (Goldberg dual of a subdivided icosahedron). Shared by build (node) and the browser.
+function makeGrid(f){
+  const t=(1+Math.sqrt(5))/2;
+  const V=[[-1,t,0],[1,t,0],[-1,-t,0],[1,-t,0],[0,-1,t],[0,1,t],[0,-1,-t],[0,1,-t],[t,0,-1],[t,0,1],[-t,0,-1],[-t,0,1]];
+  const F=[[0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],[1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],[3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],[4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]];
+  const P=[],key=new Map(),T=[];
+  function idx(x,y,z){const n=Math.sqrt(x*x+y*y+z*z);x/=n;y/=n;z/=n;
+    const k=Math.round(x*1e6)+','+Math.round(y*1e6)+','+Math.round(z*1e6);let i=key.get(k);
+    if(i===undefined){i=P.length/3;key.set(k,i);P.push(x,y,z)}return i}
+  for(const [a,b,c] of F){const A=V[a],B=V[b],C=V[c];const g=[];
+    for(let i=0;i<=f;i++){g.push([]);for(let j=0;j<=f-i;j++){
+      g[i].push(idx(A[0]+(B[0]-A[0])*i/f+(C[0]-A[0])*j/f,A[1]+(B[1]-A[1])*i/f+(C[1]-A[1])*j/f,A[2]+(B[2]-A[2])*i/f+(C[2]-A[2])*j/f))}}
+    for(let i=0;i<f;i++)for(let j=0;j<f-i;j++){T.push(g[i][j],g[i+1][j],g[i][j+1]);if(j<f-i-1)T.push(g[i+1][j],g[i+1][j+1],g[i][j+1])}}
+  const N=P.length/3,NT=T.length/3;
+  // triangle centroids
+  const TC=new Float64Array(NT*3);for(let k=0;k<NT;k++){let x=0,y=0,z=0;for(let m=0;m<3;m++){const v=T[k*3+m];x+=P[v*3];y+=P[v*3+1];z+=P[v*3+2]}const n=Math.sqrt(x*x+y*y+z*z);TC[k*3]=x/n;TC[k*3+1]=y/n;TC[k*3+2]=z/n}
+  const vt=Array.from({length:N},()=>[]);for(let k=0;k<NT;k++)for(let m=0;m<3;m++)vt[T[k*3+m]].push(k);
+  // corners (sorted ccw) and neighbor across edge corner[i]->corner[i+1]
+  const corn=[],nb=[];
+  for(let v=0;v<N;v++){const px=P[v*3],py=P[v*3+1],pz=P[v*3+2];
+    let ux=-py,uy=px,uz=0;if(Math.abs(pz)>0.9){ux=0;uy=-pz;uz=py}let n=Math.sqrt(ux*ux+uy*uy+uz*uz);ux/=n;uy/=n;uz/=n;
+    const wx=py*uz-pz*uy,wy=pz*ux-px*uz,wz=px*uy-py*ux;
+    const L=vt[v].map(k=>[k,Math.atan2(TC[k*3]*wx+TC[k*3+1]*wy+TC[k*3+2]*wz,TC[k*3]*ux+TC[k*3+1]*uy+TC[k*3+2]*uz)]).sort((a,b)=>a[1]-b[1]).map(a=>a[0]);
+    corn.push(L);const nn=[];
+    for(let i=0;i<L.length;i++){const a=L[i],b=L[(i+1)%L.length];let o=-1;
+      for(let m=0;m<3;m++){const w=T[a*3+m];if(w!==v&&(T[b*3]===w||T[b*3+1]===w||T[b*3+2]===w))o=w}nn.push(o)}
+    nb.push(nn)}
+  return {N,P,TC,corn,nb};
+}
+
+
+const $=id=>document.getElementById(id);
+const cv=$('map'),ctx=cv.getContext('2d');let W=0,H=0,DPR=1;
+const G=makeGrid(D.f),N=G.N;
+function b64(s){const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
+const CC=b64(D.cc),TER=b64(D.ter),ELV=b64(D.elv);const C=D.ctry;const NC=C.length;
+const OCEAN=255;
+C.forEach((c,i)=>{c.i=i;if(c.pop&&c.area)c.dens=c.pop/c.area});
+const byA3={};C.forEach(c=>byA3[c.a3]=c);
+const CONT={'Asia':'Asia','Europe':'Europe','Africa':'Africa','North America':'North America','South America':'South America','Oceania':'Oceania','Antarctica':'Antarctica','Seven seas (open ocean)':'Islands'};
+const TCOL={0:'#1d3f5e',1:'#2c6a8a',2:'#9cbf5c',3:'#b9c779',4:'#8fa45a',5:'#4f8a43',6:'#2f7a46',7:'#dcc58e',8:'#b8b18c',9:'#8d8170',10:'#e6edf1',11:'#3f8fbf',13:'#6f9a78'};
+const TNAME={0:'Ocean',1:'Coastal sea',2:'Farmland',3:'Grassland',4:'Hills',5:'Forest',6:'Rainforest',7:'Desert',8:'Plateau',9:'Mountains',10:'Snow & ice',11:'Lakes',13:'Wetland'};
+// city cells
+const CITY=new Map();D.cities.forEach(c=>{if(CC[c.k]!==OCEAN||c.cap){const o=CITY.get(c.k);if(!o||o.p<c.p)CITY.set(c.k,c)}});
+// ---------- formatting ----------
+const __n=x=>String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');const fmtMoney=v=>v>=1e12?'$'+(v/1e12).toFixed(2)+'tn':v>=1e9?'$'+(v/1e9).toFixed(v>=1e10?0:1)+'bn':'$'+(v/1e6).toFixed(0)+'M';
+const fmtPop=v=>v>=1e9?(v/1e9).toFixed(2)+'bn':v>=1e6?(v/1e6).toFixed(v>=1e7?0:1)+'M':v>=1e4?(v/1e3).toFixed(0)+'k':Math.round(v)+'';
+const fmtUSD=v=>'$'+Math.round(v).toLocaleString('en-US');const fmtPPP=v=>'Int$'+Math.round(v).toLocaleString('en-US');
+function ramp(stops,t){t=Math.max(0,Math.min(1,t));const n=stops.length-1,i=Math.min(n-1,Math.floor(t*n)),f=t*n-i;const a=stops[i],b=stops[i+1];return`rgb(${a[0]+(b[0]-a[0])*f|0},${a[1]+(b[1]-a[1])*f|0},${a[2]+(b[2]-a[2])*f|0})`}
+const R_GOLD=[[58,40,20],[120,80,25],[190,135,40],[240,195,80],[255,240,170]];
+const R_POP=[[30,40,70],[60,60,130],[140,70,150],[220,90,110],[255,170,90],[255,235,170]];
+const R_PC=[[40,30,60],[80,50,110],[50,110,140],[70,170,120],[200,220,90],[255,250,180]];
+const R_GR=[[150,40,40],[200,110,60],[220,190,110],[150,200,110],[60,170,110],[30,120,160]];
+const R_URB=[[70,55,40],[120,95,60],[150,140,110],[110,160,170],[90,170,230],[200,235,255]];
+const R_LIFE=[[120,40,50],[180,90,60],[210,170,90],[150,190,110],[80,170,140],[150,230,210]];
+const R_CO2=[[40,60,50],[90,110,60],[170,150,60],[210,110,60],[180,50,60],[110,30,50]];
+const R_MIL=[[40,40,50],[80,70,60],[140,110,70],[200,140,70],[230,90,60],[255,220,160]];
+const R_FERT=[[150,40,70],[200,100,120],[220,190,150],[150,200,150],[60,170,140],[40,110,150]];
+const R_UNEMP=[[40,120,120],[110,180,140],[220,210,130],[230,150,80],[200,70,60],[140,30,50]];
+const lg=(v,a,b)=>(Math.log10(Math.max(v,1e-9))-a)/(b-a);
+const LENS={
+ terrain:{t:'Terrain'},
+ gdp:{t:'GDP',k:'gdp',ramp:R_GOLD,norm:v=>lg(v,9,13.5),fmt:fmtMoney,leg:['$1bn','$300bn','$30tn']},
+ pc:{t:'GDP per capita',k:'pc',ramp:R_PC,norm:v=>lg(v,2.5,5.1),fmt:fmtUSD,leg:['$300','$17k','$120k']},
+ pop:{t:'Population',k:'pop',ramp:R_POP,norm:v=>lg(v,5,9.2),fmt:fmtPop,leg:['100k','10M','1.5bn']},
+ dens:{t:'Density',k:'dens',ramp:R_POP,norm:v=>lg(v,0,3),fmt:v=>(v<10?v.toFixed(1):Math.round(v))+' /km²',leg:['1','30','1000+ /km²']},
+ gr:{t:'GDP growth',k:'gr',ramp:R_GR,norm:v=>(v+4)/14,fmt:v=>(v>0?'+':'')+v.toFixed(1)+'%',leg:['-4%','+3%','+10%']},
+ urb:{t:'Urbanization',k:'urb',ramp:R_URB,norm:v=>(v-15)/85,fmt:v=>v.toFixed(1)+'%',leg:['15%','57%','100%']},
+ life:{t:'Life expectancy',k:'life',ramp:R_LIFE,norm:v=>(v-55)/30,fmt:v=>v.toFixed(1)+' yrs',leg:['55','70','85 yrs']},
+ ppp:{t:'PPP per capita',k:'ppp',ramp:R_PC,norm:v=>lg(v,2.9,5.2),fmt:fmtPPP,leg:['Int$800','Int$13k','Int$160k']},
+ exp:{t:'Exports',k:'exp',ramp:R_GOLD,norm:v=>lg(v,8,12.6),fmt:fmtMoney,leg:['$100M','$10bn','$4tn']},
+ co2t:{t:'CO₂ emissions',k:'co2t',ramp:R_CO2,norm:v=>lg(v,0,4.1),fmt:v=>v>=1000?(v/1000).toFixed(1)+' Gt':v.toFixed(v<10?1:0)+' Mt',leg:['1 Mt','100 Mt','13 Gt']},
+ co2:{t:'CO₂ per capita',k:'co2',ramp:R_CO2,norm:v=>lg(v,-1,1.4),fmt:v=>v.toFixed(1)+' t/person',leg:['0.1','1.6','25 t/person']},
+ net:{t:'Internet use',k:'net',ramp:R_URB,norm:v=>(v-10)/90,fmt:v=>v.toFixed(0)+'%',leg:['10%','55%','100%']},
+ mil:{t:'Military spending',k:'mil',ramp:R_MIL,norm:v=>lg(v,7.5,12.05),fmt:fmtMoney,leg:['$30M','$3bn','$1tn']},
+ fert:{t:'Fertility rate',k:'fert',ramp:R_FERT,norm:v=>(v-0.7)/5,fmt:v=>v.toFixed(2)+' children/woman',leg:['0.7','3.2','5.7']},
+ unemp:{t:'Unemployment',k:'unemp',ramp:R_UNEMP,norm:v=>(v-1)/19,fmt:v=>v.toFixed(1)+'%',leg:['1%','10%','20%+']}
+};
+// ranks
+for(const L of Object.values(LENS)){if(!L.k)continue;const arr=C.filter(c=>c[L.k]!=null&&c.n>0).sort((a,b)=>b[L.k]-a[L.k]);L.list=arr;arr.forEach((c,i)=>{(c.rk||(c.rk={}))[L.k]=i+1})}
+let lens='terrain';const ccol=new Array(NC);
+function recolor(){const L=LENS[lens];for(let i=0;i<NC;i++){if(!L.k){ccol[i]=null;continue}const v=C[i][L.k];ccol[i]=v==null?'#3a3f47':ramp(L.ramp,L.norm(v))}}
+function cellCol(k){const t=TER[k];if(CC[k]===OCEAN)return lens==='terrain'?TCOL[t]:'#1b3a55';if(lens==='terrain')return CITY.has(k)?'#b9a585':TCOL[t];return ccol[CC[k]]}
+// ---------- view ----------
+const view={lon:105,lat:28,z:1};let baseR=300;
+const vel={lon:0,lat:0};let spin=true,lastInteract=0;
+const PX=new Float32Array(N),PY=new Float32Array(N),PZ=new Float32Array(N);
+const NT=G.TC.length/3,TX=new Float32Array(NT),TY=new Float32Array(NT),TZ=new Float32Array(NT);
+let cx=0,cy=0,R=0;
+function project(){const l=view.lon*Math.PI/180,p=view.lat*Math.PI/180;const cl=Math.cos(l),sl=Math.sin(l),cp=Math.cos(p),sp=Math.sin(p);R=baseR*view.z;
+ const f=(src,X,Y,Z,n)=>{for(let i=0;i<n;i++){const x=src[i*3],y=src[i*3+1],z=src[i*3+2];const x1=x*cl+y*sl,y1=-x*sl+y*cl;const x2=x1*cp+z*sp,z2=-x1*sp+z*cp;X[i]=cx+R*y1;Y[i]=cy-R*z2;Z[i]=x2}};
+ f(G.P,PX,PY,PZ,N);f(G.TC,TX,TY,TZ,NT)}
+function unproject(X,Y){const y1=(X-cx)/R,z2=-(Y-cy)/R,d=y1*y1+z2*z2;if(d>1)return null;const x2=Math.sqrt(1-d);
+ const l=view.lon*Math.PI/180,p=view.lat*Math.PI/180;const cl=Math.cos(l),sl=Math.sin(l),cp=Math.cos(p),sp=Math.sin(p);
+ const x1=x2*cp-z2*sp,z=x2*sp+z2*cp;return[x1*cl-y1*sl,x1*sl+y1*cl,z]}
+// bucket index for picking
+const BK=new Map();const bkey=(la,lo)=>(Math.floor((la+90)/3))*200+Math.floor((lo+180)/3);
+const LAT=new Float32Array(N),LON=new Float32Array(N);
+for(let k=0;k<N;k++){const z=G.P[k*3+2];LAT[k]=Math.asin(Math.max(-1,Math.min(1,z)))*180/Math.PI;LON[k]=Math.atan2(G.P[k*3+1],G.P[k*3])*180/Math.PI;const b=bkey(LAT[k],LON[k]);(BK.get(b)||BK.set(b,[]).get(b)).push(k)}
+function nearestCell(v){const la=Math.asin(v[2])*180/Math.PI,lo=Math.atan2(v[1],v[0])*180/Math.PI;let best=-1,bd=-2;
+ for(let dy=-1;dy<=1;dy++)for(let dx=-2;dx<=2;dx++){let lo2=lo+dx*3;if(lo2>=180)lo2-=360;if(lo2<-180)lo2+=360;const la2=la+dy*3;if(la2<-90||la2>=90)continue;const L=BK.get(bkey(la2,lo2));if(!L)continue;
+  for(const k of L){const d=G.P[k*3]*v[0]+G.P[k*3+1]*v[1]+G.P[k*3+2]*v[2];if(d>bd){bd=d;best=k}}}
+ if(Math.abs(la)>80){for(let k=0;k<N;k++){const d=G.P[k*3]*v[0]+G.P[k*3+1]*v[1]+G.P[k*3+2]*v[2];if(d>bd){bd=d;best=k}}}return best}
+// ---------- stars ----------
+let starC=null;function makeStars(){starC=document.createElement('canvas');starC.width=W*DPR;starC.height=H*DPR;const x=starC.getContext('2d');let s=12345;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+ for(let i=0;i<(W*H)/2500;i++){const a=r();x.fillStyle=`rgba(255,${235+r()*20|0},${200+r()*55|0},${0.15+a*0.6})`;const z=(r()<0.05?1.6:0.8)*DPR;x.fillRect(r()*W*DPR,r()*H*DPR,z,z)}}
+// ---------- decorations ----------
+function rnd(k,i){let h=(k*374761393+i*668265263)|0;h=(h^(h>>>13))*1274126177|0;return((h^(h>>>16))>>>0)/4294967296}
+function deco(k,x,y,hs){const t=TER[k];
+ if(CITY.has(k)&&lens==='terrain'){const n=CITY.get(k).p>8e6?6:4;for(let i=0;i<n;i++){const ox=(rnd(k,i)-0.5)*hs*1.0,w=hs*(0.16+rnd(k,i+1)*0.12),h=hs*(0.25+rnd(k,i+2)*0.6);const oy=hs*0.35+(rnd(k,i+3)-0.5)*hs*0.3;
+  ctx.fillStyle=i%2?'#e8dcc2':'#cdbb98';ctx.fillRect(x+ox-w/2,y+oy-h,w,h);ctx.fillStyle='#8a7350';ctx.fillRect(x+ox,y+oy-h,w/2,h)}return}
+ if(t===9||t===10){for(let i=0;i<2;i++){const ox=(i-0.5)*hs*0.62+(rnd(k,i)-0.5)*hs*0.2,oy=hs*0.18+(rnd(k,i+3)-0.5)*hs*0.2;const w=hs*(0.55+rnd(k,i+5)*0.25),h=hs*(0.7+rnd(k,i+7)*0.3);
+   ctx.fillStyle=t===10?'#c9d3da':'#6f6455';ctx.beginPath();ctx.moveTo(x+ox-w/2,y+oy);ctx.lineTo(x+ox,y+oy-h);ctx.lineTo(x+ox+w/2,y+oy);ctx.fill();
+   ctx.fillStyle=t===10?'#ffffff':'#4f463b';ctx.beginPath();ctx.moveTo(x+ox,y+oy-h);ctx.lineTo(x+ox+w/2,y+oy);ctx.lineTo(x+ox+w*0.12,y+oy);ctx.fill();
+   if(t===9){ctx.fillStyle='#f4f7fa';ctx.beginPath();ctx.moveTo(x+ox-w*0.16,y+oy-h*0.68);ctx.lineTo(x+ox,y+oy-h);ctx.lineTo(x+ox+w*0.16,y+oy-h*0.68);ctx.fill()}}}
+ else if(t===5||t===6){for(let i=0;i<4;i++){const ox=(rnd(k,i)-0.5)*hs*1.1,oy=(rnd(k,i+9)-0.5)*hs*0.9;const r=hs*(0.17+rnd(k,i+2)*0.08);
+   ctx.fillStyle='#2f5a2a';ctx.beginPath();ctx.moveTo(x+ox,y+oy-r*2.1);ctx.lineTo(x+ox+r,y+oy+r*0.4);ctx.lineTo(x+ox-r,y+oy+r*0.4);ctx.fill();ctx.fillStyle=t===6?'#4f9a55':'#3f7a37';ctx.beginPath();ctx.moveTo(x+ox,y+oy-r*2.1);ctx.lineTo(x+ox+r*0.2,y+oy+r*0.4);ctx.lineTo(x+ox-r,y+oy+r*0.4);ctx.fill()}}
+ else if(t===4){ctx.strokeStyle='rgba(60,70,35,.55)';ctx.lineWidth=Math.max(1,hs*0.06);for(let i=0;i<2;i++){const ox=(i-0.5)*hs*0.7,oy=hs*0.15*(i?-1:1);ctx.beginPath();ctx.arc(x+ox,y+oy+hs*0.2,hs*0.32,Math.PI*1.1,Math.PI*1.9);ctx.stroke()}}
+ else if(t===7){ctx.strokeStyle='rgba(160,125,70,.55)';ctx.lineWidth=Math.max(1,hs*0.05);for(let i=0;i<3;i++){const oy=(i-1)*hs*0.35;ctx.beginPath();ctx.moveTo(x-hs*0.5,y+oy);ctx.quadraticCurveTo(x-hs*0.15,y+oy-hs*0.18,x+hs*0.1,y+oy);ctx.quadraticCurveTo(x+hs*0.3,y+oy+hs*0.12,x+hs*0.5,y+oy-hs*0.04);ctx.stroke()}}
+ else if(t===2){ctx.strokeStyle='rgba(95,120,40,.45)';ctx.lineWidth=Math.max(1,hs*0.045);const a=rnd(k,1)>0.5?0.5:-0.5;for(let i=-2;i<=2;i++){ctx.beginPath();ctx.moveTo(x-hs*0.55,y+i*hs*0.2+a*hs*0.2);ctx.lineTo(x+hs*0.55,y+i*hs*0.2-a*hs*0.2);ctx.stroke()}}
+ else if(t===3||t===8){ctx.strokeStyle=t===3?'rgba(110,130,50,.6)':'rgba(120,110,80,.6)';ctx.lineWidth=Math.max(1,hs*0.04);for(let i=0;i<5;i++){const ox=(rnd(k,i)-0.5)*hs*1.1,oy=(rnd(k,i+4)-0.5)*hs*0.9;ctx.beginPath();ctx.moveTo(ox+x-hs*0.06,oy+y);ctx.lineTo(ox+x,oy+y-hs*0.14);ctx.lineTo(ox+x+hs*0.06,oy+y);ctx.stroke()}}}
+// ---------- render ----------
+let sel=-1,hov=-1;let raf=0;function draw(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;render()})}
+const SPACING=Math.sqrt(4*Math.PI/N);
+function cellVisible(k){return PZ[k]>-0.02&&PX[k]>-60&&PX[k]<W+60&&PY[k]>-60&&PY[k]<H+60}
+function render(){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#05080d';ctx.fillRect(0,0,W,H);
+ if(starC){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(starC,0,0);ctx.restore()}
+ project();
+ // atmosphere
+ let g=ctx.createRadialGradient(cx,cy,R*0.98,cx,cy,R*1.12);g.addColorStop(0,'rgba(110,170,230,.45)');g.addColorStop(1,'rgba(110,170,230,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,R*1.12,0,7);ctx.fill();
+ g=ctx.createRadialGradient(cx-R*0.3,cy-R*0.35,R*0.1,cx,cy,R);g.addColorStop(0,'#24557c');g.addColorStop(1,'#132f49');ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,R,0,7);ctx.fill();
+ const cellPx=R*SPACING;
+ // group fills
+ const groups=new Map();const vis=[];
+ for(let k=0;k<N;k++){if(!cellVisible(k))continue;const t=TER[k];if(CC[k]===OCEAN&&t===0)continue;vis.push(k);const c=cellCol(k);let a=groups.get(c);if(!a)groups.set(c,a=[]);a.push(k)}
+ const poly=k=>{const L=G.corn[k];ctx.moveTo(TX[L[0]],TY[L[0]]);for(let i=1;i<L.length;i++)ctx.lineTo(TX[L[i]],TY[L[i]]);ctx.closePath()};
+ for(const [c,a] of groups){ctx.fillStyle=c;for(let s=0;s<a.length;s+=500){ctx.beginPath();for(let j=s;j<Math.min(a.length,s+500);j++)poly(a[j]);ctx.fill()}}
+ // hex outlines when zoomed
+ if(cellPx>9){ctx.strokeStyle='rgba(0,0,0,.13)';ctx.lineWidth=0.6;ctx.beginPath();for(const k of vis)if(CC[k]!==OCEAN)poly(k);ctx.stroke()}
+ // decorations
+ if(cellPx>16&&lens==='terrain'){const hs=cellPx*0.55;for(const k of vis){if(CC[k]===OCEAN||PZ[k]<0.25)continue;deco(k,PX[k],PY[k],hs)}}
+ // borders
+ const edge=(k,i)=>{const L=G.corn[k];const a=L[i],b=L[(i+1)%L.length];ctx.moveTo(TX[a],TY[a]);ctx.lineTo(TX[b],TY[b])};
+ ctx.beginPath();for(const k of vis){const c=CC[k];if(c===OCEAN)continue;const nb=G.nb[k];for(let i=0;i<nb.length;i++){const n=nb[i];if(CC[n]!==c&&CC[n]!==OCEAN&&n>k)edge(k,i)}}
+ ctx.strokeStyle=lens==='terrain'?'rgba(255,236,190,.75)':'rgba(15,20,25,.85)';ctx.lineWidth=Math.max(0.8,Math.min(2.2,cellPx*0.09));ctx.stroke();
+ // China ten-dash line (official)
+ drawDash();
+ // selection / hover outline
+ const outline=(ci,col,w)=>{ctx.beginPath();for(const k of vis){if(CC[k]!==ci)continue;const nb=G.nb[k];for(let i=0;i<nb.length;i++)if(CC[nb[i]]!==ci)edge(k,i)}ctx.strokeStyle=col;ctx.lineWidth=w;ctx.stroke()};
+ if(hov>=0&&hov!==sel)outline(hov,'rgba(255,255,255,.7)',1.6);
+ if(GAME&&GAME.marks)for(const m of GAME.marks){outline(m,'rgba(10,10,10,.8)',4);outline(m,'#ff8a7a',2)}
+ if(sel>=0){outline(sel,'rgba(10,10,10,.85)',5);outline(sel,'#ffe08a',2.4)}
+ // limb shading
+ g=ctx.createRadialGradient(cx-R*0.25,cy-R*0.3,R*0.2,cx,cy,R*1.01);g.addColorStop(0,'rgba(255,255,255,.06)');g.addColorStop(0.65,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,5,15,.55)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,R*1.005,0,7);ctx.fill();
+ drawLabels(cellPx);
+}
+function geoProj(lo,la){const v=[Math.cos(la*Math.PI/180)*Math.cos(lo*Math.PI/180),Math.cos(la*Math.PI/180)*Math.sin(lo*Math.PI/180),Math.sin(la*Math.PI/180)];
+ const l=view.lon*Math.PI/180,p=view.lat*Math.PI/180;const x1=v[0]*Math.cos(l)+v[1]*Math.sin(l),y1=-v[0]*Math.sin(l)+v[1]*Math.cos(l);const x2=x1*Math.cos(p)+v[2]*Math.sin(p),z2=-x1*Math.sin(p)+v[2]*Math.cos(p);return[cx+R*y1,cy-R*z2,x2]}
+function drawDash(){ctx.save();ctx.strokeStyle=lens==='terrain'?'rgba(255,236,190,.9)':'rgba(230,230,230,.9)';ctx.lineWidth=Math.max(1.2,Math.min(2.5,R/250));ctx.lineCap='round';ctx.beginPath();
+ for(const l of D.dash){let first=true;for(const [lo,la] of l){const p=geoProj(lo,la);if(p[2]<0){first=true;continue}if(first){ctx.moveTo(p[0],p[1]);first=false}else ctx.lineTo(p[0],p[1])}}ctx.stroke();ctx.restore()}
+function drawLabels(cellPx){if(GAME&&!GAME.reveal)return;ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';const boxes=[];
+ const free=(x,y,w,h)=>{for(const b of boxes)if(x<b[0]+b[2]&&x+w>b[0]&&y<b[1]+b[3]&&y+h>b[1])return false;boxes.push([x,y,w,h]);return true};
+ // cities
+ if(cellPx>8){for(const c of D.cities){if(!c.cap&&cellPx<15)continue;if(!c.cap&&c.p<5e6&&cellPx<26)continue;const p=geoProj(c.lon,c.lat);if(p[2]<0.15||p[0]<0||p[0]>W||p[1]<50||p[1]>H)continue;
+   const r=c.cap?3.2:2.4;ctx.fillStyle=c.cap?'#ffe08a':'#fff';ctx.strokeStyle='rgba(0,0,0,.7)';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(p[0],p[1],r,0,7);ctx.fill();ctx.stroke();
+   if(cellPx>11){ctx.font=`${c.cap?600:400} ${Math.min(13,9+cellPx*0.1)|0}px "PingFang SC","Microsoft YaHei",sans-serif`;const w=ctx.measureText(c.n).width;if(free(p[0]+5,p[1]-8,w+4,16)){ctx.textAlign='left';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.75)';ctx.strokeText(c.n,p[0]+6,p[1]);ctx.fillStyle=c.cap?'#ffe9b0':'#f2f2f2';ctx.fillText(c.n,p[0]+6,p[1]);ctx.textAlign='center'}}}}
+ // countries
+ const order=C.filter(c=>c.lk>=0&&c.a3!=='ATA').sort((a,b)=>(b.gdp||0)-(a.gdp||0)+(b.n-a.n)*1e9);
+ for(const c of order){const k=c.lk;if(PZ[k]<0.2)continue;const x=PX[k],y=PY[k];if(x<0||x>W||y<50||y>H)continue;const size=Math.sqrt(c.n)*cellPx;if(size<38&&!(c.i===sel))continue;
+  const fs=Math.max(11,Math.min(22,size*0.16))|0;ctx.font=`700 ${fs}px "Noto Serif SC","Songti SC","SimSun",serif`;const w=ctx.measureText(c.zh).width;if(!free(x-w/2-3,y-fs/2-2,w+6,fs+4))continue;
+  ctx.lineWidth=3.5;ctx.strokeStyle='rgba(10,12,16,.8)';ctx.strokeText(c.zh,x,y);ctx.fillStyle=c.i===sel?'#ffe08a':'#fff5dc';ctx.fillText(c.zh,x,y)}
+ ctx.restore()}
+// ---------- UI ----------
+function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cx=W/2;cy=(H+46)/2-10;baseR=Math.min(W*0.46,(H-46-80)*0.47);if(panelOpen()){if(W<700)cy=H*0.3;else cx=(W-350)/2}if(document.body.classList.contains('game'))cy+=W<700?40:70;makeStars();draw()}
+addEventListener('resize',resize);
+const panelOpen=()=>$('panel').style.display==='block';
+function setLens(l){lens=l;recolor();document.querySelectorAll('#lens button').forEach(b=>b.classList.toggle('on',b.dataset.l===l));legend();if($('rank').style.display==='block')showRank();syncHash();draw()}
+$('lens').innerHTML=Object.entries(LENS).map(([k,v])=>`<button data-l="${k}">${v.t}</button>`).join('');
+$('lens').onclick=e=>{const b=e.target.closest('button');if(b)setLens(b.dataset.l)};
+function legend(){const L=LENS[lens];$('legend').classList.toggle('terr',!L.k);if(!L.k){$('legend').innerHTML=`<div class="t">Terrain</div><div class="grid">${[2,3,4,5,6,7,8,9,10,13,11].map(t=>`<div><span class="sw" style="background:${TCOL[t]}"></span>${TNAME[t]}</div>`).join('')}</div><div style="margin-top:6px;color:var(--dim)">Gold lines are borders; zoom in for cities and terrain icons</div>`;return}
+ const bar=`linear-gradient(90deg,${[0,.2,.4,.6,.8,1].map(t=>ramp(L.ramp,t)).join(',')})`;
+ $('legend').innerHTML=`<div class="t">${L.t}</div><div class="bar" style="background:${bar}"></div><div class="row"><span>${L.leg[0]}</span><span>${L.leg[1]}</span><span>${L.leg[2]}</span></div><div style="margin-top:6px;color:var(--dim)">Grey = no data ·  ${L.list.length}  countries and regions</div>`}
+function spark(arr){const v=arr.map(x=>x==null?null:x);const ok=v.filter(x=>x!=null);if(ok.length<2)return'';const mn=Math.min(...ok)*0.95,mx=Math.max(...ok)*1.02;const w=290,h=60;
+ const pts=v.map((x,i)=>x==null?null:[10+i*(w-20)/(v.length-1),h-8-(x-mn)/(mx-mn)*(h-20)]).filter(Boolean);
+ return`<svg width="${w}" height="${h+14}" viewBox="0 0 ${w} ${h+14}"><polyline fill="none" stroke="#d9b25f" stroke-width="2" points="${pts.map(p=>p.join(',')).join(' ')}"/>${pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="2.6" fill="#f3d58c"/>`).join('')}${[2019,2020,2021,2022,2023,2024].map((y,i)=>`<text x="${10+i*(w-20)/5}" y="${h+11}" fill="#9aa3a8" font-size="10" text-anchor="middle">${y}</text>`).join('')}</svg>`}
+function kv(label,c,key,fmt){if(c[key]==null)return'';const rk=c.rk&&c.rk[key];const n=LENS[Object.keys(LENS).find(l=>LENS[l].k===key)].list.length;
+ return`<div class="kv"><span>${label}</span><span>${fmt(c[key])}${rk?`<i>${rk}/${n}</i>`:''}</span></div>`}
+function openPanel(ci){sel=ci;const c=C[ci];const p=$('panel');
+ let h=`<button class="x" id="pclose">×</button><h2>${c.zh}</h2><div class="sub">${c.sub} · ${CONT[c.cont]||c.cont}${c.gdpY?` · Data year ${c.gdpY}`:''}</div>`;
+ h+=kv('GDP',c,'gdp',fmtMoney)+kv('GDP per capita',c,'pc',fmtUSD)+kv('PPP per capita',c,'ppp',fmtPPP)+kv('Population',c,'pop',fmtPop)+(c.area?`<div class="kv"><span>Area</span><span>${Math.round(c.area).toLocaleString('en-US')} km²</span></div>`:'')+kv('Density',c,'dens',LENS.dens.fmt)+kv('GDP growth',c,'gr',LENS.gr.fmt)+kv('Urbanization',c,'urb',LENS.urb.fmt)+kv('Life expectancy',c,'life',LENS.life.fmt)+kv('Exports',c,'exp',fmtMoney)+kv('CO₂ emissions',c,'co2t',LENS.co2t.fmt)+kv('CO₂ per capita',c,'co2',LENS.co2.fmt)+kv('Internet use',c,'net',LENS.net.fmt)+kv('Military spending',c,'mil',fmtMoney)+(c.milp!=null?`<div class="kv"><span>Military spending / GDP</span><span>${c.milp.toFixed(1)}%</span></div>`:'')+kv('Fertility rate',c,'fert',LENS.fert.fmt)+kv('Unemployment',c,'unemp',LENS.unemp.fmt);
+ if(!c.gdp&&!c.pop)h+=`<div class="note">The World Bank has no economic data for this area.</div>`;
+ if(c.gdp&&D.world.gdp)h+=`<div class="note">Share of world GDP  ${(c.gdp/D.world.gdp[1]*100).toFixed(c.gdp/D.world.gdp[1]>0.01?1:2)}%${c.pop?`, of world population  ${(c.pop/D.world.pop[1]*100).toFixed(c.pop/D.world.pop[1]>0.01?1:2)}%`:''}</div>`;
+ if(c.gdpS)h+=`<div class="note" style="margin-top:12px;color:var(--gold2)">GDP trend (current US$)</div>`+spark(c.gdpS);
+ if(c.a3==='CHN'&&c.extra){const e=c.extra;const tot=c.gdp+e.HKG.gdp+e.MAC.gdp+e.TWN.gdp,tp=c.pop+e.HKG.pop+e.MAC.pop+e.TWN.pop;
+  h+=`<div class="note">Figures above are for mainland China (World Bank). Also:<br>· Hong Kong GDP ${fmtMoney(e.HKG.gdp)}, population ${fmtPop(e.HKG.pop)}<br>· Macao GDP ${fmtMoney(e.MAC.gdp)}, population ${fmtPop(e.MAC.pop)}<br>· Taiwan region GDP ${fmtMoney(e.TWN.gdp)}, population ${fmtPop(e.TWN.pop)} (IMF)<br>Combined GDP approx. ${fmtMoney(tot)}, population approx. ${fmtPop(tp)}</div><a class="go" href="/map/">Open the China city map →</a>`}
+ if(c.a3==='USA')h+=`<a class="go" href="/map/us/">Open the US metro map →</a>`;
+ if(c.a3==='ESP')h+=`<a class="go" href="/map/es/en/">Open the Spain province map →</a>`;
+ if(c.a3==='JPN')h+=`<a class="go" href="/map/jp/en/">Open the Japan prefecture map →</a>`;
+ p.innerHTML=h;p.style.display='block';document.body.classList.add('po');$('pclose').onclick=closePanel;resize();syncHash();draw()}
+function closePanel(){$('panel').style.display='none';document.body.classList.remove('po');sel=-1;resize();syncHash();draw()}
+function showRank(){const L=LENS[lens].k?LENS[lens]:LENS.gdp;$('rank').innerHTML=`<div class="t"><span>🏆 ${L.t} ranking</span><button id="rclose">×</button></div>`+L.list.map((c,i)=>`<div class="r" data-i="${c.i}"><b>${i+1}</b><span>${c.zh}</span><span>${L.fmt(c[L.k])}</span></div>`).join('');$('rank').style.display='block';$('rclose').onclick=()=>{$('rank').style.display='none'}}
+$('rank').onclick=e=>{const r=e.target.closest('.r');if(r){const i=+r.dataset.i;flyTo(i);openPanel(i);if(W<700)$('rank').style.display='none'}};
+$('bRank').onclick=()=>{if($('rank').style.display==='block')$('rank').style.display='none';else showRank()};
+$('bSpin').onclick=()=>{spin=!spin;lastInteract=0;loop()};
+$('bIn').onclick=()=>zoomTo(view.z*1.5);$('bOut').onclick=()=>zoomTo(view.z/1.5);
+function zoomTo(z){view.z=Math.max(0.6,Math.min(14,z));draw()}
+// fly
+let fly=null;
+function flyTo(ci,zm=1){const c=C[ci];if(c.lk<0)return;const k=c.lk;const tz=Math.max(1.05,Math.min(9,2.2*Math.sqrt(500/Math.max(4,c.n))*zm));
+ let dl=LON[k]-view.lon;dl=((dl+540)%360)-180;fly={t0:performance.now(),l0:view.lon,dl,a0:view.lat,a1:Math.max(-70,Math.min(70,LAT[k])),z0:view.z,z1:tz};spin=false;loop()}
+// interaction
+let drag=null,moved=false;const ptrs=new Map();let pinch=null;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);lastInteract=performance.now();fly=null;
+ if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),z:view.z};drag=null}else{drag={x:e.clientX,y:e.clientY,t:performance.now()};moved=false;vel.lon=vel.lat=0}
+ $('hint').style.opacity=0});
+cv.addEventListener('pointermove',e=>{if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,[e.clientX,e.clientY]);
+ if(pinch&&ptrs.size===2){const [a,b]=[...ptrs.values()];view.z=Math.max(0.6,Math.min(14,pinch.z*Math.hypot(a[0]-b[0],a[1]-b[1])/pinch.d));draw();return}
+ if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>3)moved=true;const sc=180/Math.PI/R;
+  const dlon=-dx*sc/Math.max(0.3,Math.cos(view.lat*Math.PI/180)),dlat=dy*sc;view.lon=((view.lon+dlon+540)%360)-180;view.lat=Math.max(-85,Math.min(85,view.lat+dlat));
+  const now=performance.now(),dt=Math.max(8,now-drag.t);vel.lon=dlon/dt*16;vel.lat=dlat/dt*16;drag.x=e.clientX;drag.y=e.clientY;drag.t=now;cv.classList.add('drag');$('tip').style.display='none';draw();return}
+ hover(e)});
+const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(drag&&!moved&&e.type==='pointerup')click(e);if(drag&&moved&&performance.now()-drag.t<80)loop();else{vel.lon=vel.lat=0}drag=null;cv.classList.remove('drag');lastInteract=performance.now()};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('wheel',e=>{e.preventDefault();zoomTo(view.z*Math.exp(-e.deltaY*0.0015));lastInteract=performance.now()},{passive:false});
+cv.addEventListener('pointerleave',()=>{$('tip').style.display='none';if(hov>=0){hov=-1;draw()}});
+function cellAt(e){const v=unproject(e.clientX,e.clientY);return v?nearestCell(v):-1}
+function hover(e){if(e.pointerType==='touch')return;if(GAME){$('tip').style.display='none';if(GAME.mode==='find')cv.style.cursor='crosshair';return}const k=cellAt(e);const ci=k>=0&&CC[k]!==OCEAN?CC[k]:-1;if(ci!==hov){hov=ci;draw()}
+ if(ci<0){$('tip').style.display='none';cv.style.cursor='grab';return}cv.style.cursor='pointer';const c=C[ci];const L=LENS[lens];
+ const city=CITY.get(k);$('tip').innerHTML=`<b style="color:#f3d58c">${c.zh}</b>${L.k&&c[L.k]!=null?` · ${L.t} ${L.fmt(c[L.k])}`:''}<br><span style="color:#9aa3a8">${city?city.n+' · ':''}${TNAME[TER[k]]}${ELV[k]?` · Elevation approx. ${(ELV[k]*25).toLocaleString()} m`:''}</span>`;
+ const t=$('tip');t.style.display='block';t.style.left=Math.min(W-200,e.clientX+14)+'px';t.style.top=(e.clientY+14)+'px'}
+function click(e){if(GAME){const v=unproject(e.clientX,e.clientY);if(v)gameClick(v);return}const k=cellAt(e);if(k<0||CC[k]===OCEAN){if(panelOpen())closePanel();return}spin=false;openPanel(CC[k])}
+// animation loop (spin / inertia / fly)
+let looping=false;function loop(){if(looping)return;looping=true;requestAnimationFrame(step)}
+function step(now){let active=false;
+ if(fly){const t=Math.min(1,(now-fly.t0)/1100),e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;view.lon=((fly.l0+fly.dl*e+540)%360)-180;view.lat=fly.a0+(fly.a1-fly.a0)*e;const zmid=Math.min(fly.z0,fly.z1,1)*0.9;view.z=t<.5?fly.z0+(zmid-fly.z0)*(e*2):zmid+(fly.z1-zmid)*((e-.5)*2);if(Math.abs(fly.dl)<25&&Math.abs(fly.a1-fly.a0)<20)view.z=fly.z0+(fly.z1-fly.z0)*e;if(t>=1)fly=null;active=true}
+ else if(!drag&&(Math.abs(vel.lon)>0.01||Math.abs(vel.lat)>0.01)){view.lon=((view.lon+vel.lon+540)%360)-180;view.lat=Math.max(-85,Math.min(85,view.lat+vel.lat));vel.lon*=0.94;vel.lat*=0.94;active=true}
+ else if(spin&&!drag&&now-lastInteract>2500){view.lon=((view.lon+0.06+540)%360)-180;active=true}
+ else if(spin)active=true;
+ render();if(active){requestAnimationFrame(step)}else looping=false}
+// search
+const S=$('search'),SG=$('sugg');
+S.oninput=()=>{const q=S.value.trim().toLowerCase();if(!q){SG.style.display='none';return}const r=C.filter(c=>c.lk>=0&&(__n(c.zh).includes(__n(q))||c.en.toLowerCase().includes(q)||c.a3.toLowerCase()===q)).slice(0,12);
+ SG.innerHTML=r.map(c=>`<div data-i="${c.i}">${c.zh} <span style="color:#9aa3a8">${c.en}</span></div>`).join('')||'<div style="color:#9aa3a8">Not found</div>';SG.style.display='block'};
+SG.onclick=e=>{const d=e.target.closest('[data-i]');if(!d)return;const i=+d.dataset.i;SG.style.display='none';S.value='';S.blur();flyTo(i);openPanel(i)};
+S.onkeydown=e=>{if(e.key==='Enter'){const d=SG.querySelector('[data-i]');if(d)d.click()}};
+// hash
+function syncHash(){const h=[];if(typeof GAME!=='undefined'&&GAME){history.replaceState(null,'','#game='+GAME.mode);return}if(lens!=='terrain')h.push('l='+lens);if(sel>=0)h.push('c='+C[sel].a3);history.replaceState(null,'',h.length?'#'+h.join('&'):location.pathname)}
+function readHash(){const p=new URLSearchParams(location.hash.slice(1));const gm=p.get('game');if(gm==='quiz'||gm==='find'||gm==='daily'){setTimeout(()=>startGame(gm),400);return}const l=p.get('l');if(l&&LENS[l])lens=l;const c=p.get('c');if(c&&byA3[c]){const i=byA3[c].i;setTimeout(()=>{flyTo(i);openPanel(i)},300)}}
+
+// ---------- mini games ----------
+let GAME=null;const T=(n,o)=>{try{window.LA&&LA.track&&LA.track(n,o)}catch(e){}};
+const CELLS=C.map(()=>[]);for(let k=0;k<N;k++)if(CC[k]!==OCEAN)CELLS[CC[k]].push(k);
+const POOL=C.filter(c=>c.n>=4&&c.pop>=3e6&&c.a3!=='ATA'&&c.lk>=0);
+const LB_GAME={quiz:'w_quiz',find:'w_find',daily:'w_daily'};
+const DAILY_EPOCH=Date.UTC(2026,11,2);function dayNo(){const d=new Date(Date.now()+8*3600e3);return{no:Math.floor((Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())-DAILY_EPOCH)/86400e3)+1}}
+function lbUid(){try{let u=localStorage.getItem('cnciv_uid');if(!u){u=Math.random().toString(36).slice(2,12)+Date.now().toString(36);localStorage.setItem('cnciv_uid',u)}return u}catch(e){return 'anon'+Math.floor(Math.random()*1e9)}}
+const lbName=()=>{try{return localStorage.getItem('cnciv_name')||''}catch(e){return''}};
+async function lbToken(game){try{const r=await fetch('/api/lb/start',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({game})});return (await r.json()).token||null}catch(e){return null}}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function gameMenu(){$('gmenu').innerHTML=`<div class="card"><button class="x" id="gmx">×</button><h3>🎮 Globe games</h3><p>10 questions per round, scores go on the leaderboard</p>
+<button class="big hot" data-m="daily">📅 Country of the day · No. ${dayNo().no} <small>Everyone guesses the same country each day, 6 tries, more clues with each miss</small></button>
+<button class="big" data-m="quiz">🌍 Name the country<small>The globe turns to a highlighted country — pick its name from four</small></button>
+<button class="big" data-m="find">📍 Find the country<small>We name a country, you tap it on the globe — the closer, the more points</small></button></div>`;$('gmenu').style.display='flex';
+ $('gmx').onclick=()=>{$('gmenu').style.display='none'};$('gmenu').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{$('gmenu').style.display='none';startGame(b.dataset.m)})}
+$('bGame').onclick=gameMenu;
+async function startGame(mode){if(panelOpen())closePanel();$('rank').style.display='none';spin=false;if(mode==='daily')return startDaily();
+ const qs=shuffle(POOL.slice()).slice(0,10);GAME={mode,qs,i:-1,score:0,right:0,t0:Date.now(),token:null};document.body.classList.add('game');resize();
+ lbToken(LB_GAME[mode]).then(t=>{if(GAME)GAME.token=t});T(mode==='quiz'?'认国家开始':'找国家开始');syncHash();nextQ()}
+function exitGame(){GAME=null;sel=-1;document.body.classList.remove('game');$('gbox').style.display='none';syncHash();resize()}
+function gHead(){if(GAME.mode==='daily')return`<button class="x" id="gx">×</button><div class="hd"><span>📅 Country of the day · No. ${GAME.no} </span><span> <b>${Math.min(6,GAME.g.length+1)}</b>/6  tries</span></div>`;return`<button class="x" id="gx">×</button><div class="hd"><span>${GAME.mode==='quiz'?'🌍 Name the country':'📍 Find the country'}</span><span> <b>${GAME.i+1}</b>/10  questions</span><span>Score <b>${GAME.score}</b></span></div>`}
+function nextQ(){const g=GAME;g.i++;g.reveal=false;g.done=false;if(g.i>=10)return endGame();const t=g.qs[g.i];
+ if(g.mode==='quiz'){sel=t.i;flyTo(t.i,0.5);
+  const same=shuffle(POOL.filter(c=>c!==t&&c.cont===t.cont)).slice(0,2);const rest=shuffle(POOL.filter(c=>c!==t&&!same.includes(c))).slice(0,3-same.length);
+  const ops=shuffle([t,...same,...rest]);
+  $('gbox').innerHTML=gHead()+`<div class="q">Which country is highlighted?</div><div class="ops">${ops.map(c=>`<button data-i="${c.i}">${c.zh}</button>`).join('')}</div><div class="msg"></div>`;
+  $('gbox').querySelectorAll('.ops button').forEach(b=>b.onclick=()=>answerQuiz(+b.dataset.i))}
+ else{sel=-1;view.z=Math.min(view.z,1.15);draw();$('gbox').innerHTML=gHead()+`<div class="q">Tap on the globe:  <b>${t.zh}</b></div><div class="msg">Drag to spin the globe, tap when you find it</div>`}
+ $('gbox').style.display='block';$('gx').onclick=()=>{if(confirmExit())exitGame()};draw()}
+function confirmExit(){return GAME.mode==='daily'||GAME.i<1||GAME.i>=10||window.confirm('Quit this game?')}
+function answerQuiz(ci){const g=GAME;if(g.done)return;g.done=true;const t=g.qs[g.i];const ok=ci===t.i;if(ok){g.score++;g.right++}
+ $('gbox').querySelectorAll('.ops button').forEach(b=>{const i=+b.dataset.i;if(i===t.i)b.classList.add('ok');else if(i===ci)b.classList.add('no')});
+ const m=$('gbox').querySelector('.msg');m.className='msg '+(ok?'ok':'no');m.textContent=(ok?'✓ ✓ Correct!':'✗ It’s '+t.zh+'. ')+(t.gdp?` GDP ${fmtMoney(t.gdp)}, population ${fmtPop(t.pop)}`:'');
+ g.reveal=true;draw();nextBtn()}
+function nextBtn(){const b=document.createElement('button');b.className='nx';b.textContent=GAME.i>=9?'See score →':'Next →';b.onclick=nextQ;$('gbox').appendChild(b)}
+function gameClick(v){const g=GAME;if(g.mode==='daily'){const k=nearestCell(v);if(k>=0&&CC[k]!==OCEAN)dailyGuess(CC[k]);return}if(g.mode!=='find'||g.done)return;g.done=true;const t=g.qs[g.i];const k=nearestCell(v);
+ let best=-2;for(const c of CELLS[t.i]){const d=G.P[c*3]*v[0]+G.P[c*3+1]*v[1]+G.P[c*3+2]*v[2];if(d>best)best=d}
+ const hit=k>=0&&CC[k]===t.i;const km=hit?0:Math.round(Math.acos(Math.min(1,best))*6371);const pts=hit?10:Math.max(0,Math.round(10-km/300));
+ g.score+=pts;if(hit)g.right++;sel=t.i;g.reveal=true;g.click=v;
+ const got=k>=0&&CC[k]!==OCEAN?C[CC[k]].zh:'the sea';
+ $('gbox').querySelector('.hd').outerHTML=gHead().replace('<button class="x" id="gx">×</button>','');
+ const m=$('gbox').querySelector('.msg');m.className='msg '+(pts>=7?'ok':'no');m.textContent=hit?`✓ Bullseye! +10 pts`:`You tapped ${got}; ${t.zh} is about  ${km.toLocaleString()}  km away, +${pts}  pts`;
+ flyTo(t.i,0.6);nextBtn()}
+function endGame(){const g=GAME;const mode=g.mode;const max=mode==='quiz'?10:100;const pct=g.score/max;
+ const title=pct>=0.9?'Geography master 🏆':pct>=0.7?'Globetrotter ✈️':pct>=0.5?'Map lover 🗺️':'Rookie explorer 🧭';
+ T(mode==='quiz'?'认国家完成':'找国家完成',{得分:String(g.score)});
+ $('gend').innerHTML=`<div class="card"><button class="x" id="gex">×</button><h3>${mode==='quiz'?'🌍 Name the country':'📍 Find the country'} · Score</h3><div class="sc">${g.score}<span style="font-size:18px;color:var(--dim)"> / ${max}</span></div><p>${title}  correct ${g.right}/10</p>
+ <div><input id="gname" maxlength="12" placeholder="Your nickname" value="${lbName().replace(/"/g,'')}"><button class="btn" id="gsub">Submit</button></div><div class="msg" id="gmsg" style="font-size:12px;color:var(--dim);margin-top:6px"></div>
+ <div class="lb" id="glb">Loading leaderboard…</div><div style="margin-top:12px"><button class="btn" id="gagain">Play again</button><button class="btn2" id="gother">Other game</button><button class="btn2" id="gquit">Quit</button></div></div>`;
+ $('gend').style.display='flex';const close=()=>{$('gend').style.display='none'};
+ $('gex').onclick=()=>{close();exitGame()};$('gquit').onclick=()=>{close();exitGame()};$('gagain').onclick=()=>{close();startGame(mode)};$('gother').onclick=()=>{close();startGame(mode==='quiz'?'find':'quiz')};
+ const game=LB_GAME[mode],token=g.token,score=g.score,detail=Math.round((Date.now()-g.t0)/1000);
+ $('gsub').onclick=async()=>{const name=$('gname').value.trim();if(!name){$('gmsg').textContent='Enter a nickname first';return}if(!token){$('gmsg').textContent='Leaderboard unavailable right now';return}
+  try{localStorage.setItem('cnciv_name',name)}catch(e){}$('gsub').disabled=true;
+  try{const r=await fetch('/api/lb/submit',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({game,token,score,detail,name,uid:lbUid()})});const d=await r.json();
+   if(d.ok){$('gmsg').textContent=`On the board: your best  ${d.best}, rank # ${d.rank}  (of  ${d.total} )`;loadLB(game)}else{$('gmsg').textContent=d.error||'Submit failed';$('gsub').disabled=false}}catch(e){$('gmsg').textContent='Network problem, try again';$('gsub').disabled=false}};
+ loadLB(game);$('gbox').style.display='none'}
+async function loadLB(game,period='all'){try{const d=await (await fetch(`/api/lb?game=${game}&period=${period}&uid=${lbUid()}`)).json();const el=$('glb');if(!el)return;
+ el.innerHTML='<div style="color:var(--gold2)">🏆 Leaderboard'+(period==='today'?' · Today':'')+'</div>'+(d.top&&d.top.length?d.top.map((r,i)=>`<div class="${r.me?'me':''}"><b>${i+1}</b><span>${String(r.name).replace(/</g,'')}</span><span>${r.score}</span></div>`).join(''):'<div style="color:var(--dim)">Nobody on the board yet — be the first</div>')+(d.me&&d.me.rank>20?`<div class="me"><b>${d.me.rank}</b><span>Me</span><span>${d.me.score}</span></div>`:'')}catch(e){const el=$('glb');if(el)el.textContent='Leaderboard unavailable right now'}}
+
+// ---- 每日一国 ----
+function seeded(n){let x=(n*2654435761)>>>0;return()=>{x^=x<<13;x>>>=0;x^=x>>17;x^=x<<5;x>>>=0;return x/4294967296}}
+function dailyTarget(no){const pool=POOL.slice().sort((a,b)=>a.a3<b.a3?-1:1);const r=seeded(20261202);const ord=shuffle2(pool,r);return ord[(no-1)%ord.length]}
+function shuffle2(a,r){a=a.slice();for(let i=a.length-1;i>0;i--){const j=r()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function capitalOf(c){const x=D.cities.find(z=>z.cap&&z.a3===c.a3);return x?x.n:null}
+function domTerrain(c){const h={};for(const k of CELLS[c.i]){const t=TER[k];if(t!==11)h[t]=(h[t]||0)+1}const t=Object.keys(h).sort((a,b)=>h[b]-h[a])[0];return TNAME[t]}
+function dailyClues(t){const cap=capitalOf(t);return[
+ `In <b>${CONT[t.cont]||t.cont}</b>, population approx. <b>${fmtPop(t.pop)}</b>`,
+ t.gdp?`GDP <b>${fmtMoney(t.gdp)}</b>, per capita  <b>${fmtUSD(t.pc)}</b>`:`No World Bank GDP data`,
+ `Area approx.  <b>${t.area?Math.round(t.area).toLocaleString('en-US'):'?'} km²</b>${t.life?`, life expectancy  <b>${t.life.toFixed(1)} yrs</b>`:''}`,
+ `Mostly <b>${domTerrain(t)}</b>${t.urb?`, urbanization  <b>${t.urb.toFixed(0)}%</b>`:''}`,
+ `Its outline is now drawn in gold on the globe`,
+ cap?`Capital:  <b>${cap}</b>`:`Name starts with <b>${t.zh[0]}</b>`]}
+function kmBetween(a,b){const p=a.lk*3,q=b.lk*3;const d=G.P[p]*G.P[q]+G.P[p+1]*G.P[q+1]+G.P[p+2]*G.P[q+2];return Math.round(Math.acos(Math.max(-1,Math.min(1,d)))*6371)}
+function arrow(a,b){const la1=LAT[a.lk]*Math.PI/180,la2=LAT[b.lk]*Math.PI/180,dl=(LON[b.lk]-LON[a.lk])*Math.PI/180;const y=Math.sin(dl)*Math.cos(la2),x=Math.cos(la1)*Math.sin(la2)-Math.sin(la1)*Math.cos(la2)*Math.cos(dl);const br=(Math.atan2(y,x)*180/Math.PI+360)%360;return['⬆️','↗️','➡️','↘️','⬇️','↙️','⬅️','↖️'][Math.round(br/45)%8]}
+function dState(no){try{return JSON.parse(localStorage.getItem('wciv_daily_'+no)||'null')}catch(e){return null}}
+function dSave(){try{localStorage.setItem('wciv_daily_'+GAME.no,JSON.stringify({g:GAME.g.map(c=>c.a3),done:GAME.done,win:GAME.win,sub:GAME.sub}))}catch(e){}}
+function startDaily(){const no=dayNo().no;const t=dailyTarget(no);const st=dState(no);
+ GAME={mode:'daily',no,t,g:[],marks:[],done:false,win:false,token:null,t0:Date.now(),reveal:false,clues:dailyClues(t)};
+ if(st){GAME.g=st.g.map(a=>byA3[a]).filter(Boolean);GAME.done=st.done;GAME.win=st.win;GAME.sub=st.sub}
+ GAME.marks=GAME.g.filter(c=>c!==t).map(c=>c.i);document.body.classList.add('game');resize();T('每日一国开始');syncHash();
+ if(!GAME.done)lbToken('w_daily').then(tk=>{if(GAME)GAME.token=tk});
+ sel=-1;view.z=1;if(GAME.g.length>=4||GAME.done){sel=t.i;flyTo(t.i,0.6);if(!GAME.done&&fly)fly.z1=1.5}else draw();
+ if(GAME.done){GAME.reveal=true;dailyEnd()}else renderDaily()}
+function renderDaily(){const g=GAME;const n=g.g.length;
+ $('gbox').innerHTML=gHead()+`<div class="q">Which country is it today?</div><div class="clues">${g.clues.slice(0,n+1).map((c,i)=>`<div>${i+1}. ${c}</div>`).join('')}</div>
+ <div class="gin"><input id="dIn" placeholder="Type a country name, or tap it on the globe" autocomplete="off"><button id="dGo">Guess</button><div class="gs" id="dS"></div></div>
+ <div class="gl">${g.g.map(c=>`<div><span>✗ ${c.zh}</span><span>${kmBetween(c,g.t).toLocaleString()} km ${arrow(c,g.t)}</span></div>`).join('')}</div>`;
+ $('gbox').style.display='block';$('gx').onclick=()=>exitGame();
+ const inp=$('dIn'),sg=$('dS');const opts=()=>{const q=inp.value.trim().toLowerCase();if(!q){sg.style.display='none';return[]}const r=C.filter(c=>c.lk>=0&&c.a3!=='ATA'&&(__n(c.zh).includes(__n(q))||c.en.toLowerCase().startsWith(q))).slice(0,8);sg.innerHTML=r.map(c=>`<div data-i="${c.i}">${c.zh}</div>`).join('');sg.style.display=r.length?'block':'none';return r};
+ inp.oninput=opts;sg.onclick=e=>{const d=e.target.closest('[data-i]');if(d)dailyGuess(+d.dataset.i)};
+ const go=()=>{const r=opts();const ex=C.find(c=>c.zh===inp.value.trim());if(ex)dailyGuess(ex.i);else if(r.length)dailyGuess(r[0].i)};$('dGo').onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()}}
+function dailyGuess(ci){const g=GAME;if(g.done)return;const c=C[ci];if(g.g.includes(c))return;g.g.push(c);
+ if(c===g.t){g.done=true;g.win=true}else{g.marks.push(ci);if(g.g.length>=6)g.done=true}
+ if(g.g.length===4&&!g.done){sel=g.t.i;flyTo(g.t.i);if(fly)fly.z1=1.5}
+ dSave();if(g.done){g.reveal=true;sel=g.t.i;flyTo(g.t.i,0.6);T('每日一国完成',{结果:g.win?String(g.g.length):'X'});dailyEnd()}else{draw();renderDaily()}}
+function dailyEnd(){const g=GAME;const score=g.win?7-g.g.length:0;const squares=g.g.map(c=>c===g.t?'🟩':'🟥').join('');
+ const share=`🌏 Civ Globe · Country of the day No.${g.no} ${g.win?g.g.length:'X'}/6\n${squares}\nbrucetools.com/map/world/#game=daily`;
+ $('gbox').style.display='none';
+ $('gend').innerHTML=`<div class="card"><button class="x" id="gex">×</button><h3>📅 Country of the day · No. ${g.no} </h3><p style="margin:2px 0">Today’s answer</p><div class="sc" style="font-size:34px">${g.t.zh}</div>
+ <p>${g.win?` ${g.g.length}  tries — got it!${squares}`:`6  tries, no luck ${squares}`}<br>${g.t.gdp?`GDP ${fmtMoney(g.t.gdp)} · `:''}Population ${fmtPop(g.t.pop)}  A new country tomorrow</p>
+ ${g.sub?'<div class="msg" style="font-size:12px;color:var(--dim)">Today’s score is submitted</div>':`<div><input id="gname" maxlength="12" placeholder="Your nickname" value="${lbName().replace(/"/g,'')}"><button class="btn" id="gsub">Submit</button></div><div class="msg" id="gmsg" style="font-size:12px;color:var(--dim);margin-top:6px"></div>`}
+ <div class="lb" id="glb">Loading leaderboard…</div><div style="margin-top:12px"><button class="btn" id="gcopy">Copy result</button><button class="btn2" id="gpanel">See${g.t.zh}data</button><button class="btn2" id="gquit">Quit</button></div></div>`;
+ $('gend').style.display='flex';const close=()=>{$('gend').style.display='none'};
+ $('gex').onclick=()=>{close();exitGame()};$('gquit').onclick=()=>{close();exitGame()};
+ $('gpanel').onclick=()=>{const i=g.t.i;close();exitGame();flyTo(i);openPanel(i)};
+ $('gcopy').onclick=async()=>{try{await navigator.clipboard.writeText(share);$('gcopy').textContent='Copied ✓'}catch(e){window.prompt('Copy the text below',share)}};
+ if(!g.sub){const token=g.token,detail=Math.round((Date.now()-g.t0)/1000);
+  $('gsub').onclick=async()=>{const name=$('gname').value.trim();if(!name){$('gmsg').textContent='Enter a nickname first';return}if(!GAME||!GAME.token){$('gmsg').textContent='Leaderboard unavailable; your score is kept, refresh to retry';return}
+   try{localStorage.setItem('cnciv_name',name)}catch(e){}$('gsub').disabled=true;
+   try{const r=await fetch('/api/lb/submit',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({game:'w_daily',token:GAME.token,score,detail,name,uid:lbUid()})});const d=await r.json();
+    if(d.ok||/已经提交/.test(d.error||'')){GAME.sub=true;dSave();$('gmsg').textContent=d.ok?`On the board: today # ${d.rank}  (of  ${d.total} )`:'Today’s score was already submitted';loadLB('w_daily','today')}else{$('gmsg').textContent=d.error||'Submit failed';$('gsub').disabled=false}}catch(e){$('gmsg').textContent='Network problem, try again';$('gsub').disabled=false}}}
+ loadLB('w_daily','today')}
+// stats
+$('sG').textContent=fmtMoney(D.world.gdp[1]);$('sP').textContent=fmtPop(D.world.pop[1]);$('sN').textContent=C.filter(c=>c.lk>=0&&c.a3!=='ATA').length;
+readHash();recolor();setLens(lens);resize();loop();
+setTimeout(()=>{$('hint').style.opacity=0},7000);

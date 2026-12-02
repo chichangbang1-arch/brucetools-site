@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Globo Civ · el mundo en datos reales | BruceTools</title>
+<meta name="description" content="Un globo 3D de hexágonos al estilo Civilization: PIB, PIB per cápita, población, crecimiento, urbanización, esperanza de vida y más de 200 países y regiones, con relieve real y juegos para adivinar países.">
+<link rel="icon" href="/assets/favicon.ico">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Globo Civ · el mundo en datos reales">
+<meta property="og:description" content="Un globo 3D de hexágonos al estilo Civilization: PIB, PIB per cápita, población, crecimiento, urbanización, esperanza de vida y más de 200 países y regiones, con relieve real y juegos para adivinar países.">
+<meta property="og:image" content="https://brucetools.com/map/world/og.jpg">
+<meta property="og:url" content="https://brucetools.com/map/world/es/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://brucetools.com/map/world/es/">
+<link rel="alternate" hreflang="zh-CN" href="https://brucetools.com/map/world/"><link rel="alternate" hreflang="es" href="https://brucetools.com/map/world/es/"><link rel="alternate" hreflang="en" href="https://brucetools.com/map/world/en/">
+<link rel="preload" href="/map/world/es/data.js?v=f5ca2c78ff" as="script">
+<style>
+:root{--gold:#d9b25f;--gold2:#f3d58c;--panel:rgba(16,24,34,.93);--line:rgba(217,178,95,.35);--txt:#e9e2cf;--dim:#9aa3a8}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#05080d;color:var(--txt);font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;-webkit-user-select:none;user-select:none}
+#map{position:fixed;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+#map.drag{cursor:grabbing}
+#top{position:fixed;left:0;right:0;top:0;height:46px;display:flex;align-items:center;gap:14px;padding:0 12px;background:linear-gradient(#141e2a,#0f1720);border-bottom:1px solid var(--line);z-index:5}
+#top .logo{font-weight:700;color:var(--gold2);letter-spacing:2px;font-size:17px;white-space:nowrap}
+#top .stat{font-size:13px;white-space:nowrap}#top .stat b{color:var(--gold2);font-weight:600}
+#top a.sw{color:var(--txt);text-decoration:none;font-size:13px;border:1px solid var(--line);border-radius:14px;padding:4px 10px;white-space:nowrap}
+#top a.sw:hover{border-color:var(--gold);color:var(--gold2)}
+#search{margin-left:auto;background:#0b121a;border:1px solid var(--line);color:var(--txt);border-radius:16px;padding:6px 12px;width:170px;font-size:13px;outline:none}
+#sugg{position:fixed;top:44px;right:12px;width:220px;background:var(--panel);border:1px solid var(--line);border-radius:8px;display:none;z-index:9;max-height:300px;overflow:auto}
+#sugg div{padding:7px 12px;font-size:13px;cursor:pointer}#sugg div:hover{background:rgba(217,178,95,.15)}
+#lens{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;display:flex;max-width:calc(100% - 24px);overflow-x:auto;gap:6px;padding:6px;background:var(--panel);border:1px solid var(--line);border-radius:12px;z-index:5;scrollbar-width:none}
+#lens button{background:transparent;border:1px solid transparent;color:var(--txt);padding:7px 12px;border-radius:8px;font-size:13px;cursor:pointer;white-space:nowrap;font-family:inherit}
+#lens button:hover{border-color:var(--line)}
+#lens button.on{background:linear-gradient(#3a2e14,#2a210f);border-color:var(--gold);color:var(--gold2)}
+#legend{position:fixed;left:14px;bottom:76px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:12px;z-index:5;min-width:200px;max-width:260px}
+#legend .t{color:var(--gold2);font-weight:600;margin-bottom:6px}
+#legend .bar{height:10px;border-radius:5px;margin:6px 0 3px}
+#legend .row{display:flex;justify-content:space-between;color:var(--dim)}
+#legend .sw{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+#legend .grid{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px}
+#panel{position:fixed;right:14px;top:60px;width:330px;max-height:calc(100% - 150px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;z-index:6;display:none}
+#panel h2{margin:0;font-size:22px;color:var(--gold2);font-family:"Noto Serif SC","Songti SC","SimSun",serif}
+#panel .sub{color:var(--dim);font-size:12px;margin:3px 0 10px}
+#panel .x{position:absolute;right:10px;top:8px;background:none;border:none;color:var(--dim);font-size:22px;cursor:pointer}
+#panel .kv{display:flex;justify-content:space-between;font-size:13px;padding:5px 0;border-bottom:1px dashed rgba(255,255,255,.07)}
+#panel .kv span:last-child{color:var(--gold2)}#panel .kv i{font-style:normal;color:var(--dim);font-size:11px;margin-left:6px}
+#panel .note{font-size:12px;color:var(--dim);line-height:1.6;margin-top:10px}
+#panel .go{display:block;margin-top:12px;text-align:center;padding:9px;border-radius:9px;background:linear-gradient(#3a2e14,#2a210f);border:1px solid var(--gold);color:var(--gold2);text-decoration:none;font-weight:600}
+#panel .go:hover{filter:brightness(1.2)}
+#panel svg{display:block;margin-top:8px}
+#rank{position:fixed;left:14px;top:60px;width:270px;max-height:calc(100% - 160px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;z-index:6;display:none}
+#rank .t{color:var(--gold2);font-weight:600;margin-bottom:6px;display:flex;justify-content:space-between}
+#rank .t button{background:none;border:none;color:var(--dim);font-size:18px;cursor:pointer;line-height:1}
+#rank .r{display:flex;gap:8px;font-size:13px;padding:4px 2px;cursor:pointer;border-radius:5px}#rank .r:hover{background:rgba(217,178,95,.12)}
+#rank .r b{width:26px;color:var(--dim);font-weight:400;text-align:right}#rank .r span:nth-child(2){flex:1}#rank .r span:last-child{color:var(--gold2)}
+#tools{position:fixed;right:14px;bottom:76px;display:flex;flex-direction:column;gap:6px;z-index:5}
+#tools button{width:38px;height:38px;border-radius:10px;background:var(--panel);border:1px solid var(--line);color:var(--txt);font-size:16px;cursor:pointer}
+#tools button:hover{border-color:var(--gold);color:var(--gold2)}
+#tip{position:fixed;pointer-events:none;background:rgba(10,15,22,.92);border:1px solid var(--line);border-radius:7px;padding:6px 9px;font-size:12px;z-index:8;display:none;white-space:nowrap}
+#src{position:fixed;left:14px;bottom:2px;font-size:10px;color:#6c757b;z-index:4;max-width:calc(100% - 28px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hint{position:fixed;left:50%;top:58px;transform:translateX(-50%);font-size:12px;color:var(--dim);background:rgba(10,15,22,.7);padding:5px 12px;border-radius:12px;z-index:4;pointer-events:none;transition:opacity .6s}
+@media (max-width:700px){
+ #top{gap:8px;padding:0 8px}#top .logo{font-size:15px;letter-spacing:1px}#top .stat{display:none}#search{width:110px}
+ #top a.sw{padding:3px 5px;font-size:13px}#top{gap:6px}#top .lg2{display:none}#search{width:96px;padding:5px 9px}
+ #legend.terr{display:none}#legend .bar{height:7px}
+ #legend{left:8px;bottom:66px;min-width:0;max-width:200px;padding:7px 9px;font-size:11px}
+ #panel{left:8px;right:8px;top:auto;bottom:62px;width:auto;max-height:52%}
+ #rank{left:8px;right:8px;width:auto;top:54px;max-height:45%}
+ #tools{right:8px;bottom:66px}#lens{bottom:8px}#lens button{padding:6px 9px;font-size:12px}
+ body.po #legend,body.po #tools{display:none}
+}
+#gbox{position:fixed;left:50%;transform:translateX(-50%);top:56px;z-index:7;background:var(--panel);border:1px solid var(--gold);border-radius:12px;padding:10px 14px;min-width:300px;max-width:calc(100% - 20px);text-align:center;display:none;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+#gbox .hd{padding-right:18px;display:flex;justify-content:space-between;gap:14px;font-size:12px;color:var(--dim)}#gbox .hd b{color:var(--gold2)}
+#gbox .q{font-size:17px;margin:6px 0 8px;color:var(--txt)}#gbox .q b{color:var(--gold2);font-size:20px}
+#gbox .ops{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#gbox button{background:#141e2a;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:8px 10px;font-size:14px;cursor:pointer;font-family:inherit}
+#gbox button:hover{border-color:var(--gold)}#gbox button.ok{background:#1f4a2c;border-color:#5fcf7f}#gbox button.no{background:#4a1f22;border-color:#e06a6a}
+#gbox .msg{font-size:13px;margin-top:7px;min-height:18px}#gbox .msg.ok{color:#7fe09a}#gbox .msg.no{color:#f08a8a}
+#gbox .x{position:absolute;right:6px;top:2px;background:none;border:none;color:var(--dim);font-size:18px;padding:2px 6px}
+#gbox .nx{margin-top:8px;background:linear-gradient(#3a2e14,#2a210f);border-color:var(--gold);color:var(--gold2);font-weight:600;padding:7px 22px}
+#gmenu,#gend{position:fixed;inset:0;z-index:20;background:rgba(3,6,10,.72);display:none;align-items:center;justify-content:center}
+#gmenu .card,#gend .card{background:var(--panel);border:1px solid var(--gold);border-radius:14px;padding:18px 20px;width:340px;max-width:calc(100% - 24px);max-height:calc(100% - 30px);overflow:auto;text-align:center;position:relative}
+.card h3{margin:0 0 6px;color:var(--gold2);font-size:20px}.card p{color:var(--dim);font-size:13px;margin:4px 0 12px;line-height:1.6}
+.card .big{display:block;width:100%;margin:8px 0;padding:11px;border-radius:10px;border:1px solid var(--line);background:#141e2a;color:var(--txt);font-size:15px;cursor:pointer;font-family:inherit;text-align:left}
+.card .big:hover{border-color:var(--gold)}.card .big small{display:block;color:var(--dim);font-size:12px;margin-top:3px}
+.card .sc{font-size:44px;color:var(--gold2);font-weight:700;margin:4px 0}
+.card input{background:#0b121a;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:7px 10px;font-size:14px;width:150px;outline:none}
+.card .btn{background:linear-gradient(#3a2e14,#2a210f);border:1px solid var(--gold);color:var(--gold2);border-radius:8px;padding:7px 14px;font-size:14px;cursor:pointer;font-family:inherit;margin:3px}
+.card .btn2{background:#141e2a;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:7px 14px;font-size:14px;cursor:pointer;font-family:inherit;margin:3px}
+.card .lb{text-align:left;margin-top:10px;font-size:13px}.card .lb div{display:flex;gap:8px;padding:3px 4px;border-radius:5px}.card .lb div.me{background:rgba(217,178,95,.18)}
+.card .lb b{width:24px;text-align:right;color:var(--dim);font-weight:400}.card .lb span:nth-child(2){flex:1}.card .lb span:last-child{color:var(--gold2)}
+.card .x{position:absolute;right:8px;top:4px;background:none;border:none;color:var(--dim);font-size:22px;cursor:pointer}
+body.game #lens,body.game #legend,body.game #panel,body.game #rank,body.game #bRank,body.game #hint,body.game #search{display:none!important}
+@media (max-width:700px){#gbox{top:52px;padding:8px 10px;min-width:0;width:calc(100% - 16px)}#gbox .q{font-size:15px;margin:4px 0 6px}#gbox button{padding:7px 6px;font-size:13px}}
+#gbox .clues{text-align:left;font-size:13px;margin:4px 0;max-height:34vh;overflow:auto}#gbox .clues div{padding:3px 0;border-bottom:1px dashed rgba(255,255,255,.07)}#gbox .clues b{color:var(--gold2);font-weight:600}
+#gbox .gin{display:flex;gap:6px;margin-top:6px;position:relative}#gbox .gin input{flex:1;background:#0b121a;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:7px 10px;font-size:14px;outline:none;min-width:0}
+#gbox .gs{position:absolute;left:0;right:60px;top:38px;background:#101820;border:1px solid var(--line);border-radius:8px;z-index:3;text-align:left;max-height:180px;overflow:auto;display:none}#gbox .gs div{padding:6px 10px;font-size:13px;cursor:pointer}#gbox .gs div:hover{background:rgba(217,178,95,.15)}
+#gbox .gl{font-size:12px;text-align:left;margin-top:5px}#gbox .gl div{display:flex;justify-content:space-between;padding:2px 0;color:#f0a090}
+.card .big.hot{border-color:var(--gold);background:linear-gradient(#2c2412,#1a160c)}
+#langSw{display:flex;flex:none;gap:2px;background:rgba(20,26,34,.92);border:1px solid rgba(217,178,95,.6);border-radius:14px;padding:3px;font-size:12px}#langSw a{color:#e9e2cf;text-decoration:none;padding:3px 8px;border-radius:10px}#langSw a.on{background:#d9b25f;color:#1a1408;font-weight:700}#langSw a:hover:not(.on){background:rgba(217,178,95,.2)}body.game #langSw{display:none}@media (max-width:760px){#langSw{position:fixed;top:52px;right:8px;z-index:6;font-size:11px}}@media (max-width:1500px){#top a.sw .lg2{display:none}}@media (max-width:1150px){#top .stat:nth-of-type(3){display:none}}</style>
+</head>
+<body>
+<canvas id="map"></canvas>
+<div id="top"><span class="logo">🌏 Globo <span class="lg2">Civ</span></span>
+<span class="stat">PIB mundial <b id="sG"></b></span><span class="stat">Población <b id="sP"></b></span><span class="stat">Países y regiones <b id="sN"></b></span>
+<input id="search" placeholder="Busca un país, p. ej. Japón" autocomplete="off">
+<div id="langSw"><a href="/map/world/">中文</a><a href="/map/world/es/" class=on>Español</a><a href="/map/world/en/">English</a></div><a class="sw" href="/map/" title="China (中文)">🇨🇳<span class="lg2"> China (中文)</span></a><a class="sw" href="/map/us/" title="EE. UU. (中文)">🇺🇸<span class="lg2"> EE. UU. (中文)</span></a><a class="sw" href="/map/es/es/" title="España">🇪🇸<span class="lg2"> España</span></a><a class="sw" href="/map/jp/en/" title="Japón">🇯🇵<span class="lg2"> Japón</span></a></div>
+<div id="sugg"></div>
+<div id="lens"></div>
+<div id="legend"></div>
+<div id="panel"></div>
+<div id="rank"></div>
+<div id="tools"><button id="bGame" title="Juegos">🎮</button><button id="bRank" title="Ranking">🏆</button><button id="bSpin" title="Girar solo">⟳</button><button id="bIn" title="Acercar">＋</button><button id="bOut" title="Alejar">－</button></div>
+<div id="tip"></div>
+<div id="gbox"></div><div id="gmenu"></div><div id="gend"></div>
+<div id="hint">Arrastra para girar · rueda o pellizco para hacer zoom · toca un país para ver sus datos</div>
+<div id="src">Importes en euros al tipo medio de 2024 (1 € ≈ 1,082 $, Reserva Federal G.5A; la PPA en dólares internacionales) · Datos: Banco Mundial WDI (2024 o último año; CO₂ de EDGAR) · Región de Taiwán: FMI · Relieve: Esri/Impact Observatory Sentinel-2 + elevación Terrarium · Fronteras: Natural Earth (vista de China) + línea discontinua del mar de China Meridional de Tianditu, trazadas según la posición oficial de China; esquemático, no acredita soberanía</div>
+<script src="/map/world/es/data.js?v=f5ca2c78ff"></script>
+<script src="/map/world/es/app.js?v=98ae3d454e"></script>
+<script src="/assets/la.js?v=2" defer></script>
+
+</body>
+</html>

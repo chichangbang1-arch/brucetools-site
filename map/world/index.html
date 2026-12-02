@@ -13,6 +13,7 @@
 <meta property="og:url" content="https://brucetools.com/map/world/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://brucetools.com/map/world/">
+<link rel="alternate" hreflang="zh-CN" href="https://brucetools.com/map/world/"><link rel="alternate" hreflang="es" href="https://brucetools.com/map/world/es/"><link rel="alternate" hreflang="en" href="https://brucetools.com/map/world/en/">
 <link rel="preload" href="/map/world/data.js?v=c77633f8c3" as="script">
 <style>
 :root{--gold:#d9b25f;--gold2:#f3d58c;--panel:rgba(16,24,34,.93);--line:rgba(217,178,95,.35);--txt:#e9e2cf;--dim:#9aa3a8}
@@ -97,14 +98,14 @@ body.game #lens,body.game #legend,body.game #panel,body.game #rank,body.game #bR
 #gbox .gs{position:absolute;left:0;right:60px;top:38px;background:#101820;border:1px solid var(--line);border-radius:8px;z-index:3;text-align:left;max-height:180px;overflow:auto;display:none}#gbox .gs div{padding:6px 10px;font-size:13px;cursor:pointer}#gbox .gs div:hover{background:rgba(217,178,95,.15)}
 #gbox .gl{font-size:12px;text-align:left;margin-top:5px}#gbox .gl div{display:flex;justify-content:space-between;padding:2px 0;color:#f0a090}
 .card .big.hot{border-color:var(--gold);background:linear-gradient(#2c2412,#1a160c)}
-</style>
+#langSw{display:flex;flex:none;gap:2px;background:rgba(20,26,34,.92);border:1px solid rgba(217,178,95,.6);border-radius:14px;padding:3px;font-size:12px}#langSw a{color:#e9e2cf;text-decoration:none;padding:3px 8px;border-radius:10px}#langSw a.on{background:#d9b25f;color:#1a1408;font-weight:700}#langSw a:hover:not(.on){background:rgba(217,178,95,.2)}body.game #langSw{display:none}@media (max-width:760px){#langSw{position:fixed;top:52px;right:8px;z-index:6;font-size:11px}}</style>
 </head>
 <body>
 <canvas id="map"></canvas>
 <div id="top"><span class="logo">🌏 世界<span class="lg2">文明</span>地球仪</span>
 <span class="stat">世界 GDP <b id="sG"></b></span><span class="stat">人口 <b id="sP"></b></span><span class="stat">国家和地区 <b id="sN"></b></span>
 <input id="search" placeholder="搜国家，如 日本" autocomplete="off">
-<a class="sw" href="/map/" title="中国版">🇨🇳<span class="lg2"> 中国版</span></a><a class="sw" href="/map/us/" title="美国版">🇺🇸<span class="lg2"> 美国版</span></a><a class="sw" href="/map/es/" title="西班牙版">🇪🇸<span class="lg2"> 西班牙版</span></a><a class="sw" href="/map/jp/" title="日本版">🇯🇵<span class="lg2"> 日本版</span></a></div>
+<div id="langSw"><a href="/map/world/" class=on>中文</a><a href="/map/world/es/">Español</a><a href="/map/world/en/">English</a></div><a class="sw" href="/map/" title="中国版">🇨🇳<span class="lg2"> 中国版</span></a><a class="sw" href="/map/us/" title="美国版">🇺🇸<span class="lg2"> 美国版</span></a><a class="sw" href="/map/es/" title="西班牙版">🇪🇸<span class="lg2"> 西班牙版</span></a><a class="sw" href="/map/jp/" title="日本版">🇯🇵<span class="lg2"> 日本版</span></a></div>
 <div id="sugg"></div>
 <div id="lens"></div>
 <div id="legend"></div>
