@@ -69,6 +69,29 @@ html,body{margin:0;height:100%;overflow:hidden;background:#05080d;color:var(--tx
  #tools{right:8px;bottom:66px}#lens{bottom:8px}#lens button{padding:6px 9px;font-size:12px}
  body.po #legend,body.po #tools{display:none}
 }
+#gbox{position:fixed;left:50%;transform:translateX(-50%);top:56px;z-index:7;background:var(--panel);border:1px solid var(--gold);border-radius:12px;padding:10px 14px;min-width:300px;max-width:calc(100% - 20px);text-align:center;display:none;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+#gbox .hd{padding-right:18px;display:flex;justify-content:space-between;gap:14px;font-size:12px;color:var(--dim)}#gbox .hd b{color:var(--gold2)}
+#gbox .q{font-size:17px;margin:6px 0 8px;color:var(--txt)}#gbox .q b{color:var(--gold2);font-size:20px}
+#gbox .ops{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#gbox button{background:#141e2a;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:8px 10px;font-size:14px;cursor:pointer;font-family:inherit}
+#gbox button:hover{border-color:var(--gold)}#gbox button.ok{background:#1f4a2c;border-color:#5fcf7f}#gbox button.no{background:#4a1f22;border-color:#e06a6a}
+#gbox .msg{font-size:13px;margin-top:7px;min-height:18px}#gbox .msg.ok{color:#7fe09a}#gbox .msg.no{color:#f08a8a}
+#gbox .x{position:absolute;right:6px;top:2px;background:none;border:none;color:var(--dim);font-size:18px;padding:2px 6px}
+#gbox .nx{margin-top:8px;background:linear-gradient(#3a2e14,#2a210f);border-color:var(--gold);color:var(--gold2);font-weight:600;padding:7px 22px}
+#gmenu,#gend{position:fixed;inset:0;z-index:20;background:rgba(3,6,10,.72);display:none;align-items:center;justify-content:center}
+#gmenu .card,#gend .card{background:var(--panel);border:1px solid var(--gold);border-radius:14px;padding:18px 20px;width:340px;max-width:calc(100% - 24px);max-height:calc(100% - 30px);overflow:auto;text-align:center;position:relative}
+.card h3{margin:0 0 6px;color:var(--gold2);font-size:20px}.card p{color:var(--dim);font-size:13px;margin:4px 0 12px;line-height:1.6}
+.card .big{display:block;width:100%;margin:8px 0;padding:11px;border-radius:10px;border:1px solid var(--line);background:#141e2a;color:var(--txt);font-size:15px;cursor:pointer;font-family:inherit;text-align:left}
+.card .big:hover{border-color:var(--gold)}.card .big small{display:block;color:var(--dim);font-size:12px;margin-top:3px}
+.card .sc{font-size:44px;color:var(--gold2);font-weight:700;margin:4px 0}
+.card input{background:#0b121a;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:7px 10px;font-size:14px;width:150px;outline:none}
+.card .btn{background:linear-gradient(#3a2e14,#2a210f);border:1px solid var(--gold);color:var(--gold2);border-radius:8px;padding:7px 14px;font-size:14px;cursor:pointer;font-family:inherit;margin:3px}
+.card .btn2{background:#141e2a;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:7px 14px;font-size:14px;cursor:pointer;font-family:inherit;margin:3px}
+.card .lb{text-align:left;margin-top:10px;font-size:13px}.card .lb div{display:flex;gap:8px;padding:3px 4px;border-radius:5px}.card .lb div.me{background:rgba(217,178,95,.18)}
+.card .lb b{width:24px;text-align:right;color:var(--dim);font-weight:400}.card .lb span:nth-child(2){flex:1}.card .lb span:last-child{color:var(--gold2)}
+.card .x{position:absolute;right:8px;top:4px;background:none;border:none;color:var(--dim);font-size:22px;cursor:pointer}
+body.game #lens,body.game #legend,body.game #panel,body.game #rank,body.game #bRank,body.game #hint,body.game #search{display:none!important}
+@media (max-width:700px){#gbox{top:52px;padding:8px 10px;min-width:0;width:calc(100% - 16px)}#gbox .q{font-size:15px;margin:4px 0 6px}#gbox button{padding:7px 6px;font-size:13px}}
 </style>
 </head>
 <body>
@@ -82,12 +105,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:#05080d;color:var(--tx
 <div id="legend"></div>
 <div id="panel"></div>
 <div id="rank"></div>
-<div id="tools"><button id="bRank" title="排行榜">🏆</button><button id="bSpin" title="自动旋转">⟳</button><button id="bIn" title="放大">＋</button><button id="bOut" title="缩小">－</button></div>
+<div id="tools"><button id="bGame" title="小游戏">🎮</button><button id="bRank" title="排行榜">🏆</button><button id="bSpin" title="自动旋转">⟳</button><button id="bIn" title="放大">＋</button><button id="bOut" title="缩小">－</button></div>
 <div id="tip"></div>
+<div id="gbox"></div><div id="gmenu"></div><div id="gend"></div>
 <div id="hint">拖动旋转地球 · 滚轮或双指缩放 · 点击国家看数据</div>
 <div id="src">数据：世界银行 WDI（2024 或最近年份）· 台湾地区：IMF · 地形：Esri/Impact Observatory 哨兵2号土地覆盖 + Terrarium 高程 · 国界：Natural Earth 中国视角版 + 天地图南海断续线，依据中国官方立场绘制，示意图，不作为权属依据</div>
 <script src="/map/world/data.js?v=ccde8ce97d"></script>
-<script src="/map/world/app.js?v=463da60abb"></script>
+<script src="/map/world/app.js?v=bc689759ec"></script>
 <script src="/assets/la.js?v=2" defer></script>
 
 </body>
