@@ -259,7 +259,7 @@ const lbName=()=>{try{return localStorage.getItem('cnciv_name')||''}catch(e){ret
 async function lbToken(game){try{const r=await fetch('/api/lb/start',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({game})});return (await r.json()).token||null}catch(e){return null}}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
 function gameMenu(){$('gmenu').innerHTML=`<div class="card"><button class="x" id="gmx">×</button><h3>🎮 地球仪小游戏</h3><p>每局 10 题，成绩进入全国排行榜</p>
-<button class="big hot" data-m="daily">📅 每日一国 · 第 ${dayNo().no} 期<small>全国玩家每天猜同一个国家，6 次机会，线索越猜越多</small></button>
+<button class="big gbadge" style="text-align:center">${__bdgLabel()}</button><button class="big hot" data-m="daily">📅 每日一国 · 第 ${dayNo().no} 期<small>全国玩家每天猜同一个国家，6 次机会，线索越猜越多</small></button>
 <button class="big" data-m="quiz">🌍 认国家<small>地球仪转到一个高亮的国家，四选一说出它的名字</small></button>
 <button class="big" data-m="find">📍 找国家<small>给你一个国名，在地球上点出它的位置，离得越近分越高</small></button></div>`;$('gmenu').style.display='flex';
  $('gmx').onclick=()=>{$('gmenu').style.display='none'};$('gmenu').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{$('gmenu').style.display='none';startGame(b.dataset.m)})}
@@ -387,4 +387,33 @@ function gameCard(){const r=window.__res;if(!r)return;const W=1080,H=1350,c=docu
  ov.style.display='flex';document.getElementById('gcX').onclick=()=>ov.style.display='none';ov.onclick=e=>{if(e.target===ov)ov.style.display='none'};
  c.toBlob(b=>{try{const f=new File([b],'result.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){const sb=document.getElementById('gcSh');sb.style.display='';sb.onclick=()=>navigator.share({files:[f],text:url}).catch(()=>{})}}catch(e){}});
  try{T('生成成绩图',{游戏:r.k})}catch(e){}}
+const __BL={"title": "徽章", "streak": "连续打卡", "days": "天", "got": "已获得", "locked": "未解锁", "new": "解锁新徽章", "close": "关闭", "note": "徽章保存在这台设备的浏览器里，五张地图通用。每天在任意一张地图完成每日一猜就算打卡。", "b": [["first", "🌱", "初次打卡", "完成第一次每日一猜"], ["s3", "🔥", "三天不断", "连续 3 天打卡"], ["s7", "🔥", "一周不断", "连续 7 天打卡"], ["s30", "🏆", "月度坚持", "连续 30 天打卡"], ["ace", "🎯", "一发命中", "每日一猜第 1 次就猜中"], ["w10", "⭐", "十次猜中", "每日一猜累计猜中 10 次"], ["w50", "🌟", "五十次猜中", "每日一猜累计猜中 50 次"], ["all", "🌍", "环游五图", "在全部 5 张地图上完成每日一猜"], ["map3", "🗺", "多图探险家", "在 3 张不同地图上玩过小游戏"], ["g20", "🧠", "地理高手", "猜名字一局 20 分以上"], ["g25", "💯", "满分", "猜名字一局 25 分满分"], ["e20", "🚀", "停不下来", "无尽模式猜对 20 个"], ["d10", "⚔", "十连胜", "对决连胜 10 场"], ["d25", "🛡", "常胜将军", "对决连胜 25 场"], ["q9", "🌐", "认国家达人", "地球仪认国家 9 分以上"], ["f80", "📍", "指哪打哪", "地球仪找国家 80 分以上"]]},__MAPID="w";
+const __BK='civ_badges';
+function __bdgLoad(){try{return JSON.parse(localStorage.getItem(__BK))||{}}catch(e){return{}}}
+function __bdgSave(o){try{localStorage.setItem(__BK,JSON.stringify(o))}catch(e){}}
+function __today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function __streak(o){const ds=new Set(o.days||[]);let n=0;const d=new Date();if(!ds.has(__today()))d.setDate(d.getDate()-1);
+ for(;;){const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(!ds.has(k))break;n++;d.setDate(d.getDate()-1)}return n}
+function __bdgEval(o){const e=o.e||{};const st=__streak(o);const best=Math.max(st,o.bestStreak||0);o.bestStreak=best;const dm=new Set(Object.keys(o.dm||{}));
+ return {first:(o.dn||0)>=1,s3:best>=3,s7:best>=7,s30:best>=30,ace:!!e.ace,w10:(o.dw||0)>=10,w50:(o.dw||0)>=50,all:['cn','us','es','jp','w'].every(m=>dm.has(m)),
+  map3:Object.keys(o.pm||{}).length>=3,g20:(e.g||0)>=20,g25:(e.g||0)>=25,e20:(e.e||0)>=20,d10:(e.d||0)>=10,d25:(e.d||0)>=25,q9:(e.q||0)>=9,f80:(e.f||0)>=80}}
+function __bdgLabel(){const o=__bdgLoad();const ok=__bdgEval(o);const n=Object.values(ok).filter(Boolean).length;return `🏅 ${__BL.title} ${n}/${__BL.b.length} · 🔥 ${__streak(o)} ${__BL.days}`}
+function __rec(r){if(!r)return;const o=__bdgLoad();const before=__bdgEval(o);o.e=o.e||{};o.pm=o.pm||{};o.pm[__MAPID]=1;
+ if(r.k==='daily'){o.dd=o.dd||{};const id=__MAPID+':'+r.no;if(!o.dd[id]){o.dd[id]=r.win?r.n:0;o.dn=(o.dn||0)+1;if(r.win){o.dw=(o.dw||0)+1;if(r.n===1)o.e.ace=1}
+   o.days=Array.from(new Set((o.days||[]).concat([__today()]))).slice(-400);o.dm=o.dm||{};o.dm[__MAPID]=1}}
+ else if(r.k==='guess')o.e.g=Math.max(o.e.g||0,r.score||0);else if(r.k==='endless')o.e.e=Math.max(o.e.e||0,r.right||0);else if(r.k==='duel')o.e.d=Math.max(o.e.d||0,r.streak||0);
+ else if(r.k==='sc'){if(r.max===10)o.e.q=Math.max(o.e.q||0,r.score||0);else o.e.f=Math.max(o.e.f||0,r.score||0)}
+ const after=__bdgEval(o);__bdgSave(o);const nw=__BL.b.filter(b=>after[b[0]]&&!before[b[0]]);if(nw.length)__bdgToast(nw)}
+function __bdgToast(nw){const t=document.createElement('div');t.style.cssText='position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:70;background:linear-gradient(180deg,#2a2210,#171208);border:1.5px solid #d9b25f;color:#ffe7a3;border-radius:14px;padding:10px 18px;font-size:15px;box-shadow:0 8px 30px rgba(0,0,0,.6);cursor:pointer;text-align:center';
+ t.innerHTML=`<div style="font-size:12px;color:#cdbf9f">${__BL.new}</div>`+nw.map(b=>`<div><b>${b[1]} ${b[2]}</b></div>`).join('');t.onclick=()=>{t.remove();__bdgPanel()};document.body.appendChild(t);setTimeout(()=>t.remove(),5000)}
+function __bdgPanel(){const o=__bdgLoad();const ok=__bdgEval(o);let ov=document.getElementById('bdgOv');if(!ov){ov=document.createElement('div');ov.id='bdgOv';ov.style.cssText='position:fixed;inset:0;z-index:65;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;padding:12px';document.body.appendChild(ov)}
+ const n=Object.values(ok).filter(Boolean).length;
+ ov.innerHTML=`<div style="width:min(560px,96vw);max-height:90vh;overflow:auto;background:linear-gradient(180deg,#1d2430,#121821);border:1.5px solid rgba(217,178,95,.7);border-radius:16px;padding:16px;color:#f3ead6">
+ <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:19px;color:#ffd86b">🏅 ${__BL.title} · ${n}/${__BL.b.length}</b><button id="bdgX" style="background:none;border:0;color:#aaa;font-size:22px;cursor:pointer">×</button></div>
+ <div style="display:flex;gap:10px;margin:10px 0"><div style="flex:1;background:rgba(255,255,255,.05);border-radius:10px;padding:8px;text-align:center"><div style="font-size:26px;color:#ffd86b;font-weight:700">🔥 ${__streak(o)}</div><div style="font-size:12px;color:#9aa3a8">${__BL.streak} (${__BL.days})</div></div><div style="flex:1;background:rgba(255,255,255,.05);border-radius:10px;padding:8px;text-align:center"><div style="font-size:26px;color:#ffd86b;font-weight:700">${o.dw||0}/${o.dn||0}</div><div style="font-size:12px;color:#9aa3a8">✓ / 📅</div></div></div>
+ <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px">${__BL.b.map(b=>`<div style="border:1px solid ${ok[b[0]]?'rgba(217,178,95,.7)':'rgba(255,255,255,.1)'};border-radius:10px;padding:8px;${ok[b[0]]?'background:rgba(217,178,95,.12)':'opacity:.45;filter:grayscale(1)'}"><div style="font-size:26px">${b[1]}</div><b style="font-size:14px">${b[2]}</b><div style="font-size:11.5px;color:#9aa3a8">${b[3]}</div></div>`).join('')}</div>
+ <div style="font-size:11.5px;color:#8b96a0;margin-top:10px">${__BL.note}</div></div>`;
+ ov.style.display='flex';document.getElementById('bdgX').onclick=()=>ov.style.display='none';ov.onclick=e=>{if(e.target===ov)ov.style.display='none'}}
+document.addEventListener('click',e=>{if(e.target.closest('.gbadge')){e.stopPropagation();__bdgPanel()}},true);
+(function(){let v;Object.defineProperty(window,'__res',{configurable:true,get(){return v},set(x){v=x;try{__rec(x)}catch(e){}}})})();
 
