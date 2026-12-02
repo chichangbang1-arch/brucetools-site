@@ -236,6 +236,7 @@ function openPanel(ci){sel=ci;const c=C[ci];const p=$('panel');
  if(c.a3==='USA')h+=`<a class="go" href="/map/us/en/">Open the US metro map →</a>`;
  if(c.a3==='ESP')h+=`<a class="go" href="/map/es/en/">Open the Spain province map →</a>`;
  if(c.a3==='JPN')h+=`<a class="go" href="/map/jp/en/">Open the Japan prefecture map →</a>`;
+ if(c.a3==='FRA')h+=`<a class="go" href="/map/fr/en/">Open the France department map →</a>`;
  p.innerHTML=h;p.style.display='block';document.body.classList.add('po');$('pclose').onclick=closePanel;resize();syncHash();draw()}
 function closePanel(){$('panel').style.display='none';document.body.classList.remove('po');sel=-1;resize();syncHash();draw()}
 function showRank(){if(lens==='cities'){$('rank').innerHTML=`<div class="t"><span>🏆 ${GCS.rank}</span><button id="rclose">×</button></div>`+GC.slice(0,100).map((g,i)=>`<div class="r" data-g="${i}"><b>${i+1}</b><span>${g.n}</span><span>${fmtPop(g.p)}</span></div>`).join('');$('rank').style.display='block';$('rclose').onclick=()=>{$('rank').style.display='none'};$('rank').querySelectorAll('[data-g]').forEach(d=>d.onclick=()=>{const g=GC[+d.dataset.g];gcFly(g);openGC(g);if(W<700)$('rank').style.display='none'});return}const L=LENS[lens].k?LENS[lens]:LENS.gdp;$('rank').innerHTML=`<div class="t"><span>🏆 ${L.t} ranking</span><button id="rclose">×</button></div>`+L.list.map((c,i)=>`<div class="r" data-i="${c.i}"><b>${i+1}</b><span>${c.zh}</span><span>${L.fmt(c[L.k])}</span></div>`).join('');$('rank').style.display='block';$('rclose').onclick=()=>{$('rank').style.display='none'}}

@@ -106,3 +106,21 @@
 
 /map/twin/twin.js
   Cache-Control: public, max-age=31536000, immutable
+
+/map/fr/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/fr/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/fr/fr/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/fr/fr/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/fr/en/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/fr/en/app.js
+  Cache-Control: public, max-age=31536000, immutable

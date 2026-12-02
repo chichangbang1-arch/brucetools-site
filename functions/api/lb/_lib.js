@@ -2,10 +2,11 @@
 export const GAMES = {
   jp_daily: { max: 6, minSec: s => 5 }, jp_guess: { max: 25, minSec: s => 10 }, jp_endless: { max: 47, minSec: s => s * 2.5 }, jp_duel: { max: 1000, minSec: s => s * 0.8 },   // 日本版
   es_daily: { max: 6, minSec: s => 5 }, es_guess: { max: 25, minSec: s => 10 }, es_endless: { max: 52, minSec: s => s * 2.5 }, es_duel: { max: 1000, minSec: s => s * 0.8 },   // 西班牙版
+  fr_daily: { max: 6, minSec: s => 5 }, fr_guess: { max: 25, minSec: s => 10 }, fr_endless: { max: 101, minSec: s => s * 2.5 }, fr_duel: { max: 1000, minSec: s => s * 0.8 },   // 法国版
   w_daily: { max: 6, minSec: s => 5 },   // 世界地球仪：每日一国
   w_quiz: { max: 10, minSec: s => s * 1.5 }, w_find: { max: 100, minSec: s => Math.min(40, s * 0.3) },   // 世界地球仪：认国家 / 找国家
   us_daily: { max: 6, minSec: s => 5 }, us_guess: { max: 25, minSec: s => 10 }, us_endless: { max: 386, minSec: s => s * 2.5 }, us_duel: { max: 1000, minSec: s => s * 0.8 },
-  blitz: { max: 150, minSec: s => Math.min(50, s * 0.4) }, us_blitz: { max: 150, minSec: s => Math.min(50, s * 0.4) }, es_blitz: { max: 150, minSec: s => Math.min(50, s * 0.4) }, jp_blitz: { max: 150, minSec: s => Math.min(50, s * 0.4) },   // 60 秒挑战：score = 60 秒内答对题数
+  blitz: { max: 150, minSec: s => Math.min(50, s * 0.4) }, us_blitz: { max: 150, minSec: s => Math.min(50, s * 0.4) }, es_blitz: { max: 150, minSec: s => Math.min(50, s * 0.4) }, jp_blitz: { max: 150, minSec: s => Math.min(50, s * 0.4) }, fr_blitz: { max: 150, minSec: s => Math.min(50, s * 0.4) },   // 60 秒挑战：score = 60 秒内答对题数
   daily:   { max: 6,    minSec: s => 5 },            // 每日一城：score = 7 - 猜的次数，每人每天一次
   guess:   { max: 25,   minSec: s => 10 },           // 标准赛：5 题，满分 25
   endless: { max: 160,  minSec: s => s * 2.5 },      // 无尽模式：score = 猜对城市数
