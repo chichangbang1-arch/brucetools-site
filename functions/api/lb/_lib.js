@@ -1,5 +1,6 @@
 // 中国文明地图 · 小游戏排行榜（Cloudflare Pages Functions + D1，绑定名 DB）
 export const GAMES = {
+  daily:   { max: 6,    minSec: s => 5 },            // 每日一城：score = 7 - 猜的次数，每人每天一次
   guess:   { max: 25,   minSec: s => 10 },           // 标准赛：5 题，满分 25
   endless: { max: 160,  minSec: s => s * 2.5 },      // 无尽模式：score = 猜对城市数
   duel:    { max: 1000, minSec: s => s * 0.8 },      // 城市对决：score = 连胜数
@@ -18,7 +19,8 @@ export function cleanName(n) {
   return n || '匿名玩家';
 }
 export const cleanUid = u => /^[a-z0-9]{8,32}$/i.test(String(u || '')) ? String(u) : null;
-export function since(period) { return period === 'week' ? now() - 7 * 86400 : period === 'day' ? now() - 86400 : 0; }
+export const cnMidnight = () => { const t = Date.now() + 8 * 3600e3; return Math.floor((t - t % 86400e3 - 8 * 3600e3) / 1000); };
+export function since(period) { if (period === 'today') return cnMidnight(); return period === 'week' ? now() - 7 * 86400 : period === 'day' ? now() - 86400 : 0; }
 export async function rankOf(DB, game, from, score) {
   const r = await DB.prepare('SELECT COUNT(*) AS n FROM (SELECT MAX(score) AS m FROM scores WHERE game=?1 AND created>=?2 GROUP BY uid) WHERE m>?3')
     .bind(game, from, score).first();

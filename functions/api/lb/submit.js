@@ -1,4 +1,4 @@
-import { GAMES, json, now, ipHash, cleanName, cleanUid, rankOf } from './_lib.js';
+import { GAMES, json, now, ipHash, cleanName, cleanUid, rankOf, cnMidnight } from './_lib.js';
 export async function onRequestPost({ request, env }) {
   let b = {}; try { b = await request.json(); } catch (e) {}
   const G = GAMES[b.game], uid = cleanUid(b.uid), score = Math.floor(Number(b.score));
@@ -12,6 +12,10 @@ export async function onRequestPost({ request, env }) {
   const iph = await ipHash(request);
   const c = await env.DB.prepare('SELECT COUNT(*) AS n FROM scores WHERE iph=?1 AND created>?2').bind(iph, now() - 3600).first();
   if (c && c.n >= 30) return json({ error: '提交太频繁，稍后再试' }, 429);
+  if (b.game === 'daily') {
+    const d = await env.DB.prepare('SELECT COUNT(*) AS n FROM scores WHERE game=?1 AND uid=?2 AND created>=?3').bind('daily', uid, cnMidnight()).first();
+    if (d && d.n) return json({ error: '今天的成绩已经提交过了，明天再来' }, 400);
+  }
   const name = cleanName(b.name), detail = Math.max(0, Math.min(100000, Math.floor(Number(b.detail) || 0)));
   await env.DB.batch([
     env.DB.prepare('UPDATE sessions SET used=1 WHERE token=?1').bind(String(b.token)),
@@ -20,6 +24,7 @@ export async function onRequestPost({ request, env }) {
     env.DB.prepare('UPDATE scores SET name=?1 WHERE uid=?2').bind(name, uid),
   ]);
   const best = await env.DB.prepare('SELECT MAX(score) AS m FROM scores WHERE game=?1 AND uid=?2').bind(b.game, uid).first();
-  const r = await rankOf(env.DB, b.game, 0, best.m);
-  return json({ ok: true, best: best.m, ...r });
+  const from = b.game === 'daily' ? cnMidnight() : 0;
+  const r = b.game === 'daily' ? await rankOf(env.DB, 'daily', from, score) : await rankOf(env.DB, b.game, 0, best.m);
+  return json({ ok: true, best: b.game === 'daily' ? score : best.m, ...r });
 }
