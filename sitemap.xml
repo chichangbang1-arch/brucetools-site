@@ -954,4 +954,6 @@
   <url><loc>https://brucetools.com/map/fr/city/guyane/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://brucetools.com/map/fr/city/la-reunion/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://brucetools.com/map/fr/city/mayotte/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/fr/fr/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/fr/en/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
 </urlset>

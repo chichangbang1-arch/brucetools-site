@@ -2986,5 +2986,36 @@ function __blitzEnd(g){g.over=true;g.done=true;let best=0;const bk='blitz_best_'
 try{LBN.blitz=__BZ.name;LBU.blitz=__BZ.unit}catch(e){}
 document.addEventListener('click',e=>{if(e.target.closest('.gblitz'))__blitzStart()});
 if(/game=blitz/.test(location.hash))setTimeout(__blitzStart,900);
+const __EM={"btn": "</> サイトに埋め込む", "title": "この地図を埋め込む", "desc": "下のコードをウェブサイトやブログの編集画面（HTML モード）に貼り付けると、操作できる地図がそのまま表示されます。", "size": "サイズ", "s1": "横長（100% × 600）", "s2": "正方形（600 × 600）", "s3": "縦長（375 × 667）", "view": "今の表示（場所・レイヤー・ゲーム）で開く", "copy": "コードをコピー", "copied": "コピーしました ✓", "preview": "埋め込みをプレビュー ↗", "note": "無料で使えます。地図内の BruceTools 表記は残してください。", "open": "BruceTools で地図を開く ↗", "close": "閉じる"};
+(function(){const E=__EM,emb=/[?&]embed=1/.test(location.search+' '+((performance.getEntriesByType&&performance.getEntriesByType('navigation')[0]||{}).name||''))||(function(){try{return window.top!==window.self}catch(e){return true}})();
+const st=document.createElement('style');st.textContent=`#embBox{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:14px}
+#embBox .eb{background:#151b23;border:1px solid rgba(217,178,95,.6);border-radius:14px;max-width:560px;width:100%;padding:16px 18px;color:#e9e2cf;font-size:13px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+#embBox h3{margin:0 0 6px;font-size:17px;color:#ffe7a3;display:flex;justify-content:space-between;align-items:center}#embBox h3 button{background:none;border:0;color:#e9e2cf;font-size:22px;cursor:pointer}
+#embBox p{margin:4px 0 10px;opacity:.85;line-height:1.5}#embBox .sz{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 8px}#embBox .sz button{flex:1;min-width:120px;padding:6px;border-radius:8px;border:1px solid rgba(217,178,95,.5);background:transparent;color:#e9e2cf;cursor:pointer;font:inherit}
+#embBox .sz button.on{background:#d9b25f;color:#1a1408;font-weight:700}#embBox textarea{width:100%;box-sizing:border-box;height:92px;background:#0d1117;color:#bfe9ff;border:1px solid #333c47;border-radius:8px;padding:8px;font:12px/1.4 ui-monospace,Consolas,monospace;resize:vertical}
+#embBox .ac{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center}#embBox .ac button,#embBox .ac a{padding:8px 14px;border-radius:9px;border:1px solid rgba(217,178,95,.7);background:linear-gradient(180deg,#e7c46f,#b98f3a);color:#1a1408;font-weight:700;cursor:pointer;text-decoration:none;font:inherit;font-weight:700}
+#embBox .ac a{background:transparent;color:#ffe7a3}#embBox label{display:flex;gap:6px;align-items:center;cursor:pointer}#embBox small{display:block;margin-top:8px;opacity:.6}
+#embCredit{position:fixed;left:8px;bottom:8px;z-index:40;background:rgba(20,26,34,.92);border:1px solid rgba(217,178,95,.6);border-radius:12px;padding:4px 10px;font-size:12px;color:#ffe7a3;text-decoration:none}
+body.emb #langSw,body.emb #ctySw,body.emb #globeSw,body.emb a.sw{display:none!important}body.emb #src{display:none!important}`;document.head.appendChild(st);
+const base=()=>location.origin+location.pathname;let W='100%',H=600;
+function code(){const v=document.getElementById('embView'),h=v&&v.checked?location.hash:'';const t=(document.title||'').split(' | ')[0].replace(/"/g,'&quot;');
+ return `<iframe src="${base()}?embed=1${h}" width="${W}" height="${H}" style="border:0;border-radius:12px;max-width:100%" loading="lazy" allowfullscreen title="${t}"></iframe>`}
+function upd(){const ta=document.getElementById('embCode');if(ta)ta.value=code();const p=document.getElementById('embPv');if(p)p.href=`${base()}?embed=1${document.getElementById('embView').checked?location.hash:''}`}
+function open(){let b=document.getElementById('embBox');if(!b){b=document.createElement('div');b.id='embBox';
+ b.innerHTML=`<div class="eb"><h3>${E.title}<button id="embX" aria-label="${E.close}">×</button></h3><p>${E.desc}</p><div>${E.size}</div><div class="sz"><button data-w="100%" data-h="600" class="on">${E.s1}</button><button data-w="600" data-h="600">${E.s2}</button><button data-w="375" data-h="667">${E.s3}</button></div>
+ <label><input type="checkbox" id="embView" checked> ${E.view}</label><textarea id="embCode" readonly></textarea><div class="ac"><button id="embCopy">${E.copy}</button><a id="embPv" target="_blank" rel="noopener">${E.preview}</a></div><small>${E.note}</small></div>`;
+ document.body.appendChild(b);b.addEventListener('click',e=>{if(e.target===b||e.target.id==='embX')b.style.display='none';const z=e.target.closest('.sz button');if(z){b.querySelectorAll('.sz button').forEach(x=>x.classList.toggle('on',x===z));W=z.dataset.w;H=+z.dataset.h;upd()}
+  if(e.target.id==='embCopy'){const ta=document.getElementById('embCode');ta.select();const done=()=>{e.target.textContent=E.copied;setTimeout(()=>e.target.textContent=E.copy,1600)};
+   if(navigator.clipboard)navigator.clipboard.writeText(ta.value).then(done,()=>{document.execCommand('copy');done()});else{document.execCommand('copy');done()}
+   try{window.LA&&LA.track&&LA.track('embed_copy')}catch(_){}}});
+ document.getElementById('embView').addEventListener('change',upd)}
+ const sb=document.getElementById('shareBox');if(sb)sb.style.display='none';b.style.display='flex';upd()}
+document.addEventListener('click',e=>{if(e.target.closest('#shEmbed,#embBtn'))open()});
+const sbtn=document.getElementById('shEmbed');if(sbtn)sbtn.textContent=E.btn;
+const tb=document.getElementById('embBtn');if(tb)tb.title=E.btn;
+if(emb){document.body.classList.add('emb');['cnciv','usciv','esciv','jpciv','frciv'].forEach(k=>{try{localStorage.setItem(k+'_tour','1')}catch(e){}});
+ const a=document.createElement('a');a.id='embCredit';a.target='_blank';a.rel='noopener';a.textContent='🗺 BruceTools · '+E.open;
+ const fix=()=>{a.href=base()+location.hash};fix();window.addEventListener('hashchange',fix);a.addEventListener('mouseenter',fix);document.body.appendChild(a)}
+})();
 
 })();
