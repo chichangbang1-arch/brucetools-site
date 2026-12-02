@@ -232,8 +232,6 @@ body.rec #shareBtn,body.rec #gameBtn{display:none}
 #tour .bub{position:fixed;background:linear-gradient(180deg,#2a2111,#17120a);border:2px solid #d9b25f;border-radius:14px;padding:12px 14px;color:#f3ead6;box-shadow:0 12px 40px rgba(0,0,0,.6);animation:gin .35s}
 #tour .tt{font:700 17px "Noto Serif SC",serif;color:#ffd86b;margin-bottom:4px}#tour .dd{font-size:13.5px;line-height:1.6;color:#e9dfc8}
 #tour .bb{display:flex;align-items:center;gap:8px;margin-top:10px}#tour .bb span{font-size:12px;color:#a99c80;margin-right:auto}#tour button{font-family:inherit;cursor:pointer;border-radius:9px;padding:6px 12px;font-size:13.5px}#tour .sk{background:none;border:1px solid rgba(255,255,255,.25);color:#cdbf9f}#tour .nx{background:linear-gradient(180deg,#f0cf7a,#b88d3c);border:none;color:#1a1206;font-weight:700}
-@media (max-width:760px){#shareBtn .tx,#gameBtn .tx{display:none}#shareBtn,#gameBtn{width:34px;height:34px;padding:0;border-radius:50%;font-size:16px;display:inline-flex;align-items:center;justify-content:center;flex:none;margin-left:6px}#search{min-width:0}}
-@media (max-width:360px){#shareBtn,#gameBtn{width:30px;height:30px;font-size:14px;margin-left:4px}}
 </style>
 </head>
 <body>
@@ -246,8 +244,8 @@ body.rec #shareBtn,body.rec #gameBtn{display:none}
   <div class="stat"><span class="ico" style="background:#f0c24a">¥</span>GDP合计 <b id="sGdp"></b></div>
   <div class="stat hm"><span class="ico" style="background:#a6d07a">⬡</span>地块 <b id="sHex"></b></div>
   <input id="search" placeholder="搜索城市，如 深圳" autocomplete="off">
-  <button id="shareBtn" title="分享当前地图" aria-label="分享"><span class="ic">🔗</span><span class="tx"> 分享</span></button>
-  <button id="gameBtn" title="每日一城 / 猜城市 / 城市对决" aria-label="小游戏"><span class="ic">🎮</span><span class="tx"> 小游戏</span></button>
+  <button id="shareBtn" title="分享当前地图">🔗 分享</button>
+  <button id="gameBtn" title="猜城市 / 城市对决">🎮 小游戏</button>
 </div>
 <div id="sugg"></div>
 <div id="board"><div class="hd serif" id="bhd"><span id="btitle">城市排行榜</span><span id="btog">－</span></div>
