@@ -194,7 +194,7 @@ function openPanel(ci){sel=ci;const c=C[ci];const p=$('panel');
  if(c.gdpS)h+=`<div class="note" style="margin-top:12px;color:var(--gold2)">Evolución del PIB (€ al tipo de 2024)</div>`+spark(c.gdpS);
  if(c.a3==='CHN'&&c.extra){const e=c.extra;const tot=c.gdp+e.HKG.gdp+e.MAC.gdp+e.TWN.gdp,tp=c.pop+e.HKG.pop+e.MAC.pop+e.TWN.pop;
   h+=`<div class="note">Los datos anteriores son de China continental (Banco Mundial). Además:<br>· PIB de Hong Kong ${fmtMoney(e.HKG.gdp)}, población ${fmtPop(e.HKG.pop)}<br>· PIB de Macao ${fmtMoney(e.MAC.gdp)}, población ${fmtPop(e.MAC.pop)}<br>· PIB de la región de Taiwán ${fmtMoney(e.TWN.gdp)}, población ${fmtPop(e.TWN.pop)} (IMF)<br>PIB conjunto aprox. ${fmtMoney(tot)}, población aprox. ${fmtPop(tp)}</div><a class="go" href="/map/">Abrir el mapa de ciudades de China →</a>`}
- if(c.a3==='USA')h+=`<a class="go" href="/map/us/">Abrir el mapa de EE. UU. →</a>`;
+ if(c.a3==='USA')h+=`<a class="go" href="/map/us/en/">Abrir el mapa de EE. UU. →</a>`;
  if(c.a3==='ESP')h+=`<a class="go" href="/map/es/es/">Abrir el mapa de provincias de España →</a>`;
  if(c.a3==='JPN')h+=`<a class="go" href="/map/jp/en/">Abrir el mapa de prefecturas de Japón →</a>`;
  p.innerHTML=h;p.style.display='block';document.body.classList.add('po');$('pclose').onclick=closePanel;resize();syncHash();draw()}
