@@ -1,8 +1,10 @@
 import { GAMES, json, now, ipHash, cleanName, cleanUid, rankOf, cnMidnight } from './_lib.js';
+import { badName } from './_badwords.js';
 export async function onRequestPost({ request, env }) {
   let b = {}; try { b = await request.json(); } catch (e) {}
   const G = GAMES[b.game], uid = cleanUid(b.uid), score = Math.floor(Number(b.score));
   if (!G || !uid || !Number.isFinite(score) || score < 0 || score > G.max) return json({ error: '成绩无效' }, 400);
+  if (badName(b.name)) return json({ error: '昵称里有不合适的内容，换一个再提交吧' }, 400);
   const s = await env.DB.prepare('SELECT game, created, used FROM sessions WHERE token=?1').bind(String(b.token || '')).first();
   if (!s || s.game !== b.game) return json({ error: '这局游戏没有登记，刷新后再玩一局试试' }, 400);
   if (s.used) return json({ error: '这局成绩已经提交过了' }, 400);
