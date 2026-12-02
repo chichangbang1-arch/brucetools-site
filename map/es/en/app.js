@@ -31,7 +31,7 @@ function radarSVG(c,c2){const S=240,cx=S/2,cy=118,R=78;const pt=(i,r)=>{const a=
  return `<svg viewBox="0 0 ${S} 236" width="100%" style="max-width:300px;display:block;margin:0 auto">${g}</svg>`}
 function cityType(c){const v=AX.map(([k,n])=>[n,c['pc_'+k]??0]);const avg=v.reduce((a,b)=>a+b[1],0)/5;const top=[...v].sort((a,b)=>b[1]-a[1]);
  if(avg>=85)return['All-rounder','top in all five areas in Spain'];const T={Food:'Farming',Production:'Industrial',Gold:'Trade',Services:'Finance & services',Tourism:'Tourist'};
- if(top[0][1]-top[1][1]<6&&top[1][1]>=70)return[T[top[0][0]].slice(0,2)+T[top[1][0]].slice(0,2)+'',`${top[0][0]}, ${top[1][0]} strong`];return[T[top[0][0]],`${top[0][0]} strongest, ${top[4][0]} weaker`]}
+ if(top[0][1]-top[1][1]<6&&top[1][1]>=70)return[T[top[0][0]]+'–'+T[top[1][0]]+'',`${top[0][0]}, ${top[1][0]} strong`];return[T[top[0][0]],`${top[0][0]} strongest, ${top[4][0]} weaker`]}
 // ---------- province aggregates ----------
 let level='city';
 const pshort=n=>n.replace(/(壮族|回族|维吾尔)?自治区$|Provinces$|市$|特别行政区$/,'');

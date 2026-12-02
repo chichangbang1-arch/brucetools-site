@@ -4,15 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>日本文明地图 · 用真实数据玩转日本 | BruceTools</title>
-<meta name="description" content="《文明》风格的日本数据地图：47 个都道府县的 GDP、人口、人均 GDP、人均县民所得、产业结构和气候，六边形地形来自卫星土地覆盖与真实海拔，含新干线、地标、两县对比、地方视图和猜县名小游戏。">
+<meta name="description" content="《文明》风格的日本数据地图：47 个都道府县的 GDP、人口、人均所得、产业结构和气候，六边形卫星地形，含新干线、地标、两县对比、地方视图和猜县名小游戏。">
 <link rel="icon" href="/assets/favicon.ico">
 <meta property="og:type" content="website">
 <meta property="og:title" content="日本文明地图 · 用真实数据玩转日本">
-<meta property="og:description" content="《文明》风格的日本数据地图：47 个都道府县的 GDP、人口、人均 GDP、人均县民所得、产业结构和气候，六边形地形来自卫星土地覆盖与真实海拔，含新干线、地标、两县对比、地方视图和猜县名小游戏。">
+<meta property="og:description" content="《文明》风格的日本数据地图：47 个都道府县的 GDP、人口、人均所得、产业结构和气候，六边形卫星地形，含新干线、地标、两县对比、地方视图和猜县名小游戏。">
 <meta property="og:image" content="https://brucetools.com/map/jp/og.jpg">
 <meta property="og:url" content="https://brucetools.com/map/jp/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://brucetools.com/map/jp/">
+<link rel="alternate" hreflang="zh-CN" href="https://brucetools.com/map/jp/"><link rel="alternate" hreflang="ja" href="https://brucetools.com/map/jp/ja/"><link rel="alternate" hreflang="en" href="https://brucetools.com/map/jp/en/">
 <link rel="preload" href="/map/jp/data.js?v=d1271aa0b1" as="script">
 <style>
 :root{--gold:#d9b25f;--gold2:#f3d58c;--ink:#0e1620;--panel:rgba(16,24,34,.92);--line:rgba(217,178,95,.35);--txt:#e9e2cf;--dim:#9aa3a8}
@@ -242,7 +243,7 @@ body.rec #shareBtn,body.rec #gameBtn{display:none}
 #fbBox .shint{font-size:13px;margin-top:8px;color:#9fe07a;min-height:18px}#fbBox .shint.no{color:#ff9a7a}#panel a.fbl{cursor:pointer;color:#cdbf9f}
 #ctySw{position:fixed;right:14px;top:calc(50% - 128px);z-index:7;display:block;white-space:nowrap;background:rgba(20,26,34,.92);border:1.5px solid rgba(94,200,245,.7);color:#bfe9ff;border-radius:16px;padding:6px 10px;font-size:13px;font-weight:700;text-decoration:none;margin-bottom:6px;box-shadow:0 4px 14px rgba(0,0,0,.4)}#ctySw:hover{background:rgba(94,200,245,.22)}body.game #ctySw,body.rec #ctySw,body.po #ctySw{display:none}@media (max-width:760px){#ctySw{top:98px;right:10px;padding:5px 9px;font-size:12px}}
 #globeSw{position:fixed;right:14px;top:calc(50% - 90px);z-index:7;white-space:nowrap;background:rgba(20,26,34,.92);border:1.5px solid rgba(217,178,95,.75);color:#f3d58c;border-radius:16px;padding:6px 10px;font-size:13px;font-weight:700;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.4)}#globeSw:hover{background:rgba(217,178,95,.2)}body.game #globeSw,body.rec #globeSw,body.po #globeSw{display:none}@media (max-width:760px){#globeSw{top:134px;right:10px;padding:5px 9px;font-size:12px}}
-</style>
+#langSw{display:flex;flex:none;gap:2px;background:rgba(20,26,34,.92);border:1px solid rgba(217,178,95,.6);border-radius:14px;padding:3px;font-size:12px}#langSw a{color:#e9e2cf;text-decoration:none;padding:3px 8px;border-radius:10px}#langSw a.on{background:#d9b25f;color:#1a1408;font-weight:700}#langSw a:hover:not(.on){background:rgba(217,178,95,.2)}body.game #langSw,body.rec #langSw{display:none}@media (max-width:760px){#langSw{position:fixed;top:auto;bottom:118px;right:10px;z-index:8;font-size:11px}}</style>
 </head>
 <body>
 <div id="loader"><div class="ld-box"><div class="ld-hex"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="ld-t">日本文明地图</div><div class="ld-s">正在绘制日本列岛 · 47 个都道府县</div><div class="ld-bar"><div></div></div></div></div>
@@ -254,7 +255,7 @@ body.rec #shareBtn,body.rec #gameBtn{display:none}
   <div class="stat"><span class="ico" style="background:#f0c24a">¥</span>GDP合计 <b id="sGdp"></b></div>
   <div class="stat hm"><span class="ico" style="background:#a6d07a">⬡</span>地块 <b id="sHex"></b></div>
   <input id="search" placeholder="搜索都道府县，如 北海道" autocomplete="off">
-  <button id="shareBtn" title="分享当前地图">🔗 分享</button>
+  <div id="langSw"><a href="/map/jp/" class=on>中文</a><a href="/map/jp/ja/">日本語</a><a href="/map/jp/en/">English</a></div><button id="shareBtn" title="分享当前地图">🔗 分享</button>
   <button id="gameBtn" title="猜县名 / 县域对决">🎮 小游戏</button>
 </div>
 <div id="sugg"></div>
