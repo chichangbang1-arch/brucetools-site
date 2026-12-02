@@ -118,7 +118,7 @@ function resize(){DPR=Math.min(2,window.devicePixelRatio||1);if(REC){H=innerHeig
 function fit(){const b=[-2700,-5300,2200,-1100];// approx China bbox in proj km (x: west/east, y)
  let minx=1e9,maxx=-1e9,miny=1e9,maxy=-1e9;D.nationLines.forEach(r=>r.forEach(p=>{if(p[0]<minx)minx=p[0];if(p[0]>maxx)maxx=p[0];if(p[1]<miny)miny=p[1];if(p[1]>maxy)maxy=p[1]}));
  view.cx=(minx+maxx)/2;view.cy=(miny+maxy)/2;view.s=Math.min((W-40)/(maxx-minx),(H-140)/(maxy-miny));view.min=view.s*0.7;
- if(W<=760){const cs=D.cities.filter(c=>c.lon>-129);const xs=cs.map(c=>c.x),ys=cs.map(c=>c.y);const x0=Math.min(...xs)-230,x1=Math.max(...xs)+170,y0=Math.min(...ys)-150,y1=Math.max(...ys)+120;view.s=Math.min((W-16)/(x1-x0),(H-200)/(y1-y0));view.cx=(x0+x1)/2;view.cy=(y0+y1)/2+90/view.s;view.min=view.s*0.6}}
+ if(W<=760){const cs=D.cities.filter(c=>c.lon>-129);const xs=cs.map(c=>c.x),ys=cs.map(c=>c.y);const x0=Math.min(...xs)-420,x1=Math.max(...xs)+60,y0=Math.min(...ys)-150,y1=Math.max(...ys)+120;view.s=Math.min((W-16)/(x1-x0),(H-200)/(y1-y0));view.cx=(x0+x1)/2;view.cy=(y0+y1)/2+90/view.s;view.min=view.s*0.6}}
 const sx=x=>(x-view.cx)*view.s+W/2,sy=y=>(y-view.cy)*view.s+H/2;
 const wx=X=>(X-W/2)/view.s+view.cx,wy=Y=>(Y-H/2)/view.s+view.cy;
 // ---------- hex path ----------

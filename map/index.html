@@ -240,6 +240,7 @@ body.rec #shareBtn,body.rec #gameBtn{display:none}
 #fbBox select,#fbBox textarea,#fbBox input{display:block;width:100%;margin-top:4px;background:rgba(0,0,0,.35);border:1px solid rgba(217,178,95,.5);border-radius:9px;padding:8px 10px;color:#fff;font-size:15px;font-family:inherit;outline:none;box-sizing:border-box}#fbBox textarea{resize:vertical}
 #fbBox .sbtns{margin-top:12px}#fbBox .sbtns button{width:100%;background:linear-gradient(180deg,#f0cf7a,#b88d3c);border:none;color:#1a1206;font-weight:700;border-radius:10px;padding:10px;font-size:15px;cursor:pointer;font-family:inherit}#fbBox .sbtns button:disabled{opacity:.6}
 #fbBox .shint{font-size:13px;margin-top:8px;color:#9fe07a;min-height:18px}#fbBox .shint.no{color:#ff9a7a}#panel a.fbl{cursor:pointer;color:#cdbf9f}
+#ctySw{position:fixed;right:14px;top:calc(50% - 128px);z-index:7;display:block;white-space:nowrap;background:rgba(20,26,34,.92);border:1.5px solid rgba(94,200,245,.7);color:#bfe9ff;border-radius:16px;padding:6px 10px;font-size:13px;font-weight:700;text-decoration:none;margin-bottom:6px;box-shadow:0 4px 14px rgba(0,0,0,.4)}#ctySw:hover{background:rgba(94,200,245,.22)}body.game #ctySw,body.rec #ctySw,body.po #ctySw{display:none}@media (max-width:760px){#ctySw{top:98px;right:10px;padding:5px 9px;font-size:12px}}
 </style>
 </head>
 <body>
@@ -304,6 +305,7 @@ body.rec #shareBtn,body.rec #gameBtn{display:none}
 <div id="src">GDP、常住人口：2025年各地统计公报（经聚汇数据整理，个别城市为更早年份并已标注） · 地形：Esri/Impact Observatory 哨兵2号 10米土地覆盖（2024）+ Terrarium 高程，25公里六边形网格 · 行政边界：天地图·国家基础地理信息中心 2024 版行政区划数据（审图号 GS(2024)0650号） · 三次产业结构：各市统计公报（经红黑统计公报库读取，少数城市暂缺） · 城镇收入、城镇化率：聚汇数据 · 双一流、高新区、5A景区、世界遗产、历史文化名城：维基百科名单按城市统计 · 河流：Natural Earth · 高铁：OpenStreetMap 高速铁路线路（highspeed=yes，2026-11）</div>
 <div id="tip"></div>
 <button id="rankBtn">🏆 排行榜</button>
+<a id="ctySw" href="/map/us/" title="切换到美国版">🌐 美国版</a>
 <div id="zoom"><button id="zin" title="放大">＋</button><button id="zout" title="缩小">－</button><button id="zfit" title="全国">⌂</button></div>
 <script src="/map/data.js?v=c4d4a0cae8"></script>
 <script src="/map/app.js?v=57299deb3b"></script>
