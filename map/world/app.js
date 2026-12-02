@@ -82,7 +82,7 @@ const LENS={
 for(const L of Object.values(LENS)){if(!L.k)continue;const arr=C.filter(c=>c[L.k]!=null&&c.n>0).sort((a,b)=>b[L.k]-a[L.k]);L.list=arr;arr.forEach((c,i)=>{(c.rk||(c.rk={}))[L.k]=i+1})}
 let lens='terrain';const ccol=new Array(NC);
 // ---------- GDP 时间轴 ----------
-const TLS={zh:{play:'▶ 播放',pause:'⏸ 暂停',top:'GDP 前十',note:'世界银行现价美元'},en:{play:'▶ Play',pause:'⏸ Pause',top:'Top 10 GDP',note:'World Bank, current US$'},es:{play:'▶ Reproducir',pause:'⏸ Pausa',top:'10 mayores PIB',note:'Banco Mundial, US$ corrientes'}}[(document.documentElement.lang||'zh').slice(0,2)]||{play:'▶',pause:'⏸',top:'Top 10',note:''};
+const TLS={zh:{play:'▶ 播放',pause:'⏸ 暂停',top:'GDP 前十',note:'世界银行现价美元，按 2024 年汇率折合人民币'},en:{play:'▶ Play',pause:'⏸ Pause',top:'Top 10 GDP',note:'World Bank, current US$'},es:{play:'▶ Reproducir',pause:'⏸ Pausa',top:'10 mayores PIB',note:'Banco Mundial, en € al tipo de 2024'}}[(document.documentElement.lang||'zh').slice(0,2)]||{play:'▶',pause:'⏸',top:'Top 10',note:''};
 const TLY=D.tlY||[];let tlT=TLY.length-1,tlPlay=false,tlLast=0;
 function tlSet(t){tlT=Math.max(0,Math.min(TLY.length-1,t));const i=Math.floor(tlT),f=tlT-i,j=Math.min(i+1,TLY.length-1);
  for(const c of C){const s=c.gS;if(!s){c.gT=null;continue}const a=s[i],b=s[j];c.gT=a==null?b:b==null?a:Math.exp(Math.log(a)*(1-f)+Math.log(b)*f)}
