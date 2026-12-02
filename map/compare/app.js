@@ -63,5 +63,6 @@ $('pre').innerHTML=PRE.map((p,i)=>{const rs=p.map(k=>byKey.get(k)).filter(Boolea
 $('pre').onclick=e=>{const b=e.target.closest('button');if(!b)return;sel=PRE[+b.dataset.i].map(k=>byKey.get(k)).filter(Boolean);render();window.scrollTo({top:$('cmp').offsetTop-60,behavior:'smooth'})};
 const hs=decodeURIComponent(location.hash.slice(1));
 sel=hs?hs.split(',').map(k=>byKey.get(decodeURIComponent(k))).filter(Boolean).slice(0,4):PRE[0].map(k=>byKey.get(k)).filter(Boolean);
+if(sel.length===1&&sel[0].cc!=='w'){const g=sel[0].gdp;const near=D.filter(r=>r.cc==='w').sort((a,b)=>Math.abs(Math.log(a.gdp/g))-Math.abs(Math.log(b.gdp/g)))[0];if(near)sel.push(near)}
 render();
 })();
