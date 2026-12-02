@@ -956,4 +956,9 @@
   <url><loc>https://brucetools.com/map/fr/city/mayotte/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://brucetools.com/map/fr/fr/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://brucetools.com/map/fr/en/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/daily/</loc><changefreq>daily</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/daily/en/</loc><changefreq>daily</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/daily/es/</loc><changefreq>daily</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/daily/fr/</loc><changefreq>daily</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/daily/ja/</loc><changefreq>daily</changefreq><priority>0.6</priority></url>
 </urlset>

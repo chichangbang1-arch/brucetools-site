@@ -299,7 +299,7 @@ const lbName=()=>{try{return localStorage.getItem('cnciv_name')||''}catch(e){ret
 async function lbToken(game){try{const r=await fetch('/api/lb/start',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({game})});return (await r.json()).token||null}catch(e){return null}}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
 function gameMenu(){$('gmenu').innerHTML=`<div class="card"><button class="x" id="gmx">×</button><h3>🎮 地球仪小游戏</h3><p>每局 10 题，成绩进入全国排行榜</p>
-<button class="big gbadge" style="text-align:center">${__bdgLabel()}</button><button class="big hot" data-m="daily">📅 每日一国 · 第 ${dayNo().no} 期<small>全国玩家每天猜同一个国家，6 次机会，线索越猜越多</small></button>
+<button class="big gbadge" style="text-align:center">${__bdgLabel()}</button><a class="big" href="${__DLYU}" style="text-align:center;text-decoration:none;display:block">${__DLYT}</a><button class="big hot" data-m="daily">📅 每日一国 · 第 ${dayNo().no} 期<small>全国玩家每天猜同一个国家，6 次机会，线索越猜越多</small></button>
 <button class="big" data-m="quiz">🌍 认国家<small>地球仪转到一个高亮的国家，四选一说出它的名字</small></button>
 <button class="big" data-m="find">📍 找国家<small>给你一个国名，在地球上点出它的位置，离得越近分越高</small></button></div>`;$('gmenu').style.display='flex';
  $('gmx').onclick=()=>{$('gmenu').style.display='none'};$('gmenu').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{$('gmenu').style.display='none';startGame(b.dataset.m)})}
@@ -390,7 +390,7 @@ function dailyEnd(){const g=GAME;const score=g.win?7-g.g.length:0;const squares=
  $('gend').innerHTML=`<div class="card"><button class="x" id="gex">×</button><h3>📅 每日一国 · 第 ${g.no} 期</h3><p style="margin:2px 0">今天的答案</p><div class="sc" style="font-size:34px">${g.t.zh}</div>
  <p>${g.win?`第 ${g.g.length} 次猜中！${squares}`:`6 次都没猜中 ${squares}`}<br>${g.t.gdp?`GDP ${fmtMoney(g.t.gdp)} · `:''}人口 ${fmtPop(g.t.pop)}　明天再来一个新国家</p>
  ${g.sub?'<div class="msg" style="font-size:12px;color:var(--dim)">今天的成绩已提交</div>':`<div><input id="gname" maxlength="12" placeholder="你的昵称" value="${lbName().replace(/"/g,'')}"><button class="btn" id="gsub">上榜</button></div><div class="msg" id="gmsg" style="font-size:12px;color:var(--dim);margin-top:6px"></div>`}
- <div class="lb" id="glb">排行榜加载中…</div><div style="margin-top:12px"><button class="btn gcard">🖼 ${__CL.btn}</button><button class="btn" id="gcopy">复制战绩</button><button class="btn2" id="gpanel">看${g.t.zh}数据</button><button class="btn2" id="gquit">退出</button></div></div>`;
+ <div class="lb" id="glb">排行榜加载中…</div><div style="margin-top:12px"><button class="btn gcard">🖼 ${__CL.btn}</button><a class="btn" href="${__DLYU}" style="text-decoration:none">${__DLYT}</a><button class="btn" id="gcopy">复制战绩</button><button class="btn2" id="gpanel">看${g.t.zh}数据</button><button class="btn2" id="gquit">退出</button></div></div>`;
  $('gend').style.display='flex';const close=()=>{$('gend').style.display='none'};
  $('gex').onclick=()=>{close();exitGame()};$('gquit').onclick=()=>{close();exitGame()};
  $('gpanel').onclick=()=>{const i=g.t.i;close();exitGame();flyTo(i);openPanel(i)};
@@ -428,7 +428,7 @@ function gameCard(){const r=window.__res;if(!r)return;const W=1080,H=1350,c=docu
  ov.style.display='flex';document.getElementById('gcX').onclick=()=>ov.style.display='none';ov.onclick=e=>{if(e.target===ov)ov.style.display='none'};
  c.toBlob(b=>{try{const f=new File([b],'result.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){const sb=document.getElementById('gcSh');sb.style.display='';sb.onclick=()=>navigator.share({files:[f],text:url}).catch(()=>{})}}catch(e){}});
  try{T('生成成绩图',{游戏:r.k})}catch(e){}}
-const __BL={"title": "徽章", "streak": "连续打卡", "days": "天", "got": "已获得", "locked": "未解锁", "new": "解锁新徽章", "close": "关闭", "note": "徽章保存在这台设备的浏览器里，五张地图通用。每天在任意一张地图完成每日一猜就算打卡。", "b": [["first", "🌱", "初次打卡", "完成第一次每日一猜"], ["s3", "🔥", "三天不断", "连续 3 天打卡"], ["s7", "🔥", "一周不断", "连续 7 天打卡"], ["s30", "🏆", "月度坚持", "连续 30 天打卡"], ["ace", "🎯", "一发命中", "每日一猜第 1 次就猜中"], ["w10", "⭐", "十次猜中", "每日一猜累计猜中 10 次"], ["w50", "🌟", "五十次猜中", "每日一猜累计猜中 50 次"], ["all", "🌍", "环游五图", "在全部 5 张地图上完成每日一猜"], ["map3", "🗺", "多图探险家", "在 3 张不同地图上玩过小游戏"], ["g20", "🧠", "地理高手", "猜名字一局 20 分以上"], ["g25", "💯", "满分", "猜名字一局 25 分满分"], ["e20", "🚀", "停不下来", "无尽模式猜对 20 个"], ["d10", "⚔", "十连胜", "对决连胜 10 场"], ["d25", "🛡", "常胜将军", "对决连胜 25 场"], ["q9", "🌐", "认国家达人", "地球仪认国家 9 分以上"], ["f80", "📍", "指哪打哪", "地球仪找国家 80 分以上"], ["b25", "⏱", "手速达人", "60 秒挑战答对 25 题"]]},__MAPID="w";
+const __BL={"title": "徽章", "streak": "连续打卡", "days": "天", "got": "已获得", "locked": "未解锁", "new": "解锁新徽章", "close": "关闭", "note": "徽章保存在这台设备的浏览器里，所有地图通用。每天在任意一张地图完成每日一猜就算打卡。", "b": [["first", "🌱", "初次打卡", "完成第一次每日一猜"], ["s3", "🔥", "三天不断", "连续 3 天打卡"], ["s7", "🔥", "一周不断", "连续 7 天打卡"], ["s30", "🏆", "月度坚持", "连续 30 天打卡"], ["ace", "🎯", "一发命中", "每日一猜第 1 次就猜中"], ["w10", "⭐", "十次猜中", "每日一猜累计猜中 10 次"], ["w50", "🌟", "五十次猜中", "每日一猜累计猜中 50 次"], ["all", "🌍", "环游六图", "在全部 6 张地图上完成每日一猜"], ["map3", "🗺", "多图探险家", "在 3 张不同地图上玩过小游戏"], ["g20", "🧠", "地理高手", "猜名字一局 20 分以上"], ["g25", "💯", "满分", "猜名字一局 25 分满分"], ["e20", "🚀", "停不下来", "无尽模式猜对 20 个"], ["d10", "⚔", "十连胜", "对决连胜 10 场"], ["d25", "🛡", "常胜将军", "对决连胜 25 场"], ["q9", "🌐", "认国家达人", "地球仪认国家 9 分以上"], ["f80", "📍", "指哪打哪", "地球仪找国家 80 分以上"], ["b25", "⏱", "手速达人", "60 秒挑战答对 25 题"]]},__MAPID="w",__DLYU="/map/daily/",__DLYT="🗓 每日挑战 · 6 张地图合计";
 const __BK='civ_badges';
 function __bdgLoad(){try{return JSON.parse(localStorage.getItem(__BK))||{}}catch(e){return{}}}
 function __bdgSave(o){try{localStorage.setItem(__BK,JSON.stringify(o))}catch(e){}}
@@ -436,12 +436,13 @@ function __today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMon
 function __streak(o){const ds=new Set(o.days||[]);let n=0;const d=new Date();if(!ds.has(__today()))d.setDate(d.getDate()-1);
  for(;;){const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(!ds.has(k))break;n++;d.setDate(d.getDate()-1)}return n}
 function __bdgEval(o){const e=o.e||{};const st=__streak(o);const best=Math.max(st,o.bestStreak||0);o.bestStreak=best;const dm=new Set(Object.keys(o.dm||{}));
- return {first:(o.dn||0)>=1,s3:best>=3,s7:best>=7,s30:best>=30,ace:!!e.ace,w10:(o.dw||0)>=10,w50:(o.dw||0)>=50,all:['cn','us','es','jp','w'].every(m=>dm.has(m)),
+ return {first:(o.dn||0)>=1,s3:best>=3,s7:best>=7,s30:best>=30,ace:!!e.ace,w10:(o.dw||0)>=10,w50:(o.dw||0)>=50,all:['cn','us','es','jp','fr','w'].every(m=>dm.has(m)),
   map3:Object.keys(o.pm||{}).length>=3,g20:(e.g||0)>=20,g25:(e.g||0)>=25,e20:(e.e||0)>=20,d10:(e.d||0)>=10,d25:(e.d||0)>=25,q9:(e.q||0)>=9,f80:(e.f||0)>=80,b25:(e.b||0)>=25}}
 function __bdgLabel(){const o=__bdgLoad();const ok=__bdgEval(o);const n=Object.values(ok).filter(Boolean).length;return `🏅 ${__BL.title} ${n}/${__BL.b.length} · 🔥 ${__streak(o)} ${__BL.days}`}
 function __rec(r){if(!r)return;const o=__bdgLoad();const before=__bdgEval(o);o.e=o.e||{};o.pm=o.pm||{};o.pm[__MAPID]=1;
  if(r.k==='daily'){o.dd=o.dd||{};const id=__MAPID+':'+r.no;if(!o.dd[id]){o.dd[id]=r.win?r.n:0;o.dn=(o.dn||0)+1;if(r.win){o.dw=(o.dw||0)+1;if(r.n===1)o.e.ace=1}
-   o.days=Array.from(new Set((o.days||[]).concat([__today()]))).slice(-400);o.dm=o.dm||{};o.dm[__MAPID]=1}}
+   o.days=Array.from(new Set((o.days||[]).concat([__today()]))).slice(-400);o.dm=o.dm||{};o.dm[__MAPID]=1}
+  o.dt=o.dt||{};const td=__today();o.dt[td]=o.dt[td]||{};if(!o.dt[td][__MAPID])o.dt[td][__MAPID]={n:r.n,win:!!r.win,no:r.no,sq:(r.sq||[]).join('')};const ks=Object.keys(o.dt).sort();while(ks.length>60)delete o.dt[ks.shift()]}
  else if(r.k==='guess')o.e.g=Math.max(o.e.g||0,r.score||0);else if(r.k==='endless')o.e.e=Math.max(o.e.e||0,r.right||0);else if(r.k==='duel')o.e.d=Math.max(o.e.d||0,r.streak||0);
  else if(r.k==='blitz')o.e.b=Math.max(o.e.b||0,r.score||0);else if(r.k==='sc'){if(r.max===10)o.e.q=Math.max(o.e.q||0,r.score||0);else o.e.f=Math.max(o.e.f||0,r.score||0)}
  const after=__bdgEval(o);__bdgSave(o);const nw=__BL.b.filter(b=>after[b[0]]&&!before[b[0]]);if(nw.length)__bdgToast(nw)}
