@@ -731,6 +731,56 @@
   <url><loc>https://brucetools.com/map/us/city/yuba-city/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://brucetools.com/map/us/city/yuma/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
 
+  <url><loc>https://brucetools.com/map/jp/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/jp/cities/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/jp/city/hokkaido/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/jp/city/aomori/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/jp/city/iwate/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/jp/city/miyagi/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/jp/city/akita/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/jp/city/yamagata/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/jp/city/fukushima/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/jp/city/ibaraki/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/jp/city/tochigi/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/jp/city/gunma/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/jp/city/saitama/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/jp/city/chiba/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/jp/city/tokyo/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/jp/city/kanagawa/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/jp/city/niigata/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/jp/city/toyama/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/jp/city/ishikawa/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/jp/city/fukui/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/jp/city/yamanashi/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/jp/city/nagano/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/jp/city/gifu/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/jp/city/shizuoka/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/jp/city/aichi/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/jp/city/mie/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/jp/city/shiga/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/jp/city/kyoto/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/jp/city/osaka/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/jp/city/hyogo/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/jp/city/nara/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/jp/city/wakayama/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/jp/city/tottori/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/jp/city/shimane/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/jp/city/okayama/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/jp/city/hiroshima/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/jp/city/yamaguchi/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/jp/city/tokushima/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/jp/city/kagawa/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/jp/city/ehime/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/jp/city/kochi/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/jp/city/fukuoka/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/jp/city/saga/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/jp/city/nagasaki/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/jp/city/kumamoto/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/jp/city/oita/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/jp/city/miyazaki/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/jp/city/kagoshima/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/jp/city/okinawa/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+
   <url><loc>https://brucetools.com/map/es/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://brucetools.com/map/es/cities/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://brucetools.com/map/es/city/alava/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
@@ -785,58 +835,4 @@
   <url><loc>https://brucetools.com/map/es/city/zaragoza/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://brucetools.com/map/es/city/ceuta/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://brucetools.com/map/es/city/melilla/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-
-  <url><loc>https://brucetools.com/map/jp/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/jp/cities/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/jp/city/hokkaido/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/jp/city/aomori/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/jp/city/iwate/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/jp/city/miyagi/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/jp/city/akita/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/jp/city/yamagata/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/jp/city/fukushima/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/jp/city/ibaraki/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/jp/city/tochigi/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/jp/city/gunma/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/jp/city/saitama/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/jp/city/chiba/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/jp/city/tokyo/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/jp/city/kanagawa/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/jp/city/niigata/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/jp/city/toyama/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/jp/city/ishikawa/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/jp/city/fukui/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/jp/city/yamanashi/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/jp/city/nagano/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/jp/city/gifu/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/jp/city/shizuoka/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/jp/city/aichi/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/jp/city/mie/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/jp/city/shiga/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/jp/city/kyoto/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/jp/city/osaka/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/jp/city/hyogo/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/jp/city/nara/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/jp/city/wakayama/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/jp/city/tottori/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/jp/city/shimane/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/jp/city/okayama/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/jp/city/hiroshima/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/jp/city/yamaguchi/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/jp/city/tokushima/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/jp/city/kagawa/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/jp/city/ehime/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/jp/city/kochi/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/jp/city/fukuoka/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/jp/city/saga/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/jp/city/nagasaki/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/jp/city/kumamoto/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/jp/city/oita/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/jp/city/miyazaki/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/jp/city/kagoshima/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/jp/city/okinawa/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/es/es/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/es/en/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/jp/ja/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/jp/en/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
 </urlset>
