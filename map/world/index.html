@@ -14,7 +14,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://brucetools.com/map/world/">
 <link rel="alternate" hreflang="zh-CN" href="https://brucetools.com/map/world/"><link rel="alternate" hreflang="es" href="https://brucetools.com/map/world/es/"><link rel="alternate" hreflang="en" href="https://brucetools.com/map/world/en/">
-<link rel="preload" href="/map/world/data.js?v=c77633f8c3" as="script">
+<link rel="preload" href="/map/world/data.js?v=21a6eab635" as="script">
 <style>
 :root{--gold:#d9b25f;--gold2:#f3d58c;--panel:rgba(16,24,34,.93);--line:rgba(217,178,95,.35);--txt:#e9e2cf;--dim:#9aa3a8}
 *{box-sizing:border-box}
@@ -33,6 +33,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:#05080d;color:var(--tx
 #lens button{background:transparent;border:1px solid transparent;color:var(--txt);padding:7px 12px;border-radius:8px;font-size:13px;cursor:pointer;white-space:nowrap;font-family:inherit}
 #lens button:hover{border-color:var(--line)}
 #lens button.on{background:linear-gradient(#3a2e14,#2a210f);border-color:var(--gold);color:var(--gold2)}
+#tl{position:fixed;left:50%;transform:translateX(-50%);bottom:70px;display:none;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px;z-index:6;width:min(620px,calc(100% - 24px))}#tl button{background:var(--gold,#d9b25f);color:#1a1408;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer}#tl input{flex:1}#tl b{font-size:18px;color:#ffd86b;min-width:48px;text-align:center}
+#tlYear{position:fixed;left:50%;top:58px;transform:translateX(-50%);font:700 64px "Noto Serif SC",Georgia,serif;color:rgba(255,216,107,.92);text-shadow:0 4px 18px rgba(0,0,0,.7);z-index:4;display:none;pointer-events:none}
+#tlTop{position:fixed;right:14px;top:60px;width:250px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;z-index:5;display:none;font-size:12.5px}#tlTop .r{display:grid;grid-template-columns:18px 1fr auto;gap:6px;align-items:center;margin:3px 0}#tlTop .r i{display:block;height:5px;background:#d9b25f;border-radius:3px;grid-column:2/4}
+body.tlon #tools,body.tlon #hint{display:none}
+@media (max-width:700px){#tl{bottom:58px}#tlYear{font-size:40px;top:52px}#tlTop{top:auto;bottom:112px;right:8px;width:170px;font-size:11px}}
 #legend{position:fixed;left:14px;bottom:76px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:12px;z-index:5;min-width:200px;max-width:260px}
 #legend .t{color:var(--gold2);font-weight:600;margin-bottom:6px}
 #legend .bar{height:10px;border-radius:5px;margin:6px 0 3px}
@@ -112,12 +117,12 @@ body.game #lens,body.game #legend,body.game #panel,body.game #rank,body.game #bR
 <div id="panel"></div>
 <div id="rank"></div>
 <div id="tools"><button id="bGame" title="小游戏">🎮</button><button id="bRank" title="排行榜">🏆</button><button id="bSpin" title="自动旋转">⟳</button><button id="bIn" title="放大">＋</button><button id="bOut" title="缩小">－</button></div>
-<div id="tip"></div>
+<div id="tip"></div><div id="tl"><button id="tlPlay">▶</button><input id="tlR" type="range" min="0" max="34" step="0.01" value="0"><b id="tlY"></b></div><div id="tlYear"></div><div id="tlTop"></div>
 <div id="gbox"></div><div id="gmenu"></div><div id="gend"></div>
 <div id="hint">拖动旋转地球 · 滚轮或双指缩放 · 点击国家看数据</div>
 <div id="src">金额按 2024 年平均汇率折合人民币（1 美元 ≈ 7.20 元，美联储 G.5A）· 数据：世界银行 WDI（2024 或最近年份，碳排放为 EDGAR 数据）· 台湾地区：IMF · 地形：Esri/Impact Observatory 哨兵2号土地覆盖 + Terrarium 高程 · 国界：Natural Earth 中国视角版 + 天地图南海断续线，依据中国官方立场绘制，示意图，不作为权属依据</div>
-<script src="/map/world/data.js?v=c77633f8c3"></script>
-<script src="/map/world/app.js?v=0710cbb07d"></script>
+<script src="/map/world/data.js?v=21a6eab635"></script>
+<script src="/map/world/app.js?v=5a16131ba8"></script>
 <script src="/assets/la.js?v=2" defer></script>
 
 </body>

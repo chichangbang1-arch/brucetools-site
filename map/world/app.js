@@ -75,11 +75,24 @@ const LENS={
  net:{t:'互联网普及',k:'net',ramp:R_URB,norm:v=>(v-10)/90,fmt:v=>v.toFixed(0)+'%',leg:['10%','55%','100%']},
  mil:{t:'军费',k:'mil',ramp:R_MIL,norm:v=>lg(v,7.5,12.05),fmt:fmtMoney,leg:['2.2亿','216亿','7.2万亿元']},
  fert:{t:'生育率',k:'fert',ramp:R_FERT,norm:v=>(v-0.7)/5,fmt:v=>v.toFixed(2)+' 孩/妇女',leg:['0.7','3.2','5.7']},
+ gdpT:{t:'GDP 时间轴',k:'gT',ramp:R_GOLD,norm:v=>lg(v,9,13.5),fmt:fmtMoney,leg:['72亿','2.2万亿','216万亿'],u:'元'},
  unemp:{t:'失业率',k:'unemp',ramp:R_UNEMP,norm:v=>(v-1)/19,fmt:v=>v.toFixed(1)+'%',leg:['1%','10%','20%+']}
 };
 // ranks
 for(const L of Object.values(LENS)){if(!L.k)continue;const arr=C.filter(c=>c[L.k]!=null&&c.n>0).sort((a,b)=>b[L.k]-a[L.k]);L.list=arr;arr.forEach((c,i)=>{(c.rk||(c.rk={}))[L.k]=i+1})}
 let lens='terrain';const ccol=new Array(NC);
+// ---------- GDP 时间轴 ----------
+const TLS={zh:{play:'▶ 播放',pause:'⏸ 暂停',top:'GDP 前十',note:'世界银行现价美元'},en:{play:'▶ Play',pause:'⏸ Pause',top:'Top 10 GDP',note:'World Bank, current US$'},es:{play:'▶ Reproducir',pause:'⏸ Pausa',top:'10 mayores PIB',note:'Banco Mundial, US$ corrientes'}}[(document.documentElement.lang||'zh').slice(0,2)]||{play:'▶',pause:'⏸',top:'Top 10',note:''};
+const TLY=D.tlY||[];let tlT=TLY.length-1,tlPlay=false,tlLast=0;
+function tlSet(t){tlT=Math.max(0,Math.min(TLY.length-1,t));const i=Math.floor(tlT),f=tlT-i,j=Math.min(i+1,TLY.length-1);
+ for(const c of C){const s=c.gS;if(!s){c.gT=null;continue}const a=s[i],b=s[j];c.gT=a==null?b:b==null?a:Math.exp(Math.log(a)*(1-f)+Math.log(b)*f)}
+ const yr=TLY[Math.round(tlT)];$('tlY').textContent=yr;$('tlYear').textContent=yr;$('tlR').value=tlT;
+ const all=C.filter(c=>c.gT&&c.n>0).sort((a,b)=>b.gT-a.gT);LENS.gdpT.list=all;const top=all.slice(0,10),mx=top.length?top[0].gT:1;
+ $('tlTop').innerHTML=`<div style="color:var(--gold2,#ffd86b);margin-bottom:4px">🏆 ${TLS.top} · ${yr}</div>`+top.map((c,k)=>`<div class="r"><b>${k+1}</b><span>${c.zh}</span><span>${fmtMoney(c.gT)}</span><i style="width:${c.gT/mx*100}%"></i></div>`).join('')+`<div style="opacity:.55;font-size:11px;margin-top:4px">${TLS.note}</div>`;
+ if(lens==='gdpT'){recolor();draw();if(!tlPlay)legend()}}
+function tlShow(on){document.body.classList.toggle('tlon',on);['tl','tlYear','tlTop'].forEach(id=>$(id).style.display=on?(id==='tl'?'flex':'block'):'none');if(on){tlSet(tlT)}else tlStop()}
+function tlStop(){tlPlay=false;$('tlPlay').textContent=TLS.play}
+function tlTick(ts){if(!tlPlay)return;if(tlLast){let t=tlT+(ts-tlLast)/700;if(t>=TLY.length-1){t=TLY.length-1;tlSet(t);tlStop();return}tlSet(t)}tlLast=ts;requestAnimationFrame(tlTick)}
 function recolor(){const L=LENS[lens];for(let i=0;i<NC;i++){if(!L.k){ccol[i]=null;continue}const v=C[i][L.k];ccol[i]=v==null?'#3a3f47':ramp(L.ramp,L.norm(v))}}
 function cellCol(k){const t=TER[k];if(CC[k]===OCEAN)return lens==='terrain'?TCOL[t]:'#1b3a55';if(lens==='terrain')return CITY.has(k)?'#b9a585':TCOL[t];return ccol[CC[k]]}
 // ---------- view ----------
@@ -175,7 +188,7 @@ function drawLabels(cellPx){if(GAME&&!GAME.reveal)return;ctx.save();ctx.textAlig
 function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cx=W/2;cy=(H+46)/2-10;baseR=Math.min(W*0.46,(H-46-80)*0.47);if(panelOpen()){if(W<700)cy=H*0.3;else cx=(W-350)/2}if(document.body.classList.contains('game'))cy+=W<700?40:70;makeStars();draw()}
 addEventListener('resize',resize);
 const panelOpen=()=>$('panel').style.display==='block';
-function setLens(l){lens=l;recolor();document.querySelectorAll('#lens button').forEach(b=>b.classList.toggle('on',b.dataset.l===l));legend();if($('rank').style.display==='block')showRank();syncHash();draw()}
+function setLens(l){lens=l;tlShow(l==='gdpT');recolor();document.querySelectorAll('#lens button').forEach(b=>b.classList.toggle('on',b.dataset.l===l));legend();if($('rank').style.display==='block')showRank();syncHash();draw()}
 $('lens').innerHTML=Object.entries(LENS).map(([k,v])=>`<button data-l="${k}">${v.t}</button>`).join('');
 $('lens').onclick=e=>{const b=e.target.closest('button');if(b)setLens(b.dataset.l)};
 function legend(){const L=LENS[lens];$('legend').classList.toggle('terr',!L.k);if(!L.k){$('legend').innerHTML=`<div class="t">地形</div><div class="grid">${[2,3,4,5,6,7,8,9,10,13,11].map(t=>`<div><span class="sw" style="background:${TCOL[t]}"></span>${TNAME[t]}</div>`).join('')}</div><div style="margin-top:6px;color:var(--dim)">金线为国界，近看有城市与地形图标</div>`;return}
@@ -363,6 +376,7 @@ function dailyEnd(){const g=GAME;const score=g.win?7-g.g.length:0;const squares=
  loadLB('w_daily','today')}
 // stats
 $('sG').textContent=fmtMoney(D.world.gdp[1]);$('sP').textContent=fmtPop(D.world.pop[1]);$('sN').textContent=C.filter(c=>c.lk>=0&&c.a3!=='ATA').length;
+$('tlR').max=Math.max(0,TLY.length-1);$('tlPlay').textContent=TLS.play;$('tlPlay').onclick=()=>{if(tlPlay){tlStop();return}if(tlT>=TLY.length-1)tlSet(0);tlPlay=true;tlLast=0;$('tlPlay').textContent=TLS.pause;requestAnimationFrame(tlTick)};$('tlR').oninput=e=>{tlStop();tlSet(+e.target.value)};
 readHash();recolor();setLens(lens);resize();loop();
 setTimeout(()=>{$('hint').style.opacity=0},7000);
 const __CL={"btn": "成绩图", "right": "猜对", "streak": "连胜", "ans": "答案", "scan": "扫码来挑战", "save": "长按图片保存，或下载后发给朋友", "dl": "⬇ 下载", "share": "📤 分享", "close": "关闭", "played": "已玩", "win": "胜率", "cur": "连胜", "of": "题", "guess": "总分", "endless": "猜对", "duel": "最高连胜"},__MAPNAME="世界文明地球仪";
