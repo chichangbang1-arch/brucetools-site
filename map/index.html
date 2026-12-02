@@ -232,6 +232,14 @@ body.rec #shareBtn,body.rec #gameBtn{display:none}
 #tour .bub{position:fixed;background:linear-gradient(180deg,#2a2111,#17120a);border:2px solid #d9b25f;border-radius:14px;padding:12px 14px;color:#f3ead6;box-shadow:0 12px 40px rgba(0,0,0,.6);animation:gin .35s}
 #tour .tt{font:700 17px "Noto Serif SC",serif;color:#ffd86b;margin-bottom:4px}#tour .dd{font-size:13.5px;line-height:1.6;color:#e9dfc8}
 #tour .bb{display:flex;align-items:center;gap:8px;margin-top:10px}#tour .bb span{font-size:12px;color:#a99c80;margin-right:auto}#tour button{font-family:inherit;cursor:pointer;border-radius:9px;padding:6px 12px;font-size:13.5px}#tour .sk{background:none;border:1px solid rgba(255,255,255,.25);color:#cdbf9f}#tour .nx{background:linear-gradient(180deg,#f0cf7a,#b88d3c);border:none;color:#1a1206;font-weight:700}
+
+#fbBox{display:none;position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.55);align-items:center;justify-content:center}#fbBox.on{display:flex}
+#fbBox .sbx{width:min(440px,94vw);max-height:92vh;overflow:auto;background:linear-gradient(180deg,#1d2430,#121821);border:1.5px solid rgba(217,178,95,.7);border-radius:16px;padding:14px 16px;color:#f3ead6;box-shadow:0 16px 50px rgba(0,0,0,.6)}
+#fbBox h3{margin:0 0 6px;color:#ffd86b;font-family:"Noto Serif SC",serif;font-size:19px;display:flex;justify-content:space-between;align-items:center}#fbBox .x{background:none;border:none;color:#aaa;font-size:22px;cursor:pointer}
+#fbBox .sdesc{font-size:13px;color:#cdbf9f;margin-bottom:8px}#fbBox .fbl2{display:block;font-size:12.5px;color:#cdbf9f;margin:8px 0 0}
+#fbBox select,#fbBox textarea,#fbBox input{display:block;width:100%;margin-top:4px;background:rgba(0,0,0,.35);border:1px solid rgba(217,178,95,.5);border-radius:9px;padding:8px 10px;color:#fff;font-size:15px;font-family:inherit;outline:none;box-sizing:border-box}#fbBox textarea{resize:vertical}
+#fbBox .sbtns{margin-top:12px}#fbBox .sbtns button{width:100%;background:linear-gradient(180deg,#f0cf7a,#b88d3c);border:none;color:#1a1206;font-weight:700;border-radius:10px;padding:10px;font-size:15px;cursor:pointer;font-family:inherit}#fbBox .sbtns button:disabled{opacity:.6}
+#fbBox .shint{font-size:13px;margin-top:8px;color:#9fe07a;min-height:18px}#fbBox .shint.no{color:#ff9a7a}#panel a.fbl{cursor:pointer;color:#cdbf9f}
 </style>
 </head>
 <body>
@@ -255,6 +263,7 @@ body.rec #shareBtn,body.rec #gameBtn{display:none}
 <div id="yrBig"></div>
 <div id="panel"></div>
 <div id="game"></div>
+<div id="fbBox"><div class="sbx"><h3>✏️ 数据纠错<button class="x" id="fbX">×</button></h3><div class="sdesc">发现 <b id="fbT" style="color:#ffd86b"></b> 的数据不对？告诉我们，核实后会更新。谢谢帮忙！</div><label class="fbl2">哪一项<select id="fbF"><option>GDP</option><option>人口</option><option>面积</option><option>别称/古称</option><option selected>特产/名片</option><option>城市名片/奇观</option><option>下辖区县</option><option>气候</option><option>高铁/机场</option><option>其他</option></select></label><label class="fbl2">哪里不对、正确的是什么<textarea id="fbC" rows="4" maxlength="500" placeholder="例如：XX 的特产应该是……，可以参考 XX 政府官网"></textarea></label><label class="fbl2">联系方式（选填）<input id="fbK" maxlength="60" placeholder="微信 / 邮箱，方便我们回复你"></label><div class="sbtns"><button id="fbS">提交反馈</button></div><div class="shint" id="fbM"></div></div></div>
 <div id="wxGuide"><div class="arr">↗</div><div class="wt">点右上角 <b>···</b><br>选择 <b>「发送给朋友」</b> 或 <b>「分享到朋友圈」</b></div><div class="ws">分享出去打开就是当前这张地图<br>也可以先生成海报，长按保存后发朋友圈</div><button id="wxOk">知道了</button></div>
 <div id="shareBox"><div class="sbx"><h3>🔗 分享中国文明地图<button class="x" id="shX">×</button></h3><div class="sdesc" id="shDesc"></div><div class="srow"><canvas id="shQR" width="132" height="132"></canvas><div class="sbtns"><button id="shWx" class="wx">💬 分享到微信 / 朋友圈</button><button id="shNative">📤 更多分享方式</button><button id="shLink">🔗 复制链接</button><button id="shText">📝 复制分享文案</button><button id="shPoster">🖼 生成分享海报</button></div></div><div class="shint" id="shHint">微信扫一扫二维码，直接打开当前这张地图</div><div class="sext"><a id="shWeibo" target="_blank" rel="noopener">微博</a><a id="shX2" target="_blank" rel="noopener">X / Twitter</a><a id="shFb" target="_blank" rel="noopener">Facebook</a></div><div id="shPv"></div></div></div>
 <div id="recOv"><div class="rt serif" id="recTitle"></div><div class="rs" id="recSub"></div><div class="rcard" id="recCard"></div><div class="rwm">brucetools.com/map · 审图号 GS(2024)0650号（行政边界）</div></div>
@@ -297,7 +306,7 @@ body.rec #shareBtn,body.rec #gameBtn{display:none}
 <button id="rankBtn">🏆 排行榜</button>
 <div id="zoom"><button id="zin" title="放大">＋</button><button id="zout" title="缩小">－</button><button id="zfit" title="全国">⌂</button></div>
 <script src="/map/data.js?v=c4d4a0cae8"></script>
-<script src="/map/app.js?v=99bf797af0"></script>
+<script src="/map/app.js?v=57299deb3b"></script>
 <script src="/assets/la.js?v=2" defer></script>
 
 </body>
