@@ -66,9 +66,9 @@ cities.forEach(c=>{const k=hexAt(c.x,c.y);c.hex=k;if(k<0)return;let rad=c.pop>=1
  let ring=[k];URB[k]=2;for(let r=0;r<rad;r++){const nx=[];ring.forEach(h=>nbrs(h).forEach(n=>{if(!URB[n]&&TER[n]!==0&&TER[n]!==1&&TER[n]!==12){URB[n]=1;nx.push(n)}}));ring=nx}});
 // ---------- stats ----------
 
-const __L='en-US',__C='¥';
+const __L='en-US',__C='$';
 const NUM=v=>{v=+v;if(!isFinite(v))return'—';const a=Math.abs(v);return a>=1e9?(v/1e9).toLocaleString(__L,{maximumFractionDigits:2})+'bn':a>=1e6?(v/1e6).toLocaleString(__L,{maximumFractionDigits:2})+'M':a>=1e4?(v/1e3).toLocaleString(__L,{maximumFractionDigits:0})+'k':Math.round(v).toLocaleString(__L)};
-const MONEY=v=>{v=+v;const a=Math.abs(v);return a>=1e12?'¥'+(v/1e12).toLocaleString(__L,{maximumFractionDigits:2})+'tn':a>=1e9?'¥'+(v/1e9).toLocaleString(__L,{maximumFractionDigits:1})+'bn':'¥'+(v/1e6).toLocaleString(__L,{maximumFractionDigits:0})+'M'};
+const MONEY=v=>{v=+v;const a=Math.abs(v);return a>=1e12?__C+(v/1e12).toLocaleString(__L,{maximumFractionDigits:2})+'tn':a>=1e9?__C+(v/1e9).toLocaleString(__L,{maximumFractionDigits:1})+'bn':__C+(v/1e6).toLocaleString(__L,{maximumFractionDigits:0})+'M'};
 const fmtW=v=>NUM(v*1e4);
 const fmtG=v=>MONEY(v*1e8);
 const cityN=cities.filter(c=>c.kind!=='sar').length;
@@ -97,7 +97,7 @@ const LENS={
  pre:{t:'Annual rainfall (mm)',val:c=>c.isProv?null:(c.clim?c.clim[1]:null),log:true,ramp:R_RAIN,unit:v=>Math.round(v)+'mm'},
  gr:{t:'GDP Average nominal growth FY2017→2022',val:c=>cagr(c),log:false,ramp:R_GR,unit:v=>v.toFixed(1)+'%'},
  density:{t:'Population density (per km²)',val:c=>c.dens,log:true,ramp:R_POP,unit:v=>Math.round(v).toLocaleString()},
- pc:{t:'GDP per capita (JPY)',val:c=>c.pc,log:false,ramp:R_PC,unit:v=>NUM(v)},
+ pc:{t:'GDP per capita (USD)',val:c=>c.pc,log:false,ramp:R_PC,unit:v=>NUM(v)},
  food:{t:'Food (primary sector)',val:c=>c.food,log:true,ramp:[[40,45,20],[90,110,30],[150,175,50],[205,220,90],[245,250,180]],unit:v=>fmtG(v)},
  prod:{t:'Production (industry + construction)',val:c=>c.prod,log:true,ramp:[[45,30,25],[110,55,30],[180,90,40],[230,140,60],[255,215,150]],unit:v=>fmtG(v)},
  tech:{t:'Tech',val:c=>c.tech||null,log:true,ramp:[[30,40,70],[40,90,150],[60,160,210],[150,230,255],[235,250,255]],unit:v=>level==='prov'?NUM(v):Math.round(v)+' '},
@@ -107,7 +107,7 @@ const LENS={
  elev:{t:'Elevation (m)',col:k=>{if(TER[k]<=1)return TCOL[TER[k]];if(TER[k]===12)return TCOL[12];return ramp(R_EL,Math.pow(ELV[k]*10/6000,0.8))}},
 };
 LENS.food.t='Food (primary sector GVA: agriculture, forestry, fishing)';LENS.prod.t='Production (secondary sector GVA: manufacturing, construction, mining)';LENS.tech.t='Tech (ICT + professional & scientific services GVA)';LENS.tech.unit=v=>fmtG(v);
-LENS.cult.t='Hospitality (accommodation & food services GVA)';LENS.cult.unit=v=>fmtG(v);LENS.pc.t='GDP per capita (JPY)';LENS.pc.unit=v=>NUM(v);LENS.inc.t='Prefectural income per capita (JPY/year)';LENS.inc.unit=v=>NUM(v);
+LENS.cult.t='Hospitality (accommodation & food services GVA)';LENS.cult.unit=v=>fmtG(v);LENS.pc.t='GDP per capita (USD)';LENS.pc.unit=v=>'$'+NUM(v)+'';LENS.inc.t='Prefectural income per capita (USD/year)';LENS.inc.unit=v=>'$'+NUM(v)+'';
 for(const key of['gdp','density','pc','food','prod','tech','cult','inc','urb','gr','hp','tmp','pre']){const L=LENS[key];const vs=cities.map(L.val).filter(v=>v!=null&&(key==='gr'||key==='tmp'||v>0)).sort((a,b)=>a-b);L.min=vs[Math.floor(vs.length*0.02)];L.max=vs[Math.min(vs.length-1,Math.floor(vs.length*0.98))];if(key==='tech'||key==='cult'){L.min=1;L.max=vs[vs.length-1]}
  L.norm=v=>L.log?(Math.log(v)-Math.log(L.min))/(Math.log(L.max)-Math.log(L.min)):(v-L.min)/(L.max-L.min);
  {const pv=PVm.map(L.val).filter(v=>v!=null&&v>0).sort((a,b)=>a-b);L.pmin=pv[0];L.pmax=pv[pv.length-1];if(key==='tech'||key==='cult')L.pmin=Math.max(1,L.pmin)}
@@ -316,7 +316,7 @@ function openCompare(A,B){if(!REC)T('Compare',{都道府县对:A.short+' vs '+B.
   <div class="vs"><div><h2 class="serif" style="color:#f2c94c">${A.short}</h2><div class="sub">${A.prov} · ${ty(A)}</div></div><div class="vsx">VS</div><div style="text-align:right"><h2 class="serif" style="color:#5ec8f5">${B.short}</h2><div class="sub">${B.prov} · ${ty(B)}</div></div></div></div>
   <div class="sec"><h4>Profile comparison</h4>${radarSVG(A,B)}</div>
   <div class="sec"><h4>Economy & population</h4>
-  ${row('GDP',A.gdp,B.gdp,fmtG)}${row('Population',A.pop,B.pop,fmtW)}${row('GDP per capita (JPY)',pcv(A),pcv(B),fi)}${row('Income per capita (JPY)',A.inc,B.inc,fi)}
+  ${row('GDP',A.gdp,B.gdp,fmtG)}${row('Population',A.pop,B.pop,fmtW)}${row('GDP per capita (USD)',pcv(A),pcv(B),fi)}${row('Income per capita (USD)',A.inc,B.inc,fi)}
   ${row('Agriculture',A.food,B.food,fi)}${row('Industry',A.prod,B.prod,fi)}${row('Services',A.serv,B.serv,fi)}
   ${row('GDP Rank in Japan',A.rk_gdp,B.rk_gdp,rk,true)}</div>
   <div class="sec"><h4>Tech & culture</h4>${row('“双一流”高校',A.sy||0,B.sy||0,fi)}${row('国家级高新区',A.gx||0,B.gx||0,fi)}${row('5A 景区',A.a5||0,B.a5||0,fi)}${row('World Heritage',A.wh||0,B.wh||0,fi)}</div>
@@ -329,7 +329,7 @@ function openCompare(A,B){if(!REC)T('Compare',{都道府县对:A.short+' vs '+B.
 const lg=document.getElementById('legend');
 function legend(){if(lens==='terrain'||lens==='hsr'){lg.innerHTML=`<div class="t serif">${lens==='hsr'?'Japan Shinkansen (schematic, station to station)':'Terrain'}</div><div class="sw">${[2,3,4,5,6,7,8,9,10,11].map(t=>`<span><i style="background:${TCOL[t]}"></i>${TNAME[t]}</span>`).join('')}</div>`;return}
  if(lens==='elev'){lg.innerHTML=`<div class="t serif">Elevation (m)</div><div class="bar" style="background:linear-gradient(90deg,${[0,.2,.4,.6,.8,1].map(t=>ramp(R_EL,t)).join(',')})"></div><div class="row"><span>0</span><span>3000</span><span>6000+</span></div>`;return}
- const L=LENS[lens];lg.innerHTML=`<div class="t serif">${L.t}</div><div class="bar" style="background:linear-gradient(90deg,${[0,.2,.4,.6,.8,1].map(t=>ramp(L.ramp,t)).join(',')})"></div><div class="row"><span>${L.unit(level==='prov'?L.pmin:L.min)}</span><span>${L.unit(level==='prov'?L.pmax:L.max)}</span></div><div style="color:#9aa3a8;margin-top:4px">Colored by${level==='prov'?'Regions':'Prefectures'}${L.log?' (log scale)':''}</div>${lens==='hp'?'<div style="color:#9aa3a8;margin-top:3px;font-size:11px">数据: 安居客 2025 年均价. 中段都道府县 (约 5,065–7,451 元/㎡)榜单未列具体值, 统一按区间中值着色</div>':lens==='tmp'||lens==='pre'?'<div style="color:#9aa3a8;margin-top:3px;font-size:11px">Data: NASA POWER 2001–2020 climate averages (city-centre grid cell)</div>':''}`}
+ const L=LENS[lens];lg.innerHTML=`<div class="t serif">${L.t}</div><div class="bar" style="background:linear-gradient(90deg,${[0,.2,.4,.6,.8,1].map(t=>ramp(L.ramp,t)).join(',')})"></div><div class="row"><span>${L.unit(level==='prov'?L.pmin:L.min)}</span><span>${L.unit(level==='prov'?L.pmax:L.max)}</span></div><div style="color:#9aa3a8;margin-top:4px">Colored by ${level==='prov'?'Regions':'Prefectures'}${L.log?' (log scale)':''}</div>${lens==='hp'?'<div style="color:#9aa3a8;margin-top:3px;font-size:11px">数据: 安居客 2025 年均价. 中段都道府县 (约 5,065–7,451 元/㎡)榜单未列具体值, 统一按区间中值着色</div>':lens==='tmp'||lens==='pre'?'<div style="color:#9aa3a8;margin-top:3px;font-size:11px">Data: NASA POWER 2001–2020 climate averages (city-centre grid cell)</div>':''}`}
 // ---------- board ----------
 const blist=document.getElementById('blist');let bk='gdp';
 function board(){document.getElementById('btitle').textContent=(level==='prov'?'Region ranking':'Prefecture ranking')+(yr<2022&&bk==='gdp'?` · ${yr}`:'');

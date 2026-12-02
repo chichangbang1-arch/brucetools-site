@@ -107,7 +107,7 @@ const LENS={
  elev:{t:'標高（m）',col:k=>{if(TER[k]<=1)return TCOL[TER[k]];if(TER[k]===12)return TCOL[12];return ramp(R_EL,Math.pow(ELV[k]*10/6000,0.8))}},
 };
 LENS.food.t='食料（第1次産業の付加価値：農林水産業）';LENS.prod.t='生産（第2次産業の付加価値：製造・建設・鉱業）';LENS.tech.t='テック（情報通信業 + 専門・科学技術サービス業の付加価値）';LENS.tech.unit=v=>fmtG(v);
-LENS.cult.t='観光（宿泊・飲食サービス業の付加価値）';LENS.cult.unit=v=>fmtG(v);LENS.pc.t='1人当たりGDP（円）';LENS.pc.unit=v=>NUM(v);LENS.inc.t='1人当たり県民所得（円/年）';LENS.inc.unit=v=>NUM(v);
+LENS.cult.t='観光（宿泊・飲食サービス業の付加価値）';LENS.cult.unit=v=>fmtG(v);LENS.pc.t='1人当たりGDP（円）';LENS.pc.unit=v=>'¥'+NUM(v)+'';LENS.inc.t='1人当たり県民所得（円/年）';LENS.inc.unit=v=>'¥'+NUM(v)+'';
 for(const key of['gdp','density','pc','food','prod','tech','cult','inc','urb','gr','hp','tmp','pre']){const L=LENS[key];const vs=cities.map(L.val).filter(v=>v!=null&&(key==='gr'||key==='tmp'||v>0)).sort((a,b)=>a-b);L.min=vs[Math.floor(vs.length*0.02)];L.max=vs[Math.min(vs.length-1,Math.floor(vs.length*0.98))];if(key==='tech'||key==='cult'){L.min=1;L.max=vs[vs.length-1]}
  L.norm=v=>L.log?(Math.log(v)-Math.log(L.min))/(Math.log(L.max)-Math.log(L.min)):(v-L.min)/(L.max-L.min);
  {const pv=PVm.map(L.val).filter(v=>v!=null&&v>0).sort((a,b)=>a-b);L.pmin=pv[0];L.pmax=pv[pv.length-1];if(key==='tech'||key==='cult')L.pmin=Math.max(1,L.pmin)}

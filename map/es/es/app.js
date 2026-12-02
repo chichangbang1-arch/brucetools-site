@@ -107,7 +107,7 @@ const LENS={
  elev:{t:'Altitud (m)',col:k=>{if(TER[k]<=1)return TCOL[TER[k]];if(TER[k]===12)return TCOL[12];return ramp(R_EL,Math.pow(ELV[k]*10/6000,0.8))}},
 };
 LENS.food.t='Alimentos (VAB agricultura, silvicultura y pesca)';LENS.prod.t='Producción (VAB industria + construcción)';LENS.tech.t='Servicios (VAB finanzas + inmobiliarias + servicios profesionales)';LENS.tech.unit=v=>fmtG(v);
-LENS.cult.t='Turismo (pernoctaciones hoteleras al año)';LENS.cult.unit=v=>NUM(v*1e4);LENS.pc.t='PIB per cápita (EUR)';LENS.pc.unit=v=>NUM(v);
+LENS.cult.t='Turismo (pernoctaciones hoteleras al año)';LENS.cult.unit=v=>NUM(v*1e4);LENS.pc.t='PIB per cápita (EUR)';LENS.pc.unit=v=>''+NUM(v)+' €';
 for(const key of['gdp','density','pc','food','prod','tech','cult','inc','urb','gr','hp','tmp','pre']){const L=LENS[key];const vs=cities.map(L.val).filter(v=>v!=null&&(key==='gr'||key==='tmp'||v>0)).sort((a,b)=>a-b);L.min=vs[Math.floor(vs.length*0.02)];L.max=vs[Math.min(vs.length-1,Math.floor(vs.length*0.98))];if(key==='tech'||key==='cult'){L.min=1;L.max=vs[vs.length-1]}
  L.norm=v=>L.log?(Math.log(v)-Math.log(L.min))/(Math.log(L.max)-Math.log(L.min)):(v-L.min)/(L.max-L.min);
  {const pv=PVm.map(L.val).filter(v=>v!=null&&v>0).sort((a,b)=>a-b);L.pmin=pv[0];L.pmax=pv[pv.length-1];if(key==='tech'||key==='cult')L.pmin=Math.max(1,L.pmin)}
