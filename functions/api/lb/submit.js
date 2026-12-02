@@ -14,7 +14,7 @@ export async function onRequestPost({ request, env }) {
   const iph = await ipHash(request);
   const c = await env.DB.prepare('SELECT COUNT(*) AS n FROM scores WHERE iph=?1 AND created>?2').bind(iph, now() - 3600).first();
   if (c && c.n >= 30) return json({ error: '提交太频繁，稍后再试' }, 429);
-  if (b.game === 'daily' || b.game === 'us_daily') {
+  if (/daily$/.test(b.game)) {
     const d = await env.DB.prepare('SELECT COUNT(*) AS n FROM scores WHERE game=?1 AND uid=?2 AND created>=?3').bind(b.game, uid, cnMidnight()).first();
     if (d && d.n) return json({ error: '今天的成绩已经提交过了，明天再来' }, 400);
   }

@@ -92,6 +92,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:#05080d;color:var(--tx
 .card .x{position:absolute;right:8px;top:4px;background:none;border:none;color:var(--dim);font-size:22px;cursor:pointer}
 body.game #lens,body.game #legend,body.game #panel,body.game #rank,body.game #bRank,body.game #hint,body.game #search{display:none!important}
 @media (max-width:700px){#gbox{top:52px;padding:8px 10px;min-width:0;width:calc(100% - 16px)}#gbox .q{font-size:15px;margin:4px 0 6px}#gbox button{padding:7px 6px;font-size:13px}}
+#gbox .clues{text-align:left;font-size:13px;margin:4px 0;max-height:34vh;overflow:auto}#gbox .clues div{padding:3px 0;border-bottom:1px dashed rgba(255,255,255,.07)}#gbox .clues b{color:var(--gold2);font-weight:600}
+#gbox .gin{display:flex;gap:6px;margin-top:6px;position:relative}#gbox .gin input{flex:1;background:#0b121a;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:7px 10px;font-size:14px;outline:none;min-width:0}
+#gbox .gs{position:absolute;left:0;right:60px;top:38px;background:#101820;border:1px solid var(--line);border-radius:8px;z-index:3;text-align:left;max-height:180px;overflow:auto;display:none}#gbox .gs div{padding:6px 10px;font-size:13px;cursor:pointer}#gbox .gs div:hover{background:rgba(217,178,95,.15)}
+#gbox .gl{font-size:12px;text-align:left;margin-top:5px}#gbox .gl div{display:flex;justify-content:space-between;padding:2px 0;color:#f0a090}
+.card .big.hot{border-color:var(--gold);background:linear-gradient(#2c2412,#1a160c)}
 </style>
 </head>
 <body>
@@ -111,7 +116,7 @@ body.game #lens,body.game #legend,body.game #panel,body.game #rank,body.game #bR
 <div id="hint">拖动旋转地球 · 滚轮或双指缩放 · 点击国家看数据</div>
 <div id="src">数据：世界银行 WDI（2024 或最近年份）· 台湾地区：IMF · 地形：Esri/Impact Observatory 哨兵2号土地覆盖 + Terrarium 高程 · 国界：Natural Earth 中国视角版 + 天地图南海断续线，依据中国官方立场绘制，示意图，不作为权属依据</div>
 <script src="/map/world/data.js?v=ccde8ce97d"></script>
-<script src="/map/world/app.js?v=bc689759ec"></script>
+<script src="/map/world/app.js?v=3ef2dd89ea"></script>
 <script src="/assets/la.js?v=2" defer></script>
 
 </body>

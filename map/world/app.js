@@ -138,6 +138,7 @@ function render(){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#05080d';ctx.
  // selection / hover outline
  const outline=(ci,col,w)=>{ctx.beginPath();for(const k of vis){if(CC[k]!==ci)continue;const nb=G.nb[k];for(let i=0;i<nb.length;i++)if(CC[nb[i]]!==ci)edge(k,i)}ctx.strokeStyle=col;ctx.lineWidth=w;ctx.stroke()};
  if(hov>=0&&hov!==sel)outline(hov,'rgba(255,255,255,.7)',1.6);
+ if(GAME&&GAME.marks)for(const m of GAME.marks){outline(m,'rgba(10,10,10,.8)',4);outline(m,'#ff8a7a',2)}
  if(sel>=0){outline(sel,'rgba(10,10,10,.85)',5);outline(sel,'#ffe08a',2.4)}
  // limb shading
  g=ctx.createRadialGradient(cx-R*0.25,cy-R*0.3,R*0.2,cx,cy,R*1.01);g.addColorStop(0,'rgba(255,255,255,.06)');g.addColorStop(0.65,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,5,15,.55)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,R*1.005,0,7);ctx.fill();
@@ -232,27 +233,29 @@ SG.onclick=e=>{const d=e.target.closest('[data-i]');if(!d)return;const i=+d.data
 S.onkeydown=e=>{if(e.key==='Enter'){const d=SG.querySelector('[data-i]');if(d)d.click()}};
 // hash
 function syncHash(){const h=[];if(typeof GAME!=='undefined'&&GAME){history.replaceState(null,'','#game='+GAME.mode);return}if(lens!=='terrain')h.push('l='+lens);if(sel>=0)h.push('c='+C[sel].a3);history.replaceState(null,'',h.length?'#'+h.join('&'):location.pathname)}
-function readHash(){const p=new URLSearchParams(location.hash.slice(1));const gm=p.get('game');if(gm==='quiz'||gm==='find'){setTimeout(()=>startGame(gm),400);return}const l=p.get('l');if(l&&LENS[l])lens=l;const c=p.get('c');if(c&&byA3[c]){const i=byA3[c].i;setTimeout(()=>{flyTo(i);openPanel(i)},300)}}
+function readHash(){const p=new URLSearchParams(location.hash.slice(1));const gm=p.get('game');if(gm==='quiz'||gm==='find'||gm==='daily'){setTimeout(()=>startGame(gm),400);return}const l=p.get('l');if(l&&LENS[l])lens=l;const c=p.get('c');if(c&&byA3[c]){const i=byA3[c].i;setTimeout(()=>{flyTo(i);openPanel(i)},300)}}
 
 // ---------- mini games ----------
 let GAME=null;const T=(n,o)=>{try{window.LA&&LA.track&&LA.track(n,o)}catch(e){}};
 const CELLS=C.map(()=>[]);for(let k=0;k<N;k++)if(CC[k]!==OCEAN)CELLS[CC[k]].push(k);
 const POOL=C.filter(c=>c.n>=4&&c.pop>=3e6&&c.a3!=='ATA'&&c.lk>=0);
-const LB_GAME={quiz:'w_quiz',find:'w_find'};
+const LB_GAME={quiz:'w_quiz',find:'w_find',daily:'w_daily'};
+const DAILY_EPOCH=Date.UTC(2026,11,2);function dayNo(){const d=new Date(Date.now()+8*3600e3);return{no:Math.floor((Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())-DAILY_EPOCH)/86400e3)+1}}
 function lbUid(){try{let u=localStorage.getItem('cnciv_uid');if(!u){u=Math.random().toString(36).slice(2,12)+Date.now().toString(36);localStorage.setItem('cnciv_uid',u)}return u}catch(e){return 'anon'+Math.floor(Math.random()*1e9)}}
 const lbName=()=>{try{return localStorage.getItem('cnciv_name')||''}catch(e){return''}};
 async function lbToken(game){try{const r=await fetch('/api/lb/start',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({game})});return (await r.json()).token||null}catch(e){return null}}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
 function gameMenu(){$('gmenu').innerHTML=`<div class="card"><button class="x" id="gmx">×</button><h3>🎮 地球仪小游戏</h3><p>每局 10 题，成绩进入全国排行榜</p>
+<button class="big hot" data-m="daily">📅 每日一国 · 第 ${dayNo().no} 期<small>全国玩家每天猜同一个国家，6 次机会，线索越猜越多</small></button>
 <button class="big" data-m="quiz">🌍 认国家<small>地球仪转到一个高亮的国家，四选一说出它的名字</small></button>
 <button class="big" data-m="find">📍 找国家<small>给你一个国名，在地球上点出它的位置，离得越近分越高</small></button></div>`;$('gmenu').style.display='flex';
  $('gmx').onclick=()=>{$('gmenu').style.display='none'};$('gmenu').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{$('gmenu').style.display='none';startGame(b.dataset.m)})}
 $('bGame').onclick=gameMenu;
-async function startGame(mode){if(panelOpen())closePanel();$('rank').style.display='none';spin=false;
+async function startGame(mode){if(panelOpen())closePanel();$('rank').style.display='none';spin=false;if(mode==='daily')return startDaily();
  const qs=shuffle(POOL.slice()).slice(0,10);GAME={mode,qs,i:-1,score:0,right:0,t0:Date.now(),token:null};document.body.classList.add('game');resize();
  lbToken(LB_GAME[mode]).then(t=>{if(GAME)GAME.token=t});T(mode==='quiz'?'认国家开始':'找国家开始');syncHash();nextQ()}
 function exitGame(){GAME=null;sel=-1;document.body.classList.remove('game');$('gbox').style.display='none';syncHash();resize()}
-function gHead(){return`<button class="x" id="gx">×</button><div class="hd"><span>${GAME.mode==='quiz'?'🌍 认国家':'📍 找国家'}</span><span>第 <b>${GAME.i+1}</b>/10 题</span><span>得分 <b>${GAME.score}</b></span></div>`}
+function gHead(){if(GAME.mode==='daily')return`<button class="x" id="gx">×</button><div class="hd"><span>📅 每日一国 · 第 ${GAME.no} 期</span><span>第 <b>${Math.min(6,GAME.g.length+1)}</b>/6 次</span></div>`;return`<button class="x" id="gx">×</button><div class="hd"><span>${GAME.mode==='quiz'?'🌍 认国家':'📍 找国家'}</span><span>第 <b>${GAME.i+1}</b>/10 题</span><span>得分 <b>${GAME.score}</b></span></div>`}
 function nextQ(){const g=GAME;g.i++;g.reveal=false;g.done=false;if(g.i>=10)return endGame();const t=g.qs[g.i];
  if(g.mode==='quiz'){sel=t.i;flyTo(t.i,0.5);
   const same=shuffle(POOL.filter(c=>c!==t&&c.cont===t.cont)).slice(0,2);const rest=shuffle(POOL.filter(c=>c!==t&&!same.includes(c))).slice(0,3-same.length);
@@ -261,13 +264,13 @@ function nextQ(){const g=GAME;g.i++;g.reveal=false;g.done=false;if(g.i>=10)retur
   $('gbox').querySelectorAll('.ops button').forEach(b=>b.onclick=()=>answerQuiz(+b.dataset.i))}
  else{sel=-1;view.z=Math.min(view.z,1.15);draw();$('gbox').innerHTML=gHead()+`<div class="q">在地球上点出 <b>${t.zh}</b></div><div class="msg">拖动转地球，找到后点一下</div>`}
  $('gbox').style.display='block';$('gx').onclick=()=>{if(confirmExit())exitGame()};draw()}
-function confirmExit(){return GAME.i<1||GAME.i>=10||window.confirm('退出这局游戏？')}
+function confirmExit(){return GAME.mode==='daily'||GAME.i<1||GAME.i>=10||window.confirm('退出这局游戏？')}
 function answerQuiz(ci){const g=GAME;if(g.done)return;g.done=true;const t=g.qs[g.i];const ok=ci===t.i;if(ok){g.score++;g.right++}
  $('gbox').querySelectorAll('.ops button').forEach(b=>{const i=+b.dataset.i;if(i===t.i)b.classList.add('ok');else if(i===ci)b.classList.add('no')});
  const m=$('gbox').querySelector('.msg');m.className='msg '+(ok?'ok':'no');m.textContent=(ok?'✓ 答对了！':'✗ 是'+t.zh+'。')+(t.gdp?` GDP ${fmtMoney(t.gdp)}，人口 ${fmtPop(t.pop)}`:'');
  g.reveal=true;draw();nextBtn()}
 function nextBtn(){const b=document.createElement('button');b.className='nx';b.textContent=GAME.i>=9?'看成绩 →':'下一题 →';b.onclick=nextQ;$('gbox').appendChild(b)}
-function gameClick(v){const g=GAME;if(g.mode!=='find'||g.done)return;g.done=true;const t=g.qs[g.i];const k=nearestCell(v);
+function gameClick(v){const g=GAME;if(g.mode==='daily'){const k=nearestCell(v);if(k>=0&&CC[k]!==OCEAN)dailyGuess(CC[k]);return}if(g.mode!=='find'||g.done)return;g.done=true;const t=g.qs[g.i];const k=nearestCell(v);
  let best=-2;for(const c of CELLS[t.i]){const d=G.P[c*3]*v[0]+G.P[c*3+1]*v[1]+G.P[c*3+2]*v[2];if(d>best)best=d}
  const hit=k>=0&&CC[k]===t.i;const km=hit?0:Math.round(Math.acos(Math.min(1,best))*6371);const pts=hit?10:Math.max(0,Math.round(10-km/300));
  g.score+=pts;if(hit)g.right++;sel=t.i;g.reveal=true;g.click=v;
@@ -289,8 +292,62 @@ function endGame(){const g=GAME;const mode=g.mode;const max=mode==='quiz'?10:100
   try{const r=await fetch('/api/lb/submit',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({game,token,score,detail,name,uid:lbUid()})});const d=await r.json();
    if(d.ok){$('gmsg').textContent=`已上榜：你的最好成绩 ${d.best}，全国第 ${d.rank} 名（共 ${d.total} 人）`;loadLB(game)}else{$('gmsg').textContent=d.error||'提交失败';$('gsub').disabled=false}}catch(e){$('gmsg').textContent='网络不太好，再试一次';$('gsub').disabled=false}};
  loadLB(game);$('gbox').style.display='none'}
-async function loadLB(game){try{const d=await (await fetch(`/api/lb?game=${game}&uid=${lbUid()}`)).json();const el=$('glb');if(!el)return;
- el.innerHTML='<div style="color:var(--gold2)">🏆 全国排行榜</div>'+(d.top&&d.top.length?d.top.map((r,i)=>`<div class="${r.me?'me':''}"><b>${i+1}</b><span>${String(r.name).replace(/</g,'')}</span><span>${r.score}</span></div>`).join(''):'<div style="color:var(--dim)">还没有人上榜，来当第一名</div>')+(d.me&&d.me.rank>20?`<div class="me"><b>${d.me.rank}</b><span>我</span><span>${d.me.score}</span></div>`:'')}catch(e){const el=$('glb');if(el)el.textContent='排行榜暂时连不上'}}
+async function loadLB(game,period='all'){try{const d=await (await fetch(`/api/lb?game=${game}&period=${period}&uid=${lbUid()}`)).json();const el=$('glb');if(!el)return;
+ el.innerHTML='<div style="color:var(--gold2)">🏆 全国排行榜'+(period==='today'?' · 今日':'')+'</div>'+(d.top&&d.top.length?d.top.map((r,i)=>`<div class="${r.me?'me':''}"><b>${i+1}</b><span>${String(r.name).replace(/</g,'')}</span><span>${r.score}</span></div>`).join(''):'<div style="color:var(--dim)">还没有人上榜，来当第一名</div>')+(d.me&&d.me.rank>20?`<div class="me"><b>${d.me.rank}</b><span>我</span><span>${d.me.score}</span></div>`:'')}catch(e){const el=$('glb');if(el)el.textContent='排行榜暂时连不上'}}
+
+// ---- 每日一国 ----
+function seeded(n){let x=(n*2654435761)>>>0;return()=>{x^=x<<13;x>>>=0;x^=x>>17;x^=x<<5;x>>>=0;return x/4294967296}}
+function dailyTarget(no){const pool=POOL.slice().sort((a,b)=>a.a3<b.a3?-1:1);const r=seeded(20261202);const ord=shuffle2(pool,r);return ord[(no-1)%ord.length]}
+function shuffle2(a,r){a=a.slice();for(let i=a.length-1;i>0;i--){const j=r()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function capitalOf(c){const x=D.cities.find(z=>z.cap&&z.a3===c.a3);return x?x.n:null}
+function domTerrain(c){const h={};for(const k of CELLS[c.i]){const t=TER[k];if(t!==11)h[t]=(h[t]||0)+1}const t=Object.keys(h).sort((a,b)=>h[b]-h[a])[0];return TNAME[t]}
+function dailyClues(t){const cap=capitalOf(t);return[
+ `位于<b>${CONT[t.cont]||t.cont}</b>，人口约 <b>${fmtPop(t.pop)}</b>`,
+ t.gdp?`GDP <b>${fmtMoney(t.gdp)}</b>，人均 <b>${fmtUSD(t.pc)}</b>`:`世界银行暂无 GDP 数据`,
+ `国土面积约 <b>${t.area?(t.area>=1e4?(t.area/1e4).toFixed(1)+' 万':Math.round(t.area).toLocaleString()):'?'} km²</b>${t.life?`，预期寿命 <b>${t.life.toFixed(1)} 岁</b>`:''}`,
+ `地形以<b>${domTerrain(t)}</b>为主${t.urb?`，城镇化率 <b>${t.urb.toFixed(0)}%</b>`:''}`,
+ `地球仪上已用金线圈出它的位置`,
+ cap?`首都是 <b>${cap}</b>`:`中文名首字是 <b>${t.zh[0]}</b>`]}
+function kmBetween(a,b){const p=a.lk*3,q=b.lk*3;const d=G.P[p]*G.P[q]+G.P[p+1]*G.P[q+1]+G.P[p+2]*G.P[q+2];return Math.round(Math.acos(Math.max(-1,Math.min(1,d)))*6371)}
+function arrow(a,b){const la1=LAT[a.lk]*Math.PI/180,la2=LAT[b.lk]*Math.PI/180,dl=(LON[b.lk]-LON[a.lk])*Math.PI/180;const y=Math.sin(dl)*Math.cos(la2),x=Math.cos(la1)*Math.sin(la2)-Math.sin(la1)*Math.cos(la2)*Math.cos(dl);const br=(Math.atan2(y,x)*180/Math.PI+360)%360;return['⬆️','↗️','➡️','↘️','⬇️','↙️','⬅️','↖️'][Math.round(br/45)%8]}
+function dState(no){try{return JSON.parse(localStorage.getItem('wciv_daily_'+no)||'null')}catch(e){return null}}
+function dSave(){try{localStorage.setItem('wciv_daily_'+GAME.no,JSON.stringify({g:GAME.g.map(c=>c.a3),done:GAME.done,win:GAME.win,sub:GAME.sub}))}catch(e){}}
+function startDaily(){const no=dayNo().no;const t=dailyTarget(no);const st=dState(no);
+ GAME={mode:'daily',no,t,g:[],marks:[],done:false,win:false,token:null,t0:Date.now(),reveal:false,clues:dailyClues(t)};
+ if(st){GAME.g=st.g.map(a=>byA3[a]).filter(Boolean);GAME.done=st.done;GAME.win=st.win;GAME.sub=st.sub}
+ GAME.marks=GAME.g.filter(c=>c!==t).map(c=>c.i);document.body.classList.add('game');resize();T('每日一国开始');syncHash();
+ if(!GAME.done)lbToken('w_daily').then(tk=>{if(GAME)GAME.token=tk});
+ sel=-1;view.z=1;if(GAME.g.length>=4||GAME.done){sel=t.i;flyTo(t.i,0.6);if(!GAME.done&&fly)fly.z1=1.5}else draw();
+ if(GAME.done){GAME.reveal=true;dailyEnd()}else renderDaily()}
+function renderDaily(){const g=GAME;const n=g.g.length;
+ $('gbox').innerHTML=gHead()+`<div class="q">今天是哪个国家？</div><div class="clues">${g.clues.slice(0,n+1).map((c,i)=>`<div>${i+1}. ${c}</div>`).join('')}</div>
+ <div class="gin"><input id="dIn" placeholder="输入国名，或在地球上点它" autocomplete="off"><button id="dGo">猜</button><div class="gs" id="dS"></div></div>
+ <div class="gl">${g.g.map(c=>`<div><span>✗ ${c.zh}</span><span>${kmBetween(c,g.t).toLocaleString()} 公里 ${arrow(c,g.t)}</span></div>`).join('')}</div>`;
+ $('gbox').style.display='block';$('gx').onclick=()=>exitGame();
+ const inp=$('dIn'),sg=$('dS');const opts=()=>{const q=inp.value.trim().toLowerCase();if(!q){sg.style.display='none';return[]}const r=C.filter(c=>c.lk>=0&&c.a3!=='ATA'&&(c.zh.includes(q)||c.en.toLowerCase().startsWith(q))).slice(0,8);sg.innerHTML=r.map(c=>`<div data-i="${c.i}">${c.zh}</div>`).join('');sg.style.display=r.length?'block':'none';return r};
+ inp.oninput=opts;sg.onclick=e=>{const d=e.target.closest('[data-i]');if(d)dailyGuess(+d.dataset.i)};
+ const go=()=>{const r=opts();const ex=C.find(c=>c.zh===inp.value.trim());if(ex)dailyGuess(ex.i);else if(r.length)dailyGuess(r[0].i)};$('dGo').onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()}}
+function dailyGuess(ci){const g=GAME;if(g.done)return;const c=C[ci];if(g.g.includes(c))return;g.g.push(c);
+ if(c===g.t){g.done=true;g.win=true}else{g.marks.push(ci);if(g.g.length>=6)g.done=true}
+ if(g.g.length===4&&!g.done){sel=g.t.i;flyTo(g.t.i);if(fly)fly.z1=1.5}
+ dSave();if(g.done){g.reveal=true;sel=g.t.i;flyTo(g.t.i,0.6);T('每日一国完成',{结果:g.win?String(g.g.length):'X'});dailyEnd()}else{draw();renderDaily()}}
+function dailyEnd(){const g=GAME;const score=g.win?7-g.g.length:0;const squares=g.g.map(c=>c===g.t?'🟩':'🟥').join('');
+ const share=`🌏 世界文明地球仪 · 每日一国 第${g.no}期 ${g.win?g.g.length:'X'}/6\n${squares}\nbrucetools.com/map/world/#game=daily`;
+ $('gbox').style.display='none';
+ $('gend').innerHTML=`<div class="card"><button class="x" id="gex">×</button><h3>📅 每日一国 · 第 ${g.no} 期</h3><p style="margin:2px 0">今天的答案</p><div class="sc" style="font-size:34px">${g.t.zh}</div>
+ <p>${g.win?`第 ${g.g.length} 次猜中！${squares}`:`6 次都没猜中 ${squares}`}<br>${g.t.gdp?`GDP ${fmtMoney(g.t.gdp)} · `:''}人口 ${fmtPop(g.t.pop)}　明天再来一个新国家</p>
+ ${g.sub?'<div class="msg" style="font-size:12px;color:var(--dim)">今天的成绩已提交</div>':`<div><input id="gname" maxlength="12" placeholder="你的昵称" value="${lbName().replace(/"/g,'')}"><button class="btn" id="gsub">上榜</button></div><div class="msg" id="gmsg" style="font-size:12px;color:var(--dim);margin-top:6px"></div>`}
+ <div class="lb" id="glb">排行榜加载中…</div><div style="margin-top:12px"><button class="btn" id="gcopy">复制战绩</button><button class="btn2" id="gpanel">看${g.t.zh}数据</button><button class="btn2" id="gquit">退出</button></div></div>`;
+ $('gend').style.display='flex';const close=()=>{$('gend').style.display='none'};
+ $('gex').onclick=()=>{close();exitGame()};$('gquit').onclick=()=>{close();exitGame()};
+ $('gpanel').onclick=()=>{const i=g.t.i;close();exitGame();flyTo(i);openPanel(i)};
+ $('gcopy').onclick=async()=>{try{await navigator.clipboard.writeText(share);$('gcopy').textContent='已复制 ✓'}catch(e){window.prompt('复制下面的文字',share)}};
+ if(!g.sub){const token=g.token,detail=Math.round((Date.now()-g.t0)/1000);
+  $('gsub').onclick=async()=>{const name=$('gname').value.trim();if(!name){$('gmsg').textContent='先填个昵称';return}if(!GAME||!GAME.token){$('gmsg').textContent='排行榜暂时连不上，刷新后成绩仍会保留';return}
+   try{localStorage.setItem('cnciv_name',name)}catch(e){}$('gsub').disabled=true;
+   try{const r=await fetch('/api/lb/submit',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({game:'w_daily',token:GAME.token,score,detail,name,uid:lbUid()})});const d=await r.json();
+    if(d.ok||/已经提交/.test(d.error||'')){GAME.sub=true;dSave();$('gmsg').textContent=d.ok?`已上榜：今天第 ${d.rank} 名（共 ${d.total} 人）`:'今天的成绩已经提交过了';loadLB('w_daily','today')}else{$('gmsg').textContent=d.error||'提交失败';$('gsub').disabled=false}}catch(e){$('gmsg').textContent='网络不太好，再试一次';$('gsub').disabled=false}}}
+ loadLB('w_daily','today')}
 // stats
 $('sG').textContent=fmtMoney(D.world.gdp[1]);$('sP').textContent=fmtPop(D.world.pop[1]);$('sN').textContent=C.filter(c=>c.lk>=0&&c.a3!=='ATA').length;
 readHash();recolor();setLens(lens);resize();loop();
