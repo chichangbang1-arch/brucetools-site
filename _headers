@@ -97,3 +97,9 @@
 
 /map/en/app.js
   Cache-Control: public, max-age=31536000, immutable
+
+/map/compare/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/compare/app.js
+  Cache-Control: public, max-age=31536000, immutable
