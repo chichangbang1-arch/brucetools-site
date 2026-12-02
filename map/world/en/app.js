@@ -193,7 +193,7 @@ function openPanel(ci){sel=ci;const c=C[ci];const p=$('panel');
  if(c.gdp&&D.world.gdp)h+=`<div class="note">Share of world GDP  ${(c.gdp/D.world.gdp[1]*100).toFixed(c.gdp/D.world.gdp[1]>0.01?1:2)}%${c.pop?`, of world population  ${(c.pop/D.world.pop[1]*100).toFixed(c.pop/D.world.pop[1]>0.01?1:2)}%`:''}</div>`;
  if(c.gdpS)h+=`<div class="note" style="margin-top:12px;color:var(--gold2)">GDP trend (current US$)</div>`+spark(c.gdpS);
  if(c.a3==='CHN'&&c.extra){const e=c.extra;const tot=c.gdp+e.HKG.gdp+e.MAC.gdp+e.TWN.gdp,tp=c.pop+e.HKG.pop+e.MAC.pop+e.TWN.pop;
-  h+=`<div class="note">Figures above are for mainland China (World Bank). Also:<br>· Hong Kong GDP ${fmtMoney(e.HKG.gdp)}, population ${fmtPop(e.HKG.pop)}<br>· Macao GDP ${fmtMoney(e.MAC.gdp)}, population ${fmtPop(e.MAC.pop)}<br>· Taiwan region GDP ${fmtMoney(e.TWN.gdp)}, population ${fmtPop(e.TWN.pop)} (IMF)<br>Combined GDP approx. ${fmtMoney(tot)}, population approx. ${fmtPop(tp)}</div><a class="go" href="/map/">Open the China city map →</a>`}
+  h+=`<div class="note">Figures above are for mainland China (World Bank). Also:<br>· Hong Kong GDP ${fmtMoney(e.HKG.gdp)}, population ${fmtPop(e.HKG.pop)}<br>· Macao GDP ${fmtMoney(e.MAC.gdp)}, population ${fmtPop(e.MAC.pop)}<br>· Taiwan region GDP ${fmtMoney(e.TWN.gdp)}, population ${fmtPop(e.TWN.pop)} (IMF)<br>Combined GDP approx. ${fmtMoney(tot)}, population approx. ${fmtPop(tp)}</div><a class="go" href="/map/en/">Open the China city map →</a>`}
  if(c.a3==='USA')h+=`<a class="go" href="/map/us/en/">Open the US metro map →</a>`;
  if(c.a3==='ESP')h+=`<a class="go" href="/map/es/en/">Open the Spain province map →</a>`;
  if(c.a3==='JPN')h+=`<a class="go" href="/map/jp/en/">Open the Japan prefecture map →</a>`;
