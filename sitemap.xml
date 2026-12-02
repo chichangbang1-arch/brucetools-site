@@ -342,6 +342,62 @@
 
   <url><loc>https://brucetools.com/maps/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://brucetools.com/map/world/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+
+  <url><loc>https://brucetools.com/map/es/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/es/cities/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/es/city/alava/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/es/city/albacete/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/es/city/alicante/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/es/city/almeria/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/es/city/avila/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/es/city/badajoz/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/es/city/illes-balears/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/es/city/barcelona/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/es/city/burgos/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/es/city/caceres/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/es/city/cadiz/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/es/city/castellon/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/es/city/ciudad-real/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/es/city/cordoba/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/es/city/a-coruna/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/es/city/cuenca/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/es/city/girona/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/es/city/granada/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/es/city/guadalajara/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/es/city/gipuzkoa/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/es/city/huelva/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/es/city/huesca/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/es/city/jaen/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/es/city/leon/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/es/city/lleida/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/es/city/la-rioja/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/es/city/lugo/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/es/city/madrid/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/es/city/malaga/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/es/city/murcia/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/es/city/navarra/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/es/city/ourense/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/es/city/asturias/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/es/city/palencia/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/es/city/las-palmas/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/es/city/pontevedra/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/es/city/salamanca/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/es/city/santa-cruz-de-tenerife/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/es/city/cantabria/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/es/city/segovia/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/es/city/sevilla/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/es/city/soria/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/es/city/tarragona/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/es/city/teruel/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/es/city/toledo/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/es/city/valencia/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/es/city/valladolid/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/es/city/bizkaia/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/es/city/zamora/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/es/city/zaragoza/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/es/city/ceuta/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/es/city/melilla/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+
   <url><loc>https://brucetools.com/map/us/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://brucetools.com/map/us/cities/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://brucetools.com/map/us/city/abilene/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
@@ -780,59 +836,5 @@
   <url><loc>https://brucetools.com/map/jp/city/miyazaki/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://brucetools.com/map/jp/city/kagoshima/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://brucetools.com/map/jp/city/okinawa/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-
-  <url><loc>https://brucetools.com/map/es/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/es/cities/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/es/city/alava/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/es/city/albacete/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/es/city/alicante/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/es/city/almeria/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/es/city/avila/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/es/city/badajoz/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/es/city/illes-balears/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/es/city/barcelona/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/es/city/burgos/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/es/city/caceres/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/es/city/cadiz/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/es/city/castellon/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/es/city/ciudad-real/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/es/city/cordoba/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/es/city/a-coruna/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/es/city/cuenca/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/es/city/girona/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/es/city/granada/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/es/city/guadalajara/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/es/city/gipuzkoa/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/es/city/huelva/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/es/city/huesca/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/es/city/jaen/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/es/city/leon/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/es/city/lleida/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/es/city/la-rioja/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/es/city/lugo/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/es/city/madrid/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/es/city/malaga/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/es/city/murcia/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/es/city/navarra/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/es/city/ourense/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/es/city/asturias/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/es/city/palencia/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/es/city/las-palmas/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/es/city/pontevedra/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/es/city/salamanca/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/es/city/santa-cruz-de-tenerife/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/es/city/cantabria/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/es/city/segovia/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/es/city/sevilla/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/es/city/soria/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/es/city/tarragona/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/es/city/teruel/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/es/city/toledo/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/es/city/valencia/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/es/city/valladolid/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/es/city/bizkaia/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/es/city/zamora/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/es/city/zaragoza/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/es/city/ceuta/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/es/city/melilla/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/jp/en/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
 </urlset>

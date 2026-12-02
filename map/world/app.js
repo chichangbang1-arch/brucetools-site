@@ -44,9 +44,9 @@ const TNAME={0:'海洋',1:'近海',2:'平原农田',3:'草原',4:'丘陵',5:'森
 // city cells
 const CITY=new Map();D.cities.forEach(c=>{if(CC[c.k]!==OCEAN||c.cap){const o=CITY.get(c.k);if(!o||o.p<c.p)CITY.set(c.k,c)}});
 // ---------- formatting ----------
-const fmtMoney=v=>v>=1e12?(v/1e12).toFixed(2)+' 万亿美元':v>=1e8?(v/1e8).toFixed(v>=1e10?0:1)+' 亿美元':(v/1e4).toFixed(0)+' 万美元';
+const fmtMoney=v=>{v=v*7.1957;return v>=1e12?(v/1e12).toFixed(2)+' 万亿元':v>=1e8?(v/1e8).toFixed(v>=1e10?0:1)+' 亿元':(v/1e4).toFixed(0)+' 万元'};
 const fmtPop=v=>v>=1e8?(v/1e8).toFixed(2)+' 亿':v>=1e4?(v/1e4).toFixed(v>=1e6?0:1)+' 万':Math.round(v)+'';
-const fmtUSD=v=>'$'+Math.round(v).toLocaleString('en-US');
+const fmtUSD=v=>{v=v*7.1957;return v>=1e4?(v/1e4).toFixed(v>=1e5?0:1)+' 万元':Math.round(v).toLocaleString('en-US')+' 元'};
 function ramp(stops,t){t=Math.max(0,Math.min(1,t));const n=stops.length-1,i=Math.min(n-1,Math.floor(t*n)),f=t*n-i;const a=stops[i],b=stops[i+1];return`rgb(${a[0]+(b[0]-a[0])*f|0},${a[1]+(b[1]-a[1])*f|0},${a[2]+(b[2]-a[2])*f|0})`}
 const R_GOLD=[[58,40,20],[120,80,25],[190,135,40],[240,195,80],[255,240,170]];
 const R_POP=[[30,40,70],[60,60,130],[140,70,150],[220,90,110],[255,170,90],[255,235,170]];
@@ -61,19 +61,19 @@ const R_UNEMP=[[40,120,120],[110,180,140],[220,210,130],[230,150,80],[200,70,60]
 const lg=(v,a,b)=>(Math.log10(Math.max(v,1e-9))-a)/(b-a);
 const LENS={
  terrain:{t:'地形'},
- gdp:{t:'GDP',k:'gdp',ramp:R_GOLD,norm:v=>lg(v,9,13.5),fmt:fmtMoney,leg:['10亿','3000亿','30万亿'],u:'美元'},
- pc:{t:'人均GDP',k:'pc',ramp:R_PC,norm:v=>lg(v,2.5,5.1),fmt:fmtUSD,leg:['$300','$1.7万','$12万']},
+ gdp:{t:'GDP',k:'gdp',ramp:R_GOLD,norm:v=>lg(v,9,13.5),fmt:fmtMoney,leg:['72亿','2.2万亿','216万亿'],u:'元'},
+ pc:{t:'人均GDP',k:'pc',ramp:R_PC,norm:v=>lg(v,2.5,5.1),fmt:fmtUSD,leg:['2,200元','12万元','86万元']},
  pop:{t:'人口',k:'pop',ramp:R_POP,norm:v=>lg(v,5,9.2),fmt:fmtPop,leg:['10万','1000万','15亿']},
  dens:{t:'人口密度',k:'dens',ramp:R_POP,norm:v=>lg(v,0,3),fmt:v=>(v<10?v.toFixed(1):Math.round(v))+' 人/km²',leg:['1','30','1000+ 人/km²']},
  gr:{t:'GDP增速',k:'gr',ramp:R_GR,norm:v=>(v+4)/14,fmt:v=>(v>0?'+':'')+v.toFixed(1)+'%',leg:['-4%','+3%','+10%']},
  urb:{t:'城镇化率',k:'urb',ramp:R_URB,norm:v=>(v-15)/85,fmt:v=>v.toFixed(1)+'%',leg:['15%','57%','100%']},
  life:{t:'预期寿命',k:'life',ramp:R_LIFE,norm:v=>(v-55)/30,fmt:v=>v.toFixed(1)+' 岁',leg:['55','70','85 岁']},
- ppp:{t:'购买力人均',k:'ppp',ramp:R_PC,norm:v=>lg(v,2.9,5.2),fmt:fmtUSD,leg:['$800','$1.3万','$16万']},
- exp:{t:'出口额',k:'exp',ramp:R_GOLD,norm:v=>lg(v,8,12.6),fmt:fmtMoney,leg:['1亿','100亿','4万亿美元']},
+ ppp:{t:'购买力人均',k:'ppp',ramp:R_PC,norm:v=>lg(v,2.9,5.2),fmt:fmtUSD,leg:['5,800元','9.4万元','115万元']},
+ exp:{t:'出口额',k:'exp',ramp:R_GOLD,norm:v=>lg(v,8,12.6),fmt:fmtMoney,leg:['7.2亿','720亿','29万亿元']},
  co2t:{t:'碳排放',k:'co2t',ramp:R_CO2,norm:v=>lg(v,0,4.1),fmt:v=>v>=100?(v/100).toFixed(1)+' 亿吨':v.toFixed(v<10?1:0)+' 百万吨',leg:['100万吨','1亿吨','130亿吨']},
  co2:{t:'人均碳排放',k:'co2',ramp:R_CO2,norm:v=>lg(v,-1,1.4),fmt:v=>v.toFixed(1)+' 吨/人',leg:['0.1','1.6','25 吨/人']},
  net:{t:'互联网普及',k:'net',ramp:R_URB,norm:v=>(v-10)/90,fmt:v=>v.toFixed(0)+'%',leg:['10%','55%','100%']},
- mil:{t:'军费',k:'mil',ramp:R_MIL,norm:v=>lg(v,7.5,12.05),fmt:fmtMoney,leg:['3000万','30亿','1万亿美元']},
+ mil:{t:'军费',k:'mil',ramp:R_MIL,norm:v=>lg(v,7.5,12.05),fmt:fmtMoney,leg:['2.2亿','216亿','7.2万亿元']},
  fert:{t:'生育率',k:'fert',ramp:R_FERT,norm:v=>(v-0.7)/5,fmt:v=>v.toFixed(2)+' 孩/妇女',leg:['0.7','3.2','5.7']},
  unemp:{t:'失业率',k:'unemp',ramp:R_UNEMP,norm:v=>(v-1)/19,fmt:v=>v.toFixed(1)+'%',leg:['1%','10%','20%+']}
 };
@@ -191,7 +191,7 @@ function openPanel(ci){sel=ci;const c=C[ci];const p=$('panel');
  h+=kv('GDP',c,'gdp',fmtMoney)+kv('人均GDP',c,'pc',fmtUSD)+kv('购买力平价人均',c,'ppp',fmtUSD)+kv('人口',c,'pop',fmtPop)+(c.area?`<div class="kv"><span>国土面积</span><span>${c.area>=1e4?(c.area/1e4).toFixed(1)+' 万':Math.round(c.area).toLocaleString()} km²</span></div>`:'')+kv('人口密度',c,'dens',LENS.dens.fmt)+kv('GDP增速',c,'gr',LENS.gr.fmt)+kv('城镇化率',c,'urb',LENS.urb.fmt)+kv('预期寿命',c,'life',LENS.life.fmt)+kv('出口额',c,'exp',fmtMoney)+kv('碳排放',c,'co2t',LENS.co2t.fmt)+kv('人均碳排放',c,'co2',LENS.co2.fmt)+kv('互联网普及率',c,'net',LENS.net.fmt)+kv('军费',c,'mil',fmtMoney)+(c.milp!=null?`<div class="kv"><span>军费占 GDP</span><span>${c.milp.toFixed(1)}%</span></div>`:'')+kv('生育率',c,'fert',LENS.fert.fmt)+kv('失业率',c,'unemp',LENS.unemp.fmt);
  if(!c.gdp&&!c.pop)h+=`<div class="note">世界银行暂无该地区的经济数据。</div>`;
  if(c.gdp&&D.world.gdp)h+=`<div class="note">占世界 GDP ${(c.gdp/D.world.gdp[1]*100).toFixed(c.gdp/D.world.gdp[1]>0.01?1:2)}%${c.pop?`，占世界人口 ${(c.pop/D.world.pop[1]*100).toFixed(c.pop/D.world.pop[1]>0.01?1:2)}%`:''}</div>`;
- if(c.gdpS)h+=`<div class="note" style="margin-top:12px;color:var(--gold2)">GDP 走势（现价美元）</div>`+spark(c.gdpS);
+ if(c.gdpS)h+=`<div class="note" style="margin-top:12px;color:var(--gold2)">GDP 走势（现价，折合人民币）</div>`+spark(c.gdpS);
  if(c.a3==='CHN'&&c.extra){const e=c.extra;const tot=c.gdp+e.HKG.gdp+e.MAC.gdp+e.TWN.gdp,tp=c.pop+e.HKG.pop+e.MAC.pop+e.TWN.pop;
   h+=`<div class="note">以上为中国大陆数据（世界银行）。另：<br>· 香港 GDP ${fmtMoney(e.HKG.gdp)}，人口 ${fmtPop(e.HKG.pop)}<br>· 澳门 GDP ${fmtMoney(e.MAC.gdp)}，人口 ${fmtPop(e.MAC.pop)}<br>· 台湾地区 GDP ${fmtMoney(e.TWN.gdp)}，人口 ${fmtPop(e.TWN.pop)}（IMF）<br>合计 GDP 约 ${fmtMoney(tot)}，人口约 ${fmtPop(tp)}</div><a class="go" href="/map/">进入中国城市地图 →</a>`}
  if(c.a3==='USA')h+=`<a class="go" href="/map/us/">进入美国都市区地图 →</a>`;
