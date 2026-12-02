@@ -1,5 +1,6 @@
 // 中国文明地图 · 小游戏排行榜（Cloudflare Pages Functions + D1，绑定名 DB）
 export const GAMES = {
+  us_daily: { max: 6, minSec: s => 5 }, us_guess: { max: 25, minSec: s => 10 }, us_endless: { max: 386, minSec: s => s * 2.5 }, us_duel: { max: 1000, minSec: s => s * 0.8 },
   daily:   { max: 6,    minSec: s => 5 },            // 每日一城：score = 7 - 猜的次数，每人每天一次
   guess:   { max: 25,   minSec: s => 10 },           // 标准赛：5 题，满分 25
   endless: { max: 160,  minSec: s => s * 2.5 },      // 无尽模式：score = 猜对城市数
