@@ -75,6 +75,7 @@ const LENS={
  net:{t:'Internet use',k:'net',ramp:R_URB,norm:v=>(v-10)/90,fmt:v=>v.toFixed(0)+'%',leg:['10%','55%','100%']},
  mil:{t:'Military spending',k:'mil',ramp:R_MIL,norm:v=>lg(v,7.5,12.05),fmt:fmtMoney,leg:['$30M','$3bn','$1tn']},
  fert:{t:'Fertility rate',k:'fert',ramp:R_FERT,norm:v=>(v-0.7)/5,fmt:v=>v.toFixed(2)+' children/woman',leg:['0.7','3.2','5.7']},
+ cities:{t:'World cities'},
  gdpT:{t:'GDP timeline',k:'gT',ramp:R_GOLD,norm:v=>lg(v,9,13.5),fmt:fmtMoney,leg:['$1bn','$300bn','$30tn']},
  unemp:{t:'Unemployment',k:'unemp',ramp:R_UNEMP,norm:v=>(v-1)/19,fmt:v=>v.toFixed(1)+'%',leg:['1%','10%','20%+']}
 };
@@ -93,8 +94,32 @@ function tlSet(t){tlT=Math.max(0,Math.min(TLY.length-1,t));const i=Math.floor(tl
 function tlShow(on){document.body.classList.toggle('tlon',on);['tl','tlYear','tlTop'].forEach(id=>$(id).style.display=on?(id==='tl'?'flex':'block'):'none');if(on){tlSet(tlT)}else tlStop()}
 function tlStop(){tlPlay=false;$('tlPlay').textContent=TLS.play}
 function tlTick(ts){if(!tlPlay)return;if(tlLast){let t=tlT+(ts-tlLast)/700;if(t>=TLY.length-1){t=TLY.length-1;tlSet(t);tlStop();return}tlSet(t)}tlLast=ts;requestAnimationFrame(tlTick)}
+// ---------- 世界城市图层 ----------
+const GCS={zh:{t:'世界城市',leg:'圆圈大小 = 城市群人口',rank:'世界城市人口排行',pop:'城市群人口',rk:'全球排名',cap:'首都',share:'约占全国人口',other:'其他名称',src:'人口为城市群估计值 (Natural Earth, 约 2010 年代), 各国统计口径不同, 仅供比较',tw:'台湾地区',hk:'香港',mo:'澳门'},
+ en:{t:'World cities',leg:'Circle size = urban-area population',rank:'World cities by population',pop:'Urban-area population',rk:'World rank',cap:'Capital',share:'about of national population',other:'Other name',src:'Urban-area population estimates (Natural Earth, c. 2010s); definitions differ by country, for comparison only',tw:'Taiwan region',hk:'Hong Kong',mo:'Macao'},
+ es:{t:'Ciudades del mundo',leg:'Tamaño = población del área urbana',rank:'Ciudades más pobladas',pop:'Población del área urbana',rk:'Puesto mundial',cap:'Capital',share:'aprox. de la población del país',other:'Otro nombre',src:'Estimaciones de población urbana (Natural Earth, década de 2010); los criterios varían según el país',tw:'región de Taiwán',hk:'Hong Kong',mo:'Macao'}}[(document.documentElement.lang||'zh').slice(0,2)]||{};
+const GLI={zh:0,en:1,es:2}[(document.documentElement.lang||'zh').slice(0,2)]||0;
+const GC=(D.gc||[]).map((r,i)=>({n:r[GLI],alt:r[GLI?0:1],a3:r[3],lat:r[4],lon:r[5],p:r[6],cap:r[7],rk:i+1}));
+const GCCOL={1:'#2d3d4a',2:'#46523f',3:'#4a5440',4:'#4a4d40',5:'#3a4a3a',6:'#344636',7:'#5a5444',8:'#504e46',9:'#4d4943',10:'#6b7177',11:'#2d4a63',13:'#3e4a44'};
+const gcR=(p,r)=>1.5+Math.sqrt(p/1e6)*Math.min(r||R,520)/120;
+const gcCol=p=>ramp([[255,214,120],[255,160,80],[240,90,70],[200,40,90]],Math.min(1,Math.log10(p/1e6)/1.6));
+let GCP=[];
+function drawGC(){GCP=[];ctx.save();const big=R>700;
+ for(let i=GC.length-1;i>=0;i--){const g=GC[i];const q=geoProj(g.lon,g.lat);if(q[2]<0.08)continue;const r=gcR(g.p);ctx.globalAlpha=.85;ctx.fillStyle=gcCol(g.p);ctx.beginPath();ctx.arc(q[0],q[1],r,0,7);ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle=g.cap?'#fff':'rgba(0,0,0,.6)';ctx.lineWidth=g.cap?1.5:1;ctx.stroke();GCP.push([q[0],q[1],r,g])}
+ ctx.font='600 12px "PingFang SC","Microsoft YaHei",sans-serif';ctx.textAlign='left';const boxes=[];
+ for(const [x,y,r,g] of GCP.slice().reverse()){if(!big&&g.p<6e6&&R<450)continue;const w=ctx.measureText(g.n).width;const bx=x+r+3,by=y-7;if(boxes.some(b=>bx<b[0]+b[2]&&bx+w>b[0]&&by<b[1]+14&&by+14>b[1]))continue;boxes.push([bx,by,w,14]);ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.7)';ctx.strokeText(g.n,bx,y+4);ctx.fillStyle='#fff';ctx.fillText(g.n,bx,y+4)}
+ ctx.restore()}
+function gcHit(x,y){const r0=cv.getBoundingClientRect();x-=r0.left;y-=r0.top;let best=null,bd=1e9;for(const [px,py,r,g] of GCP){const d=Math.hypot(px-x,py-y);if(d<Math.max(r,7)&&d<bd){bd=d;best=g}}return best}
+function gcCountry(g){const m={TWN:GCS.tw,HKG:GCS.hk,MAC:GCS.mo};const c=C.find(c=>c.a3===(m[g.a3]?'CHN':g.a3));return [c,m[g.a3]]}
+function gcFly(g){let dl=g.lon-view.lon;dl=((dl+540)%360)-180;fly={t0:performance.now(),l0:view.lon,dl,a0:view.lat,a1:Math.max(-70,Math.min(70,g.lat)),z0:view.z,z1:Math.max(view.z,3)};spin=false;loop()}
+function openGC(g){const [c,reg]=gcCountry(g);const p=$('panel');sel=c?c.i:-1;
+ let h=`<button class="x" id="pclose">×</button><h2>${g.n}</h2><div class="sub">${c?c.zh:g.a3}${reg?' · '+reg:''}${g.cap?' · ⭐ '+GCS.cap:''}</div>`;
+ h+=`<div class="kv"><span>${GCS.pop}</span><span>${fmtPop(g.p)}</span></div><div class="kv"><span>${GCS.rk}</span><span>#${g.rk} / ${GC.length}</span></div>`;
+ if(c&&c.pop&&!reg)h+=`<div class="kv"><span>${GCS.share}</span><span>${Math.min(100,g.p/c.pop*100).toFixed(1)}%</span></div>`;
+ if(g.alt&&g.alt!==g.n)h+=`<div class="kv"><span>${GCS.other}</span><span>${g.alt}</span></div>`;
+ h+=`<div class="note">${GCS.src}</div>`;p.innerHTML=h;p.style.display='block';document.body.classList.add('po');$('pclose').onclick=closePanel;resize();draw()}
 function recolor(){const L=LENS[lens];for(let i=0;i<NC;i++){if(!L.k){ccol[i]=null;continue}const v=C[i][L.k];ccol[i]=v==null?'#3a3f47':ramp(L.ramp,L.norm(v))}}
-function cellCol(k){const t=TER[k];if(CC[k]===OCEAN)return lens==='terrain'?TCOL[t]:'#1b3a55';if(lens==='terrain')return CITY.has(k)?'#b9a585':TCOL[t];return ccol[CC[k]]}
+function cellCol(k){const t=TER[k];if(lens==='cities')return CC[k]===OCEAN?'#16324b':GCCOL[t]||'#3a4450';if(CC[k]===OCEAN)return lens==='terrain'?TCOL[t]:'#1b3a55';if(lens==='terrain')return CITY.has(k)?'#b9a585':TCOL[t];return ccol[CC[k]]}
 // ---------- view ----------
 const view={lon:105,lat:28,z:1};let baseR=300;
 const vel={lon:0,lat:0};let spin=true,lastInteract=0;
@@ -159,6 +184,7 @@ function render(){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#05080d';ctx.
  ctx.strokeStyle=lens==='terrain'?'rgba(255,236,190,.75)':'rgba(15,20,25,.85)';ctx.lineWidth=Math.max(0.8,Math.min(2.2,cellPx*0.09));ctx.stroke();
  // China ten-dash line (official)
  drawDash();
+ if(lens==='cities')drawGC();
  // selection / hover outline
  const outline=(ci,col,w)=>{ctx.beginPath();for(const k of vis){if(CC[k]!==ci)continue;const nb=G.nb[k];for(let i=0;i<nb.length;i++)if(CC[nb[i]]!==ci)edge(k,i)}ctx.strokeStyle=col;ctx.lineWidth=w;ctx.stroke()};
  if(hov>=0&&hov!==sel)outline(hov,'rgba(255,255,255,.7)',1.6);
@@ -175,7 +201,7 @@ function drawDash(){ctx.save();ctx.strokeStyle=lens==='terrain'?'rgba(255,236,19
 function drawLabels(cellPx){if(GAME&&!GAME.reveal)return;ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';const boxes=[];
  const free=(x,y,w,h)=>{for(const b of boxes)if(x<b[0]+b[2]&&x+w>b[0]&&y<b[1]+b[3]&&y+h>b[1])return false;boxes.push([x,y,w,h]);return true};
  // cities
- if(cellPx>8){for(const c of D.cities){if(!c.cap&&cellPx<15)continue;if(!c.cap&&c.p<5e6&&cellPx<26)continue;const p=geoProj(c.lon,c.lat);if(p[2]<0.15||p[0]<0||p[0]>W||p[1]<50||p[1]>H)continue;
+ if(cellPx>8&&lens!=='cities'){for(const c of D.cities){if(!c.cap&&cellPx<15)continue;if(!c.cap&&c.p<5e6&&cellPx<26)continue;const p=geoProj(c.lon,c.lat);if(p[2]<0.15||p[0]<0||p[0]>W||p[1]<50||p[1]>H)continue;
    const r=c.cap?3.2:2.4;ctx.fillStyle=c.cap?'#ffe08a':'#fff';ctx.strokeStyle='rgba(0,0,0,.7)';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(p[0],p[1],r,0,7);ctx.fill();ctx.stroke();
    if(cellPx>11){ctx.font=`${c.cap?600:400} ${Math.min(13,9+cellPx*0.1)|0}px "PingFang SC","Microsoft YaHei",sans-serif`;const w=ctx.measureText(c.n).width;if(free(p[0]+5,p[1]-8,w+4,16)){ctx.textAlign='left';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.75)';ctx.strokeText(c.n,p[0]+6,p[1]);ctx.fillStyle=c.cap?'#ffe9b0':'#f2f2f2';ctx.fillText(c.n,p[0]+6,p[1]);ctx.textAlign='center'}}}}
  // countries
@@ -191,7 +217,7 @@ const panelOpen=()=>$('panel').style.display==='block';
 function setLens(l){lens=l;tlShow(l==='gdpT');recolor();document.querySelectorAll('#lens button').forEach(b=>b.classList.toggle('on',b.dataset.l===l));legend();if($('rank').style.display==='block')showRank();syncHash();draw()}
 $('lens').innerHTML=Object.entries(LENS).map(([k,v])=>`<button data-l="${k}">${v.t}</button>`).join('');
 $('lens').onclick=e=>{const b=e.target.closest('button');if(b)setLens(b.dataset.l)};
-function legend(){const L=LENS[lens];$('legend').classList.toggle('terr',!L.k);if(!L.k){$('legend').innerHTML=`<div class="t">Terrain</div><div class="grid">${[2,3,4,5,6,7,8,9,10,13,11].map(t=>`<div><span class="sw" style="background:${TCOL[t]}"></span>${TNAME[t]}</div>`).join('')}</div><div style="margin-top:6px;color:var(--dim)">Gold lines are borders; zoom in for cities and terrain icons</div>`;return}
+function legend(){if(lens==='cities'){$('legend').classList.remove('terr');$('legend').innerHTML=`<div class="t">${GCS.t}</div><div style="display:flex;align-items:flex-end;gap:12px;margin:6px 0">${[1e6,5e6,20e6].map(v=>`<div style="text-align:center"><div style="width:${gcR(v,120)*2}px;height:${gcR(v,120)*2}px;border-radius:50%;background:${gcCol(v)};margin:auto"></div><small>${fmtPop(v)}</small></div>`).join('')}</div><div style="opacity:.7">${GCS.leg}</div>`;return}const L=LENS[lens];$('legend').classList.toggle('terr',!L.k);if(!L.k){$('legend').innerHTML=`<div class="t">Terrain</div><div class="grid">${[2,3,4,5,6,7,8,9,10,13,11].map(t=>`<div><span class="sw" style="background:${TCOL[t]}"></span>${TNAME[t]}</div>`).join('')}</div><div style="margin-top:6px;color:var(--dim)">Gold lines are borders; zoom in for cities and terrain icons</div>`;return}
  const bar=`linear-gradient(90deg,${[0,.2,.4,.6,.8,1].map(t=>ramp(L.ramp,t)).join(',')})`;
  $('legend').innerHTML=`<div class="t">${L.t}</div><div class="bar" style="background:${bar}"></div><div class="row"><span>${L.leg[0]}</span><span>${L.leg[1]}</span><span>${L.leg[2]}</span></div><div style="margin-top:6px;color:var(--dim)">Grey = no data ·  ${L.list.length}  countries and regions</div>`}
 function spark(arr){const v=arr.map(x=>x==null?null:x);const ok=v.filter(x=>x!=null);if(ok.length<2)return'';const mn=Math.min(...ok)*0.95,mx=Math.max(...ok)*1.02;const w=290,h=60;
@@ -212,8 +238,8 @@ function openPanel(ci){sel=ci;const c=C[ci];const p=$('panel');
  if(c.a3==='JPN')h+=`<a class="go" href="/map/jp/en/">Open the Japan prefecture map →</a>`;
  p.innerHTML=h;p.style.display='block';document.body.classList.add('po');$('pclose').onclick=closePanel;resize();syncHash();draw()}
 function closePanel(){$('panel').style.display='none';document.body.classList.remove('po');sel=-1;resize();syncHash();draw()}
-function showRank(){const L=LENS[lens].k?LENS[lens]:LENS.gdp;$('rank').innerHTML=`<div class="t"><span>🏆 ${L.t} ranking</span><button id="rclose">×</button></div>`+L.list.map((c,i)=>`<div class="r" data-i="${c.i}"><b>${i+1}</b><span>${c.zh}</span><span>${L.fmt(c[L.k])}</span></div>`).join('');$('rank').style.display='block';$('rclose').onclick=()=>{$('rank').style.display='none'}}
-$('rank').onclick=e=>{const r=e.target.closest('.r');if(r){const i=+r.dataset.i;flyTo(i);openPanel(i);if(W<700)$('rank').style.display='none'}};
+function showRank(){if(lens==='cities'){$('rank').innerHTML=`<div class="t"><span>🏆 ${GCS.rank}</span><button id="rclose">×</button></div>`+GC.slice(0,100).map((g,i)=>`<div class="r" data-g="${i}"><b>${i+1}</b><span>${g.n}</span><span>${fmtPop(g.p)}</span></div>`).join('');$('rank').style.display='block';$('rclose').onclick=()=>{$('rank').style.display='none'};$('rank').querySelectorAll('[data-g]').forEach(d=>d.onclick=()=>{const g=GC[+d.dataset.g];gcFly(g);openGC(g);if(W<700)$('rank').style.display='none'});return}const L=LENS[lens].k?LENS[lens]:LENS.gdp;$('rank').innerHTML=`<div class="t"><span>🏆 ${L.t} ranking</span><button id="rclose">×</button></div>`+L.list.map((c,i)=>`<div class="r" data-i="${c.i}"><b>${i+1}</b><span>${c.zh}</span><span>${L.fmt(c[L.k])}</span></div>`).join('');$('rank').style.display='block';$('rclose').onclick=()=>{$('rank').style.display='none'}}
+$('rank').onclick=e=>{const r=e.target.closest('.r[data-i]');if(r){const i=+r.dataset.i;flyTo(i);openPanel(i);if(W<700)$('rank').style.display='none'}};
 $('bRank').onclick=()=>{if($('rank').style.display==='block')$('rank').style.display='none';else showRank()};
 $('bSpin').onclick=()=>{spin=!spin;lastInteract=0;loop()};
 $('bIn').onclick=()=>zoomTo(view.z*1.5);$('bOut').onclick=()=>zoomTo(view.z/1.5);
@@ -242,7 +268,7 @@ function hover(e){if(e.pointerType==='touch')return;if(GAME){$('tip').style.disp
  if(ci<0){$('tip').style.display='none';cv.style.cursor='grab';return}cv.style.cursor='pointer';const c=C[ci];const L=LENS[lens];
  const city=CITY.get(k);$('tip').innerHTML=`<b style="color:#f3d58c">${c.zh}</b>${L.k&&c[L.k]!=null?` · ${L.t} ${L.fmt(c[L.k])}`:''}<br><span style="color:#9aa3a8">${city?city.n+' · ':''}${TNAME[TER[k]]}${ELV[k]?` · Elevation approx. ${(ELV[k]*25).toLocaleString()} m`:''}</span>`;
  const t=$('tip');t.style.display='block';t.style.left=Math.min(W-200,e.clientX+14)+'px';t.style.top=(e.clientY+14)+'px'}
-function click(e){if(GAME){const v=unproject(e.clientX,e.clientY);if(v)gameClick(v);return}const k=cellAt(e);if(k<0||CC[k]===OCEAN){if(panelOpen())closePanel();return}spin=false;openPanel(CC[k])}
+function click(e){if(GAME){const v=unproject(e.clientX,e.clientY);if(v)gameClick(v);return}if(lens==='cities'){const h=gcHit(e.clientX,e.clientY);if(h){spin=false;openGC(h);return}}const k=cellAt(e);if(k<0||CC[k]===OCEAN){if(panelOpen())closePanel();return}spin=false;openPanel(CC[k])}
 // animation loop (spin / inertia / fly)
 let looping=false;function loop(){if(looping)return;looping=true;requestAnimationFrame(step)}
 function step(now){let active=false;
