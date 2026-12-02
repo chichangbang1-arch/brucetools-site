@@ -2690,19 +2690,13 @@ const isWX=/MicroMessenger/i.test(navigator.userAgent);
 function openShare(){T('Abrir compartir');const u=shUrl(),d=shDesc();document.getElementById('shDesc').innerHTML=`Compartiendo: <b style="color:#ffd86b">${d[0]}</b><br>${d[1]}`;
  const qc=document.getElementById('shQR');const k=2;qc.width=132*k;qc.height=132*k;drawQR(qc,u,132*k,6*k);
  const nb=document.getElementById('shNative');nb.style.display=(navigator.share&&!isWX)?'':'none';
- document.getElementById('shHint').textContent=isWX?'Usa el botón verde para ver cómo enviarlo':'Escanea el código QR para abrir este mapa';
+ document.getElementById('shHint').textContent='Escanea el código QR con el móvil para abrir este mapa';
  const t=encodeURIComponent(shText().replace(/ 👉 .*$/,'')),eu=encodeURIComponent(u);
- document.getElementById('shWeibo').href=`https://service.weibo.com/share/share.php?url=${eu}&title=${t}`;
- document.getElementById('shX2').href=`https://twitter.com/intent/tweet?text=${t}&url=${eu}`;
- document.getElementById('shFb').href=`https://www.facebook.com/sharer/sharer.php?u=${eu}`;
+ const tu=encodeURIComponent(shText().replace(/ 👉 /,' ')),hu=encodeURIComponent(u.replace(/^https?:\/\//,''));document.getElementById('sh_tg').href=`https://t.me/share/url?url=${eu}&text=${t}`;document.getElementById('sh_x').href=`https://twitter.com/intent/tweet?text=${t}&url=${eu}`;document.getElementById('sh_fb').href=`https://www.facebook.com/sharer/sharer.php?u=${eu}`;window.__shMain=`https://wa.me/?text=${tu}`;
  document.getElementById('shPv').innerHTML='';shareBox.classList.add('on')}
 document.getElementById('shareBtn').onclick=openShare;
 const isMobUA=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
-document.getElementById('shWx').onclick=()=>{T('Compartir en WeChat',{环境:isWX?'en WeChat':isMobUA?'navegador móvil':'ordenador'});
- if(isWX){shareBox.classList.remove('on');document.getElementById('wxGuide').classList.add('on');return}
- if(isMobUA&&navigator.share){const d=shDesc();navigator.share({title:'Mapa Civ de España ·  '+d[0],text:shText().replace(/ 👉 .*$/,''),url:shUrl()}).catch(()=>{});return}
- const h=document.getElementById('shHint');h.innerHTML='<b style="color:#5fe08a">Escanea el código QR de la izquierda con el móvil</b> y compártelo desde el menú del navegador';const q=document.getElementById('shQR');q.classList.remove('flash');void q.offsetWidth;q.classList.add('flash');
- if(isMobUA){const b=document.getElementById('shWx');copyTxt(shText(),b,'💬 Compartir en WeChat');h.innerHTML='<b style="color:#5fe08a">Texto y enlace copiados</b>, pégalos donde quieras'}};
+document.getElementById('shWx').onclick=()=>{T('Compartir en plataforma',{平台:'WhatsApp'});window.open(window.__shMain,'_blank','noopener')};
 document.getElementById('wxGuide').onclick=()=>document.getElementById('wxGuide').classList.remove('on');
 
 document.getElementById('shX').onclick=()=>shareBox.classList.remove('on');
@@ -2710,7 +2704,7 @@ shareBox.onclick=e=>{if(e.target===shareBox)shareBox.classList.remove('on')};
 document.getElementById('shLink').onclick=e=>{T('Copiar enlace');copyTxt(shUrl(),e.currentTarget,'🔗 Copiar enlace')};
 document.getElementById('shText').onclick=e=>{T('Copiar texto');copyTxt(shText(),e.currentTarget,'📝 Copiar texto')};
 document.getElementById('shNative').onclick=()=>{T('Compartir del sistema');const d=shDesc();navigator.share({title:'Mapa Civ de España ·  '+d[0],text:shText().replace(/ 👉 .*$/,''),url:shUrl()}).catch(()=>{})};
-['shWeibo','shX2','shFb'].forEach(id=>document.getElementById(id).addEventListener('click',()=>T('Compartir en plataforma',{平台:document.getElementById(id).textContent})));
+['sh_tg','sh_x','sh_fb'].forEach(id=>document.getElementById(id).addEventListener('click',()=>T('Compartir en plataforma',{平台:document.getElementById(id).textContent})));
 function poster(){T('Crear póster');const PW=1080,PH=1440,TOP=190,BOT=290,MH=PH-TOP-BOT;const c=document.createElement('canvas');c.width=PW;c.height=PH;const g=c.getContext('2d');
  const bg=g.createLinearGradient(0,0,0,PH);bg.addColorStop(0,'#1b2230');bg.addColorStop(1,'#0e131b');g.fillStyle=bg;g.fillRect(0,0,PW,PH);
  // map crop (cover)

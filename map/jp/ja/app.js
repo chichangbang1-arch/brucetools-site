@@ -2690,19 +2690,13 @@ const isWX=/MicroMessenger/i.test(navigator.userAgent);
 function openShare(){T('共有を開く');const u=shUrl(),d=shDesc();document.getElementById('shDesc').innerHTML=`現在の共有：<b style="color:#ffd86b">${d[0]}</b><br>${d[1]}`;
  const qc=document.getElementById('shQR');const k=2;qc.width=132*k;qc.height=132*k;drawQR(qc,u,132*k,6*k);
  const nb=document.getElementById('shNative');nb.style.display=(navigator.share&&!isWX)?'':'none';
- document.getElementById('shHint').textContent=isWX?'緑のボタンから友だちに送れます':'QR コードを読み取るとこの地図が開きます';
+ document.getElementById('shHint').textContent='スマホで QR コードを読み取ると、この地図が開きます';
  const t=encodeURIComponent(shText().replace(/ 👉 .*$/,'')),eu=encodeURIComponent(u);
- document.getElementById('shWeibo').href=`https://service.weibo.com/share/share.php?url=${eu}&title=${t}`;
- document.getElementById('shX2').href=`https://twitter.com/intent/tweet?text=${t}&url=${eu}`;
- document.getElementById('shFb').href=`https://www.facebook.com/sharer/sharer.php?u=${eu}`;
+ const tu=encodeURIComponent(shText().replace(/ 👉 /,' ')),hu=encodeURIComponent(u.replace(/^https?:\/\//,''));document.getElementById('sh_x').href=`https://twitter.com/intent/tweet?text=${t}&url=${eu}`;document.getElementById('sh_fb').href=`https://www.facebook.com/sharer/sharer.php?u=${eu}`;document.getElementById('sh_hb').href=`https://b.hatena.ne.jp/entry/s/${hu}`;window.__shMain=`https://social-plugins.line.me/lineit/share?url=${eu}&text=${t}`;
  document.getElementById('shPv').innerHTML='';shareBox.classList.add('on')}
 document.getElementById('shareBtn').onclick=openShare;
 const isMobUA=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
-document.getElementById('shWx').onclick=()=>{T('WeChat に共有',{环境:isWX?'WeChat 内':isMobUA?'スマホブラウザ':'パソコン'});
- if(isWX){shareBox.classList.remove('on');document.getElementById('wxGuide').classList.add('on');return}
- if(isMobUA&&navigator.share){const d=shDesc();navigator.share({title:'日本文明マップ · '+d[0],text:shText().replace(/ 👉 .*$/,''),url:shUrl()}).catch(()=>{});return}
- const h=document.getElementById('shHint');h.innerHTML='<b style="color:#5fe08a">スマホで左の QR コードを読み取り</b>、ブラウザのメニューから共有してください';const q=document.getElementById('shQR');q.classList.remove('flash');void q.offsetWidth;q.classList.add('flash');
- if(isMobUA){const b=document.getElementById('shWx');copyTxt(shText(),b,'💬 WeChat に共有');h.innerHTML='<b style="color:#5fe08a">共有文とリンクをコピーしました</b>、貼り付けて送ってください'}};
+document.getElementById('shWx').onclick=()=>{T('プラットフォームに共有',{平台:'LINE'});window.open(window.__shMain,'_blank','noopener')};
 document.getElementById('wxGuide').onclick=()=>document.getElementById('wxGuide').classList.remove('on');
 
 document.getElementById('shX').onclick=()=>shareBox.classList.remove('on');
@@ -2710,7 +2704,7 @@ shareBox.onclick=e=>{if(e.target===shareBox)shareBox.classList.remove('on')};
 document.getElementById('shLink').onclick=e=>{T('共有リンクをコピー');copyTxt(shUrl(),e.currentTarget,'🔗 リンクをコピー')};
 document.getElementById('shText').onclick=e=>{T('共有文をコピー');copyTxt(shText(),e.currentTarget,'📝 共有文をコピー')};
 document.getElementById('shNative').onclick=()=>{T('システム共有');const d=shDesc();navigator.share({title:'日本文明マップ · '+d[0],text:shText().replace(/ 👉 .*$/,''),url:shUrl()}).catch(()=>{})};
-['shWeibo','shX2','shFb'].forEach(id=>document.getElementById(id).addEventListener('click',()=>T('プラットフォームに共有',{平台:document.getElementById(id).textContent})));
+['sh_x','sh_fb','sh_hb'].forEach(id=>document.getElementById(id).addEventListener('click',()=>T('プラットフォームに共有',{平台:document.getElementById(id).textContent})));
 function poster(){T('共有ポスターを作成');const PW=1080,PH=1440,TOP=190,BOT=290,MH=PH-TOP-BOT;const c=document.createElement('canvas');c.width=PW;c.height=PH;const g=c.getContext('2d');
  const bg=g.createLinearGradient(0,0,0,PH);bg.addColorStop(0,'#1b2230');bg.addColorStop(1,'#0e131b');g.fillStyle=bg;g.fillRect(0,0,PW,PH);
  // map crop (cover)
