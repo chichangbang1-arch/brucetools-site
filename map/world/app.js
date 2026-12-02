@@ -374,7 +374,7 @@ function gameCard(){const r=window.__res;if(!r)return;const W=1080,H=1350,c=docu
  const h3=document.querySelector('#game h3')||document.querySelector('#gend .card h3');const gt=r.t||(h3?(h3.childNodes[0].textContent||'').split(' · ')[0].trim():'');
  g.textAlign='center';g.fillStyle='#cdbf9f';g.font=`34px ${S}`;g.fillText(__MAPNAME,W/2,140);
  g.fillStyle='#fff';g.font=`bold 52px ${F}`;g.fillText(gt+(r.k==='daily'?' #'+r.no:''),W/2,220);
- let big='',sub='';if(r.k==='daily'){big=(r.win?r.n:'X')+'/6';sub=''}else if(r.k==='guess'){big=r.score+'/25';sub=__CL.guess}else if(r.k==='endless'){big=String(r.right);sub=__CL.endless+' · '+r.round+' '+__CL.of}else if(r.k==='sc'){big=r.score+'/'+r.max;sub=r.sub||__CL.guess}else{big=String(r.streak);sub=__CL.duel}
+ let big='',sub='';if(r.k==='daily'){big=(r.win?r.n:'X')+'/6';sub=''}else if(r.k==='guess'){big=r.score+'/25';sub=__CL.guess}else if(r.k==='endless'){big=String(r.right);sub=__CL.endless+' · '+r.round+' '+__CL.of}else if(r.k==='sc'){big=r.score+'/'+r.max;sub=r.sub||__CL.guess}else if(r.k==='blitz'){big=String(r.score);sub=r.sub}else{big=String(r.streak);sub=__CL.duel}
  g.fillStyle='#ffd86b';g.font=`bold 230px ${F}`;g.fillText(big,W/2,500);g.fillStyle='#e9e2cf';g.font=`44px ${S}`;g.fillText(sub,W/2,580);
  let y=650;if(r.k==='daily'&&r.sq){const col={'🟩':'#3fb950','🟨':'#e3b341','🟧':'#f0883e','🟥':'#da3633'};const n=r.sq.length,s=90,gap=18,x0=W/2-(n*s+(n-1)*gap)/2;
   r.sq.forEach((q,i)=>{g.fillStyle=col[q]||'#555';g.beginPath();g.roundRect?g.roundRect(x0+i*(s+gap),y,s,s,14):g.rect(x0+i*(s+gap),y,s,s);g.fill()});y+=150;
@@ -387,7 +387,7 @@ function gameCard(){const r=window.__res;if(!r)return;const W=1080,H=1350,c=docu
  ov.style.display='flex';document.getElementById('gcX').onclick=()=>ov.style.display='none';ov.onclick=e=>{if(e.target===ov)ov.style.display='none'};
  c.toBlob(b=>{try{const f=new File([b],'result.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){const sb=document.getElementById('gcSh');sb.style.display='';sb.onclick=()=>navigator.share({files:[f],text:url}).catch(()=>{})}}catch(e){}});
  try{T('生成成绩图',{游戏:r.k})}catch(e){}}
-const __BL={"title": "徽章", "streak": "连续打卡", "days": "天", "got": "已获得", "locked": "未解锁", "new": "解锁新徽章", "close": "关闭", "note": "徽章保存在这台设备的浏览器里，五张地图通用。每天在任意一张地图完成每日一猜就算打卡。", "b": [["first", "🌱", "初次打卡", "完成第一次每日一猜"], ["s3", "🔥", "三天不断", "连续 3 天打卡"], ["s7", "🔥", "一周不断", "连续 7 天打卡"], ["s30", "🏆", "月度坚持", "连续 30 天打卡"], ["ace", "🎯", "一发命中", "每日一猜第 1 次就猜中"], ["w10", "⭐", "十次猜中", "每日一猜累计猜中 10 次"], ["w50", "🌟", "五十次猜中", "每日一猜累计猜中 50 次"], ["all", "🌍", "环游五图", "在全部 5 张地图上完成每日一猜"], ["map3", "🗺", "多图探险家", "在 3 张不同地图上玩过小游戏"], ["g20", "🧠", "地理高手", "猜名字一局 20 分以上"], ["g25", "💯", "满分", "猜名字一局 25 分满分"], ["e20", "🚀", "停不下来", "无尽模式猜对 20 个"], ["d10", "⚔", "十连胜", "对决连胜 10 场"], ["d25", "🛡", "常胜将军", "对决连胜 25 场"], ["q9", "🌐", "认国家达人", "地球仪认国家 9 分以上"], ["f80", "📍", "指哪打哪", "地球仪找国家 80 分以上"]]},__MAPID="w";
+const __BL={"title": "徽章", "streak": "连续打卡", "days": "天", "got": "已获得", "locked": "未解锁", "new": "解锁新徽章", "close": "关闭", "note": "徽章保存在这台设备的浏览器里，五张地图通用。每天在任意一张地图完成每日一猜就算打卡。", "b": [["first", "🌱", "初次打卡", "完成第一次每日一猜"], ["s3", "🔥", "三天不断", "连续 3 天打卡"], ["s7", "🔥", "一周不断", "连续 7 天打卡"], ["s30", "🏆", "月度坚持", "连续 30 天打卡"], ["ace", "🎯", "一发命中", "每日一猜第 1 次就猜中"], ["w10", "⭐", "十次猜中", "每日一猜累计猜中 10 次"], ["w50", "🌟", "五十次猜中", "每日一猜累计猜中 50 次"], ["all", "🌍", "环游五图", "在全部 5 张地图上完成每日一猜"], ["map3", "🗺", "多图探险家", "在 3 张不同地图上玩过小游戏"], ["g20", "🧠", "地理高手", "猜名字一局 20 分以上"], ["g25", "💯", "满分", "猜名字一局 25 分满分"], ["e20", "🚀", "停不下来", "无尽模式猜对 20 个"], ["d10", "⚔", "十连胜", "对决连胜 10 场"], ["d25", "🛡", "常胜将军", "对决连胜 25 场"], ["q9", "🌐", "认国家达人", "地球仪认国家 9 分以上"], ["f80", "📍", "指哪打哪", "地球仪找国家 80 分以上"], ["b25", "⏱", "手速达人", "60 秒挑战答对 25 题"]]},__MAPID="w";
 const __BK='civ_badges';
 function __bdgLoad(){try{return JSON.parse(localStorage.getItem(__BK))||{}}catch(e){return{}}}
 function __bdgSave(o){try{localStorage.setItem(__BK,JSON.stringify(o))}catch(e){}}
@@ -396,13 +396,13 @@ function __streak(o){const ds=new Set(o.days||[]);let n=0;const d=new Date();if(
  for(;;){const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(!ds.has(k))break;n++;d.setDate(d.getDate()-1)}return n}
 function __bdgEval(o){const e=o.e||{};const st=__streak(o);const best=Math.max(st,o.bestStreak||0);o.bestStreak=best;const dm=new Set(Object.keys(o.dm||{}));
  return {first:(o.dn||0)>=1,s3:best>=3,s7:best>=7,s30:best>=30,ace:!!e.ace,w10:(o.dw||0)>=10,w50:(o.dw||0)>=50,all:['cn','us','es','jp','w'].every(m=>dm.has(m)),
-  map3:Object.keys(o.pm||{}).length>=3,g20:(e.g||0)>=20,g25:(e.g||0)>=25,e20:(e.e||0)>=20,d10:(e.d||0)>=10,d25:(e.d||0)>=25,q9:(e.q||0)>=9,f80:(e.f||0)>=80}}
+  map3:Object.keys(o.pm||{}).length>=3,g20:(e.g||0)>=20,g25:(e.g||0)>=25,e20:(e.e||0)>=20,d10:(e.d||0)>=10,d25:(e.d||0)>=25,q9:(e.q||0)>=9,f80:(e.f||0)>=80,b25:(e.b||0)>=25}}
 function __bdgLabel(){const o=__bdgLoad();const ok=__bdgEval(o);const n=Object.values(ok).filter(Boolean).length;return `🏅 ${__BL.title} ${n}/${__BL.b.length} · 🔥 ${__streak(o)} ${__BL.days}`}
 function __rec(r){if(!r)return;const o=__bdgLoad();const before=__bdgEval(o);o.e=o.e||{};o.pm=o.pm||{};o.pm[__MAPID]=1;
  if(r.k==='daily'){o.dd=o.dd||{};const id=__MAPID+':'+r.no;if(!o.dd[id]){o.dd[id]=r.win?r.n:0;o.dn=(o.dn||0)+1;if(r.win){o.dw=(o.dw||0)+1;if(r.n===1)o.e.ace=1}
    o.days=Array.from(new Set((o.days||[]).concat([__today()]))).slice(-400);o.dm=o.dm||{};o.dm[__MAPID]=1}}
  else if(r.k==='guess')o.e.g=Math.max(o.e.g||0,r.score||0);else if(r.k==='endless')o.e.e=Math.max(o.e.e||0,r.right||0);else if(r.k==='duel')o.e.d=Math.max(o.e.d||0,r.streak||0);
- else if(r.k==='sc'){if(r.max===10)o.e.q=Math.max(o.e.q||0,r.score||0);else o.e.f=Math.max(o.e.f||0,r.score||0)}
+ else if(r.k==='blitz')o.e.b=Math.max(o.e.b||0,r.score||0);else if(r.k==='sc'){if(r.max===10)o.e.q=Math.max(o.e.q||0,r.score||0);else o.e.f=Math.max(o.e.f||0,r.score||0)}
  const after=__bdgEval(o);__bdgSave(o);const nw=__BL.b.filter(b=>after[b[0]]&&!before[b[0]]);if(nw.length)__bdgToast(nw)}
 function __bdgToast(nw){const t=document.createElement('div');t.style.cssText='position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:70;background:linear-gradient(180deg,#2a2210,#171208);border:1.5px solid #d9b25f;color:#ffe7a3;border-radius:14px;padding:10px 18px;font-size:15px;box-shadow:0 8px 30px rgba(0,0,0,.6);cursor:pointer;text-align:center';
  t.innerHTML=`<div style="font-size:12px;color:#cdbf9f">${__BL.new}</div>`+nw.map(b=>`<div><b>${b[1]} ${b[2]}</b></div>`).join('');t.onclick=()=>{t.remove();__bdgPanel()};document.body.appendChild(t);setTimeout(()=>t.remove(),5000)}
