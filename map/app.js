@@ -127,9 +127,9 @@ function rnd(k,n){let x=Math.sin(k*12.9898+n*78.233)*43758.5453;return x-Math.fl
 const BS=0.5;const cache={};
 function buildCache(L){const w=Math.ceil(COLS*HW*BS+HW*BS),h=Math.ceil(ROWS*VH*BS+R*BS*2);const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');
  const groups={};for(let k=0;k<N;k++){const col=URB[k]&&L==='terrain'?'#b9a585':LENS[L].col(k);(groups[col]||(groups[col]=[])).push(k)}
- for(const col in groups){g.fillStyle=col;g.beginPath();for(const k of groups[col]){const[x,y]=hc(k);hexPath(g,(x-M.minx+HW/2)*BS,(y-M.miny+R)*BS,BS,1.04)}g.fill()}
+ for(const col in groups){g.fillStyle=col;g.beginPath();let n=0;for(const k of groups[col]){const[x,y]=hc(k);hexPath(g,(x-M.minx+HW/2)*BS,(y-M.miny+R)*BS,BS,1.04);if(++n%400===0){g.fill();g.beginPath()}}g.fill()}
  // subtle grid inside china
- g.strokeStyle='rgba(0,0,0,0.10)';g.lineWidth=0.5;g.beginPath();for(let k=0;k<N;k++){if(PREF[k]<0)continue;const[x,y]=hc(k);hexPath(g,(x-M.minx+HW/2)*BS,(y-M.miny+R)*BS,BS,1)}g.stroke();
+ g.strokeStyle='rgba(0,0,0,0.10)';g.lineWidth=0.5;g.beginPath();{let n=0;for(let k=0;k<N;k++){if(PREF[k]<0)continue;const[x,y]=hc(k);hexPath(g,(x-M.minx+HW/2)*BS,(y-M.miny+R)*BS,BS,1);if(++n%400===0){g.stroke();g.beginPath()}}}g.stroke();
  return c}
 function getCache(L){const key=L+(L==='terrain'||L==='elev'?'':'|'+level)+(L==='gdp'?'|'+yr:'');return cache[key]||(cache[key]=buildCache(L))}
 // ---------- decorations ----------
@@ -158,8 +158,8 @@ function render(){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#1d3f5e';ctx.
  if(s<1.3){const c=getCache(L);ctx.imageSmoothingEnabled=true;ctx.drawImage(c,sx(M.minx-HW/2),sy(M.miny-R),c.width/BS*s,c.height/BS*s)}
  else{const x0=wx(-HW*s),x1=wx(W+HW*s),y0=wy(-R*s*2),y1=wy(H+R*s*2);const j0=Math.max(0,Math.floor((y0-M.miny)/VH)),j1=Math.min(ROWS-1,Math.ceil((y1-M.miny)/VH));const i0=Math.max(0,Math.floor((x0-M.minx)/HW)-1),i1=Math.min(COLS-1,Math.ceil((x1-M.minx)/HW));
   const groups={};for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*COLS+i;const col=URB[k]&&L==='terrain'?'#b9a585':LENS[L].col(k);(groups[col]||(groups[col]=[])).push(k)}
-  for(const col in groups){ctx.fillStyle=col;ctx.beginPath();for(const k of groups[col]){const[x,y]=hc(k);hexPath(ctx,sx(x),sy(y),s,1.01)}ctx.fill()}
-  ctx.strokeStyle='rgba(0,0,0,0.16)';ctx.lineWidth=1;ctx.beginPath();for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*COLS+i;if(PREF[k]<0)continue;const[x,y]=hc(k);hexPath(ctx,sx(x),sy(y),s,1)}ctx.stroke();
+  for(const col in groups){ctx.fillStyle=col;ctx.beginPath();let n=0;for(const k of groups[col]){const[x,y]=hc(k);hexPath(ctx,sx(x),sy(y),s,1.01);if(++n%400===0){ctx.fill();ctx.beginPath()}}ctx.fill()}
+  ctx.strokeStyle='rgba(0,0,0,0.16)';ctx.lineWidth=1;ctx.beginPath();{let n=0;for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*COLS+i;if(PREF[k]<0)continue;const[x,y]=hc(k);hexPath(ctx,sx(x),sy(y),s,1);if(++n%400===0){ctx.stroke();ctx.beginPath()}}}ctx.stroke();
   if(L==='terrain'&&R*s>9){for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*COLS+i;if(TER[k]===12)continue;const[x,y]=hc(k);deco(k,sx(x),sy(y),s)}}
   else if(R*s>9){for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*COLS+i;if(URB[k]){const[x,y]=hc(k);drawCity(k,sx(x),sy(y),R*s)}}}
  }
