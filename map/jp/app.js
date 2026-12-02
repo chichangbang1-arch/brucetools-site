@@ -2932,17 +2932,17 @@ function gameCard(){const r=window.__res;if(!r)return;const W=1080,H=1350,c=docu
  const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#1d2937');bg.addColorStop(1,'#0b1118');g.fillStyle=bg;g.fillRect(0,0,W,H);
  g.strokeStyle='rgba(217,178,95,.85)';g.lineWidth=4;g.strokeRect(30,30,W-60,H-60);g.strokeStyle='rgba(217,178,95,.3)';g.lineWidth=2;g.strokeRect(44,44,W-88,H-88);
  const F='"Noto Serif SC","Songti SC","Noto Serif JP",Georgia,serif',S='"PingFang SC","Hiragino Sans","Microsoft YaHei",sans-serif';
- const h3=document.querySelector('#game h3');const gt=h3?(h3.childNodes[0].textContent||'').trim():'';
+ const h3=document.querySelector('#game h3')||document.querySelector('#gend .card h3');const gt=r.t||(h3?(h3.childNodes[0].textContent||'').split(' · ')[0].trim():'');
  g.textAlign='center';g.fillStyle='#cdbf9f';g.font=`34px ${S}`;g.fillText(__MAPNAME,W/2,140);
  g.fillStyle='#fff';g.font=`bold 52px ${F}`;g.fillText(gt+(r.k==='daily'?' #'+r.no:''),W/2,220);
- let big='',sub='';if(r.k==='daily'){big=(r.win?r.n:'X')+'/6';sub=''}else if(r.k==='guess'){big=r.score+'/25';sub=__CL.guess}else if(r.k==='endless'){big=String(r.right);sub=__CL.endless+' · '+r.round+' '+__CL.of}else{big=String(r.streak);sub=__CL.duel}
+ let big='',sub='';if(r.k==='daily'){big=(r.win?r.n:'X')+'/6';sub=''}else if(r.k==='guess'){big=r.score+'/25';sub=__CL.guess}else if(r.k==='endless'){big=String(r.right);sub=__CL.endless+' · '+r.round+' '+__CL.of}else if(r.k==='sc'){big=r.score+'/'+r.max;sub=r.sub||__CL.guess}else{big=String(r.streak);sub=__CL.duel}
  g.fillStyle='#ffd86b';g.font=`bold 230px ${F}`;g.fillText(big,W/2,500);g.fillStyle='#e9e2cf';g.font=`44px ${S}`;g.fillText(sub,W/2,580);
  let y=650;if(r.k==='daily'&&r.sq){const col={'🟩':'#3fb950','🟨':'#e3b341','🟧':'#f0883e','🟥':'#da3633'};const n=r.sq.length,s=90,gap=18,x0=W/2-(n*s+(n-1)*gap)/2;
   r.sq.forEach((q,i)=>{g.fillStyle=col[q]||'#555';g.beginPath();g.roundRect?g.roundRect(x0+i*(s+gap),y,s,s,14):g.rect(x0+i*(s+gap),y,s,s);g.fill()});y+=150;
   if(r.S){const st=[[r.S.played,__CL.played],[(r.S.played?Math.round(r.S.wins/r.S.played*100):0)+'%',__CL.win],[r.S.cur,__CL.cur]];st.forEach((a,i)=>{const x=W/2+(i-1)*260;g.fillStyle='#fff';g.font=`bold 64px ${F}`;g.fillText(String(a[0]),x,y+60);g.fillStyle='#9aa3a8';g.font=`30px ${S}`;g.fillText(a[1],x,y+105)});y+=160}}
- const url=location.origin+location.pathname+'#game='+(r.k==='endless'?'guess':r.k);
- try{const q=document.createElement('canvas');q.width=q.height=260;drawQR(q,url,260,14);g.fillStyle='#fff';g.fillRect(W/2-150,960,300,300);g.drawImage(q,W/2-130,980,260,260)}catch(e){}
- g.fillStyle='#cdbf9f';g.font=`30px ${S}`;g.fillText(__CL.scan+' · '+location.host+location.pathname,W/2,1300);
+ const url=location.origin+location.pathname+(r.k==='sc'?'':'#game='+(r.k==='endless'?'guess':r.k));
+ if(typeof drawQR==='function')try{const q=document.createElement('canvas');q.width=q.height=260;drawQR(q,url,260,14);g.fillStyle='#fff';g.fillRect(W/2-150,960,300,300);g.drawImage(q,W/2-130,980,260,260)}catch(e){}
+ g.fillStyle='#cdbf9f';g.font=`30px ${S}`;if(typeof drawQR==='function')g.fillText(__CL.scan+' · '+location.host+location.pathname,W/2,1300);else{g.font=`bold 40px ${S}`;g.fillText('👉 '+location.host+location.pathname,W/2,1150)}
  const im=c.toDataURL('image/png');let ov=document.getElementById('gcOv');if(!ov){ov=document.createElement('div');ov.id='gcOv';ov.style.cssText='position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px';document.body.appendChild(ov)}
  ov.innerHTML=`<div style="color:#cdbf9f;font-size:13px">${__CL.save}</div><img src="${im}" alt="" style="max-height:72vh;max-width:92vw;border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,.6)"><div style="display:flex;gap:8px"><a id="gcDl" href="${im}" download="result.png" style="background:#d9b25f;color:#1a1408;padding:8px 14px;border-radius:10px;text-decoration:none;font-weight:700">${__CL.dl}</a><button id="gcSh" style="display:none;background:rgba(217,178,95,.2);color:#ffe7a3;border:1px solid rgba(217,178,95,.6);border-radius:10px;padding:8px 14px">${__CL.share}</button><button id="gcX" style="background:none;color:#ccc;border:1px solid #555;border-radius:10px;padding:8px 14px">${__CL.close}</button></div>`;
  ov.style.display='flex';document.getElementById('gcX').onclick=()=>ov.style.display='none';ov.onclick=e=>{if(e.target===ov)ov.style.display='none'};

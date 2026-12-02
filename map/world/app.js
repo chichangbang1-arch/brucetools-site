@@ -292,11 +292,11 @@ function gameClick(v){const g=GAME;if(g.mode==='daily'){const k=nearestCell(v);i
  const m=$('gbox').querySelector('.msg');m.className='msg '+(pts>=7?'ok':'no');m.textContent=hit?`✓ 正中！+10 分`:`你点在了${got}，离${t.zh}约 ${km.toLocaleString()} 公里，+${pts} 分`;
  flyTo(t.i,0.6);nextBtn()}
 function endGame(){const g=GAME;const mode=g.mode;const max=mode==='quiz'?10:100;const pct=g.score/max;
- const title=pct>=0.9?'地理大师 🏆':pct>=0.7?'环球旅行家 ✈️':pct>=0.5?'地图爱好者 🗺️':'新手探险家 🧭';
+ const title=pct>=0.9?'地理大师 🏆':pct>=0.7?'环球旅行家 ✈️':pct>=0.5?'地图爱好者 🗺️':'新手探险家 🧭';window.__res={k:'sc',score:g.score,max,sub:title};
  T(mode==='quiz'?'认国家完成':'找国家完成',{得分:String(g.score)});
  $('gend').innerHTML=`<div class="card"><button class="x" id="gex">×</button><h3>${mode==='quiz'?'🌍 认国家':'📍 找国家'} · 成绩</h3><div class="sc">${g.score}<span style="font-size:18px;color:var(--dim)"> / ${max}</span></div><p>${title}　答对 ${g.right}/10</p>
  <div><input id="gname" maxlength="12" placeholder="你的昵称" value="${lbName().replace(/"/g,'')}"><button class="btn" id="gsub">上榜</button></div><div class="msg" id="gmsg" style="font-size:12px;color:var(--dim);margin-top:6px"></div>
- <div class="lb" id="glb">排行榜加载中…</div><div style="margin-top:12px"><button class="btn" id="gagain">再来一局</button><button class="btn2" id="gother">换个玩法</button><button class="btn2" id="gquit">退出</button></div></div>`;
+ <div class="lb" id="glb">排行榜加载中…</div><div style="margin-top:12px"><button class="btn gcard">🖼 ${__CL.btn}</button><button class="btn" id="gagain">再来一局</button><button class="btn2" id="gother">换个玩法</button><button class="btn2" id="gquit">退出</button></div></div>`;
  $('gend').style.display='flex';const close=()=>{$('gend').style.display='none'};
  $('gex').onclick=()=>{close();exitGame()};$('gquit').onclick=()=>{close();exitGame()};$('gagain').onclick=()=>{close();startGame(mode)};$('gother').onclick=()=>{close();startGame(mode==='quiz'?'find':'quiz')};
  const game=LB_GAME[mode],token=g.token,score=g.score,detail=Math.round((Date.now()-g.t0)/1000);
@@ -344,13 +344,13 @@ function dailyGuess(ci){const g=GAME;if(g.done)return;const c=C[ci];if(g.g.inclu
  if(c===g.t){g.done=true;g.win=true}else{g.marks.push(ci);if(g.g.length>=6)g.done=true}
  if(g.g.length===4&&!g.done){sel=g.t.i;flyTo(g.t.i);if(fly)fly.z1=1.5}
  dSave();if(g.done){g.reveal=true;sel=g.t.i;flyTo(g.t.i,0.6);T('每日一国完成',{结果:g.win?String(g.g.length):'X'});dailyEnd()}else{draw();renderDaily()}}
-function dailyEnd(){const g=GAME;const score=g.win?7-g.g.length:0;const squares=g.g.map(c=>c===g.t?'🟩':'🟥').join('');
+function dailyEnd(){const g=GAME;const score=g.win?7-g.g.length:0;const squares=g.g.map(c=>c===g.t?'🟩':'🟥').join('');window.__res={k:'daily',no:g.no,win:g.win,n:g.g.length,sq:g.g.map(c=>c===g.t?'🟩':'🟥')};
  const share=`🌏 世界文明地球仪 · 每日一国 第${g.no}期 ${g.win?g.g.length:'X'}/6\n${squares}\nbrucetools.com/map/world/#game=daily`;
  $('gbox').style.display='none';
  $('gend').innerHTML=`<div class="card"><button class="x" id="gex">×</button><h3>📅 每日一国 · 第 ${g.no} 期</h3><p style="margin:2px 0">今天的答案</p><div class="sc" style="font-size:34px">${g.t.zh}</div>
  <p>${g.win?`第 ${g.g.length} 次猜中！${squares}`:`6 次都没猜中 ${squares}`}<br>${g.t.gdp?`GDP ${fmtMoney(g.t.gdp)} · `:''}人口 ${fmtPop(g.t.pop)}　明天再来一个新国家</p>
  ${g.sub?'<div class="msg" style="font-size:12px;color:var(--dim)">今天的成绩已提交</div>':`<div><input id="gname" maxlength="12" placeholder="你的昵称" value="${lbName().replace(/"/g,'')}"><button class="btn" id="gsub">上榜</button></div><div class="msg" id="gmsg" style="font-size:12px;color:var(--dim);margin-top:6px"></div>`}
- <div class="lb" id="glb">排行榜加载中…</div><div style="margin-top:12px"><button class="btn" id="gcopy">复制战绩</button><button class="btn2" id="gpanel">看${g.t.zh}数据</button><button class="btn2" id="gquit">退出</button></div></div>`;
+ <div class="lb" id="glb">排行榜加载中…</div><div style="margin-top:12px"><button class="btn gcard">🖼 ${__CL.btn}</button><button class="btn" id="gcopy">复制战绩</button><button class="btn2" id="gpanel">看${g.t.zh}数据</button><button class="btn2" id="gquit">退出</button></div></div>`;
  $('gend').style.display='flex';const close=()=>{$('gend').style.display='none'};
  $('gex').onclick=()=>{close();exitGame()};$('gquit').onclick=()=>{close();exitGame()};
  $('gpanel').onclick=()=>{const i=g.t.i;close();exitGame();flyTo(i);openPanel(i)};
@@ -365,3 +365,26 @@ function dailyEnd(){const g=GAME;const score=g.win?7-g.g.length:0;const squares=
 $('sG').textContent=fmtMoney(D.world.gdp[1]);$('sP').textContent=fmtPop(D.world.pop[1]);$('sN').textContent=C.filter(c=>c.lk>=0&&c.a3!=='ATA').length;
 readHash();recolor();setLens(lens);resize();loop();
 setTimeout(()=>{$('hint').style.opacity=0},7000);
+const __CL={"btn": "成绩图", "right": "猜对", "streak": "连胜", "ans": "答案", "scan": "扫码来挑战", "save": "长按图片保存，或下载后发给朋友", "dl": "⬇ 下载", "share": "📤 分享", "close": "关闭", "played": "已玩", "win": "胜率", "cur": "连胜", "of": "题", "guess": "总分", "endless": "猜对", "duel": "最高连胜"},__MAPNAME="世界文明地球仪";
+document.addEventListener('click',e=>{if(e.target.closest('.gcard'))gameCard()});
+function gameCard(){const r=window.__res;if(!r)return;const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+ const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#1d2937');bg.addColorStop(1,'#0b1118');g.fillStyle=bg;g.fillRect(0,0,W,H);
+ g.strokeStyle='rgba(217,178,95,.85)';g.lineWidth=4;g.strokeRect(30,30,W-60,H-60);g.strokeStyle='rgba(217,178,95,.3)';g.lineWidth=2;g.strokeRect(44,44,W-88,H-88);
+ const F='"Noto Serif SC","Songti SC","Noto Serif JP",Georgia,serif',S='"PingFang SC","Hiragino Sans","Microsoft YaHei",sans-serif';
+ const h3=document.querySelector('#game h3')||document.querySelector('#gend .card h3');const gt=r.t||(h3?(h3.childNodes[0].textContent||'').split(' · ')[0].trim():'');
+ g.textAlign='center';g.fillStyle='#cdbf9f';g.font=`34px ${S}`;g.fillText(__MAPNAME,W/2,140);
+ g.fillStyle='#fff';g.font=`bold 52px ${F}`;g.fillText(gt+(r.k==='daily'?' #'+r.no:''),W/2,220);
+ let big='',sub='';if(r.k==='daily'){big=(r.win?r.n:'X')+'/6';sub=''}else if(r.k==='guess'){big=r.score+'/25';sub=__CL.guess}else if(r.k==='endless'){big=String(r.right);sub=__CL.endless+' · '+r.round+' '+__CL.of}else if(r.k==='sc'){big=r.score+'/'+r.max;sub=r.sub||__CL.guess}else{big=String(r.streak);sub=__CL.duel}
+ g.fillStyle='#ffd86b';g.font=`bold 230px ${F}`;g.fillText(big,W/2,500);g.fillStyle='#e9e2cf';g.font=`44px ${S}`;g.fillText(sub,W/2,580);
+ let y=650;if(r.k==='daily'&&r.sq){const col={'🟩':'#3fb950','🟨':'#e3b341','🟧':'#f0883e','🟥':'#da3633'};const n=r.sq.length,s=90,gap=18,x0=W/2-(n*s+(n-1)*gap)/2;
+  r.sq.forEach((q,i)=>{g.fillStyle=col[q]||'#555';g.beginPath();g.roundRect?g.roundRect(x0+i*(s+gap),y,s,s,14):g.rect(x0+i*(s+gap),y,s,s);g.fill()});y+=150;
+  if(r.S){const st=[[r.S.played,__CL.played],[(r.S.played?Math.round(r.S.wins/r.S.played*100):0)+'%',__CL.win],[r.S.cur,__CL.cur]];st.forEach((a,i)=>{const x=W/2+(i-1)*260;g.fillStyle='#fff';g.font=`bold 64px ${F}`;g.fillText(String(a[0]),x,y+60);g.fillStyle='#9aa3a8';g.font=`30px ${S}`;g.fillText(a[1],x,y+105)});y+=160}}
+ const url=location.origin+location.pathname+(r.k==='sc'?'':'#game='+(r.k==='endless'?'guess':r.k));
+ if(typeof drawQR==='function')try{const q=document.createElement('canvas');q.width=q.height=260;drawQR(q,url,260,14);g.fillStyle='#fff';g.fillRect(W/2-150,960,300,300);g.drawImage(q,W/2-130,980,260,260)}catch(e){}
+ g.fillStyle='#cdbf9f';g.font=`30px ${S}`;if(typeof drawQR==='function')g.fillText(__CL.scan+' · '+location.host+location.pathname,W/2,1300);else{g.font=`bold 40px ${S}`;g.fillText('👉 '+location.host+location.pathname,W/2,1150)}
+ const im=c.toDataURL('image/png');let ov=document.getElementById('gcOv');if(!ov){ov=document.createElement('div');ov.id='gcOv';ov.style.cssText='position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px';document.body.appendChild(ov)}
+ ov.innerHTML=`<div style="color:#cdbf9f;font-size:13px">${__CL.save}</div><img src="${im}" alt="" style="max-height:72vh;max-width:92vw;border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,.6)"><div style="display:flex;gap:8px"><a id="gcDl" href="${im}" download="result.png" style="background:#d9b25f;color:#1a1408;padding:8px 14px;border-radius:10px;text-decoration:none;font-weight:700">${__CL.dl}</a><button id="gcSh" style="display:none;background:rgba(217,178,95,.2);color:#ffe7a3;border:1px solid rgba(217,178,95,.6);border-radius:10px;padding:8px 14px">${__CL.share}</button><button id="gcX" style="background:none;color:#ccc;border:1px solid #555;border-radius:10px;padding:8px 14px">${__CL.close}</button></div>`;
+ ov.style.display='flex';document.getElementById('gcX').onclick=()=>ov.style.display='none';ov.onclick=e=>{if(e.target===ov)ov.style.display='none'};
+ c.toBlob(b=>{try{const f=new File([b],'result.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){const sb=document.getElementById('gcSh');sb.style.display='';sb.onclick=()=>navigator.share({files:[f],text:url}).catch(()=>{})}}catch(e){}});
+ try{T('生成成绩图',{游戏:r.k})}catch(e){}}
+
