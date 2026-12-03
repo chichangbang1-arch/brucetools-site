@@ -109,12 +109,34 @@ function indSec(c){const j=c.job;if(!j||!j.i)return'';const N=D.nat?D.nat.ind:nu
  return `<div class="sec tw"><h4>Jobs by industry${c.jobP?' (province data)':''}</h4>${rows.map(([v,i])=>`<div class="tb"><span style="width:62px">${INDBL[i]}</span><div class="b"><div style="width:${v/mx*100}%"></div></div><span class="p" style="width:84px">${v.toFixed(1)}%${N&&N[i]>0?` <small style="opacity:.65">×${(v/N[i]).toFixed(1)}</small>`:''}</span></div>`).join('')}<div class="note">Employed residents by industry (top 10); ×N compares the share with China as a whole. Data: 2020 census long form (10% sample), compiled via chinacivmap</div></div>`}
 function simSec(c){if(!c.pop)return'';const pool=cities.filter(x=>x.pop&&x.gdp&&x.kind!=='sar').sort((a,b)=>Math.abs(a.pop-c.pop)-Math.abs(b.pop-c.pop));const top=pool.slice(0,6);if(!top.includes(c))top.unshift(c);
  const f=v=>v==null?'—':v;return `<div class="sec tc"><h4>Cities of similar size</h4><table class="sim"><tr><th>Cities</th><th>Population</th><th>GDP per capita</th><th>Income</th><th>Growth</th></tr>${top.map(x=>{const g=cagr(x);return `<tr ${x===c?'class="me"':`data-k="${cities.indexOf(x)}"`}><td>${x.short}</td><td>${fmtW(x.pop)}</td><td>${x.pc?NUM(x.pc):'—'}</td><td>${x.inc?NUM(x.inc):'—'}</td><td>${g!=null?(g>=0?'+':'')+g.toFixed(1)+'%':'—'}</td></tr>`}).join('')}</table><div class="note">Closest by resident population; income = urban disposable income per person; growth = average nominal GDP growth 2019→2025. Tap a row to open that city</div></div>`}
+
+const DIST_D=[['💻','Software Park','Software & IT services'],['🌐','Internet Hub','Internet services'],['🔬','Research Institute','R&D'],['🔌','Electronics Works','Electronics manufacturing'],['🚗','Motor City','Car manufacturing'],['🚆','Heavy Works','Rail, ship & aerospace equipment'],['🧵','Textile Mill','Textiles'],['👗','Garment Works','Apparel'],['⛏','Coal Mine','Coal mining'],['🛢','Oil Field','Oil & gas extraction'],['⚗️','Chemical Park','Chemicals'],['💊','Pharma Valley','Pharmaceuticals'],['🔥','Steel Works','Steel'],['⚡','Electrical Works','Electrical machinery'],['🏦','Bank Street','Banking'],['📈','Exchange','Securities & funds'],['🚂','Rail Hub','Rail transport'],['⚓','Harbor','Water transport'],['✈️','Airport Hub','Air transport'],['🎭','Arts Quarter','Arts & culture']];
+const DIST_B=[['🌾','Granary'],['⛏','Mine'],['⚙️','Industrial Zone'],['💡','Power Station'],['🏗','Builders Yard'],['🛍','Market'],['📦','Logistics Hub'],['🏨','Resort'],['💻','Tech Park'],['🏦','Finance Street'],['🏘','New Town'],['💼','Commercial District'],['🔬','Science Quarter'],['🌳','Gardens'],['🧺','Neighborhood'],['🎓','Academy'],['🩺','Hospital'],['🎭','Theater'],['🏛','Government Plaza']];
+let NATSC=null;function natSc(){if(NATSC)return NATSC;let a=[0,0,0];cities.forEach(c=>{if(c.food&&c.prod&&c.serv){a[0]+=c.food;a[1]+=c.prod;a[2]+=c.serv}});const t=a[0]+a[1]+a[2];return NATSC=a.map(v=>v/t*100)}
+function districts(c){if(c._dist)return c._dist;const out=[];const seen=new Set();const push=o=>{if(seen.has(o.e)||out.length>=4)return;seen.add(o.e);out.push(o)};
+ if(c.job&&!c.jobP){(c.job.t||[]).forEach(([k,v,n])=>push({e:DIST_D[k][0],n:DIST_D[k][1],x:v/n,d:`${DIST_D[k][2]} jobs: ${v}%, China ${n}%`}));
+  if(c.job.i&&D.nat)c.job.i.map((v,i)=>[v/D.nat.ind[i],i,v]).filter(a=>a[0]>=1.3&&a[2]>=2).sort((a,b)=>b[0]-a[0]).forEach(([q,i,v])=>push({e:DIST_B[i][0],n:DIST_B[i][1],x:q,d:`${INDBL[i]} jobs: ${v.toFixed(1)}%, China ${D.nat.ind[i].toFixed(1)}%`}))}
+ else if(c.sc){const N=natSc();[[0,'🌾','Granary','Primary sector',1.4],[1,'⚙️','Industrial Zone','Secondary sector',1.12],[2,'💼','Commercial District','Tertiary sector',1.08]].forEach(([i,e,n,l,th])=>{const q=c.sc[i]/N[i];if(q>=th)push({e,n,x:q,d:`${l} share of GDP ${c.sc[i]}%, China ${N[i].toFixed(1)}%`})})}
+ {if(!window.__natPat){let P=0,Q=0;cities.forEach(x=>{if(x.pat&&x.pop){P+=x.pat;Q+=x.pop}});window.__natPat=Q?P/Q:0}const np=window.__natPat;if(c.pat&&c.pop&&np){const q=c.pat/c.pop/np;if(q>=2)push({e:'💡',n:'Innovation District',x:q,d:`Invention patents per 10k people ${(c.pat/c.pop).toFixed(1)} , China ${np.toFixed(1)} `})}}
+ if((c.gx||0)>=1)push({e:'🧪',n:'High-tech Zone',x:null,d:`${c.gx}  national high-tech zones`});
+ if((c.sy||0)>=2)push({e:'🎓',n:'University Town',x:null,d:`${c.sy}  Double First-Class universities`});
+ if((c.wh||0)>=1||(c.a5||0)>=3)push({e:'🏯',n:'Heritage Site',x:null,d:`${c.a5||0}  5A tourist sites · ${c.wh||0}  World Heritage sites`});
+ return c._dist=out}
+const DDIR=[[-0.5,1],[0.5,1],[-1.5,1],[1.5,1],[0,2],[-1,2]];
+function drawDistricts(c){const ds=districts(c);if(!ds.length||c.hex<0)return;const s=view.s;const[x0,y0]=hc(c.hex);const hs=R*s;
+ ctx.save();ds.forEach((d,i)=>{const[dx,dy]=DDIR[i];const x=x0+dx*HW,y=y0+dy*VH;const X=sx(x),Y=sy(y);
+  ctx.setLineDash([4,3]);ctx.strokeStyle='rgba(255,226,140,.85)';ctx.lineWidth=1.6;ctx.beginPath();hexPath(ctx,X,Y,s,1);ctx.stroke();ctx.setLineDash([]);
+  const b=Math.max(24,Math.min(60,hs*0.9));ctx.fillStyle='rgba(18,40,46,.92)';rr(X-b/2,Y-b/2-4,b,b,b*0.22);ctx.fill();ctx.strokeStyle='#e9c46a';ctx.lineWidth=1.6;rr(X-b/2,Y-b/2-4,b,b,b*0.22);ctx.stroke();
+  ctx.font=`${Math.round(b*0.6)}px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(d.e,X,Y-3);
+  const t=d.n+(d.x?` ×${d.x.toFixed(1)}`:'');const fs=Math.max(11,Math.min(14,hs*0.24));ctx.font=`700 ${fs}px sans-serif`;const tw=ctx.measureText(t).width+12;const ty=Y+b/2;
+  ctx.fillStyle='rgba(30,22,8,.92)';rr(X-tw/2,ty-1,tw,fs+6,(fs+6)/2);ctx.fill();ctx.strokeStyle='rgba(233,196,106,.7)';ctx.lineWidth=1;rr(X-tw/2,ty-1,tw,fs+6,(fs+6)/2);ctx.stroke();ctx.fillStyle='#ffe7a3';ctx.fillText(t,X,ty+fs/2+2)});ctx.restore()}
+function distSec(c){const ds=districts(c);if(!ds.length)return'';return `<div class="sec"><h4>City districts</h4>${ds.map(d=>`<div class="wd"><i>${d.e}</i><div><b>${d.n}${d.x?` <span style="color:#9fe07a;font-weight:400">×${d.x.toFixed(1)}</span>`:''}</b><small>${d.d}</small></div></div>`).join('')}<div class="note">Zoom in to see the districts standing on the hexes around the city; positions are schematic, not where the jobs are. ×N = the share compared with China as a whole${c.jobP||!c.job?'; no census industry data for this city, so districts come from its economic structure':''}</div></div>`}
 let CTAB='ov';
 function cityTabs(c){const kids=[...panel.children];const first=kids.findIndex(e=>e.classList.contains('sec')&&e.querySelector('h4'));if(first<0)return;
- const add=document.createElement('div');add.innerHTML=peopleSec(c)+indSec(c)+simSec(c);
+ const add=document.createElement('div');add.innerHTML=distSec(c).replace('<div class="sec">','<div class="sec td">')+peopleSec(c)+indSec(c)+simSec(c);
  const G={ov:[],pp:[],ec:[],ct:[],cp:[]};
  kids.slice(first).forEach(e=>{if(e.querySelector('#ctyBox'))G.ct.push(e);else if(e.classList.contains('tj'))G.pp.push(e);else if(e.classList.contains('te'))G.ec.push(e);else G.ov.push(e)});
- [...add.children].forEach(e=>{if(e.classList.contains('tp'))G.pp.unshift(e);else if(e.classList.contains('tw'))G.ec.push(e);else if(e.classList.contains('tc'))G.cp.push(e)});
+ [...add.children].forEach(e=>{if(e.classList.contains('tp'))G.pp.unshift(e);else if(e.classList.contains('tw'))G.ec.push(e);else if(e.classList.contains('tc'))G.cp.push(e);else if(e.classList.contains('td'))G.ov.unshift(e)});
  const L={ov:'Overview',pp:'People',ec:'Economy',ct:'Districts',cp:'Compare'};const keys=Object.keys(G).filter(k=>G[k].length);if(!keys.includes(CTAB))CTAB='ov';
  const bar=document.createElement('div');bar.className='ctabs';bar.innerHTML=keys.map(k=>`<button data-t="${k}" class="${k===CTAB?'on':''}">${L[k]}</button>`).join('');
  const ref=kids[first];panel.insertBefore(bar,ref);
@@ -229,7 +251,7 @@ function render(){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#1d3f5e';ctx.
  if(sel){const c=sel;const[x,y]=hc(c.hex);ctx.strokeStyle=sel2?'#f2c94c':'#fff3c4';ctx.lineWidth=3;ctx.beginPath();hexPath(ctx,sx(x),sy(y),s,1.3);ctx.stroke()}
  if(selP){const pl=D.provLines.find(p=>p.name===selP.name);if(pl){ctx.save();ctx.lineJoin='round';ctx.strokeStyle='rgba(0,0,0,.6)';ctx.lineWidth=7;ctx.beginPath();poly(pl.rings,true);ctx.stroke();ctx.strokeStyle='#ffe28a';ctx.lineWidth=3;ctx.beginPath();poly(pl.rings,true);ctx.stroke();ctx.restore()}}
  if(sel2){const[x,y]=hc(sel2.hex);ctx.strokeStyle='#5ec8f5';ctx.lineWidth=3;ctx.beginPath();hexPath(ctx,sx(x),sy(y),s,1.3);ctx.stroke()}
- if(GAME&&GAME.hide){flagRects=[];drawGameDots()}else if(level==='prov'&&view.s<0.75&&!sel)drawProvFlags();else drawFlags();
+ if(GAME&&GAME.hide){flagRects=[];drawGameDots()}else if(level==='prov'&&view.s<0.75&&!sel)drawProvFlags();else drawFlags();if(sel&&!sel2&&!GAME&&s>=1.5)drawDistricts(sel);
 }
 // ---------- rivers ----------
 const RLAB=(()=>{const best={};D.rivers.forEach(r=>{if(!r.n)return;let len=0;for(let i=1;i<r.pts.length;i++)len+=Math.hypot(r.pts[i][0]-r.pts[i-1][0],r.pts[i][1]-r.pts[i-1][1]);if(!best[r.n]||len>best[r.n].len)best[r.n]={len,r}});
@@ -385,7 +407,7 @@ document.querySelectorAll('#lens button[data-l]').forEach(b=>b.onclick=()=>{cons
  document.querySelectorAll('#lens button[data-l]:not(#hsrBtn):not(#wdBtn)').forEach(x=>x.classList.remove('on'));b.classList.add('on');lens=l;legend();draw()});
 function legendHS(){if(showHSR&&lens==='terrain'){lg.innerHTML=`<div class="t serif">China high-speed rail (real lines)</div><div style="display:flex;align-items:center;gap:8px"><span style="width:36px;height:5px;background:#ffd35a;display:inline-block;border:1px solid #5a1a0a"></span>Main routes (≥350 km)</div><div style="display:flex;align-items:center;gap:8px;margin-top:4px"><span style="width:36px;height:3px;background:#e9b949;display:inline-block"></span>Other HSR / intercity</div><div style="font-size:11px;opacity:.7;margin-top:4px">Data: Natural Earth</div>`}else legend()}
 // ---------- fly ----------
-let anim=null;function fly(c,zoom){const s1=zoom||Math.max(view.s,2.2),x1=c.x,y1=c.y+((!c.__box&&W<=760)?(REC?H*0.06:H*0.22)/s1:0),s0=view.s,x0=view.cx,y0=view.cy,t0=performance.now();cancelAnimationFrame(anim);
+let anim=null;function fly(c,zoom){const s1=zoom||Math.max(view.s,c&&c.short&&!c.__box&&!GAME&&!REC?3.6:2.2),x1=c.x,y1=c.y+((!c.__box&&W<=760)?(REC?H*0.06:H*0.22)/s1:0),s0=view.s,x0=view.cx,y0=view.cy,t0=performance.now();cancelAnimationFrame(anim);
  const step=t=>{let u=Math.min(1,(t-t0)/900);u=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;view.s=s0*Math.pow(s1/s0,u);view.cx=x0+(x1-x0)*u;view.cy=y0+(y1-y0)*u;render();if(u<1)anim=requestAnimationFrame(step)};anim=requestAnimationFrame(step);if(!c.__box)openCity(c)}
 // ---------- search ----------
 const se=document.getElementById('search'),sg=document.getElementById('sugg');
