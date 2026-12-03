@@ -501,3 +501,21 @@
 
 /map/lt/lt/app.js
   Cache-Control: public, max-age=31536000, immutable
+
+/map/lv/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/lv/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/lv/en/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/lv/en/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/lv/lv/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/lv/lv/app.js
+  Cache-Control: public, max-age=31536000, immutable
