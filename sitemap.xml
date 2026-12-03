@@ -2202,4 +2202,23 @@
   <url><loc>https://brucetools.com/map/at/de/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://brucetools.com/map/dk/en/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://brucetools.com/map/dk/da/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+
+  <url><loc>https://brucetools.com/map/cz/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/cz/cities/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/cz/city/prague/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/cz/city/central-bohemia/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/cz/city/south-bohemia/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/cz/city/plzen-region/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/cz/city/karlovy-vary-region/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/cz/city/usti-nad-labem-region/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/cz/city/liberec-region/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/cz/city/hradec-kralove-region/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/cz/city/pardubice-region/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/cz/city/vysocina/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/cz/city/south-moravia/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/cz/city/olomouc-region/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/cz/city/zlin-region/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/cz/city/moravian-silesian-region/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/cz/en/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/cz/cs/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
 </urlset>
