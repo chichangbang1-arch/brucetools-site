@@ -3445,4 +3445,24 @@ new MutationObserver(upd).observe(document.body,{attributes:true,attributeFilter
 if(/#tm=1/.test(location.hash))setTimeout(()=>{document.getElementById('tlBtn').click();setLevel('prov');setYear(2000)},900);
 }catch(e){console.warn('tm',e)}})();
 
+;(()=>{try{
+if(typeof PREF==='undefined'||typeof nbrs!=='function')return;
+const cacheE={};
+const edges=p=>{if(cacheE[p])return cacheE[p];const ks=[];for(let k=0;k<N;k++)if(PREF[k]===p)ks.push(k);const set=new Set(ks);const E=[];
+ ks.forEach(k=>{const[x,y]=hc(k);nbrs(k).forEach(n=>{if(set.has(n))return;const[nx,ny]=hc(n);const a=Math.atan2(ny-y,nx-x);E.push([x+R*Math.cos(a-Math.PI/6),y+R*Math.sin(a-Math.PI/6),x+R*Math.cos(a+Math.PI/6),y+R*Math.sin(a+Math.PI/6)])});
+  // 地图边缘（没有邻格的方向）也要描
+  if(nbrs(k).length<6){for(let i=0;i<6;i++){const a=Math.PI/6+i*Math.PI/3;const nx=x+HW*Math.cos(a),ny=y+HW*Math.sin(a);if(typeof hexAt==='function'&&hexAt(nx,ny)>=0)continue;E.push([x+R*Math.cos(a-Math.PI/6),y+R*Math.sin(a-Math.PI/6),x+R*Math.cos(a+Math.PI/6),y+R*Math.sin(a+Math.PI/6)])}}});
+ return cacheE[p]={ks,E}};
+const pOf=c=>{if(!c||c.isProv)return -1;if(c.prefIdx!=null)return c.prefIdx;if(c.hex!=null&&c.hex>=0)return PREF[c.hex];return -1};
+const paint=(c,col,fill,dim)=>{const p=pOf(c);if(p<0)return;const{ks,E}=edges(p);const s=view.s;
+ ctx.save();if(dim){ctx.fillStyle='rgba(6,10,16,.42)';ctx.beginPath();ctx.rect(-10,-10,W+20,H+20);ks.forEach(k=>{const[x,y]=hc(k);hexPath(ctx,sx(x),sy(y),s,1)});ctx.fill('evenodd')}
+ ctx.fillStyle=fill;ctx.beginPath();let n=0;ks.forEach(k=>{const[x,y]=hc(k);hexPath(ctx,sx(x),sy(y),s,1.02);if(++n%400===0){ctx.fill();ctx.beginPath()}});ctx.fill();
+ ctx.lineCap='round';ctx.beginPath();E.forEach(e=>{ctx.moveTo(sx(e[0]),sy(e[1]));ctx.lineTo(sx(e[2]),sy(e[3]))});
+ ctx.strokeStyle='rgba(0,0,0,.6)';ctx.lineWidth=Math.max(5,Math.min(11,s*7));ctx.stroke();
+ ctx.strokeStyle=col;ctx.lineWidth=Math.max(2.5,Math.min(5,s*3.5));ctx.shadowColor=col;ctx.shadowBlur=12;ctx.stroke();ctx.restore()};
+const f0=window.__fog;window.__fog=()=>{if(f0)f0();if(typeof GAME!=='undefined'&&GAME&&GAME.hide)return;
+ if(typeof sel!=='undefined'&&sel)paint(sel,'#ffd86b','rgba(255,216,107,.10)',!sel2);
+ if(typeof sel2!=='undefined'&&sel2)paint(sel2,'#5ec8f5','rgba(94,200,245,.12)',false)};
+}catch(e){console.warn('hlsel',e)}})();
+
 })();
