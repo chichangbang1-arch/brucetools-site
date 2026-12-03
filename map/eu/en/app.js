@@ -3162,5 +3162,43 @@ const f0=window.__fog;window.__fog=()=>{if(f0)f0();if(GAME||REC)return;const s=v
  const hc0=home?byKey(home):null;if(hc0&&!top3.includes(hc0))ring(hc0,'#9fe07a','⚔');top3.forEach((c,i)=>ring(c,['#ffd700','#dfe5ea','#d08a4a'][i],['🥇','🥈','🥉'][i]))};
 setTimeout(load,1800);if(/[#&]war=1/.test(location.hash))setTimeout(open,900);
 })();
+const __PN={"btn": "📜 {y} patch notes", "title": "Version {y} patch notes", "sub": "GDP changes from {a} to {y}, written as game patch notes", "buff": "🔺 Buffs", "nerf": "🔻 Nerfs", "rank": "⚔ Rank changes", "in10": "🏆 New in the top 10", "out10": "Out of the top 10", "sum": "⚖ Balance overview", "sumT": "Total GDP {g}; {u} up, {d} down", "none": "None this version", "copy": "📋 Copy notes", "copied": "Copied ✓", "note": "Nominal change at current prices, not adjusted for inflation. Tap a name for details", "excl": "{n} more places show abnormal swings that look like statistical revisions and are left out"};
+(function(){const E=__PN;const cs=cities.filter(c=>c.gh&&c.gh.length&&c.gh[c.gh.length-1]>0&&c.gdp>0);if(cs.length<4)return;
+const yc={};cs.forEach(c=>{const y=parseInt(c.gdpYear)||0;yc[y]=(yc[y]||0)+1});const Y=+Object.keys(yc).sort((a,b)=>yc[b]-yc[a])[0];if(!Y)return;const A=Y-1,f=t=>t.replace(/\{y\}/g,Y).replace(/\{a\}/g,A);
+const es=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]),pc=g=>(g>=0?'+':'')+g.toFixed(1)+'%';
+function calc(){let R=cs.map(c=>({c,p:c.gh[c.gh.length-1],v:c.gdp})).map(r=>(r.g=(r.v/r.p-1)*100,r));
+
+ const gs=R.map(r=>r.g).sort((a,b)=>a-b),q=f=>gs[Math.min(gs.length-1,Math.floor(gs.length*f))],med=q(.5),lim=Math.max(8,4*(q(.75)-q(.25)));const all=R.length;R=R.filter(r=>Math.abs(r.g-med)<=lim);const ex=all-R.length;
+ [...R].sort((a,b)=>b.p-a.p).forEach((r,i)=>r.rp=i+1);[...R].sort((a,b)=>b.v-a.v).forEach((r,i)=>r.rv=i+1);R.forEach(r=>r.d=r.rp-r.rv);
+ const n=R.length,k=Math.min(8,Math.max(2,Math.ceil(n/3))),byG=[...R].sort((a,b)=>b.g-a.g);
+ const P=R.reduce((a,r)=>a+r.p,0),V=R.reduce((a,r)=>a+r.v,0);
+ return{buff:byG.filter(r=>r.g>0).slice(0,k),nerf:byG.filter(r=>r.g<0).reverse().slice(0,Math.min(6,k)),up:R.filter(r=>r.d>0).sort((a,b)=>b.d-a.d||a.rv-b.rv).slice(0,6),dn:R.filter(r=>r.d<0).sort((a,b)=>a.d-b.d||a.rv-b.rv).slice(0,4),
+  in10:n>=25?R.filter(r=>r.rv<=10&&r.rp>10).sort((a,b)=>a.rv-b.rv):[],out10:n>=25?R.filter(r=>r.rp<=10&&r.rv>10).sort((a,b)=>a.rv-b.rv):[],tg:(V/P-1)*100,u:R.filter(r=>r.g>0).length,d:R.filter(r=>r.g<0).length,ex}}
+const st=document.createElement('style');st.textContent=`#pnBtn{position:fixed;right:14px;top:calc(50% - 204px);z-index:7;white-space:nowrap;background:rgba(20,26,34,.92);border:1.5px solid rgba(240,168,104,.75);color:#ffd2a8;border-radius:16px;padding:6px 10px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+body.rec #pnBtn,body.po #pnBtn,body.emb #pnBtn,body.game #pnBtn,body.game #fpBtn{display:none!important}
+#pnOv{position:fixed;inset:0;z-index:61;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:12px}
+#pnOv .pb{background:#151b23;border:1px solid rgba(240,168,104,.6);border-radius:14px;max-width:520px;width:100%;max-height:88vh;overflow:auto;padding:16px 18px;color:#e9e2cf;font-size:13.5px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+#pnOv h3{margin:0 0 2px;font-size:19px;color:#ffe7a3;display:flex;justify-content:space-between;align-items:center}#pnOv h3 button{background:none;border:0;color:#e9e2cf;font-size:22px;cursor:pointer}
+#pnOv .sb{opacity:.75;margin:0 0 8px;line-height:1.5}#pnOv h4{margin:12px 0 4px;font-size:14px;color:#ffd2a8;border-bottom:1px solid rgba(240,168,104,.3);padding-bottom:3px}
+#pnOv .ln{display:flex;justify-content:space-between;gap:8px;padding:3px 6px;border-radius:6px;cursor:pointer}#pnOv .ln:hover{background:rgba(217,178,95,.15)}#pnOv .ln b{color:#fff;font-weight:700}#pnOv .ln .up{color:#9fe07a;font-weight:700}#pnOv .ln .dn{color:#ff9d8a;font-weight:700}
+#pnOv .no{opacity:.55;padding:3px 6px}#pnOv .nt{font-size:11.5px;opacity:.6;margin-top:10px;line-height:1.5}
+#pnOv .ac{display:flex;gap:8px;margin-top:10px}#pnOv .ac button{flex:1;padding:9px;border-radius:10px;border:1px solid rgba(217,178,95,.7);background:linear-gradient(180deg,#e7c46f,#b98f3a);color:#1a1408;font-weight:700;cursor:pointer;font-family:inherit}
+@media (max-width:760px){#pnBtn{top:202px;right:10px;padding:5px 9px;font-size:12px}}`;document.head.appendChild(st);
+const ln=(r,t,cl)=>`<div class="ln" data-i="${cities.indexOf(r.c)}"><b>${es(r.c.short)}</b><span class="${cl}">${t}</span></div>`,sec=(h,a)=>`<h4>${h}</h4>${a.length?a.join(''):`<div class="no">${E.none}</div>`}`;
+function text(D){const L=[f(E.title)+' · '+__MAPNAME,''];const add=(h,a)=>{if(a.length){L.push(h);a.forEach(x=>L.push('  '+x));L.push('')}};
+ add(E.buff,D.buff.map(r=>r.c.short+' '+pc(r.g)));add(E.nerf,D.nerf.map(r=>r.c.short+' '+pc(r.g)));add(E.rank,D.up.map(r=>`${r.c.short} ↑${r.d} → #${r.rv}`).concat(D.dn.map(r=>`${r.c.short} ↓${-r.d} → #${r.rv}`)));
+ add(E.in10,D.in10.map(r=>`${r.c.short} #${r.rp} → #${r.rv}`));L.push(E.sum+': '+E.sumT.replace('{g}',pc(D.tg)).replace('{u}',D.u).replace('{d}',D.d));L.push(location.origin+location.pathname+'#patch=1');return L.join('\n')}
+function open(){const D=calc();let ov=document.getElementById('pnOv');if(!ov){ov=document.createElement('div');ov.id='pnOv';document.body.appendChild(ov);ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('.px')){ov.style.display='none';return}
+   const cp=e.target.closest('.pc');if(cp){const t=text(calc()),done=()=>{cp.textContent=E.copied;setTimeout(()=>cp.textContent=E.copy,1600)};if(navigator.clipboard)navigator.clipboard.writeText(t).then(done,()=>{});try{T('复制更新公告')}catch(x){}return}
+   const l=e.target.closest('.ln');if(l){const c=cities[+l.dataset.i];if(c){ov.style.display='none';try{fly(c,Math.max(view.s,0.7))}catch(x){}openCity(c)}}})}
+ ov.innerHTML=`<div class="pb"><h3><span>📜 ${f(E.title)}</span><button class="px">×</button></h3><div class="sb">${f(E.sub)}</div>
+ ${sec(E.buff,D.buff.map(r=>ln(r,pc(r.g),'up')))}${sec(E.nerf,D.nerf.map(r=>ln(r,pc(r.g),'dn')))}
+ ${sec(E.rank,D.up.map(r=>ln(r,`↑${r.d} → #${r.rv}`,'up')).concat(D.dn.map(r=>ln(r,`↓${-r.d} → #${r.rv}`,'dn'))))}
+ ${D.in10.length||D.out10.length?sec(E.in10,D.in10.map(r=>ln(r,`#${r.rp} → #${r.rv}`,'up')))+(D.out10.length?sec(E.out10,D.out10.map(r=>ln(r,`#${r.rp} → #${r.rv}`,'dn'))):''):''}
+ <h4>${E.sum}</h4><div class="no" style="opacity:.9">${E.sumT.replace('{g}','<b>'+pc(D.tg)+'</b>').replace('{u}','<b>'+D.u+'</b>').replace('{d}','<b>'+D.d+'</b>')}</div>
+ <div class="nt">${D.ex?E.excl.replace("{n}",D.ex)+"<br>":""}${E.note}</div><div class="ac"><button class="pc">${E.copy}</button><button class="px">${__CL.close}</button></div></div>`;ov.style.display='flex';try{T('打开更新公告')}catch(e){}}
+const btn=document.createElement('button');btn.id='pnBtn';btn.textContent=f(E.btn);btn.onclick=open;document.body.appendChild(btn);
+if(/[#&]patch=1/.test(location.hash))setTimeout(open,900);
+})();
 
 })();
