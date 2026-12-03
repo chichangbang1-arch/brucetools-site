@@ -3270,6 +3270,38 @@ if(/[#&]patch=1/.test(location.hash))setTimeout(open,900);
 })();
 
 ;(()=>{try{
+let on=true;try{const h=location.hash.match(/art=([01])/);if(h)localStorage.setItem('civ_art',h[1]);on=localStorage.getItem('civ_art')!=='0'}catch(e){}
+if(!on)return;
+const TS=[[124, 111], [123, 124], [124, 109], [124, 116], [123, 124], [124, 115], [124, 124], [123, 124], [124, 100], [124, 89], [124, 101], [124, 86], [124, 92], [124, 104], [124, 97], [124, 99]],CS=[[124, 104], [124, 103], [124, 106], [124, 102], [124, 119], [124, 120], [124, 120], [124, 121], [118, 124], [120, 124], [119, 124], [118, 124], [121, 124], [116, 124], [121, 124], [116, 124]],CELL=128;
+const ti=new Image(),ci=new Image();ti.src='/map/terrain.webp?v=1';ci.src='/map/cities.webp?v=1';
+const ok=im=>im.complete&&im.naturalWidth>0;ti.onload=ci.onload=()=>{try{for(const k in cache)delete cache[k]}catch(e){}draw()};
+// 纬度 ↔ 世界 y 线性拟合，用来分南北（针叶/阔叶、梯田、蒙古包）
+let a=0,b=0;{let n=0,sx=0,sy=0,sxx=0,sxy=0;cities.forEach(c=>{if(c.lat==null)return;n++;sx+=c.lat;sy+=c.y;sxx+=c.lat*c.lat;sxy+=c.lat*c.y});b=(n*sxy-sx*sy)/(n*sxx-sx*sx);a=(sy-b*sx)/n}
+const latOf=k=>(hc(k)[1]-a)/b;
+const spr=(im,S,i,x,y,w)=>{const[sw,sh]=S[i];const h=w*sh/sw;ctx.drawImage(im,(i%4)*CELL+(CELL-sw)/2,Math.floor(i/4)*CELL+CELL-sh,sw,sh,x-w/2,y-h,w,h)};
+const _deco=deco;
+deco=function(k,x,y,s){const t=TER[k],hs=R*s;if(URB[k]||!ok(ti))return _deco(k,x,y,s);
+ const r=rnd(k,11),lat=latOf(k);let i=-1,w=0,base=y+hs*0.55;
+ if(t===9){i=r<0.5?0:1;w=hs*1.75}
+ else if(t===10){i=(r<0.35||lat>40)?2:3;w=hs*1.75}
+ else if(t===5){i=lat>33?(r<0.7?4:5):(r<0.75?5:4);w=hs*1.6}
+ else if(t===6){i=r<0.7?6:7;w=hs*1.6}
+ else if(t===4){if(r<0.55){i=8;w=hs*1.35}}
+ else if(t===7){if(r<0.45){i=9;w=hs*1.3}}
+ else if(t===8){if(r<0.18){i=10;w=hs*1.15}}
+ else if(t===3){if(r<0.12&&lat>38){i=11;w=hs*1.1}}
+ else if(t===2){if(r<0.16){i=(lat<30&&rnd(k,12)<0.6)?13:12;w=hs*1.15}}
+ else if(t===13){if(r<0.6){i=14;w=hs*1.25}}
+ if(i<0)return _deco(k,x,y,s);
+ ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';spr(ti,TS,i,x,base,w);ctx.restore()};
+const _dc=drawCity;
+drawCity=function(k,x,y,hs){if(!ok(ci)||(GAME&&GAME.hide))return _dc(k,x,y,hs);
+ const t=UT[k],ctr=URB[k]===2;const row=ctr?[1,1,2,3,3][t]:[0,0,1,2,2][t];const i=row*4+((k*7)%4);
+ ctx.save();ctx.fillStyle='rgba(60,45,25,.28)';ctx.beginPath();hexPath(ctx,x,y,hs/R,0.82);ctx.fill();
+ ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';spr(ci,CS,i,x,y+hs*0.62,hs*(ctr?1.85:1.6));ctx.restore()};
+}catch(e){console.warn('tiles',e)}})();
+
+;(()=>{try{
 const LMS=[[116.41, 39.9, 115, 124], [121.47, 31.23, 73, 124], [113.26, 23.13, 36, 124], [114.06, 22.54, 74, 124], [106.55, 29.56, 119, 124], [104.07, 30.57, 124, 101], [114.31, 30.59, 110, 124], [108.94, 34.34, 72, 124], [120.16, 30.27, 124, 124], [118.8, 32.06, 93, 124], [117.2, 39.08, 116, 124], [120.59, 31.3, 69, 124], [114.17, 22.32, 107, 124], [121.51, 25.04, 33, 124], [113.63, 34.75, 41, 124], [112.94, 28.23, 124, 97]],CELL=128;
 const h=location.hash.match(/art=([01])/);if(h){try{localStorage.setItem('civ_art',h[1])}catch(e){}}
 let on=true;try{on=localStorage.getItem('civ_art')!=='0'}catch(e){}
