@@ -3304,20 +3304,21 @@ drawCity=function(k,x,y,hs){if(!ok(ci)||GH())return _dc(k,x,y,hs);
 }catch(e){console.warn('tiles',e)}})();
 
 ;(()=>{try{
-const LMS=[[116.41, 39.9, 115, 124], [121.47, 31.23, 73, 124], [113.26, 23.13, 36, 124], [114.06, 22.54, 74, 124], [106.55, 29.56, 119, 124], [104.07, 30.57, 124, 101], [114.31, 30.59, 110, 124], [108.94, 34.34, 72, 124], [120.16, 30.27, 124, 124], [118.8, 32.06, 93, 124], [117.2, 39.08, 116, 124], [120.59, 31.3, 69, 124], [114.17, 22.32, 107, 124], [121.51, 25.04, 33, 124], [113.63, 34.75, 41, 124], [112.94, 28.23, 124, 97]],CELL=128;
+const LMS=[["landmarks", 0, 116.41, 39.9, 0.45], ["landmarks", 1, 121.47, 31.23, 0.45], ["landmarks", 2, 113.26, 23.13, 0.45], ["landmarks", 3, 114.06, 22.54, 0.45], ["landmarks", 4, 106.55, 29.56, 0.45], ["landmarks", 5, 104.07, 30.57, 0.45], ["landmarks", 6, 114.31, 30.59, 0.45], ["landmarks", 7, 108.94, 34.34, 0.45], ["landmarks", 8, 120.16, 30.27, 0.45], ["landmarks", 9, 118.8, 32.06, 0.45], ["landmarks", 10, 117.2, 39.08, 0.45], ["landmarks", 11, 120.59, 31.3, 0.45], ["landmarks", 12, 114.17, 22.32, 0.45], ["landmarks", 13, 121.51, 25.04, 0.45], ["landmarks", 14, 113.63, 34.75, 0.45], ["landmarks", 15, 112.94, 28.23, 0.45], ["lm_eu", 0, 2.35, 48.86, 0.8], ["lm_eu", 1, -0.12, 51.5, 0.8], ["lm_eu", 2, 13.4, 52.52, 0.8], ["lm_eu", 3, 12.49, 41.89, 0.8], ["lm_eu", 4, -3.7, 40.42, 0.8], ["lm_eu", 5, 2.17, 41.39, 0.8], ["lm_eu", 6, 4.9, 52.37, 0.8], ["lm_eu", 7, 16.37, 48.21, 0.8], ["lm_eu", 8, 14.42, 50.09, 0.8], ["lm_eu", 9, 21.01, 52.23, 0.8], ["lm_eu", 10, 23.73, 37.98, 0.8], ["lm_eu", 11, -9.14, 38.72, 0.8], ["lm_eu", 12, 19.04, 47.5, 0.8], ["lm_eu", 13, 11.58, 48.14, 0.8], ["lm_eu", 14, 9.19, 45.46, 0.8], ["lm_eu", 15, 18.07, 59.33, 0.8], ["lm_am", 0, -74.0, 40.71, 0.8], ["lm_am", 1, -77.04, 38.9, 0.8], ["lm_am", 2, -122.42, 37.77, 0.8], ["lm_am", 3, -122.33, 47.61, 0.8], ["lm_am", 4, -87.63, 41.88, 0.8], ["lm_am", 5, -118.24, 34.05, 0.8], ["lm_am", 6, -75.16, 39.95, 0.8], ["lm_am", 7, -90.2, 38.63, 0.8], ["lm_am", 8, 139.69, 35.69, 1.0], ["lm_am", 9, 135.5, 34.69, 1.0], ["lm_am", 10, 135.76, 35.01, 1.0], ["lm_am", 11, 132.46, 34.4, 1.0], ["lm_am", 12, 136.91, 35.18, 1.0], ["lm_am", 13, 126.98, 37.57, 1.0], ["lm_am", 14, 129.08, 35.18, 1.0], ["lm_am", 15, 128.73, 36.57, 1.0]],SZ={"lm_eu": [[104, 124], [119, 124], [124, 105], [124, 108], [124, 98], [124, 122], [124, 111], [124, 124], [122, 124], [124, 124], [124, 103], [124, 120], [124, 112], [124, 124], [124, 124], [124, 118]], "lm_am": [[86, 124], [124, 103], [124, 123], [101, 124], [91, 124], [124, 99], [124, 120], [124, 118], [108, 124], [124, 118], [124, 106], [124, 124], [124, 120], [115, 124], [124, 104], [124, 112]], "landmarks": [[115, 124], [73, 124], [36, 124], [74, 124], [119, 124], [124, 101], [110, 124], [72, 124], [124, 124], [93, 124], [116, 124], [69, 124], [107, 124], [33, 124], [41, 124], [124, 97]]},CELL=128;
 const h=location.hash.match(/art=([01])/);if(h){try{localStorage.setItem('civ_art',h[1])}catch(e){}}
 let on=true;try{on=localStorage.getItem('civ_art')!=='0'}catch(e){}
 if(!on)return;
-const img=new Image();img.src='/map/landmarks.webp?v=1';img.onload=()=>draw();
-const byHex={},list=[];
-LMS.forEach((m,i)=>{let best=null,bd=0.45;cities.forEach(c=>{if(c.hex==null||c.hex<0)return;const d=Math.hypot(c.lon-m[0],c.lat-m[1]);if(d<bd){bd=d;best=c}});if(best&&byHex[best.hex]==null){byHex[best.hex]=i;list.push([best,i,m[2],m[3]])}});
-const ready=()=>img.complete&&img.naturalWidth>0;
-const _dc=drawCity;drawCity=function(k,x,y,hs){if(URB[k]===2&&byHex[k]!=null&&ready()&&!(GAME&&GAME.hide)){ctx.fillStyle='rgba(60,45,25,.28)';ctx.beginPath();hexPath(ctx,x,y,hs/R,0.82);ctx.fill();return}_dc(k,x,y,hs)};
-const f0=window.__fog;window.__fog=()=>{if(ready()&&!(GAME&&GAME.hide)){const s=view.s,hs=R*s;if(hs<=9){if(f0)f0();return}const SH=Math.max(40,Math.min(230,hs*3.7));
- list.slice().sort((a,b)=>a[0].y-b[0].y).forEach(([c,i,w,hh])=>{const[x,y]=hc(c.hex),X=sx(x),Y=sy(y);if(X<-200||X>W+200||Y<-100||Y>H+300)return;const sc=SH/124,dw=w*sc,dh=hh*sc,by=Y-hs*0.18;
+const byHex={},list=[],IM={};
+LMS.forEach(([sh,i,lon,lat,rad])=>{let best=null,bd=rad;cities.forEach(c=>{if(c.hex==null||c.hex<0||c.lon==null)return;const d=Math.hypot((c.lon-lon)*Math.cos(lat*Math.PI/180),c.lat-lat);if(d<bd){bd=d;best=c}});if(best&&byHex[best.hex]==null){byHex[best.hex]=1;list.push([best,sh,i]);if(!IM[sh]){const im=new Image();im.src='/map/'+sh+'.webp?v=1';im.onload=()=>draw();IM[sh]=im}}});
+if(!list.length)return;
+const ready=sh=>IM[sh]&&IM[sh].complete&&IM[sh].naturalWidth>0;
+const GH=()=>typeof GAME!=='undefined'&&GAME&&GAME.hide;
+const _dc=drawCity;drawCity=function(k,x,y,hs){if(URB[k]===2&&byHex[k]&&!GH()){const e=list.find(l=>l[0].hex===k);if(e&&ready(e[1])){ctx.fillStyle='rgba(60,45,25,.28)';ctx.beginPath();hexPath(ctx,x,y,hs/R,0.82);ctx.fill();return}}_dc(k,x,y,hs)};
+const f0=window.__fog;window.__fog=()=>{if(!GH()){const s=view.s,hs=R*s;if(hs<=9){if(f0)f0();return}const SH=Math.max(40,Math.min(230,hs*3.7));
+ list.slice().sort((a,b)=>a[0].y-b[0].y).forEach(([c,sh,i])=>{if(!ready(sh))return;const[w,hh]=SZ[sh][i];const[x,y]=hc(c.hex),X=sx(x),Y=sy(y);if(X<-200||X>W+200||Y<-100||Y>H+300)return;const sc=SH/124,dw=w*sc,dh=hh*sc,by=Y-hs*0.18;
   ctx.save();ctx.fillStyle='rgba(0,0,0,.28)';ctx.beginPath();ctx.ellipse(X,by-dh*0.04,dw*0.46,Math.max(2,dw*0.13),0,0,Math.PI*2);ctx.fill();
   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
-  ctx.drawImage(img,(i%4)*CELL+(CELL-w)/2,Math.floor(i/4)*CELL+CELL-hh,w,hh,X-dw/2,by-dh,dw,dh);ctx.restore()})}
+  ctx.drawImage(IM[sh],(i%4)*CELL+(CELL-w)/2,Math.floor(i/4)*CELL+CELL-hh,w,hh,X-dw/2,by-dh,dw,dh);ctx.restore()})}
  if(f0)f0()};
 }catch(e){console.warn('landmark',e)}})();
 
