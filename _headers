@@ -315,3 +315,21 @@
 
 /map/at/de/app.js
   Cache-Control: public, max-age=31536000, immutable
+
+/map/dk/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/dk/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/dk/en/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/dk/en/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/dk/da/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/dk/da/app.js
+  Cache-Control: public, max-age=31536000, immutable

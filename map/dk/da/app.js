@@ -1,0 +1,3065 @@
+const D=window.MAPDATA;
+(function(){
+if(D.enc){const U=a=>{const r=[];let x=0,y=0;for(let i=0;i<a.length;i+=2){x+=a[i];y+=a[i+1];r.push([x,y])}return r};D.prefLines=D.prefLines.map(rs=>rs.map(U));D.nationLines=D.nationLines.map(U);D.jdLines.forEach(o=>o.p=U(o.p));D.provLines.forEach(o=>o.rings=o.rings.map(U));D.rail.forEach(o=>o.pts=U(o.pts));D.rivers.forEach(o=>o.pts=U(o.pts));D.enc=0}
+const M=D.meta,R=M.hexR,HW=Math.sqrt(3)*R,VH=1.5*R,COLS=M.cols,ROWS=M.rows,N=COLS*ROWS;
+function b64(s,T){const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new T(u.buffer)}
+const TER=b64(D.terrain,Uint8Array),ELV=b64(D.elev,Uint16Array),PREF=b64(D.pref,Int16Array),PROV=b64(D.prov,Int8Array);
+const TC=M.terrainCodes;
+const TNAME={0:'Hav',1:'Kyst',2:'Agerjord',3:'Græsland',4:'Bakker',5:'Skov',6:'Regnskov',7:'Ørken',8:'Højslette',9:'Bjerge',10:'Sne og gletsjere',11:'Søer',12:'Udland',13:'Vådområde'};
+const TCOL={0:'#1d3f5e',1:'#2c6a8a',2:'#9cbf5c',3:'#b9c779',4:'#8fa45a',5:'#4f8a43',6:'#2f7a46',7:'#dcc58e',8:'#b8b18c',9:'#8d8170',10:'#e6edf1',11:'#3f8fbf',12:'#2a2f37',13:'#6f9a78'};
+const cities=D.cities.filter(c=>c.kind!=='county');
+const prefCity=new Array(D.prefs.length).fill(null);cities.forEach(c=>prefCity[c.prefIdx]=c);
+cities.forEach(c=>{c.tech=(c.sy||0)+(c.gx||0);c.cult=(c.a5||0)+(c.wh||0)+(c.mc||0);c.pc=(c.gdp&&c.pop)?c.gdp*1e8/(c.pop*1e4):null;const p=D.prefs[c.prefIdx];c.area=p.areaKm2;c.dens=(c.pop&&c.area)?c.pop*1e4/c.area:null;c.meanElev=p.meanElev});
+function rankBy(k){const a=cities.filter(c=>c[k]!=null).sort((x,y)=>y[k]-x[k]);a.forEach((c,i)=>c['rk_'+k]=i+1);return a}
+const byG=rankBy('gdp'),byP=rankBy('pop'),byPC=rankBy('pc'),byT=rankBy('tech'),byC=rankBy('cult'),byI=rankBy('inc');
+// five-axis percentile scores
+cities.forEach(c=>{c.ax_food=c.food;c.ax_prod=c.prod;c.ax_gold=c.serv!=null?c.serv:(c.gdp!=null?c.gdp*0.5:null);c.ax_tech=c.tech*10+(c.sy||0)*5+(c.pat?Math.log10(c.pat)*4:0)+(c.gdp||0)/1e5;c.ax_cult=c.cult*10+(c.wd?c.wd.length:0)*3+(c.wh||0)*5;if(c.techG!=null){c.tech=c.techG;c.ax_tech=c.techG}if(c.cultG!=null){c.cult=c.cultG;c.ax_cult=c.cultG}});
+const AX=[['food','Mad','#9cd16b'],['prod','Produktion','#e8945a'],['gold','Guld','#f2c94c'],['tech','Service','#6cc3f0'],['cult','Turisme','#c99cf0']];
+AX.forEach(([k])=>{const a=cities.filter(c=>c['ax_'+k]!=null).map(c=>c['ax_'+k]).sort((x,y)=>x-y);const n=a.length;cities.forEach(c=>{const v=c['ax_'+k];if(v==null){c['pc_'+k]=null;return}let lo=0,hi=n;{let l=0,r=n;while(l<r){const m=(l+r)>>1;if(a[m]<v)l=m+1;else r=m}lo=l}{let l=0,r=n;while(l<r){const m=(l+r)>>1;if(a[m]<=v)l=m+1;else r=m}hi=l}c['pc_'+k]=Math.round(100*(lo+(hi-lo)/2)/n)})});
+const apOf=c=>(D.airports||[]).filter(a=>a.c===cities.indexOf(c)).sort((a,b)=>a.k-b.k);
+function ghSVG(c){const v=c.isProv?[0,1,2,3,4].map(i=>c.cities.reduce((a,x)=>a+(x.gh?x.gh[i]:0),0)).concat([c.cities.reduce((a,x)=>a+(x.gh?x.gdp:0),0)]):c.gh.concat([c.gdp]);const S=260,H0=110,mx=Math.max(...v);let g='';
+ v.forEach((x,i)=>{const bw=26,gap=(S-v.length*bw)/(v.length+1),X=gap+i*(bw+gap),h=Math.max(2,x/mx*(H0-30)),Y=H0-14-h;const cur=(2019+i)===yr;g+=`<g class="ghb${cur?' cur':''}"><rect class="hit" x="${X-gap/2}" y="0" width="${bw+gap}" height="${H0}" fill="transparent"/><rect class="bar" x="${X}" y="${Y}" width="${bw}" height="${h}" rx="3" fill="${cur?'#ffd86b':'rgba(242,201,76,.45)'}"/><text x="${X+bw/2}" y="${H0-2}" text-anchor="middle" font-size="10" fill="#9aa3a8">${String(2019+i).slice(2)}</text>`;const big=i===0||i===v.length-1||cur;const lab=(x/10).toLocaleString(__L,{maximumFractionDigits:1});const yo=i>0&&v[i-1]?((x/v[i-1]-1)*100).toFixed(1):null;g+=`<title>${2019+i} : ${lab}  mia. €${yo!==null?` (ift. året før ${yo>0?'+':''}${yo}%)`:''}</title><text x="${X+bw/2}" y="${Y-4}" text-anchor="middle" font-size="${big?9.5:8}" fill="${big?'#e9dcc0':'#bfb59e'}">${lab}</text></g>`});
+ return `<svg viewBox="0 0 ${S} ${H0}" width="100%" style="max-width:320px;display:block;margin:4px auto 0">${g}</svg>`}
+function radarSVG(c,c2){const S=240,cx=S/2,cy=118,R=78;const pt=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/5;return[cx+Math.cos(a)*r,cy+Math.sin(a)*r]};
+ let g='';[25,50,75,100].forEach(p=>{g+=`<polygon points="${AX.map((_,i)=>pt(i,R*p/100).join(',')).join(' ')}" fill="${p===100?'rgba(255,255,255,.03)':'none'}" stroke="rgba(255,255,255,${p===50?.28:.12})" ${p===50?'stroke-dasharray="3 3"':''}/>`});
+ AX.forEach((_,i)=>{const[x,y]=pt(i,R);g+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="rgba(255,255,255,.12)"/>`});
+ if(c2){const v2=AX.map(([k])=>c2['pc_'+k]??0);g+=`<polygon points="${v2.map((v,i)=>pt(i,R*Math.max(4,v)/100).join(',')).join(' ')}" fill="rgba(90,190,240,.22)" stroke="#5ec8f5" stroke-width="2" stroke-linejoin="round"/>`}
+ const vals=AX.map(([k])=>c['pc_'+k]??0);
+ g+=`<polygon points="${vals.map((v,i)=>pt(i,R*Math.max(4,v)/100).join(',')).join(' ')}" fill="rgba(242,201,76,.28)" stroke="#f2c94c" stroke-width="2" stroke-linejoin="round"/>`;
+ vals.forEach((v,i)=>{const[x,y]=pt(i,R*Math.max(4,v)/100);g+=`<circle cx="${x}" cy="${y}" r="3.2" fill="${AX[i][2]}" stroke="#1a1208" stroke-width="1"/>`});
+ AX.forEach(([k,n,col],i)=>{const[x,y]=pt(i,R+22);const v=c['pc_'+k];g+=`<text x="${x}" y="${y-3}" text-anchor="middle" fill="${col}" font-size="12.5" font-weight="700">${n}</text>`+(c2?`<text x="${x}" y="${y+12}" text-anchor="middle" font-size="11.5"><tspan fill="#f2c94c">${v??'—'}</tspan><tspan fill="#8a8a8a"> : </tspan><tspan fill="#5ec8f5">${c2['pc_'+k]??'—'}</tspan></text>`:`<text x="${x}" y="${y+12}" text-anchor="middle" fill="#e9dcc0" font-size="11.5">${v==null?'—':v}</text>`)});
+ return `<svg viewBox="0 0 ${S} 236" width="100%" style="max-width:300px;display:block;margin:0 auto">${g}</svg>`}
+function cityType(c){const v=AX.map(([k,n])=>[n,c['pc_'+k]??0]);const avg=v.reduce((a,b)=>a+b[1],0)/5;const top=[...v].sort((a,b)=>b[1]-a[1]);
+ if(avg>=85)return['Alsidig','i Danmarks top på alle fem områder'];const T={Mad: 'Landbrugs',Produktion: 'Industri',Guld: 'Handel',Service: 'Finans',Turisme: 'Turisme'};
+ if(top[0][1]-top[1][1]<6&&top[1][1]>=70)return[T[top[0][0]]+'–'+T[top[1][0]]+'',`${top[0][0]}, ${top[1][0]} fremragende`];return[T[top[0][0]],`${top[0][0]} er styrken, ${top[4][0]} svagest`]}
+// ---------- province aggregates ----------
+let level='city';
+const pshort=n=>n.replace(/(壮族|回族|维吾尔)?自治区$|省$|市$|特别行政区$/,'');
+const PV=D.provNames.map((n,i)=>({idx:i,name:n,short:pshort(n),isProv:true,cities:[]}));const pvByName={};PV.forEach(p=>pvByName[p.name]=p);
+cities.forEach(c=>{const p=pvByName[c.prov];if(p)p.cities.push(c)});
+PV.forEach(p=>{const cs=p.cities;const sum=k=>{let t=0,n=0;cs.forEach(c=>{if(c[k]!=null){t+=c[k];n++}});return n?t:null};
+ p.gdp=sum('gdp');p.pop=sum('pop');p.food=sum('food');p.prod=sum('prod');p.serv=sum('serv');p.area=sum('area');
+ ['sy','gx','a5','wh','mc'].forEach(k=>p[k]=cs.reduce((a,c)=>a+(c[k]||0),0));p.tech=p.sy+p.gx;p.cult=p.a5+p.wh+p.mc;p.wdN=cs.reduce((a,c)=>a+(c.wd?c.wd.length:0),0);
+ p.pc=(p.gdp&&p.pop)?p.gdp*1e8/(p.pop*1e4):null;p.dens=(p.pop&&p.area)?p.pop*1e4/p.area:null;
+ const wavg=k=>{let t=0,w=0;cs.forEach(c=>{if(c[k]!=null&&c.pop){t+=c[k]*c.pop;w+=c.pop}});return w?t/w:null};p.inc=wavg('inc');p.urb=wavg('urb');
+ p.cap=cs.find(c=>c.capital)||cs.slice().sort((a,b)=>(b.gdp||0)-(a.gdp||0))[0];
+ const tf=(p.food||0)+(p.prod||0)+(p.serv||0);p.sc=tf>0?[p.food/tf*100,p.prod/tf*100,p.serv/tf*100]:null;
+ p.ax_food=p.food;p.ax_prod=p.prod;p.ax_gold=p.serv!=null?p.serv:(p.gdp?p.gdp*0.5:null);p.ax_tech=p.tech*10+p.sy*5+(p.gdp||0)/1e5;const PT=(D.provTech||{})[p.short];if(PT){p.pat=PT[0];p.patG=PT[1];p.rd=PT[2];p.rdi=PT[3];p.techCnt=p.tech;p.tech=p.pat||0;p.ax_tech=Math.log10(p.pat||1)*10+Math.log10(p.rd||1)*10}p.ax_cult=p.cult*10+p.wdN*3+p.wh*5;{const sm=k=>p.cities.reduce((a,c)=>a+(c[k]||0),0);p.tech=sm('techG');p.cult=sm('cultG');p.ax_tech=p.tech;p.ax_cult=p.cult}});
+// official provincial totals (2025): GDP 亿元 from provincial statistics (via zh.wikipedia list), 常住人口 万人 from provincial 2025 bulletins
+const PROV_OFF=Object.fromEntries(Object.entries(D.provOff||{}).map(([k,v])=>[pshort(k),[v.gdp,v.pop]]));
+{const PA=D.provArea||{};PV.forEach(p=>{p.area=PA[p.name]||PA[p.name+'特别行政区']||null});const L=PV.filter(p=>p.area).sort((a,b)=>b.area-a.area);L.forEach((p,i)=>p.rk_area=i+1)}
+PV.forEach(p=>{const o=PROV_OFF[p.short];if(!o)return;p.gdpCity=p.gdp;p.gdp=o[0];if(o[1])p.pop=o[1];p.pc=p.gdp*1e8/(p.pop*1e4);p.dens=p.area?p.pop*1e4/p.area:null;p.off=true;p.ax_gold=p.serv!=null?p.serv*(p.gdp/(p.gdpCity||p.gdp)):p.gdp*0.5;p.ax_food=p.food!=null?p.food*(p.gdp/(p.gdpCity||p.gdp)):null;p.ax_prod=p.prod!=null?p.prod*(p.gdp/(p.gdpCity||p.gdp)):null});
+const PVm=PV.filter(p=>p.cities.length>0);
+['food','prod','gold','tech','cult'].forEach(k=>{const a=PVm.filter(p=>p['ax_'+k]!=null).map(p=>p['ax_'+k]).sort((x,y)=>x-y);const n=a.length;PV.forEach(p=>{const v=p['ax_'+k];if(v==null){p['pc_'+k]=null;return}let lo=a.filter(x=>x<v).length,hi=a.filter(x=>x<=v).length;p['pc_'+k]=Math.round(100*(lo+(hi-lo)/2)/n)})});
+const pvRank=k=>{const a=PVm.filter(p=>p[k]!=null).sort((x,y)=>y[k]-x[k]);a.forEach((p,i)=>p['rk_'+k]=i+1);return a};
+const pvG=pvRank('gdp'),pvP=pvRank('pop'),pvPC=pvRank('pc'),pvT=pvRank('tech'),pvC=pvRank('cult');
+const provRank={};byG.forEach(c=>{provRank[c.prov]=(provRank[c.prov]||0)+1;c.provRk=provRank[c.prov]});
+// terrain composition per pref
+const comp=D.prefs.map(()=>new Uint32Array(14));for(let k=0;k<N;k++){const p=PREF[k];if(p>=0)comp[p][TER[k]]++}
+// hex index of each city
+function hexAt(x,y){let j=Math.round((y-M.miny)/VH);let best=-1,bd=1e9;for(let jj=j-1;jj<=j+1;jj++){if(jj<0||jj>=ROWS)continue;const off=(jj&1)?HW/2:0;const i=Math.round((x-M.minx-off)/HW);for(let ii=i-1;ii<=i+1;ii++){if(ii<0||ii>=COLS)continue;const cx=M.minx+ii*HW+off,cy=M.miny+jj*VH;const d=(cx-x)**2+(cy-y)**2;if(d<bd){bd=d;best=jj*COLS+ii}}}return best}
+function hc(k){const j=(k/COLS)|0,i=k-j*COLS;return[M.minx+i*HW+((j&1)?HW/2:0),M.miny+j*VH]}
+function nbrs(k){const j=(k/COLS)|0,i=k-j*COLS,o=j&1;const d=o?[[1,0],[-1,0],[0,-1],[1,-1],[0,1],[1,1]]:[[1,0],[-1,0],[-1,-1],[0,-1],[-1,1],[0,1]];const r=[];for(const[a,b]of d){const ii=i+a,jj=j+b;if(ii>=0&&ii<COLS&&jj>=0&&jj<ROWS)r.push(jj*COLS+ii)}return r}
+// urban hexes
+const URB=new Uint8Array(N);
+cities.forEach(c=>{const k=hexAt(c.x,c.y);c.hex=k;if(k<0)return;let rad=c.pop>=1500?2:c.pop>=600?1:0;if(c.kind==='sar'&&c.short!=='台湾')rad=c.short==='香港'?1:0;if(c.short==='台湾')rad=0;
+ let ring=[k];URB[k]=2;for(let r=0;r<rad;r++){const nx=[];ring.forEach(h=>nbrs(h).forEach(n=>{if(!URB[n]&&TER[n]!==0&&TER[n]!==1&&TER[n]!==12){URB[n]=1;nx.push(n)}}));ring=nx}});
+// ---------- stats ----------
+
+const __L='da-DK',__C='€';
+const NUM=v=>{v=+v;if(!isFinite(v))return'—';const a=Math.abs(v);return a>=1e9?(v/1e9).toLocaleString(__L,{maximumFractionDigits:2})+' mia.':a>=1e6?(v/1e6).toLocaleString(__L,{maximumFractionDigits:2})+' mio.':a>=1e4?(v/1e3).toLocaleString(__L,{maximumFractionDigits:0})+' t.':Math.round(v).toLocaleString(__L)};
+const MONEY=v=>{v=+v;const a=Math.abs(v);return a>=1e12?(v/1e12).toLocaleString(__L,{maximumFractionDigits:2})+' bio. '+__C:a>=1e9?(v/1e9).toLocaleString(__L,{maximumFractionDigits:1})+' mia. '+__C:(v/1e6).toLocaleString(__L,{maximumFractionDigits:0})+' mio. '+__C};
+const fmtW=v=>NUM(v*1e4);
+const fmtG=v=>MONEY(v*1e8);
+const cityN=cities.filter(c=>c.kind!=='sar').length;
+document.getElementById('sCity').textContent=cityN;
+document.getElementById('sPop').textContent=fmtW(cities.reduce((s,c)=>s+(c.kind==='sar'?0:(c.pop||0)),0));
+document.getElementById('sGdp').textContent=fmtG(cities.reduce((s,c)=>s+(c.kind==='sar'?0:(c.gdp||0)),0));
+let landHex=0;for(let k=0;k<N;k++)if(PREF[k]>=0)landHex++;document.getElementById('sHex').textContent=landHex.toLocaleString();
+// ---------- color ramps ----------
+function lerp(a,b,t){return a+(b-a)*t}
+function ramp(stops,t){t=Math.max(0,Math.min(1,t));const n=stops.length-1,i=Math.min(n-1,Math.floor(t*n)),f=t*n-i;const a=stops[i],b=stops[i+1];return`rgb(${lerp(a[0],b[0],f)|0},${lerp(a[1],b[1],f)|0},${lerp(a[2],b[2],f)|0})`}
+const R_GOLD=[[58,40,20],[120,80,25],[190,135,40],[240,195,80],[255,240,170]];
+const R_POP=[[30,40,70],[60,60,130],[140,70,150],[220,90,110],[255,170,90],[255,235,170]];
+const R_PC=[[40,30,60],[80,50,110],[50,110,140],[70,170,120],[200,220,90],[255,250,180]];
+const R_EL=[[60,120,70],[140,170,90],[210,200,120],[190,150,100],[150,110,90],[200,190,190],[250,250,255]];
+let yr=2024;const gAt=c=>(c.isProv?(yr<2024?c.cities.reduce((a,x)=>a+((x.gh?x.gh[yr-2019]:0)||0),0):c.gdp):((yr<2024&&c.gh)?c.gh[yr-2019]:c.gdp));
+const cagr=c=>{if(c.isProv){const a=c.cities.reduce((s,x)=>s+(x.gh?x.gh[0]:0),0),b=c.cities.reduce((s,x)=>s+(x.gh?x.gdp:0),0);return a>0?(Math.pow(b/a,1/5)-1)*100:null}return(c.gh&&c.gh[0]>0&&c.gdp)?(Math.pow(c.gdp/c.gh[0],1/5)-1)*100:null};
+const R_HP=[[45,40,70],[90,60,130],[150,70,140],[210,90,110],[245,150,90],[255,225,140]];
+const R_TMP=[[60,90,200],[90,160,220],[170,215,210],[245,225,140],[240,150,80],[200,60,50]];
+const R_RAIN=[[200,170,110],[215,205,150],[160,205,170],[80,170,190],[40,110,190],[30,50,150]];
+const R_GR=[[150,40,40],[200,110,60],[220,190,110],[150,200,110],[60,170,110],[30,120,160]];
+const LENS={
+ terrain:{t:'Terræn',col:k=>TCOL[TER[k]]},
+ gdp:{t:'GDP (guldproduktion)',val:c=>gAt(c),log:true,ramp:R_GOLD,unit:v=>fmtG(v)},
+ hp:{t:'Boligpris',val:c=>c.isProv?null:(c.hp!=null?c.hp:(c.hpBand?6200:null)),log:true,ramp:R_HP,unit:v=>NUM(v)},
+ tmp:{t:'Årsmiddeltemperatur (°C)',val:c=>c.isProv?null:(c.clim?c.clim[0]:null),log:false,ramp:R_TMP,unit:v=>v.toFixed(1)+'℃',neg:true},
+ pre:{t:'Årsnedbør (mm)',val:c=>c.isProv?null:(c.clim?c.clim[1]:null),log:true,ramp:R_RAIN,unit:v=>Math.round(v)+'mm'},
+ gr:{t:'GDP Gennemsnitlig nominel vækst 2019→2024',val:c=>cagr(c),log:false,ramp:R_GR,unit:v=>v.toFixed(1)+'%'},
+ density:{t:'Befolkningstæthed (indb./km²)',val:c=>c.dens,log:true,ramp:R_POP,unit:v=>Math.round(v).toLocaleString()},
+ pc:{t:'BNP pr. indbygger (EUR)',val:c=>c.pc,log:false,ramp:R_PC,unit:v=>NUM(v)},
+ food:{t:'Mad (primære erhverv)',val:c=>c.food,log:true,ramp:[[40,45,20],[90,110,30],[150,175,50],[205,220,90],[245,250,180]],unit:v=>fmtG(v)},
+ prod:{t:'Produktion (industri + byggeri)',val:c=>c.prod,log:true,ramp:[[45,30,25],[110,55,30],[180,90,40],[230,140,60],[255,215,150]],unit:v=>fmtG(v)},
+ tech:{t:'Teknologi',val:c=>c.tech||null,log:true,ramp:[[30,40,70],[40,90,150],[60,160,210],[150,230,255],[235,250,255]],unit:v=>level==='prov'?NUM(v):Math.round(v)+' '},
+ cult:{t:'Kultur',val:c=>c.cult||null,log:true,ramp:[[50,25,45],[110,40,90],[180,70,120],[235,130,120],[255,220,170]],unit:v=>Math.round(v)+' '},
+ inc:{t:'Indkomst',val:c=>c.inc,log:false,ramp:R_PC,unit:v=>NUM(v)},
+ urb:{t:'Urbanisering (%)',val:c=>c.urb,log:false,ramp:R_POP,unit:v=>Math.round(v)+'%'},
+ elev:{t:'Højde (m)',col:k=>{if(TER[k]<=1)return TCOL[TER[k]];if(TER[k]===12)return TCOL[12];return ramp(R_EL,Math.pow(ELV[k]*10/6000,0.8))}},
+};
+LENS.food.t='Mad (BVT i landbrug, skovbrug og fiskeri)';LENS.prod.t='Produktion (BVT i industri + byggeri)';LENS.tech.t='Service (BVT i IKT, finans og erhvervsservice)';LENS.tech.unit=v=>fmtG(v);
+LENS.cult.t='Turisme (overnatninger om året)';LENS.cult.unit=v=>NUM(v*1e4);LENS.pc.t='BNP pr. indbygger (EUR)';LENS.pc.unit=v=>''+NUM(v)+' €';
+for(const key of['gdp','density','pc','food','prod','tech','cult','inc','urb','gr','hp','tmp','pre']){const L=LENS[key];const vs=cities.map(L.val).filter(v=>v!=null&&(key==='gr'||key==='tmp'||v>0)).sort((a,b)=>a-b);L.min=vs[Math.floor(vs.length*0.02)];L.max=vs[Math.min(vs.length-1,Math.floor(vs.length*0.98))];if(key==='tech'||key==='cult'){L.min=1;L.max=vs[vs.length-1]}
+ L.norm=v=>L.log?(Math.log(v)-Math.log(L.min))/(Math.log(L.max)-Math.log(L.min)):(v-L.min)/(L.max-L.min);
+ {const pv=PVm.map(L.val).filter(v=>v!=null&&v>0).sort((a,b)=>a-b);L.pmin=pv[0];L.pmax=pv[pv.length-1];if(key==='tech'||key==='cult')L.pmin=Math.max(1,L.pmin)}
+ L.pnorm=v=>L.log?(Math.log(v)-Math.log(L.pmin))/(Math.log(L.pmax)-Math.log(L.pmin)):(v-L.pmin)/(L.pmax-L.pmin);
+ L.col=k=>{const t=TER[k];if(t<=1||t===12)return TCOL[t];if(level==='prov'){const q=PROV[k];const P=q>=0?PV[q]:null;const v=P?L.val(P):null;if(v==null||v<=0)return'#3a3f47';return ramp(L.ramp,Math.max(0,Math.min(1,L.pnorm(v))))}const p=PREF[k];const c=p>=0?prefCity[p]:null;const v=c?L.val(c):null;if(v==null)return'#3a3f47';return ramp(L.ramp,L.norm(v))}}
+let lens='terrain',showHSR=false,showWD=false;
+// ---------- view ----------
+const cv=document.getElementById('map'),ctx=cv.getContext('2d');let W=0,H=0,DPR=1;
+let view={s:0.2,cx:0,cy:0};
+let OX=0,OY=0,REC=false;
+function resize(){DPR=Math.min(2,window.devicePixelRatio||1);if(REC){H=innerHeight;W=Math.round(Math.min(innerWidth,H*9/16));OX=Math.round((innerWidth-W)/2);OY=0;DPR=Math.max(DPR,Math.min(3,1080/W))}else{W=innerWidth;H=innerHeight;OX=0;OY=0}cv.style.left=OX+'px';cv.style.width=W+'px';cv.style.height=H+'px';cv.width=W*DPR;cv.height=H*DPR;if(typeof recLayout==='function')recLayout();draw()}
+function fit(){const b=[-2700,-5300,2200,-1100];// approx China bbox in proj km (x: west/east, y)
+ let minx=1e9,maxx=-1e9,miny=1e9,maxy=-1e9;D.nationLines.forEach(r=>r.forEach(p=>{if(p[0]<minx)minx=p[0];if(p[0]>maxx)maxx=p[0];if(p[1]<miny)miny=p[1];if(p[1]>maxy)maxy=p[1]}));
+ view.cx=(minx+maxx)/2;view.cy=(miny+maxy)/2;view.s=Math.min((W-40)/(maxx-minx),(H-140)/(maxy-miny));view.min=view.s*0.7;
+ if(W<=760){const cs=D.cities.filter(c=>c.lat>40);const xs=cs.map(c=>c.x),ys=cs.map(c=>c.y);const x0=Math.min(...xs)-90,x1=Math.max(...xs)+70,y0=Math.min(...ys)-150,y1=Math.max(...ys)+120;view.s=Math.min((W-16)/(x1-x0),(H-200)/(y1-y0));view.cx=(x0+x1)/2;view.cy=(y0+y1)/2+90/view.s;view.min=view.s*0.6}}
+const sx=x=>(x-view.cx)*view.s+W/2,sy=y=>(y-view.cy)*view.s+H/2;
+const wx=X=>(X-W/2)/view.s+view.cx,wy=Y=>(Y-H/2)/view.s+view.cy;
+// ---------- hex path ----------
+const HX=[],HY=[];for(let a=0;a<6;a++){const t=Math.PI/180*(60*a-30);HX.push(Math.cos(t)*R);HY.push(Math.sin(t)*R)}
+function hexPath(c,x,y,s,shrink){const r=shrink||1;c.moveTo(x+HX[0]*s*r,y+HY[0]*s*r);for(let a=1;a<6;a++)c.lineTo(x+HX[a]*s*r,y+HY[a]*s*r);c.closePath()}
+function rnd(k,n){let x=Math.sin(k*12.9898+n*78.233)*43758.5453;return x-Math.floor(x)}
+// ---------- cached base layer ----------
+const BS=0.5;const cache={};
+function buildCache(L){const w=Math.ceil(COLS*HW*BS+HW*BS),h=Math.ceil(ROWS*VH*BS+R*BS*2);const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');
+ const groups={};for(let k=0;k<N;k++){const col=URB[k]&&L==='terrain'?'#b9a585':LENS[L].col(k);(groups[col]||(groups[col]=[])).push(k)}
+ for(const col in groups){g.fillStyle=col;g.beginPath();let n=0;for(const k of groups[col]){const[x,y]=hc(k);hexPath(g,(x-M.minx+HW/2)*BS,(y-M.miny+R)*BS,BS,1.04);if(++n%400===0){g.fill();g.beginPath()}}g.fill()}
+ // subtle grid inside china
+ g.strokeStyle='rgba(0,0,0,0.10)';g.lineWidth=0.5;g.beginPath();{let n=0;for(let k=0;k<N;k++){if(PREF[k]<0)continue;const[x,y]=hc(k);hexPath(g,(x-M.minx+HW/2)*BS,(y-M.miny+R)*BS,BS,1);if(++n%400===0){g.stroke();g.beginPath()}}}g.stroke();
+ return c}
+function getCache(L){const key=L+(L==='terrain'||L==='elev'?'':'|'+level)+(L==='gdp'?'|'+yr:'');return cache[key]||(cache[key]=buildCache(L))}
+// ---------- decorations ----------
+function deco(k,x,y,s){const t=TER[k];const hs=R*s;if(URB[k]){drawCity(k,x,y,hs);return}
+ ctx.save();
+ if(t===9||t===10){const n=2;for(let i=0;i<n;i++){const ox=(i-0.5)*hs*0.62+(rnd(k,i)-0.5)*hs*0.2,oy=hs*0.18+(rnd(k,i+3)-0.5)*hs*0.2;const w=hs*(0.55+rnd(k,i+5)*0.25),h=hs*(0.7+rnd(k,i+7)*0.3);
+   ctx.fillStyle=t===10?'#c9d3da':'#6f6455';ctx.beginPath();ctx.moveTo(x+ox-w/2,y+oy);ctx.lineTo(x+ox,y+oy-h);ctx.lineTo(x+ox+w/2,y+oy);ctx.fill();
+   ctx.fillStyle=t===10?'#ffffff':'#4f463b';ctx.beginPath();ctx.moveTo(x+ox,y+oy-h);ctx.lineTo(x+ox+w/2,y+oy);ctx.lineTo(x+ox+w*0.12,y+oy);ctx.fill();
+   ctx.fillStyle='#f4f7fa';ctx.beginPath();ctx.moveTo(x+ox-w*0.16,y+oy-h*0.68);ctx.lineTo(x+ox,y+oy-h);ctx.lineTo(x+ox+w*0.16,y+oy-h*0.68);ctx.lineTo(x+ox+w*0.04,y+oy-h*0.6);ctx.lineTo(x+ox-w*0.05,y+oy-h*0.66);ctx.fill()}}
+ else if(t===5||t===6){for(let i=0;i<4;i++){const ox=(rnd(k,i)-0.5)*hs*1.1,oy=(rnd(k,i+9)-0.5)*hs*0.9;const r=hs*(0.17+rnd(k,i+2)*0.08);
+   ctx.fillStyle='#2f5a2a';ctx.beginPath();ctx.moveTo(x+ox,y+oy-r*2.1);ctx.lineTo(x+ox+r,y+oy+r*0.4);ctx.lineTo(x+ox-r,y+oy+r*0.4);ctx.fill();ctx.fillStyle=t===6?'#4f9a55':'#3f7a37';ctx.beginPath();ctx.moveTo(x+ox,y+oy-r*2.1);ctx.lineTo(x+ox+r*0.2,y+oy+r*0.4);ctx.lineTo(x+ox-r,y+oy+r*0.4);ctx.fill()}}
+ else if(t===4){ctx.strokeStyle='rgba(60,70,35,.55)';ctx.lineWidth=Math.max(1,hs*0.06);for(let i=0;i<2;i++){const ox=(i-0.5)*hs*0.7,oy=hs*0.15*(i?-1:1);ctx.beginPath();ctx.arc(x+ox,y+oy+hs*0.2,hs*0.32,Math.PI*1.1,Math.PI*1.9);ctx.stroke()}}
+ else if(t===7){ctx.strokeStyle='rgba(160,125,70,.55)';ctx.lineWidth=Math.max(1,hs*0.05);for(let i=0;i<3;i++){const oy=(i-1)*hs*0.35;ctx.beginPath();ctx.moveTo(x-hs*0.5,y+oy);ctx.quadraticCurveTo(x-hs*0.15,y+oy-hs*0.18,x+hs*0.1,y+oy);ctx.quadraticCurveTo(x+hs*0.3,y+oy+hs*0.12,x+hs*0.5,y+oy-hs*0.04);ctx.stroke()}}
+ else if(t===2){ctx.strokeStyle='rgba(95,120,40,.45)';ctx.lineWidth=Math.max(1,hs*0.045);const a=rnd(k,1)>0.5?0.5:-0.5;for(let i=-2;i<=2;i++){ctx.beginPath();ctx.moveTo(x-hs*0.55,y+i*hs*0.2+a*hs*0.2);ctx.lineTo(x+hs*0.55,y+i*hs*0.2-a*hs*0.2);ctx.stroke()}}
+ else if(t===3||t===8){ctx.strokeStyle=t===3?'rgba(110,130,50,.6)':'rgba(120,110,80,.6)';ctx.lineWidth=Math.max(1,hs*0.04);for(let i=0;i<5;i++){const ox=(rnd(k,i)-0.5)*hs*1.1,oy=(rnd(k,i+4)-0.5)*hs*0.9;ctx.beginPath();ctx.moveTo(ox+x-hs*0.06,oy+y);ctx.lineTo(ox+x,oy+y-hs*0.14);ctx.lineTo(ox+x+hs*0.06,oy+y);ctx.stroke()}}
+ else if(t===1||t===0||t===11){ctx.strokeStyle='rgba(255,255,255,.08)';ctx.lineWidth=Math.max(1,hs*0.04);ctx.beginPath();const oy=(rnd(k,2)-0.5)*hs*0.6;ctx.moveTo(x-hs*0.35,y+oy);ctx.quadraticCurveTo(x-hs*0.17,y+oy-hs*0.1,x,y+oy);ctx.quadraticCurveTo(x+hs*0.17,y+oy+hs*0.1,x+hs*0.35,y+oy);ctx.stroke()}
+ ctx.restore()}
+function drawCity(k,x,y,hs){ctx.save();const n=URB[k]===2?7:4;for(let i=0;i<n;i++){const ox=(rnd(k,i)-0.5)*hs*1.0,w=hs*(0.16+rnd(k,i+1)*0.12),h=hs*(0.25+rnd(k,i+2)*(URB[k]===2?0.75:0.4));const oy=hs*0.35+(rnd(k,i+3)-0.5)*hs*0.3;
+  ctx.fillStyle=i%2?'#e8dcc2':'#cdbb98';ctx.fillRect(x+ox-w/2,y+oy-h,w,h);ctx.fillStyle='#8a7350';ctx.fillRect(x+ox,y+oy-h,w/2,h);ctx.fillStyle='rgba(255,230,150,.7)';for(let r=1;r<4;r++)if(h>hs*0.3)ctx.fillRect(x+ox-w*0.3,y+oy-h+r*h/4,w*0.2,Math.max(1,hs*0.03))}
+ ctx.restore()}
+// ---------- draw ----------
+let raf=0;function draw(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;render()})}
+function poly(rings,close){for(const r of rings){ctx.moveTo(sx(r[0][0]),sy(r[0][1]));for(let i=1;i<r.length;i++)ctx.lineTo(sx(r[i][0]),sy(r[i][1]));if(close)ctx.closePath()}}
+function render(){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#1d3f5e';ctx.fillRect(0,0,W,H);
+ const s=view.s;const L=(lens==='hsr')?'terrain':lens;
+ if(s<1.3){const c=getCache(L);ctx.imageSmoothingEnabled=true;ctx.drawImage(c,sx(M.minx-HW/2),sy(M.miny-R),c.width/BS*s,c.height/BS*s)}
+ else{const x0=wx(-HW*s),x1=wx(W+HW*s),y0=wy(-R*s*2),y1=wy(H+R*s*2);const j0=Math.max(0,Math.floor((y0-M.miny)/VH)),j1=Math.min(ROWS-1,Math.ceil((y1-M.miny)/VH));const i0=Math.max(0,Math.floor((x0-M.minx)/HW)-1),i1=Math.min(COLS-1,Math.ceil((x1-M.minx)/HW));
+  const groups={};for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*COLS+i;const col=URB[k]&&L==='terrain'?'#b9a585':LENS[L].col(k);(groups[col]||(groups[col]=[])).push(k)}
+  for(const col in groups){ctx.fillStyle=col;ctx.beginPath();let n=0;for(const k of groups[col]){const[x,y]=hc(k);hexPath(ctx,sx(x),sy(y),s,1.01);if(++n%400===0){ctx.fill();ctx.beginPath()}}ctx.fill()}
+  ctx.strokeStyle='rgba(0,0,0,0.16)';ctx.lineWidth=1;ctx.beginPath();{let n=0;for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*COLS+i;if(PREF[k]<0)continue;const[x,y]=hc(k);hexPath(ctx,sx(x),sy(y),s,1);if(++n%400===0){ctx.stroke();ctx.beginPath()}}}ctx.stroke();
+  if(L==='terrain'&&R*s>9){for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*COLS+i;if(TER[k]===12)continue;const[x,y]=hc(k);deco(k,sx(x),sy(y),s)}}
+  else if(R*s>9){for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*COLS+i;if(URB[k]){const[x,y]=hc(k);drawCity(k,sx(x),sy(y),R*s)}}}
+ }
+ drawRivers(L);
+ // prefecture borders
+ if(s>0.9){ctx.strokeStyle='rgba(255,245,220,.22)';ctx.lineWidth=0.8;ctx.setLineDash([3,3]);ctx.beginPath();D.prefLines.forEach(r=>poly(r,true));ctx.stroke();ctx.setLineDash([])}
+ if(s>1.25){if(!CTY)loadCounties();else drawCounties(s)}
+ if(showAP||lens==='ap')drawAirports(s);
+ // province borders
+ ctx.strokeStyle='rgba(20,15,8,.55)';ctx.lineWidth=Math.min(5,Math.max(2,s*3.2));ctx.beginPath();D.provLines.forEach(p=>poly(p.rings,true));ctx.stroke();
+ ctx.strokeStyle='rgba(245,230,190,.75)';ctx.lineWidth=Math.min(2,Math.max(1,s*1.4));ctx.beginPath();D.provLines.forEach(p=>poly(p.rings,true));ctx.stroke();
+ // national border
+ ctx.strokeStyle='rgba(120,20,20,.55)';ctx.lineWidth=Math.min(12,Math.max(5,s*10));ctx.beginPath();poly(D.nationLines,true);ctx.stroke();
+ ctx.strokeStyle='#e0b85a';ctx.lineWidth=Math.min(4,Math.max(2,s*3));ctx.beginPath();poly(D.nationLines,true);ctx.stroke();
+ {const T=D.jdLines.filter(o=>o.t===1).map(o=>o.p),O=D.jdLines.filter(o=>o.t!==1).map(o=>o.p);ctx.lineCap='round';ctx.strokeStyle='rgba(120,20,20,.7)';ctx.lineWidth=Math.min(7,Math.max(3.2,s*6));ctx.beginPath();poly(T,false);ctx.stroke();ctx.strokeStyle='#e0b85a';ctx.lineWidth=Math.min(4,Math.max(1.8,s*3));ctx.beginPath();poly(T,false);ctx.stroke();
+  ctx.setLineDash([Math.max(4,s*8),Math.max(3,s*5)]);ctx.strokeStyle='#e0b85a';ctx.lineWidth=Math.min(2.5,Math.max(1.2,s*2));ctx.beginPath();poly(O,false);ctx.stroke();ctx.setLineDash([])}
+ // HSR
+ if(showHSR||lens==='hsr')drawRail();
+ // labels: provinces at low zoom
+ if(s<0.9&&!(level==='prov'&&s<0.75)){ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=`600 ${Math.max(11,Math.min(18,s*40))}px "Noto Serif SC","Songti SC",serif`;D.provLines.forEach(p=>{const c=provCenter[p.name];if(!c)return;const X=sx(c[0]),Y=sy(c[1]);ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.55)';ctx.strokeText(p.name.replace(/(省|市|自治区|维吾尔|壮族|回族|特别行政区)/g,''),X,Y+22);ctx.fillStyle='rgba(255,244,214,.85)';ctx.fillText(p.name.replace(/(省|市|自治区|维吾尔|壮族|回族|特别行政区)/g,''),X,Y+22)})}
+ if(sel){const c=sel;const[x,y]=hc(c.hex);ctx.strokeStyle=sel2?'#f2c94c':'#fff3c4';ctx.lineWidth=3;ctx.beginPath();hexPath(ctx,sx(x),sy(y),s,1.3);ctx.stroke()}
+ if(selP){const pl=D.provLines.find(p=>p.name===selP.name);if(pl){ctx.save();ctx.lineJoin='round';ctx.strokeStyle='rgba(0,0,0,.6)';ctx.lineWidth=7;ctx.beginPath();poly(pl.rings,true);ctx.stroke();ctx.strokeStyle='#ffe28a';ctx.lineWidth=3;ctx.beginPath();poly(pl.rings,true);ctx.stroke();ctx.restore()}}
+ if(sel2){const[x,y]=hc(sel2.hex);ctx.strokeStyle='#5ec8f5';ctx.lineWidth=3;ctx.beginPath();hexPath(ctx,sx(x),sy(y),s,1.3);ctx.stroke()}
+ if(GAME&&GAME.hide){flagRects=[];drawGameDots()}else if(level==='prov'&&view.s<0.75&&!sel)drawProvFlags();else drawFlags();
+}
+// ---------- rivers ----------
+const RLAB=(()=>{const best={};D.rivers.forEach(r=>{if(!r.n)return;let len=0;for(let i=1;i<r.pts.length;i++)len+=Math.hypot(r.pts[i][0]-r.pts[i-1][0],r.pts[i][1]-r.pts[i-1][1]);if(!best[r.n]||len>best[r.n].len)best[r.n]={len,r}});
+ return Object.values(best).map(({len,r})=>{let acc=0,i=1;for(;i<r.pts.length;i++){acc+=Math.hypot(r.pts[i][0]-r.pts[i-1][0],r.pts[i][1]-r.pts[i-1][1]);if(acc>=len/2)break}i=Math.min(i,r.pts.length-1);const p0=r.pts[i-1],p1=r.pts[i];let ang=Math.atan2(p1[1]-p0[1],p1[0]-p0[0]);if(ang>Math.PI/2)ang-=Math.PI;if(ang<-Math.PI/2)ang+=Math.PI;return{n:r.n,rk:r.r,x:(p0[0]+p1[0])/2,y:(p0[1]+p1[1])/2,ang,len}})})();
+function flagHit(X,Y){return (typeof flagRects!=="undefined"?flagRects:[]).some(r=>X>r[0]-30&&X<r[2]+30&&Y>r[1]-14&&Y<r[3]+14)}
+function drawRail(){const s=view.s;ctx.save();ctx.lineCap='round';ctx.lineJoin='round';const R1=D.rail.filter(r=>r.k===1),R2=s>0.3?D.rail.filter(r=>r.k===2):[];
+ const pass=(arr,w,col)=>{ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath();arr.forEach(r=>poly([r.pts],false));ctx.stroke()};
+ const w1=Math.min(7.5,Math.max(3.2,2.8+s*3)),w2=w1*0.6;
+ pass(R2,w2+2.4,'rgba(50,10,10,.55)');pass(R1,w1+2.8,'rgba(50,10,10,.6)');
+ pass(R2,w2,'#e9b949');pass(R1,w1,'#ffd35a');
+ ctx.setLineDash([Math.max(3,w1*1.6),Math.max(3,w1*1.6)]);pass(R1,Math.max(1,w1*0.38),'rgba(120,40,20,.9)');ctx.setLineDash([]);
+ if(s>0.12){ctx.textAlign='center';ctx.textBaseline='middle';const fs=Math.round(Math.max(11,Math.min(15,10+s*2)));ctx.font=`700 ${fs}px "Noto Sans SC","PingFang SC",sans-serif`;const placed=[];const sp=s<0.3?380:s<0.6?300:s<1.2?340:420;const accN={};
+  (s>0.55?D.rail:R1).forEach(r=>{let acc=accN[r.n]??sp*0.5;for(let k=1;k<r.pts.length;k++){const x0=sx(r.pts[k-1][0]),y0=sy(r.pts[k-1][1]),x1=sx(r.pts[k][0]),y1=sy(r.pts[k][1]);const d=Math.hypot(x1-x0,y1-y0);acc+=d;if(acc<sp||d<6)continue;acc=0;const X=(x0+x1)/2,Y=(y0+y1)/2;if(X<20||X>W-20||Y<60||Y>H-60)continue;if(placed.some(p=>Math.hypot(p[0]-X,p[1]-Y)<(p[2]===r.n?sp*0.8:90))||flagHit(X,Y))continue;placed.push([X,Y,r.n]);let ang=Math.atan2(y1-y0,x1-x0);if(ang>Math.PI/2)ang-=Math.PI;if(ang<-Math.PI/2)ang+=Math.PI;ctx.save();ctx.translate(X,Y);ctx.rotate(ang);const t='🚄 '+r.n;ctx.lineWidth=3.5;ctx.strokeStyle='rgba(40,8,8,.85)';ctx.strokeText(t,0,-w1-8);ctx.fillStyle='#ffe28a';ctx.fillText(t,0,-w1-8);ctx.restore()}accN[r.n]=acc})}
+ ctx.restore()}
+function drawRivers(L){const s=view.s;const maxR=s<0.35?6:s<0.9?8:9;const dim=L!=='terrain'&&L!=='elev';ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+ const groups=[];for(let r=1;r<=maxR;r++)groups.push(D.rivers.filter(x=>x.r===r));
+ const wOf=r=>Math.min(10,(10.5-r)/9*(2.0+s*2.8));
+ [['rgba(18,45,72,'+(dim?.35:.55)+')',1.0,1.9],[dim?'rgba(80,150,210,.6)':'#4b97d3',0,1],[dim?'rgba(170,215,245,.35)':'rgba(170,215,245,.75)',0,0.35]].forEach(([col,add,mul])=>{ctx.strokeStyle=col;groups.forEach((g,i)=>{if(!g.length)return;const w=wOf(i+1)*mul+add;if(w<0.4)return;ctx.lineWidth=w;ctx.beginPath();g.forEach(r=>{ctx.moveTo(sx(r.pts[0][0]),sy(r.pts[0][1]));for(let k=1;k<r.pts.length;k++)ctx.lineTo(sx(r.pts[k][0]),sy(r.pts[k][1]))});ctx.stroke()})});
+ if(s>0.17){ctx.textAlign='center';ctx.textBaseline='middle';const placed=[];const lim=s<0.35?3:s<0.7?4:s<1.2?6:9;const sp=s<0.7?200:300;const fs=Math.round(Math.max(12,Math.min(17,11+s*2)));ctx.font=`italic 600 ${fs}px "Noto Serif SC","Songti SC",serif`;
+  const accN={};D.rivers.forEach(r=>{if(!r.n||r.r>lim)return;let acc=accN[r.n]??sp*0.6;for(let k=1;k<r.pts.length;k++){const x0=sx(r.pts[k-1][0]),y0=sy(r.pts[k-1][1]),x1=sx(r.pts[k][0]),y1=sy(r.pts[k][1]);const d=Math.hypot(x1-x0,y1-y0);acc+=d;if(acc<sp)continue;acc=0;const X=(x0+x1)/2,Y=(y0+y1)/2;if(X<20||X>W-20||Y<60||Y>H-60)continue;if(placed.some(p=>Math.hypot(p[0]-X,p[1]-Y)<(p[2]===r.n?sp*0.8:60)))continue;placed.push([X,Y,r.n]);let ang=Math.atan2(y1-y0,x1-x0);if(ang>Math.PI/2)ang-=Math.PI;if(ang<-Math.PI/2)ang+=Math.PI;ctx.save();ctx.translate(X,Y);ctx.rotate(ang);const off=-wOf(r.r)-7;ctx.lineWidth=3;ctx.strokeStyle='rgba(10,30,50,.75)';ctx.strokeText(r.n,0,off);ctx.fillStyle='#c6e6ff';ctx.fillText(r.n,0,off);ctx.restore()}accN[r.n]=acc})}
+ ctx.restore()}
+const provCenter={};{const acc={};for(let k=0;k<N;k++){const p=PROV[k];if(p<0)continue;const[x,y]=hc(k);const a=acc[p]||(acc[p]=[0,0,0]);a[0]+=x;a[1]+=y;a[2]++}for(const p in acc){provCenter[D.provNames[p]]=[acc[p][0]/acc[p][2],acc[p][1]/acc[p][2]]}}
+// ---------- flags ----------
+const fscore=c=>(c.national?1e9:0)+(c.gdp||0)*(c.capital?2.2:1)*(c.kind==='sar'?0.0:1)+(c.kind==='sar'?30000:0);const flagOrder=cities.slice().sort((a,b)=>fscore(b)-fscore(a));const wdOrder=flagOrder.filter(c=>c.wd&&c.wd.length).concat(flagOrder.filter(c=>!(c.wd&&c.wd.length)));
+let flagRects=[];
+function drawFlags(){const s=view.s;flagRects=[];const occ=[];const lim=(s<0.32?40:s<0.6?90:s<1.1?180:400)*(showWD?1.6:1);let n=0;
+ const fs=Math.round(Math.max(11,Math.min(15,9+s*3)));ctx.textBaseline='middle';
+ const _ord=(showWD?wdOrder:flagOrder);const _pri=[sel,sel2].filter(Boolean);for(const c of _pri.concat(_ord.filter(x=>!_pri.includes(x)))){if(n>=lim)break;const X=sx(c.x),Y=sy(c.y);if(X<-120||X>W+120||Y<-40||Y>H+40)continue;
+  const name=c.short;ctx.font=`700 ${fs}px "Noto Serif SC","Songti SC",serif`;const nw=ctx.measureText(name).width;
+  const badge=c.pop?(NUM(c.pop*1e4)):'—';ctx.font=`600 ${fs-3}px sans-serif`;const bw=ctx.measureText(badge).width+12;
+  const h=fs+9,hasW=c.wd&&c.wd.length>0,mw=hasW?h-1:0,w=bw+nw+16+(c.capital?12:0)+mw;const x0=X-w/2,y0=Y-h-6;const tagOn=hasW&&(showWD||s>0.9);let tagT='',tagW=0;if(tagOn){tagT=c.wd.slice(0,s>1.6?2:1).map(t=>t[0]+' '+t[1]).join('  ');ctx.font=`600 ${fs-2}px sans-serif`;tagW=ctx.measureText(tagT).width+14}const extra=(tagOn?17:0)+(s>1.6&&c.gdp?16:0);
+  const rect=[Math.min(x0,X-tagW/2)-2,y0-2,Math.max(x0+w,X+tagW/2)+2,y0+h+2+extra];if(occ.some(o=>!(rect[2]<o[0]||rect[0]>o[2]||rect[3]<o[1]||rect[1]>o[3])))continue;occ.push(rect);n++;
+  // pin
+  ctx.fillStyle='rgba(0,0,0,.5)';ctx.beginPath();ctx.arc(X,Y,3.5,0,7);ctx.fill();ctx.fillStyle=c.capital?'#ffe08a':'#e9dcc0';ctx.beginPath();ctx.arc(X,Y,2.4,0,7);ctx.fill();
+  ctx.strokeStyle='rgba(0,0,0,.6)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(X,Y-2);ctx.lineTo(X,y0+h);ctx.stroke();
+  // body
+  const g=ctx.createLinearGradient(0,y0,0,y0+h);const cap=c.national?['#7a1d1d','#4a0f0f']:c.capital?['#3f3216','#261d0b']:c.kind==='sar'?['#20323f','#142430']:['#1f2c38','#131c25'];g.addColorStop(0,cap[0]);g.addColorStop(1,cap[1]);
+  ctx.fillStyle=g;rr(x0,y0,w,h,h/2);ctx.fill();ctx.strokeStyle=c.capital||c.national?'#e9c46a':'rgba(217,178,95,.7)';ctx.lineWidth=1.2;rr(x0,y0,w,h,h/2);ctx.stroke();
+  // badge
+  ctx.fillStyle=c.national?'#e9c46a':'#3d6a86';rr(x0+3,y0+3,bw,h-6,(h-6)/2);ctx.fill();ctx.fillStyle=c.national?'#3a0d0d':'#e8f4fb';ctx.font=`600 ${fs-3}px sans-serif`;ctx.textAlign='center';ctx.fillText(badge,x0+3+bw/2,y0+h/2+0.5);
+  ctx.fillStyle='#f6ecd3';ctx.font=`700 ${fs}px "Noto Serif SC","Songti SC",serif`;ctx.textAlign='left';ctx.fillText(name,x0+bw+10,y0+h/2+0.5);
+  if(c.capital){ctx.fillStyle='#ffd866';ctx.font=`${fs-2}px sans-serif`;ctx.fillText('★',x0+bw+12+nw,y0+h/2)}
+  if(hasW){const cx=x0+w-mw/2-2,cy=y0+h/2,rad=mw/2+1;ctx.fillStyle='#2a1a06';ctx.beginPath();ctx.arc(cx,cy,rad,0,7);ctx.fill();ctx.strokeStyle='#f2c94c';ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(cx,cy,rad,0,7);ctx.stroke();ctx.font=`${Math.round(mw*0.72)}px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif`;ctx.textAlign='center';ctx.fillText(c.wd[0][0],cx,cy+1)}
+  if(tagOn){const ty=y0+h+2;ctx.fillStyle='rgba(58,36,6,.92)';rr(X-tagW/2,ty,tagW,15,7.5);ctx.fill();ctx.strokeStyle='rgba(242,201,76,.8)';ctx.lineWidth=1;rr(X-tagW/2,ty,tagW,15,7.5);ctx.stroke();ctx.fillStyle='#ffe7a3';ctx.font=`600 ${fs-2}px sans-serif`;ctx.textAlign='center';ctx.fillText(tagT,X,ty+8)}
+  if(s>1.6&&c.gdp){const gy=tagOn?17:0;const t='GDP '+fmtG(gAt(c));ctx.font=`600 ${fs-3}px sans-serif`;const tw=ctx.measureText(t).width+12;ctx.fillStyle='rgba(40,28,8,.9)';rr(X-tw/2,y0+h+2+gy,tw,14,7);ctx.fill();ctx.fillStyle='#ffd86b';ctx.textAlign='center';ctx.fillText(t,X,y0+h+9.5+gy)}
+  flagRects.push([x0,y0,x0+w,y0+h,c]);
+ }}
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+// ---------- panel ----------
+let sel=null,sel2=null,cmpA=null,selP=null;const panel=document.getElementById('panel');
+const fmtA=a=>NUM(a);
+function areaLine(o,rank){if(!o.area)return'';const den=o.pop?Math.round(o.pop*10000/o.area):null;return `<div class="sub ar">📐 Areal ca. <b>${fmtA(o.area)}</b> km²${rank||''}${den?` · Tæthed <b>${den.toLocaleString()}</b> indb./km²`:''}</div>`}
+function openCity(c){if(!REC&&!GAME)T('Åbn landsdel',{地区:c.short});if(cmpA&&c!==cmpA){const a=cmpA;cmpA=null;cmpToast(false);openCompare(a,c);return}sel=c;sel2=null;const p=D.prefs[c.prefIdx];const cm=comp[c.prefIdx];const tot=cm.reduce((a,b)=>a+b,0)||1;
+ const terr=[...cm].map((v,i)=>[i,v]).filter(a=>a[1]>0&&a[0]>1&&a[0]!==12).sort((a,b)=>b[1]-a[1]).slice(0,5);
+ const kind=c.national?'Hovedby':c.kind==='muni'?'Kommune':c.kind==='sar'?(c.short==='台湾'?'Landsdel':'特别行政区'):c.capital?'Regionshovedby':'Landsdel';
+ const y=(c.gdpYear&&c.gdpYear!=2024?` (${c.gdpYear})`:'')+(['香港','澳门','台湾'].includes(c.short)?'<br><small style="opacity:.7">omregnet til årets gennemsnitskurs</small>':'');
+ panel.innerHTML=`<div class="hd"><button class="x" id="pclose">×</button><div class="kind">${kind}</div><h2 class="serif">${c.short}</h2><div class="sub">${c.name} · ${c.prov}${c.cap&&c.cap!==c.short?' · Hovedby '+c.cap:''}</div>${areaLine(c)}${c.towns&&c.towns.length?'<div class="sub">Største kommuner: '+c.towns.slice(0,6).map(t=>t[0]+' '+NUM(t[1])).join(', ')+'</div>':''}${c.sl&&/brucetools\.com$/.test(location.hostname)?`<div class="sub ar"><a class="plink" href="/map/dk/city/${c.sl}/" target="_blank" rel="noopener">📄 ${c.short} · profil på kinesisk ›</a>　<a class="plink fbl" data-t="${c.short}">✏️ Fejl i tallene?</a></div>`:''}<button class="cmpb" id="cmpBtn">⚖ Sammenlign med en anden landsdel</button><a class="cmpb" style="text-decoration:none;margin-left:6px" href="/map/compare/en/#dk.${encodeURIComponent(c.zs||c.short)}">🌍 Sammenlign med verden</a></div>
+ <div class="yields"><div class="y"><div class="v" style="color:#ffd86b">${c.gdp?fmtG(c.gdp):'—'}</div><div class="l">💴 GDP${y}</div></div><div class="y"><div class="v" style="color:#9fd6f2">${c.pop?fmtW(c.pop):'—'}</div><div class="l">👥 Indbyggere${c.popYear&&c.popYear&&c.popYear!=2025?`<br><small style="opacity:.7">${c.popYear.includes("Folketælling")?"2020 Folketælling":c.popYear+" "}</small>`:""}</div></div><div class="y"><div class="v" style="color:#b9e08a">${c.pc?NUM(c.pc):'—'}</div><div class="l">💰 BNP pr. indbygger</div></div></div>
+ <div class="yields" style="padding-top:0"><div class="y"><div class="v" style="color:#8fd3ff">${c.techG!=null?fmtG(c.techG):(c.tech||0)}</div><div class="l">💼 Service</div></div><div class="y"><div class="v" style="color:#f0a6c8">${c.cultG!=null?NUM(c.cultG*1e4):(c.cult||0)}</div><div class="l">🏨 Overnatninger</div></div><div class="y"><div class="v" style="color:#e8d9a8">${c.clim?c.clim[0]+'℃':'—'}</div><div class="l">🌡 Middeltemp.</div></div></div>
+ <div class="yields" style="padding-top:0"><div class="y"><div class="v" style="color:#c9e07a">${c.food?fmtG(c.food):'—'}</div><div class="l">🌾 Mad · landbrug</div></div><div class="y"><div class="v" style="color:#f0a868">${c.prod?fmtG(c.prod):'—'}</div><div class="l">⚙️ Produktion · industri</div></div><div class="y"><div class="v" style="color:#9fc7ff">${c.serv?fmtG(c.serv):'—'}</div><div class="l">🏪 Service</div></div></div>
+ ${c.sc?`<div class="sec" style="padding-top:0"><div style="display:flex;height:10px;border-radius:5px;overflow:hidden"><div style="width:${c.sc[0]}%;background:#9cbf5c"></div><div style="width:${c.sc[1]}%;background:#e08a48"></div><div style="width:${c.sc[2]}%;background:#6f9fe0"></div></div><div style="display:flex;justify-content:space-between;font-size:11px;color:#9aa3a8;margin-top:4px"><span>Struktur (landbrug : industri : service) ${c.sc.join(' : ')}</span><span>Eurostat ${c.scYear}</span></div></div>`:''}
+ ${c.gh?`<div class="sec"><h4>GDP Udvikling<span style="float:right;font-weight:400;font-size:12px;color:#9fe07a">gns. ${cagr(c)>=0?'+':''}${cagr(c).toFixed(1)}%</span></h4>${ghSVG(c)}</div>`:''}${(c.hp||c.hpBand||c.clim||apOf(c).length)?`<div class="sec"><h4>Liv og klima</h4>${c.hp?`<div class="kv"><span>🏠 Boligpris</span><span>${c.hp.toLocaleString()} /m²</span></div>`:c.hpBand?`<div class="kv"><span>🏠 Boligpris</span><span></span></div>`:''}${c.clim?`<div class="kv"><span>🌡 Middeltemp.</span><span>${c.clim[0]}℃ (jan. ${c.clim[2]}℃ · jul. ${c.clim[3]}℃)</span></div><div class="kv"><span>🌧 Årsnedbør</span><span>${Math.round(c.clim[1])} mm</span></div>`:''}${apOf(c).length?`<div class="kv"><span>✈ Lufthavne</span><span>${apOf(c).map(a=>a.i||a.n).join(' · ')}</span></div>`:''}</div>`:''}<div class="sec"><h4>Kommuner <span class="cnt" style="float:right;font-weight:400;font-size:12px;opacity:.7"></span></h4><div id="ctyBox"></div></div><div class="sec"><h4>Profil af landsdelen <span style="float:right;font-weight:400;font-size:12px;opacity:.85">${(()=>{const t=cityType(c);return `<b style="color:#ffd86b">${t[0]}</b> · ${t[1]}`})()}</span></h4>${radarSVG(c)}<div style="font-size:11px;opacity:.6;text-align:center;margin-top:-2px">Værdier: percentil blandt de ${cities.length}  landsdele (50 = median, stiplet ring)</div></div>
+ ${(c.wd&&c.wd.length)||(c.wg&&c.wg.length)?`<div class="sec"><h4>Seværdigheder</h4>${(c.wd||[]).map(t=>`<div class="wd"><i>${t[0]}</i><div><b>${t[1]}</b><small>${t[2]}</small></div></div>`).join('')}${c.wg&&c.wg.length?`<div class="wgs">${c.wg.map(t=>`<span>${t[0]} ${t[1]}</span>`).join('')}</div>`:''}</div>`:''}
+ <div class="sec"><h4>Teknologi og kultur</h4>
+ <div class="kv"><span>“双一流”建设高校</span><span>${c.sy||0} 所</span></div>
+ <div class="kv"><span>国家级高新区</span><span>${c.gx||0} </span></div>${c.pat?`
+ <div class="kv"><span>发明专利有效量 (2025)</span><span>${c.pat.toLocaleString()} 件</span></div><div class="kv"><span>2025 年发明专利授权</span><span>${c.patG.toLocaleString()} 件</span></div>${c.pop?`<div class="kv"><span>每万人发明专利</span><span>${(c.pat/c.pop).toFixed(1)} 件</span></div>`:''}`:''}${c.rd?`<div class="kv"><span>R&D 经费 (2025)</span><span>${fmtG(c.rd)} · 强度 ${c.rdi}%</span></div>`:''}
+ <div class="kv"><span>5A级旅游景区</span><span>${c.a5||0} </span></div>
+ <div class="kv"><span>Verdensarv</span><span>${c.wh||0} </span></div>
+ <div class="kv"><span>国家历史文化名城</span><span>${c.mc?(c.mc>1?c.mc+' 座 (含下辖县市)':'Ja'):'—'}</span></div>
+ <div class="kv"><span>Urbanisering</span><span>${c.urb?c.urb.toFixed(1)+'%':'—'}</span></div></div>
+ <div class="sec"><h4>Placering i Danmark</h4>
+ <div class="kv"><span>GDP</span><span>${c.rk_gdp?'nr. '+c.rk_gdp+' ':'—'}${c.provRk?' · i regionen nr. '+c.provRk:''}</span></div>
+ <div class="kv"><span>Indbyggere</span><span>${c.rk_pop?'nr. '+c.rk_pop+' ':'—'}</span></div>
+ <div class="kv"><span>BNP pr. indbygger</span><span>${c.rk_pc?'nr. '+c.rk_pc+' ':'—'}</span></div>
+ <div class="kv"><span>Service</span><span>${c.rk_tech?'nr. '+c.rk_tech+' ':'—'}</span></div>
+ <div class="kv"><span>Turisme</span><span>${c.rk_cult?'nr. '+c.rk_cult+' ':'—'}</span></div></div>
+ <div class="sec"><h4>Område og geografi</h4>
+ <div class="kv"><span>Areal (i felter)</span><span>${p.areaKm2?Math.round(p.areaKm2).toLocaleString()+' km²':'—'}</span></div>
+ <div class="kv"><span>Tæthed</span><span>${c.dens?Math.round(c.dens).toLocaleString()+' indb./km²':'—'}</span></div>
+ <div class="kv"><span>Middelhøjde</span><span>${p.meanElev?p.meanElev.toLocaleString()+' m':'—'}</span></div>
+ ${terr.map(([t,v])=>`<div class="tb"><i style="background:${TCOL[t]}"></i><span style="width:62px">${TNAME[t]}</span><div class="b"><div style="width:${(v/tot*100).toFixed(0)}%"></div></div><span class="p">${(v/tot*100).toFixed(0)}%</span></div>`).join('')}</div>
+ ${c.rail&&c.rail.length?`<div class="sec"><h4>Motorveje</h4>${c.rail.map(n=>`<div class="kv"><span>🚄 ${n}</span><span></span></div>`).join('')}</div>`:''}
+ ${c.gdp==null?'<div class="sec" style="color:#9aa3a8;font-size:12px">For dette område er der endnu ingen økonomiske data.</div>':''}`;
+ panel.style.display='block';panelExtras();document.getElementById('cmpBtn').onclick=()=>{cmpA=c;cmpToast(true)};fillCty(c);document.body.classList.add('po');draw()}
+window.__close=()=>{panel.style.display='none';document.body.classList.remove('po');sel=null;sel2=null;selP=null;draw()};
+function drawProvFlags(){const s=view.s;flagRects=[];const fs=Math.round(Math.max(12,Math.min(15,10+s*6)));ctx.textBaseline='middle';const occ=[];
+ PV.slice().sort((a,b)=>(b.gdp||0)-(a.gdp||0)).forEach(p=>{const c=provCenter[p.name];if(!c||!p.gdp)return;let X=sx(c[0]),Y=sy(c[1]);
+  if(['北京市','天津市','上海市','香港','澳门'].includes(p.name)){X=sx(p.cap.x);Y=sy(p.cap.y)}
+  ctx.font=`700 ${fs}px "Noto Serif SC","Songti SC",serif`;const nw=ctx.measureText(p.short).width;const g=fmtG(gAt(p));ctx.font=`600 ${fs-3}px sans-serif`;const gw=ctx.measureText(g).width+12;const h=fs+10,w=nw+gw+18;const x0=X-w/2,y0=Y-h/2;
+  const rect=[x0-2,y0-2,x0+w+2,y0+h+2];if(occ.some(o=>!(rect[2]<o[0]||rect[0]>o[2]||rect[3]<o[1]||rect[1]>o[3])))return;occ.push(rect);
+  const gr=ctx.createLinearGradient(0,y0,0,y0+h);gr.addColorStop(0,'#4a2a10');gr.addColorStop(1,'#2a1606');ctx.fillStyle=gr;rr(x0,y0,w,h,6);ctx.fill();ctx.strokeStyle=selP===p?'#fff3c4':'#e9c46a';ctx.lineWidth=selP===p?2.2:1.3;rr(x0,y0,w,h,6);ctx.stroke();
+  ctx.fillStyle='#f6ecd3';ctx.font=`700 ${fs}px "Noto Serif SC","Songti SC",serif`;ctx.textAlign='left';ctx.fillText(p.short,x0+8,y0+h/2+0.5);
+  ctx.fillStyle='#e9c46a';rr(x0+nw+13,y0+4,gw,h-8,(h-8)/2);ctx.fill();ctx.fillStyle='#2a1606';ctx.font=`700 ${fs-3}px sans-serif`;ctx.textAlign='center';ctx.fillText(g,x0+nw+13+gw/2,y0+h/2+0.5);
+  flagRects.push([x0,y0,x0+w,y0+h,p])})}
+function openProv(P,doFly){if(!REC)T('Åbn region',{地区:P.short||P.name});selP=P;sel=null;sel2=null;cmpA=null;cmpToast(false);
+ const cs=P.cities.filter(c=>c.gdp).sort((a,b)=>b.gdp-a.gdp);const mx=cs.length?cs[0].gdp:1;const nP=PVm.length;
+ const rk=k=>P['rk_'+k]?`nr. ${P['rk_'+k]} / ${nP}`:'—';
+ const kind=P.cities.length<=1&&!['北京市','天津市','上海市','重庆市'].includes(P.name)?'Region':(['北京市','天津市','上海市','重庆市'].includes(P.name)?'Kommune':'Region');
+ const t=cityType(P);
+ panel.innerHTML=`<div class="hd"><button class="x" id="pclose">×</button><div class="kind">${kind}</div><h2 class="serif">${P.short}</h2><div class="sub">${P.name} · Hovedby ${P.cap?P.cap.short:'—'} · ${P.cities.length} landsdele</div>${areaLine(P,P.rk_area?` (Danmark nr. ${P.rk_area})`:'')}${/brucetools\.com$/.test(location.hostname)?`<div class="sub ar"><a class="plink fbl" data-t="${P.short||P.name}">✏️ Fejl i tallene? Sig til</a></div>`:''}</div>
+ <div class="yields"><div class="y"><div class="v" style="color:#ffd86b">${P.gdp?fmtG(P.gdp):'—'}</div><div class="l">💴 GDP<br><small style="opacity:.7">${P.off?"2024 Region":"Sum af landsdelene"}</small></div></div><div class="y"><div class="v" style="color:#9fd6f2">${P.pop?fmtW(P.pop):'—'}</div><div class="l">👥 Indbyggere</div></div><div class="y"><div class="v" style="color:#b9e08a">${P.pc?NUM(P.pc):'—'}</div><div class="l">💰 BNP pr. indbygger</div></div>
+ <div class="y"><div class="v" style="color:#6cc3f0">${P.pat?NUM(P.pat):fmtG(P.tech)}</div><div class="l">💼 ${P.pat?'发明专利':'Service'}</div></div><div class="y"><div class="v" style="color:#c99cf0">${NUM(P.cult*1e4)}</div><div class="l">🏨 Overnatninger</div></div><div class="y"><div class="v">${P.dens?Math.round(P.dens):'—'}</div><div class="l">indb./km²</div></div></div>
+ ${P.sc?`<div class="sec" style="padding-top:0"><div style="display:flex;height:10px;border-radius:5px;overflow:hidden"><div style="width:${P.sc[0]}%;background:#9cbf5c"></div><div style="width:${P.sc[1]}%;background:#e8945a"></div><div style="width:${P.sc[2]}%;background:#6f9fd8"></div></div><div style="font-size:11px;color:var(--dim);margin-top:4px">Struktur (landbrug : industri : service) ${P.sc.map(v=>v.toFixed(1)).join(' : ')} (sum)</div></div>`:''}
+ ${P.cities.some(x=>x.gh)?`<div class="sec"><h4>GDP BNP-udvikling (sum)<span style="float:right;font-weight:400;font-size:12px;color:#9fe07a">gns. +${cagr(P).toFixed(1)}%</span></h4>${ghSVG(P)}</div>`:''}
+ <div class="sec"><h4>Profil af regionen <span style="float:right;font-weight:400;font-size:12px;opacity:.85"><b style="color:#ffd86b">${t[0]}</b> · ${t[1]}</span></h4>${radarSVG(P)}<div style="font-size:11px;opacity:.6;text-align:center;margin-top:-2px">Værdier: percentil blandt de ${nP}  regioner, percentil</div></div>
+ ${P.pat||P.rd?`<div class="sec"><h4>科技投入 (2025)</h4>${P.pat?`<div class="kv"><span>发明专利有效量</span><span>${P.pat.toLocaleString()} 件</span></div><div class="kv"><span>年度发明专利授权</span><span>${P.patG.toLocaleString()} 件</span></div>${P.pop?`<div class="kv"><span>每万人发明专利</span><span>${(P.pat/P.pop).toFixed(1)} 件</span></div>`:''}`:''}${P.rd?`<div class="kv"><span>R&D 经费</span><span>${fmtG(P.rd)}</span></div><div class="kv"><span>R&D 投入强度</span><span>${P.rdi}% (全丹麦 2.80%)</span></div>`:''}<div style="font-size:11px;opacity:.6;margin-top:4px">来源: 国家知识产权局 2025 知识产权统计年报; 国家统计局 2025 年全丹麦科技经费投入统计公报</div></div>`:''}
+ <div class="sec"><h4>Placering i Danmark</h4><div class="kv"><span>GDP</span><span>${rk('gdp')}</span></div><div class="kv"><span>Indbyggere</span><span>${rk('pop')}</span></div><div class="kv"><span>BNP pr. indbygger</span><span>${rk('pc')}</span></div><div class="kv"><span>Service</span><span>${rk('tech')}</span></div><div class="kv"><span>Turisme</span><span>${rk('cult')}</span></div></div>
+ ${cs.length>1?`<div class="sec"><h4>BNP for landsdelene i regionen</h4><ol class="plist">${cs.map((c,i)=>`<li data-c="${cities.indexOf(c)}"><span class="n">${i+1}</span><span class="c">${c.short}${c.capital?' ★':''}</span><span class="b"><i style="width:${c.gdp/mx*100}%"></i></span><span class="v">${fmtG(c.gdp)}</span></li>`).join('')}</ol><div style="font-size:11px;opacity:.6;margin-top:4px">Tryk på et navn for profilen</div></div>`:''}
+ ${P.wdN?`<div class="sec"><h4>Seværdigheder i regionen (${P.wdN})</h4><div class="wgs">${P.cities.filter(c=>c.wd&&c.wd.length).flatMap(c=>c.wd.slice(0,1).map(w=>`<span>${w[0]} ${w[1]}</span>`)).slice(0,24).join('')}</div></div>`:''}`;
+ panel.style.display='block';panelExtras();const pc=document.getElementById('pclose');if(pc)pc.onclick=()=>window.__close();panel.scrollTop=0;document.body.classList.add('po');
+ panel.querySelectorAll('.plist li').forEach(li=>li.onclick=()=>fly(cities[+li.dataset.c]));
+ if(doFly){const c=provCenter[P.name];if(c){const pts=P.cities.map(c=>[c.x,c.y]);const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);const dx=Math.max(...xs)-Math.min(...xs)+500,dy=Math.max(...ys)-Math.min(...ys)+500;const L0=W>760?290:10,R0=W>760?W-390:W-10,T0=70,B0=W>760?H-90:H*0.42;const z=Math.max(0.12,Math.min(1.5,(R0-L0)/dx,(B0-T0)/dy));fly({__box:1,x:c[0]-((L0+R0)/2-W/2)/z,y:c[1]-((T0+B0)/2-H/2)/z},z)}}
+ draw()}
+function cmpToast(on){let t=document.getElementById('cmpToast');if(!t){t=document.createElement('div');t.id='cmpToast';document.body.appendChild(t)}
+ if(!on){t.style.display='none';return}t.innerHTML=`⚖ Valgt <b>${cmpA.short}</b>, tryk på en anden landsdel på kortet eller søg den for at sammenligne <button id="cmpX">Annullér</button>`;t.style.display='flex';document.getElementById('cmpX').onclick=()=>{cmpA=null;cmpToast(false)}}
+function openCompare(A,B){if(!REC)T('Sammenlign',{地区对:A.short+' vs '+B.short});sel=A;sel2=B;
+ const pcv=c=>c.pc,row=(lab,fa,fb,fmt,lowBetter)=>{const a=fa,b=fb;const has=a!=null&&b!=null;const mx=has?Math.max(Math.abs(a),Math.abs(b))||1:1;const wa=a!=null?Math.max(2,Math.abs(a)/mx*100):0,wb=b!=null?Math.max(2,Math.abs(b)/mx*100):0;const win=has&&a!==b?((a>b)!==!!lowBetter?'a':'b'):'';
+  return `<div class="cr"><div class="cv ${win==='a'?'w':''}">${a==null?'—':fmt(a)}</div><div class="cl">${lab}</div><div class="cv ${win==='b'?'w':''}">${b==null?'—':fmt(b)}</div></div><div class="cbar"><div class="ca"><i style="width:${wa}%"></i></div><div class="cb"><i style="width:${wb}%"></i></div></div>`};
+ const f1=v=>v.toFixed(1),fi=v=>Math.round(v).toLocaleString(),rk=v=>'nr.'+v+'';
+ const ty=c=>cityType(c)[0];const wl=c=>(c.wd||[]).map(t=>`<div>${t[0]} ${t[1]}</div>`).join('')||'<div style="opacity:.5">—</div>';
+ const comm=(A.rail||[]).filter(n=>(B.rail||[]).includes(n));
+ panel.innerHTML=`<div class="hd"><button class="x" id="pclose">×</button><div class="kind">Sammenlign</div>
+  <div class="vs"><div><h2 class="serif" style="color:#f2c94c">${A.short}</h2><div class="sub">${A.prov} · ${ty(A)}</div></div><div class="vsx">VS</div><div style="text-align:right"><h2 class="serif" style="color:#5ec8f5">${B.short}</h2><div class="sub">${B.prov} · ${ty(B)}</div></div></div></div>
+  <div class="sec"><h4>Profilsammenligning</h4>${radarSVG(A,B)}</div>
+  <div class="sec"><h4>Økonomi og befolkning</h4>
+  ${row('GDP',A.gdp,B.gdp,fmtG)}${row('Indbyggere',A.pop,B.pop,fmtW)}${row('BNP pr. indbygger (EUR)',pcv(A),pcv(B),fi)}${row('Overnatninger (× 10.000)',A.cultG,B.cultG,fi)}
+  ${row('Landbrug',A.food,B.food,fi)}${row('Industri',A.prod,B.prod,fi)}${row('Service',A.serv,B.serv,fi)}
+  ${row('GDP Placering i Danmark',A.rk_gdp,B.rk_gdp,rk,true)}</div>
+  <div class="sec"><h4>Teknologi og kultur</h4>${row('“双一流”高校',A.sy||0,B.sy||0,fi)}${row('国家级高新区',A.gx||0,B.gx||0,fi)}${row('5A 景区',A.a5||0,B.a5||0,fi)}${row('Verdensarv',A.wh||0,B.wh||0,fi)}</div>
+  <div class="sec"><h4>Område</h4>${row('Areal km²',A.area,B.area,fi)}${row('Tæthed /km²',A.dens,B.dens,fi)}${row('Middelhøjde m',A.meanElev,B.meanElev,fi)}${row('Motorveje',(A.rail||[]).length,(B.rail||[]).length,fi)}
+  ${comm.length?`<div style="font-size:12px;opacity:.8;margin-top:6px">🚄 Fælles veje: ${comm.join(', ')}</div>`:''}</div>
+  <div class="sec"><h4>Seværdigheder</h4><div class="cw"><div>${wl(A)}</div><div>${wl(B)}</div></div></div>`;
+ panel.style.display='block';panelExtras();const pc=document.getElementById('pclose');if(pc)pc.onclick=()=>window.__close();panel.scrollTop=0;document.body.classList.add('po');
+ const L0=REC?20:W>760?290:10,R0=REC?W-20:W>760?W-390:W-10,T0=REC?H*0.2:70,B0=REC?H*0.6:W>760?H-90:H*0.42;const dx=Math.abs(A.x-B.x)+320,dy=Math.abs(A.y-B.y)+260;const z=Math.max(0.12,Math.min(3,(R0-L0)/dx,(B0-T0)/dy));const cxs=(L0+R0)/2,cys=(T0+B0)/2;fly({__box:1,x:(A.x+B.x)/2-(cxs-W/2)/z,y:(A.y+B.y)/2-(cys-H/2)/z},z);}
+// ---------- legend ----------
+const lg=document.getElementById('legend');
+function legend(){if(lens==='terrain'||lens==='hsr'){lg.innerHTML=`<div class="t serif">${lens==='hsr'?'Motorveje i Danmark (europaveje E)':'Terræn'}</div><div class="sw">${[2,3,4,5,6,7,8,9,10,11].map(t=>`<span><i style="background:${TCOL[t]}"></i>${TNAME[t]}</span>`).join('')}</div>`;return}
+ if(lens==='elev'){lg.innerHTML=`<div class="t serif">Højde (m)</div><div class="bar" style="background:linear-gradient(90deg,${[0,.2,.4,.6,.8,1].map(t=>ramp(R_EL,t)).join(',')})"></div><div class="row"><span>0</span><span>3000</span><span>6000+</span></div>`;return}
+ const L=LENS[lens];lg.innerHTML=`<div class="t serif">${L.t}</div><div class="bar" style="background:linear-gradient(90deg,${[0,.2,.4,.6,.8,1].map(t=>ramp(L.ramp,t)).join(',')})"></div><div class="row"><span>${L.unit(level==='prov'?L.pmin:L.min)}</span><span>${L.unit(level==='prov'?L.pmax:L.max)}</span></div><div style="color:#9aa3a8;margin-top:4px">Farve efter${level==='prov'?'Region':'Landsdel'}${L.log?' (logaritmisk skala)':''}</div>${lens==='hp'?'<div style="color:#9aa3a8;margin-top:3px;font-size:11px">数据: 安居客 2025 年均价. 中段地区 (约 5,065–7,451 元/㎡)榜单未列具体值, 统一按区间中值着色</div>':lens==='tmp'||lens==='pre'?'<div style="color:#9aa3a8;margin-top:3px;font-size:11px">Data: NASA POWER, klimagennemsnit 2001–2020 (feltet midt i landsdelen)</div>':''}`}
+// ---------- board ----------
+const blist=document.getElementById('blist');let bk='gdp';
+function board(){document.getElementById('btitle').textContent=(level==='prov'?'Rangliste over regioner':'Rangliste over landsdele')+(yr<2024&&bk==='gdp'?` · ${yr}`:'');
+ if(level==='prov'){const arr=(bk==='gdp'&&yr<2024)?PVm.slice().sort((a,b)=>gAt(b)-gAt(a)):{gdp:pvG,pop:pvP,pc:pvPC,tech:pvT,cult:pvC}[bk];const fv=c=>bk==='gdp'?fmtG(gAt(c)):bk==='pop'?fmtW(c.pop):bk==='pc'?NUM(c.pc):bk==='tech'?(c.pat?NUM(c.pat):c.tech+' '):c.cult+' ';blist.innerHTML=arr.map((p,i)=>`<li data-p="${p.idx}"><span class="n">${i+1}</span><span class="c">${p.short}</span><span class="v">${fv(p)}</span></li>`).join('');return}
+const arr=(bk==='gdp'&&yr<2024)?cities.filter(c=>c.gh).sort((a,b)=>gAt(b)-gAt(a)):{gdp:byG,pop:byP,pc:byPC,tech:byT,cult:byC}[bk];const fv=c=>bk==='gdp'?fmtG(gAt(c)):bk==='pop'?fmtW(c.pop):bk==='pc'?NUM(c.pc):bk==='tech'?c.tech+' ':c.cult+' ';blist.innerHTML=arr.filter(c=>c.kind!=='sar').slice(0,30).map((c,i)=>`<li data-i="${cities.indexOf(c)}"><span class="n">${i+1}</span><span class="c">${c.short}</span><span class="v">${fv(c)}</span></li>`).join('')}
+document.querySelectorAll('#board .tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#board .tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');bk=b.dataset.k;board()});
+blist.onclick=e=>{const li=e.target.closest('li');if(!li)return;if(li.dataset.p!=null)openProv(PV[+li.dataset.p],true);else fly(cities[+li.dataset.i])};
+function setLevel(l){if(l==='prov')T('Regionsvisning');level=l;document.querySelectorAll('#board .lvs button').forEach(b=>b.classList.toggle('on',b.dataset.lv===l));document.getElementById('lvBtn').classList.toggle('on',l==='prov');board();legend();draw()}
+document.querySelectorAll('#board .lvs button').forEach(b=>b.onclick=()=>setLevel(b.dataset.lv));document.getElementById('lvBtn').onclick=()=>setLevel(level==='prov'?'city':'prov');
+document.getElementById('bhd').onclick=()=>{const b=document.getElementById('board');b.classList.toggle('min');document.getElementById('btog').textContent=b.classList.contains('min')?'＋':'－'};
+// ---------- lens buttons ----------
+document.querySelectorAll('#lens button[data-l]').forEach(b=>b.onclick=()=>{const l=b.dataset.l;T('Skift lag',{图层:b.textContent.trim().slice(0,20)});if(l==='wd'){showWD=!showWD;b.classList.toggle('on',showWD);draw();return}if(l==='hsr'){showHSR=!showHSR;b.classList.toggle('on',showHSR);if(showHSR&&lens!=='terrain'){} legendHS();draw();return}
+ document.querySelectorAll('#lens button[data-l]:not(#hsrBtn):not(#wdBtn)').forEach(x=>x.classList.remove('on'));b.classList.add('on');lens=l;legend();draw()});
+function legendHS(){if(showHSR&&lens==='terrain'){lg.innerHTML=`<div class="t serif">Motorveje i Danmark (europaveje E)</div><div style="display:flex;align-items:center;gap:8px"><span style="width:36px;height:5px;background:#ffd35a;display:inline-block;border:1px solid #5a1a0a"></span>Hovedakser (≥350 km)</div><div style="display:flex;align-items:center;gap:8px;margin-top:4px"><span style="width:36px;height:3px;background:#e9b949;display:inline-block"></span>Øvrige motorveje</div><div style="font-size:11px;opacity:.7;margin-top:4px">Data: Natural Earth</div>`}else legend()}
+// ---------- fly ----------
+let anim=null;function fly(c,zoom){const s1=zoom||Math.max(view.s,2.2),x1=c.x,y1=c.y+((!c.__box&&W<=760)?(REC?H*0.06:H*0.22)/s1:0),s0=view.s,x0=view.cx,y0=view.cy,t0=performance.now();cancelAnimationFrame(anim);
+ const step=t=>{let u=Math.min(1,(t-t0)/900);u=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;view.s=s0*Math.pow(s1/s0,u);view.cx=x0+(x1-x0)*u;view.cy=y0+(y1-y0)*u;render();if(u<1)anim=requestAnimationFrame(step)};anim=requestAnimationFrame(step);if(!c.__box)openCity(c)}
+// ---------- search ----------
+const se=document.getElementById('search'),sg=document.getElementById('sugg');
+se.oninput=()=>{const q=se.value.trim();if(!q){sg.style.display='none';return}const r=cities.filter(c=>c.name.includes(q)||c.short.includes(q)||c.prov.includes(q)).slice(0,10);sg.innerHTML=r.map(c=>`<div data-i="${cities.indexOf(c)}">${c.short} <span style="color:#7d878c">· ${c.prov}</span></div>`).join('');sg.style.display=r.length?'block':'none'};
+sg.onclick=e=>{const d=e.target.closest('div[data-i]');if(d){fly(cities[+d.dataset.i]);sg.style.display='none';se.value='';se.blur()}};
+se.onkeydown=e=>{if(e.key==='Enter'){const d=sg.querySelector('div[data-i]');if(d)d.click()}};
+// ---------- interaction ----------
+let drag=null,moved=false;const pts=new Map();
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[(e.clientX-OX),(e.clientY-OY)]);if(pts.size===1){drag={x:(e.clientX-OX),y:(e.clientY-OY),cx:view.cx,cy:view.cy};moved=false;cv.classList.add('drag')}else if(pts.size===2){const[a,b]=[...pts.values()];drag={pinch:Math.hypot(a[0]-b[0],a[1]-b[1]),s:view.s,mx:(a[0]+b[0])/2,my:(a[1]+b[1])/2,cx:view.cx,cy:view.cy}}});
+cv.addEventListener('pointermove',e=>{if(pts.has(e.pointerId))pts.set(e.pointerId,[(e.clientX-OX),(e.clientY-OY)]);
+ if(drag&&pts.size===1&&!drag.pinch){const dx=(e.clientX-OX)-drag.x,dy=(e.clientY-OY)-drag.y;if(Math.abs(dx)+Math.abs(dy)>4)moved=true;view.cx=drag.cx-dx/view.s;view.cy=drag.cy-dy/view.s;draw();tip.style.display='none';return}
+ if(drag&&drag.pinch&&pts.size===2){const[a,b]=[...pts.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);const ns=clampS(drag.s*d/drag.pinch);const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;const wxm=(drag.mx-W/2)/drag.s+drag.cx,wym=(drag.my-H/2)/drag.s+drag.cy;view.s=ns;view.cx=wxm-(mx-W/2)/ns;view.cy=wym-(my-H/2)/ns;moved=true;draw();return}
+ hover(e)});
+function end(e){pts.delete(e.pointerId);if(pts.size===0){cv.classList.remove('drag');if(drag&&!moved&&!drag.pinch)click(e);drag=null}else if(pts.size===1){const[a]=[...pts.values()];drag={x:a[0],y:a[1],cx:view.cx,cy:view.cy}}}
+cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+function clampS(s){return Math.max(view.min||0.1,Math.min(14,s))}
+cv.addEventListener('wheel',e=>{e.preventDefault();const f=Math.exp(-e.deltaY*(e.ctrlKey?0.012:0.0025));const ns=clampS(view.s*f);const wxm=wx((e.clientX-OX)),wym=wy((e.clientY-OY));view.s=ns;view.cx=wxm-((e.clientX-OX)-W/2)/ns;view.cy=wym-((e.clientY-OY)-H/2)/ns;draw()},{passive:false});
+function pick(X,Y){for(let i=flagRects.length-1;i>=0;i--){const r=flagRects[i];if(X>=r[0]&&X<=r[2]&&Y>=r[1]&&Y<=r[3])return r[4]}const k=hexAt(wx(X),wy(Y));if(k<0)return null;if(level==='prov'){const q=PROV[k];return q>=0?PV[q]:null}const p=PREF[k];return p>=0?prefCity[p]:null}
+function click(e){if(GAME&&GAME.pick&&GAME.hide){const k=hexAt(wx(e.clientX-OX),wy(e.clientY-OY));const p=k>=0?PREF[k]:-1;GAME.pick(p>=0?prefCity[p]:null);return}const c=pick((e.clientX-OX),(e.clientY-OY));if(c&&c.isProv)openProv(c);else if(c)openCity(c);else window.__close()}
+const tip=document.getElementById('tip');
+function hover(e){if(GAME&&GAME.hide){tip.style.display='none';const k=hexAt(wx(e.clientX-OX),wy(e.clientY-OY));const p=k>=0&&PREF[k]>=0?prefCity[PREF[k]]:null;if(GAME.hov!==p){GAME.hov=p;draw()}cv.style.cursor=p?'pointer':'default';return}const X=(e.clientX-OX),Y=(e.clientY-OY);const k=hexAt(wx(X),wy(Y));if(k<0||TER[k]===12||TER[k]<=1&&PREF[k]<0){tip.style.display='none';return}const p=PREF[k];const c=p>=0?prefCity[p]:null;const pn=p>=0?D.prefs[p]:null;
+ tip.innerHTML=`<b style="color:#f3d58c">${c?c.short:(pn?pn.short:'')}</b> <span style="color:#9aa3a8">${pn?pn.prov:''}</span><br>${TNAME[TER[k]]} · Højde ca. ${(ELV[k]*10).toLocaleString()} m`;tip.style.display='block';tip.style.left=(X+14)+'px';tip.style.top=(Y+14)+'px'}
+cv.addEventListener('pointerleave',()=>tip.style.display='none');
+function zoomBy(f,X,Y){X=X??W/2;Y=Y??H/2;const ns=clampS(view.s*f);const wxm=wx(X),wym=wy(Y);const s0=view.s,c0=[view.cx,view.cy];const tx=wxm-(X-W/2)/ns,ty=wym-(Y-H/2)/ns;const t0=performance.now();cancelAnimationFrame(anim);const st=t=>{let u=Math.min(1,(t-t0)/250);view.s=s0*Math.pow(ns/s0,u);view.cx=c0[0]+(tx-c0[0])*u;view.cy=c0[1]+(ty-c0[1])*u;render();if(u<1)anim=requestAnimationFrame(st)};anim=requestAnimationFrame(st)}
+document.getElementById('zin').onclick=()=>zoomBy(2);document.getElementById('zout').onclick=()=>zoomBy(0.5);document.getElementById('zfit').onclick=()=>{fit();draw()};
+cv.addEventListener('dblclick',e=>zoomBy(2.2,(e.clientX-OX),(e.clientY-OY)));
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='+'||e.key==='=')zoomBy(1.6);else if(e.key==='-'||e.key==='_')zoomBy(1/1.6)});
+addEventListener('resize',resize);
+// ---------- shareable link state ----------
+function panelExtras(){const pc=document.getElementById('pclose');if(pc)pc.onclick=()=>window.__close();const hd=panel.querySelector('.hd');if(hd&&!hd.querySelector('.shareb')){const b=document.createElement('button');b.className='shareb';b.textContent='🔗 Kopiér link';b.onclick=()=>{syncHash(true);const u=location.href;const done=()=>{b.textContent='✓ Kopieret';setTimeout(()=>b.textContent='🔗 Kopiér link',1600)};T('Kopiér link');if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(done,()=>{prompt('Kopiér dette link:',u)});else prompt('Kopiér dette link:',u)};hd.appendChild(b)}}
+let lastHash='';
+function stateHash(){if(typeof GAME!=='undefined'&&GAME&&GAME.kind)return '#game='+GAME.kind;const p=[];if(sel&&sel2)p.push('vs='+encodeURIComponent(sel.short+','+sel2.short));else if(sel)p.push('c='+encodeURIComponent(sel.short));else if(selP)p.push('p='+encodeURIComponent(selP.short));
+ if(lens&&lens!=='terrain')p.push('l='+lens);if(level==='prov')p.push('lv=prov');if(showHSR)p.push('hsr=1');if(showWD)p.push('wd=1');return p.length?'#'+p.join('&'):''}
+function syncHash(force){if(REC)return;const h=stateHash();if(h===lastHash&&!force)return;lastHash=h;try{history.replaceState(null,'',location.pathname+location.search+h)}catch(e){}
+ const t=(typeof GAME!=='undefined'&&GAME&&GAME.kind)?({guess:'Gæt landsdelen',endless:'Gæt landsdelen · uendelig',daily:'Dagens landsdel',duel:'Landsdelsduel',menu:'Spil'})[GAME.kind]:sel&&sel2?`${sel.short} vs ${sel2.short}`:sel?sel.short:selP?selP.short:'';document.title=(t?t+' · ':'')+'Civ-kort over Danmark · Danmark i rigtige tal'}
+const _draw0=draw;draw=function(){_draw0();syncHash()};
+const findCity=n=>cities.find(c=>c.short===n)||cities.find(c=>c.name===n)||cities.find(c=>c.short.includes(n));
+function applyHash(){const h=decodeURIComponent(location.hash.slice(1));if(!h)return;const q={};h.split('&').forEach(kv=>{const i=kv.indexOf('=');if(i>0)q[kv.slice(0,i)]=kv.slice(i+1)});
+ if(q.lv==='prov'&&level!=='prov')setLevel('prov');
+ if(q.l&&LENS[q.l]){const b=document.querySelector(`#lens button[data-l="${q.l}"]`);if(b&&lens!==q.l)b.click()}
+ if(q.hsr==='1'&&!showHSR)document.getElementById('hsrBtn').click();if(q.wd==='1'&&!showWD)document.getElementById('wdBtn').click();
+ if(q.vs){const [a,b]=q.vs.split(',').map(findCity);if(a&&b){openCompare(a,b);return}}
+ if(q.c){const c=findCity(q.c);if(c){fly(c);return}}
+ if(q.p){const P=PV.find(p=>p.short===q.p||p.name===q.p);if(P){openProv(P,true);return}}}
+
+// ---------- mobile ----------
+const isMob=()=>W<=760;
+document.getElementById('rankBtn').onclick=()=>{const b=document.getElementById('board');b.classList.toggle('show');b.classList.remove('min');document.body.classList.toggle('bo',b.classList.contains('show'))};
+blist.addEventListener('click',()=>{if(isMob()){document.getElementById('board').classList.remove('show');document.body.classList.remove('bo')}});
+document.getElementById('bhd').addEventListener('click',()=>{if(isMob()){document.getElementById('board').classList.remove('show');document.body.classList.remove('bo')}});
+lg.addEventListener('click',e=>{if(isMob()&&e.target.closest('.t'))lg.classList.toggle('mini')});
+if(innerWidth<=760)lg.classList.add('mini');
+const _pe0=panelExtras;panelExtras=function(){_pe0();if(!panel.querySelector('.grab')){const g=document.createElement('div');g.className='grab';g.onclick=()=>{if(panel.classList.contains('peek')){panel.classList.remove('peek')}else if(panel.classList.contains('full')){panel.classList.remove('full');panel.classList.add('peek')}else panel.classList.add('full')};panel.prepend(g)}
+ panel.classList.remove('full','peek');if(isMob())document.getElementById('board').classList.remove('show')};
+{let y0=null,h0=0;panel.addEventListener('touchstart',e=>{if(!isMob())return;const t=e.target;if(!(t.closest('.grab')||t.closest('.hd')))return;y0=e.touches[0].clientY},{passive:true});
+ panel.addEventListener('touchend',e=>{if(y0==null)return;const dy=e.changedTouches[0].clientY-y0;y0=null;if(dy<-40){if(panel.classList.contains('peek'))panel.classList.remove('peek');else panel.classList.add('full')}else if(dy>40){if(panel.classList.contains('full'))panel.classList.remove('full');else if(!panel.classList.contains('peek'))panel.classList.add('peek');else window.__close()}},{passive:true})}
+
+
+
+// ---------- county layer (天地图 county boundaries, lazy-loaded) ----------
+let CTY=null,ctyLoading=false;
+function loadCounties(){if(CTY||ctyLoading)return;ctyLoading=true;fetch(window.COUNTY_URL||'county.json').then(r=>r.json()).then(a=>{const U=a=>{const r=[];let x=0,y=0;for(let i=0;i<a.length;i+=2){x+=a[i];y+=a[i+1];r.push([x,y])}return r};a.forEach(o=>{o.r=o.r.map(U)});CTY=a;draw();if(sel&&!sel2&&panel.style.display==='block')fillCty(sel)}).catch(()=>{ctyLoading=false;CTY=[];if(sel&&!sel2)fillCty(sel)})}
+function drawCounties(s){const x0=wx(-50),x1=wx(W+50),y0=wy(-50),y1=wy(H+50);const vis=CTY.filter(o=>o.l[0]>x0-150&&o.l[0]<x1+150&&o.l[1]>y0-150&&o.l[1]<y1+150);
+ ctx.save();ctx.strokeStyle='rgba(255,250,235,.42)';ctx.lineWidth=0.9;ctx.setLineDash([3,3]);ctx.beginPath();vis.forEach(o=>poly(o.r,true));ctx.stroke();ctx.setLineDash([]);
+ if(s>1.9&&!(GAME&&GAME.hide)){const fr=typeof flagRects!=='undefined'?flagRects:[];const placed=[];const fs=Math.round(Math.max(10,Math.min(13,8+s*1.2)));ctx.textAlign='center';ctx.textBaseline='middle';
+  vis.forEach(o=>{const X=sx(o.l[0]),Y=sy(o.l[1]);if(X<0||X>W||Y<50||Y>H-60)return;const hasG=o.g&&s>2.4;const w=Math.max(o.n.length*fs,hasG?60:0)+8,h=hasG?fs*2+6:fs+4;const r=[X-w/2,Y-h/2,X+w/2,Y+h/2];
+   if(fr.some(f=>!(r[2]<f[0]||r[0]>f[2]||r[3]<f[1]||r[1]>f[3]))||placed.some(f=>!(r[2]<f[0]||r[0]>f[2]||r[3]<f[1]||r[1]>f[3])))return;placed.push(r);
+   ctx.font=`500 ${fs}px "Noto Sans SC",sans-serif`;ctx.lineWidth=3;ctx.strokeStyle='rgba(10,14,20,.75)';ctx.strokeText(o.n,X,hasG?Y-fs/2:Y);ctx.fillStyle='#eae2cc';ctx.fillText(o.n,X,hasG?Y-fs/2:Y);
+   if(hasG){const t=o.g>=10000?NUM(o.g):Math.round(o.g)+'亿';ctx.font=`700 ${fs-1}px sans-serif`;ctx.strokeText(t,X,Y+fs/2+2);ctx.fillStyle='#ffd86b';ctx.fillText(t,X,Y+fs/2+2)}})}
+ ctx.restore()}
+function fillCty(c){const box=document.getElementById('ctyBox');if(!box)return;if(!CTY){box.innerHTML='<div style="font-size:12px;opacity:.6">区县数据加载中…</div>';loadCounties();return}
+ const ci=cities.indexOf(c);const cs=CTY.filter(o=>o.c===ci);if(!cs.length){box.parentElement.style.display='none';return}
+ const wg=cs.filter(o=>o.g).sort((a,b)=>b.g-a.g),ng=cs.filter(o=>!o.g);const mx=wg.length?wg[0].g:1;
+ box.innerHTML=(wg.length?`<ol class="plist">${wg.map((o,i)=>`<li data-k="${CTY.indexOf(o)}"><span class="n">${i+1}</span><span class="c" style="width:78px">${o.n}</span><span class="b"><i style="width:${o.g/mx*100}%"></i></span><span class="v">${o.g>=10000?NUM(o.g):Math.round(o.g)+'亿'}</span></li>`).join('')}</ol><div style="font-size:11px;opacity:.6;margin-top:4px">区县 GDP 为 ${Math.max(...wg.map(o=>o.y))} 年数据 (买购网整理自统计公报)· 点名称在地图上定位</div>`:'')+
+ (ng.length?`<div class="wgs" style="margin-top:6px">${ng.map(o=>`<span data-k="${CTY.indexOf(o)}" style="cursor:pointer">${o.n}</span>`).join('')}</div>${wg.length?'':'<div style="font-size:11px;opacity:.6;margin-top:4px">该市区县 GDP 暂无数据, 仅显示行政区划 · 点名称定位</div>'}`:'');
+ box.querySelectorAll('[data-k]').forEach(e=>e.onclick=()=>{const o=CTY[+e.dataset.k];fly({__box:1,x:o.l[0],y:o.l[1]+(W<=760?H*0.22/3:0)},3)});
+ box.parentElement.querySelector('h4 .cnt').textContent=`${cs.length} `}
+
+// ---------- airports ----------
+let showAP=false;document.getElementById('apBtn').onclick=()=>{showAP=!showAP;if(showAP)T('Lag med lufthavne');document.getElementById('apBtn').classList.toggle('on',showAP);draw()};
+function drawAirports(s){if(!D.airports)return;ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';D.airports.forEach(a=>{if(a.k===2&&s<0.8)return;const X=sx(a.x),Y=sy(a.y);if(X<-20||X>W+20||Y<-20||Y>H+20)return;const r=a.k===1?Math.max(7,Math.min(12,6+s*3)):Math.max(5,Math.min(9,4+s*2.5));
+ ctx.fillStyle=a.k===1?'rgba(20,60,110,.92)':'rgba(30,60,90,.85)';ctx.beginPath();ctx.arc(X,Y,r,0,7);ctx.fill();ctx.strokeStyle=a.k===1?'#9fd6f2':'rgba(159,214,242,.7)';ctx.lineWidth=1.2;ctx.stroke();ctx.fillStyle='#fff';ctx.font=`${Math.round(r*1.15)}px sans-serif`;ctx.fillText('✈',X,Y+0.5);
+ if(s>1.1&&a.i){ctx.font=`700 ${Math.round(Math.max(10,r*1.1))}px sans-serif`;ctx.lineWidth=3;ctx.strokeStyle='rgba(8,14,22,.85)';ctx.strokeText(a.i,X,Y+r+8);ctx.fillStyle='#bfe6fa';ctx.fillText(a.i,X,Y+r+8)}});ctx.restore()}
+// ---------- timeline ----------
+const tlR=document.getElementById('tlR'),tlY=document.getElementById('tlY'),yrBig=document.getElementById('yrBig');let tlTimer=null;
+function setYear(y){yr=+y;tlR.value=yr;tlY.textContent=yr;yrBig.textContent=yr;board();legend();draw();if(sel&&!sel2&&panel.style.display==='block'){}}
+function tlOn(on){if(on)T('Tidslinje');document.body.classList.toggle('tl',on);document.getElementById('tlBtn').classList.toggle('on',on);if(on){if(lens!=='gdp'){const b=document.querySelector('#lens button[data-l="gdp"]');b&&b.click()}if(bk!=='gdp'){const t=document.querySelector('#board .tabs button[data-k="gdp"]');t&&t.click()}setYear(yr)}else{tlStop();setYear(2024)}}
+function tlStop(){clearInterval(tlTimer);tlTimer=null;document.getElementById('tlPlay').textContent='▶'}
+function tlPlay(cb,ms){if(tlTimer){tlStop();return}if(yr>=2024)setYear(2019);document.getElementById('tlPlay').textContent='❚❚';tlTimer=setInterval(()=>{if(yr>=2024){tlStop();cb&&cb();return}setYear(yr+1)},ms||1100)}
+document.getElementById('tlBtn').onclick=()=>tlOn(!document.body.classList.contains('tl'));
+document.getElementById('tlX').onclick=()=>tlOn(false);
+document.getElementById('tlPlay').onclick=()=>tlPlay();
+tlR.oninput=()=>{tlStop();setYear(tlR.value)};
+
+function T(n,p){try{if(/localhost|127\.0\.0\.1|file:/.test(location.href))return;if(window.__laReady&&window.LA&&LA.track)LA.track(n,p||{});else(window.__laq=window.__laq||[]).push([n,p||{}])}catch(e){}}
+
+// ---------- share ----------
+const qrcode=(function(){
+var qrcode = function() {
+
+  //---------------------------------------------------------------------
+  // qrcode
+  //---------------------------------------------------------------------
+
+  /**
+   * qrcode
+   * @param typeNumber 1 to 40
+   * @param errorCorrectionLevel 'L','M','Q','H'
+   */
+  var qrcode = function(typeNumber, errorCorrectionLevel) {
+
+    var PAD0 = 0xEC;
+    var PAD1 = 0x11;
+
+    var _typeNumber = typeNumber;
+    var _errorCorrectionLevel = QRErrorCorrectionLevel[errorCorrectionLevel];
+    var _modules = null;
+    var _moduleCount = 0;
+    var _dataCache = null;
+    var _dataList = [];
+
+    var _this = {};
+
+    var makeImpl = function(test, maskPattern) {
+
+      _moduleCount = _typeNumber * 4 + 17;
+      _modules = function(moduleCount) {
+        var modules = new Array(moduleCount);
+        for (var row = 0; row < moduleCount; row += 1) {
+          modules[row] = new Array(moduleCount);
+          for (var col = 0; col < moduleCount; col += 1) {
+            modules[row][col] = null;
+          }
+        }
+        return modules;
+      }(_moduleCount);
+
+      setupPositionProbePattern(0, 0);
+      setupPositionProbePattern(_moduleCount - 7, 0);
+      setupPositionProbePattern(0, _moduleCount - 7);
+      setupPositionAdjustPattern();
+      setupTimingPattern();
+      setupTypeInfo(test, maskPattern);
+
+      if (_typeNumber >= 7) {
+        setupTypeNumber(test);
+      }
+
+      if (_dataCache == null) {
+        _dataCache = createData(_typeNumber, _errorCorrectionLevel, _dataList);
+      }
+
+      mapData(_dataCache, maskPattern);
+    };
+
+    var setupPositionProbePattern = function(row, col) {
+
+      for (var r = -1; r <= 7; r += 1) {
+
+        if (row + r <= -1 || _moduleCount <= row + r) continue;
+
+        for (var c = -1; c <= 7; c += 1) {
+
+          if (col + c <= -1 || _moduleCount <= col + c) continue;
+
+          if ( (0 <= r && r <= 6 && (c == 0 || c == 6) )
+              || (0 <= c && c <= 6 && (r == 0 || r == 6) )
+              || (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+            _modules[row + r][col + c] = true;
+          } else {
+            _modules[row + r][col + c] = false;
+          }
+        }
+      }
+    };
+
+    var getBestMaskPattern = function() {
+
+      var minLostPoint = 0;
+      var pattern = 0;
+
+      for (var i = 0; i < 8; i += 1) {
+
+        makeImpl(true, i);
+
+        var lostPoint = QRUtil.getLostPoint(_this);
+
+        if (i == 0 || minLostPoint > lostPoint) {
+          minLostPoint = lostPoint;
+          pattern = i;
+        }
+      }
+
+      return pattern;
+    };
+
+    var setupTimingPattern = function() {
+
+      for (var r = 8; r < _moduleCount - 8; r += 1) {
+        if (_modules[r][6] != null) {
+          continue;
+        }
+        _modules[r][6] = (r % 2 == 0);
+      }
+
+      for (var c = 8; c < _moduleCount - 8; c += 1) {
+        if (_modules[6][c] != null) {
+          continue;
+        }
+        _modules[6][c] = (c % 2 == 0);
+      }
+    };
+
+    var setupPositionAdjustPattern = function() {
+
+      var pos = QRUtil.getPatternPosition(_typeNumber);
+
+      for (var i = 0; i < pos.length; i += 1) {
+
+        for (var j = 0; j < pos.length; j += 1) {
+
+          var row = pos[i];
+          var col = pos[j];
+
+          if (_modules[row][col] != null) {
+            continue;
+          }
+
+          for (var r = -2; r <= 2; r += 1) {
+
+            for (var c = -2; c <= 2; c += 1) {
+
+              if (r == -2 || r == 2 || c == -2 || c == 2
+                  || (r == 0 && c == 0) ) {
+                _modules[row + r][col + c] = true;
+              } else {
+                _modules[row + r][col + c] = false;
+              }
+            }
+          }
+        }
+      }
+    };
+
+    var setupTypeNumber = function(test) {
+
+      var bits = QRUtil.getBCHTypeNumber(_typeNumber);
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[Math.floor(i / 3)][i % 3 + _moduleCount - 8 - 3] = mod;
+      }
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[i % 3 + _moduleCount - 8 - 3][Math.floor(i / 3)] = mod;
+      }
+    };
+
+    var setupTypeInfo = function(test, maskPattern) {
+
+      var data = (_errorCorrectionLevel << 3) | maskPattern;
+      var bits = QRUtil.getBCHTypeInfo(data);
+
+      // vertical
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 6) {
+          _modules[i][8] = mod;
+        } else if (i < 8) {
+          _modules[i + 1][8] = mod;
+        } else {
+          _modules[_moduleCount - 15 + i][8] = mod;
+        }
+      }
+
+      // horizontal
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 8) {
+          _modules[8][_moduleCount - i - 1] = mod;
+        } else if (i < 9) {
+          _modules[8][15 - i - 1 + 1] = mod;
+        } else {
+          _modules[8][15 - i - 1] = mod;
+        }
+      }
+
+      // fixed module
+      _modules[_moduleCount - 8][8] = (!test);
+    };
+
+    var mapData = function(data, maskPattern) {
+
+      var inc = -1;
+      var row = _moduleCount - 1;
+      var bitIndex = 7;
+      var byteIndex = 0;
+      var maskFunc = QRUtil.getMaskFunction(maskPattern);
+
+      for (var col = _moduleCount - 1; col > 0; col -= 2) {
+
+        if (col == 6) col -= 1;
+
+        while (true) {
+
+          for (var c = 0; c < 2; c += 1) {
+
+            if (_modules[row][col - c] == null) {
+
+              var dark = false;
+
+              if (byteIndex < data.length) {
+                dark = ( ( (data[byteIndex] >>> bitIndex) & 1) == 1);
+              }
+
+              var mask = maskFunc(row, col - c);
+
+              if (mask) {
+                dark = !dark;
+              }
+
+              _modules[row][col - c] = dark;
+              bitIndex -= 1;
+
+              if (bitIndex == -1) {
+                byteIndex += 1;
+                bitIndex = 7;
+              }
+            }
+          }
+
+          row += inc;
+
+          if (row < 0 || _moduleCount <= row) {
+            row -= inc;
+            inc = -inc;
+            break;
+          }
+        }
+      }
+    };
+
+    var createBytes = function(buffer, rsBlocks) {
+
+      var offset = 0;
+
+      var maxDcCount = 0;
+      var maxEcCount = 0;
+
+      var dcdata = new Array(rsBlocks.length);
+      var ecdata = new Array(rsBlocks.length);
+
+      for (var r = 0; r < rsBlocks.length; r += 1) {
+
+        var dcCount = rsBlocks[r].dataCount;
+        var ecCount = rsBlocks[r].totalCount - dcCount;
+
+        maxDcCount = Math.max(maxDcCount, dcCount);
+        maxEcCount = Math.max(maxEcCount, ecCount);
+
+        dcdata[r] = new Array(dcCount);
+
+        for (var i = 0; i < dcdata[r].length; i += 1) {
+          dcdata[r][i] = 0xff & buffer.getBuffer()[i + offset];
+        }
+        offset += dcCount;
+
+        var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+        var rawPoly = qrPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+        var modPoly = rawPoly.mod(rsPoly);
+        ecdata[r] = new Array(rsPoly.getLength() - 1);
+        for (var i = 0; i < ecdata[r].length; i += 1) {
+          var modIndex = i + modPoly.getLength() - ecdata[r].length;
+          ecdata[r][i] = (modIndex >= 0)? modPoly.getAt(modIndex) : 0;
+        }
+      }
+
+      var totalCodeCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalCodeCount += rsBlocks[i].totalCount;
+      }
+
+      var data = new Array(totalCodeCount);
+      var index = 0;
+
+      for (var i = 0; i < maxDcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < dcdata[r].length) {
+            data[index] = dcdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      for (var i = 0; i < maxEcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < ecdata[r].length) {
+            data[index] = ecdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      return data;
+    };
+
+    var createData = function(typeNumber, errorCorrectionLevel, dataList) {
+
+      var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectionLevel);
+
+      var buffer = qrBitBuffer();
+
+      for (var i = 0; i < dataList.length; i += 1) {
+        var data = dataList[i];
+        buffer.put(data.getMode(), 4);
+        buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+        data.write(buffer);
+      }
+
+      // calc num max data.
+      var totalDataCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalDataCount += rsBlocks[i].dataCount;
+      }
+
+      if (buffer.getLengthInBits() > totalDataCount * 8) {
+        throw 'code length overflow. ('
+          + buffer.getLengthInBits()
+          + '>'
+          + totalDataCount * 8
+          + ')';
+      }
+
+      // end code
+      if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+        buffer.put(0, 4);
+      }
+
+      // padding
+      while (buffer.getLengthInBits() % 8 != 0) {
+        buffer.putBit(false);
+      }
+
+      // padding
+      while (true) {
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD0, 8);
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD1, 8);
+      }
+
+      return createBytes(buffer, rsBlocks);
+    };
+
+    _this.addData = function(data, mode) {
+
+      mode = mode || 'Byte';
+
+      var newData = null;
+
+      switch(mode) {
+      case 'Numeric' :
+        newData = qrNumber(data);
+        break;
+      case 'Alphanumeric' :
+        newData = qrAlphaNum(data);
+        break;
+      case 'Byte' :
+        newData = qr8BitByte(data);
+        break;
+      case 'Kanji' :
+        newData = qrKanji(data);
+        break;
+      default :
+        throw 'mode:' + mode;
+      }
+
+      _dataList.push(newData);
+      _dataCache = null;
+    };
+
+    _this.isDark = function(row, col) {
+      if (row < 0 || _moduleCount <= row || col < 0 || _moduleCount <= col) {
+        throw row + ',' + col;
+      }
+      return _modules[row][col];
+    };
+
+    _this.getModuleCount = function() {
+      return _moduleCount;
+    };
+
+    _this.make = function() {
+      if (_typeNumber < 1) {
+        var typeNumber = 1;
+
+        for (; typeNumber < 40; typeNumber++) {
+          var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, _errorCorrectionLevel);
+          var buffer = qrBitBuffer();
+
+          for (var i = 0; i < _dataList.length; i++) {
+            var data = _dataList[i];
+            buffer.put(data.getMode(), 4);
+            buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+            data.write(buffer);
+          }
+
+          var totalDataCount = 0;
+          for (var i = 0; i < rsBlocks.length; i++) {
+            totalDataCount += rsBlocks[i].dataCount;
+          }
+
+          if (buffer.getLengthInBits() <= totalDataCount * 8) {
+            break;
+          }
+        }
+
+        _typeNumber = typeNumber;
+      }
+
+      makeImpl(false, getBestMaskPattern() );
+    };
+
+    _this.createTableTag = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var qrHtml = '';
+
+      qrHtml += '<table style="';
+      qrHtml += ' border-width: 0px; border-style: none;';
+      qrHtml += ' border-collapse: collapse;';
+      qrHtml += ' padding: 0px; margin: ' + margin + 'px;';
+      qrHtml += '">';
+      qrHtml += '<tbody>';
+
+      for (var r = 0; r < _this.getModuleCount(); r += 1) {
+
+        qrHtml += '<tr>';
+
+        for (var c = 0; c < _this.getModuleCount(); c += 1) {
+          qrHtml += '<td style="';
+          qrHtml += ' border-width: 0px; border-style: none;';
+          qrHtml += ' border-collapse: collapse;';
+          qrHtml += ' padding: 0px; margin: 0px;';
+          qrHtml += ' width: ' + cellSize + 'px;';
+          qrHtml += ' height: ' + cellSize + 'px;';
+          qrHtml += ' background-color: ';
+          qrHtml += _this.isDark(r, c)? '#000000' : '#ffffff';
+          qrHtml += ';';
+          qrHtml += '"/>';
+        }
+
+        qrHtml += '</tr>';
+      }
+
+      qrHtml += '</tbody>';
+      qrHtml += '</table>';
+
+      return qrHtml;
+    };
+
+    _this.createSvgTag = function(cellSize, margin, alt, title) {
+
+      var opts = {};
+      if (typeof arguments[0] == 'object') {
+        // Called by options.
+        opts = arguments[0];
+        // overwrite cellSize and margin.
+        cellSize = opts.cellSize;
+        margin = opts.margin;
+        alt = opts.alt;
+        title = opts.title;
+      }
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      // Compose alt property surrogate
+      alt = (typeof alt === 'string') ? {text: alt} : alt || {};
+      alt.text = alt.text || null;
+      alt.id = (alt.text) ? alt.id || 'qrcode-description' : null;
+
+      // Compose title property surrogate
+      title = (typeof title === 'string') ? {text: title} : title || {};
+      title.text = title.text || null;
+      title.id = (title.text) ? title.id || 'qrcode-title' : null;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var c, mc, r, mr, qrSvg='', rect;
+
+      rect = 'l' + cellSize + ',0 0,' + cellSize +
+        ' -' + cellSize + ',0 0,-' + cellSize + 'z ';
+
+      qrSvg += '<svg version="1.1" xmlns="http://www.w3.org/2000/svg"';
+      qrSvg += !opts.scalable ? ' width="' + size + 'px" height="' + size + 'px"' : '';
+      qrSvg += ' viewBox="0 0 ' + size + ' ' + size + '" ';
+      qrSvg += ' preserveAspectRatio="xMinYMin meet"';
+      qrSvg += (title.text || alt.text) ? ' role="img" aria-labelledby="' +
+          escapeXml([title.id, alt.id].join(' ').trim() ) + '"' : '';
+      qrSvg += '>';
+      qrSvg += (title.text) ? '<title id="' + escapeXml(title.id) + '">' +
+          escapeXml(title.text) + '</title>' : '';
+      qrSvg += (alt.text) ? '<description id="' + escapeXml(alt.id) + '">' +
+          escapeXml(alt.text) + '</description>' : '';
+      qrSvg += '<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>';
+      qrSvg += '<path d="';
+
+      for (r = 0; r < _this.getModuleCount(); r += 1) {
+        mr = r * cellSize + margin;
+        for (c = 0; c < _this.getModuleCount(); c += 1) {
+          if (_this.isDark(r, c) ) {
+            mc = c*cellSize+margin;
+            qrSvg += 'M' + mc + ',' + mr + rect;
+          }
+        }
+      }
+
+      qrSvg += '" stroke="transparent" fill="black"/>';
+      qrSvg += '</svg>';
+
+      return qrSvg;
+    };
+
+    _this.createDataURL = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      return createDataURL(size, size, function(x, y) {
+        if (min <= x && x < max && min <= y && y < max) {
+          var c = Math.floor( (x - min) / cellSize);
+          var r = Math.floor( (y - min) / cellSize);
+          return _this.isDark(r, c)? 0 : 1;
+        } else {
+          return 1;
+        }
+      } );
+    };
+
+    _this.createImgTag = function(cellSize, margin, alt) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+
+      var img = '';
+      img += '<img';
+      img += '\u0020src="';
+      img += _this.createDataURL(cellSize, margin);
+      img += '"';
+      img += '\u0020width="';
+      img += size;
+      img += '"';
+      img += '\u0020height="';
+      img += size;
+      img += '"';
+      if (alt) {
+        img += '\u0020alt="';
+        img += escapeXml(alt);
+        img += '"';
+      }
+      img += '/>';
+
+      return img;
+    };
+
+    var escapeXml = function(s) {
+      var escaped = '';
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charAt(i);
+        switch(c) {
+        case '<': escaped += '&lt;'; break;
+        case '>': escaped += '&gt;'; break;
+        case '&': escaped += '&amp;'; break;
+        case '"': escaped += '&quot;'; break;
+        default : escaped += c; break;
+        }
+      }
+      return escaped;
+    };
+
+    var _createHalfASCII = function(margin) {
+      var cellSize = 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r1, r2, p;
+
+      var blocks = {
+        '██': '█',
+        '█ ': '▀',
+        ' █': '▄',
+        '  ': ' '
+      };
+
+      var blocksLastLineNoMargin = {
+        '██': '▀',
+        '█ ': '▀',
+        ' █': ' ',
+        '  ': ' '
+      };
+
+      var ascii = '';
+      for (y = 0; y < size; y += 2) {
+        r1 = Math.floor((y - min) / cellSize);
+        r2 = Math.floor((y + 1 - min) / cellSize);
+        for (x = 0; x < size; x += 1) {
+          p = '█';
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r1, Math.floor((x - min) / cellSize))) {
+            p = ' ';
+          }
+
+          if (min <= x && x < max && min <= y+1 && y+1 < max && _this.isDark(r2, Math.floor((x - min) / cellSize))) {
+            p += ' ';
+          }
+          else {
+            p += '█';
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          ascii += (margin < 1 && y+1 >= max) ? blocksLastLineNoMargin[p] : blocks[p];
+        }
+
+        ascii += '\n';
+      }
+
+      if (size % 2 && margin > 0) {
+        return ascii.substring(0, ascii.length - size - 1) + Array(size+1).join('▀');
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.createASCII = function(cellSize, margin) {
+      cellSize = cellSize || 1;
+
+      if (cellSize < 2) {
+        return _createHalfASCII(margin);
+      }
+
+      cellSize -= 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r, p;
+
+      var white = Array(cellSize+1).join('██');
+      var black = Array(cellSize+1).join('  ');
+
+      var ascii = '';
+      var line = '';
+      for (y = 0; y < size; y += 1) {
+        r = Math.floor( (y - min) / cellSize);
+        line = '';
+        for (x = 0; x < size; x += 1) {
+          p = 1;
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r, Math.floor((x - min) / cellSize))) {
+            p = 0;
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          line += p ? white : black;
+        }
+
+        for (r = 0; r < cellSize; r += 1) {
+          ascii += line + '\n';
+        }
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.renderTo2dContext = function(context, cellSize) {
+      cellSize = cellSize || 2;
+      var length = _this.getModuleCount();
+      for (var row = 0; row < length; row++) {
+        for (var col = 0; col < length; col++) {
+          context.fillStyle = _this.isDark(row, col) ? 'black' : 'white';
+          context.fillRect(row * cellSize, col * cellSize, cellSize, cellSize);
+        }
+      }
+    }
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrcode.stringToBytes
+  //---------------------------------------------------------------------
+
+  qrcode.stringToBytesFuncs = {
+    'default' : function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        bytes.push(c & 0xff);
+      }
+      return bytes;
+    }
+  };
+
+  qrcode.stringToBytes = qrcode.stringToBytesFuncs['default'];
+
+  //---------------------------------------------------------------------
+  // qrcode.createStringToBytes
+  //---------------------------------------------------------------------
+
+  /**
+   * @param unicodeData base64 string of byte array.
+   * [16bit Unicode],[16bit Bytes], ...
+   * @param numChars
+   */
+  qrcode.createStringToBytes = function(unicodeData, numChars) {
+
+    // create conversion map.
+
+    var unicodeMap = function() {
+
+      var bin = base64DecodeInputStream(unicodeData);
+      var read = function() {
+        var b = bin.read();
+        if (b == -1) throw 'eof';
+        return b;
+      };
+
+      var count = 0;
+      var unicodeMap = {};
+      while (true) {
+        var b0 = bin.read();
+        if (b0 == -1) break;
+        var b1 = read();
+        var b2 = read();
+        var b3 = read();
+        var k = String.fromCharCode( (b0 << 8) | b1);
+        var v = (b2 << 8) | b3;
+        unicodeMap[k] = v;
+        count += 1;
+      }
+      if (count != numChars) {
+        throw count + ' != ' + numChars;
+      }
+
+      return unicodeMap;
+    }();
+
+    var unknownChar = '?'.charCodeAt(0);
+
+    return function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        if (c < 128) {
+          bytes.push(c);
+        } else {
+          var b = unicodeMap[s.charAt(i)];
+          if (typeof b == 'number') {
+            if ( (b & 0xff) == b) {
+              // 1byte
+              bytes.push(b);
+            } else {
+              // 2bytes
+              bytes.push(b >>> 8);
+              bytes.push(b & 0xff);
+            }
+          } else {
+            bytes.push(unknownChar);
+          }
+        }
+      }
+      return bytes;
+    };
+  };
+
+  //---------------------------------------------------------------------
+  // QRMode
+  //---------------------------------------------------------------------
+
+  var QRMode = {
+    MODE_NUMBER :    1 << 0,
+    MODE_ALPHA_NUM : 1 << 1,
+    MODE_8BIT_BYTE : 1 << 2,
+    MODE_KANJI :     1 << 3
+  };
+
+  //---------------------------------------------------------------------
+  // QRErrorCorrectionLevel
+  //---------------------------------------------------------------------
+
+  var QRErrorCorrectionLevel = {
+    L : 1,
+    M : 0,
+    Q : 3,
+    H : 2
+  };
+
+  //---------------------------------------------------------------------
+  // QRMaskPattern
+  //---------------------------------------------------------------------
+
+  var QRMaskPattern = {
+    PATTERN000 : 0,
+    PATTERN001 : 1,
+    PATTERN010 : 2,
+    PATTERN011 : 3,
+    PATTERN100 : 4,
+    PATTERN101 : 5,
+    PATTERN110 : 6,
+    PATTERN111 : 7
+  };
+
+  //---------------------------------------------------------------------
+  // QRUtil
+  //---------------------------------------------------------------------
+
+  var QRUtil = function() {
+
+    var PATTERN_POSITION_TABLE = [
+      [],
+      [6, 18],
+      [6, 22],
+      [6, 26],
+      [6, 30],
+      [6, 34],
+      [6, 22, 38],
+      [6, 24, 42],
+      [6, 26, 46],
+      [6, 28, 50],
+      [6, 30, 54],
+      [6, 32, 58],
+      [6, 34, 62],
+      [6, 26, 46, 66],
+      [6, 26, 48, 70],
+      [6, 26, 50, 74],
+      [6, 30, 54, 78],
+      [6, 30, 56, 82],
+      [6, 30, 58, 86],
+      [6, 34, 62, 90],
+      [6, 28, 50, 72, 94],
+      [6, 26, 50, 74, 98],
+      [6, 30, 54, 78, 102],
+      [6, 28, 54, 80, 106],
+      [6, 32, 58, 84, 110],
+      [6, 30, 58, 86, 114],
+      [6, 34, 62, 90, 118],
+      [6, 26, 50, 74, 98, 122],
+      [6, 30, 54, 78, 102, 126],
+      [6, 26, 52, 78, 104, 130],
+      [6, 30, 56, 82, 108, 134],
+      [6, 34, 60, 86, 112, 138],
+      [6, 30, 58, 86, 114, 142],
+      [6, 34, 62, 90, 118, 146],
+      [6, 30, 54, 78, 102, 126, 150],
+      [6, 24, 50, 76, 102, 128, 154],
+      [6, 28, 54, 80, 106, 132, 158],
+      [6, 32, 58, 84, 110, 136, 162],
+      [6, 26, 54, 82, 110, 138, 166],
+      [6, 30, 58, 86, 114, 142, 170]
+    ];
+    var G15 = (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0);
+    var G18 = (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0);
+    var G15_MASK = (1 << 14) | (1 << 12) | (1 << 10) | (1 << 4) | (1 << 1);
+
+    var _this = {};
+
+    var getBCHDigit = function(data) {
+      var digit = 0;
+      while (data != 0) {
+        digit += 1;
+        data >>>= 1;
+      }
+      return digit;
+    };
+
+    _this.getBCHTypeInfo = function(data) {
+      var d = data << 10;
+      while (getBCHDigit(d) - getBCHDigit(G15) >= 0) {
+        d ^= (G15 << (getBCHDigit(d) - getBCHDigit(G15) ) );
+      }
+      return ( (data << 10) | d) ^ G15_MASK;
+    };
+
+    _this.getBCHTypeNumber = function(data) {
+      var d = data << 12;
+      while (getBCHDigit(d) - getBCHDigit(G18) >= 0) {
+        d ^= (G18 << (getBCHDigit(d) - getBCHDigit(G18) ) );
+      }
+      return (data << 12) | d;
+    };
+
+    _this.getPatternPosition = function(typeNumber) {
+      return PATTERN_POSITION_TABLE[typeNumber - 1];
+    };
+
+    _this.getMaskFunction = function(maskPattern) {
+
+      switch (maskPattern) {
+
+      case QRMaskPattern.PATTERN000 :
+        return function(i, j) { return (i + j) % 2 == 0; };
+      case QRMaskPattern.PATTERN001 :
+        return function(i, j) { return i % 2 == 0; };
+      case QRMaskPattern.PATTERN010 :
+        return function(i, j) { return j % 3 == 0; };
+      case QRMaskPattern.PATTERN011 :
+        return function(i, j) { return (i + j) % 3 == 0; };
+      case QRMaskPattern.PATTERN100 :
+        return function(i, j) { return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 == 0; };
+      case QRMaskPattern.PATTERN101 :
+        return function(i, j) { return (i * j) % 2 + (i * j) % 3 == 0; };
+      case QRMaskPattern.PATTERN110 :
+        return function(i, j) { return ( (i * j) % 2 + (i * j) % 3) % 2 == 0; };
+      case QRMaskPattern.PATTERN111 :
+        return function(i, j) { return ( (i * j) % 3 + (i + j) % 2) % 2 == 0; };
+
+      default :
+        throw 'bad maskPattern:' + maskPattern;
+      }
+    };
+
+    _this.getErrorCorrectPolynomial = function(errorCorrectLength) {
+      var a = qrPolynomial([1], 0);
+      for (var i = 0; i < errorCorrectLength; i += 1) {
+        a = a.multiply(qrPolynomial([1, QRMath.gexp(i)], 0) );
+      }
+      return a;
+    };
+
+    _this.getLengthInBits = function(mode, type) {
+
+      if (1 <= type && type < 10) {
+
+        // 1 - 9
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 10;
+        case QRMode.MODE_ALPHA_NUM : return 9;
+        case QRMode.MODE_8BIT_BYTE : return 8;
+        case QRMode.MODE_KANJI     : return 8;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 27) {
+
+        // 10 - 26
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 12;
+        case QRMode.MODE_ALPHA_NUM : return 11;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 10;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 41) {
+
+        // 27 - 40
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 14;
+        case QRMode.MODE_ALPHA_NUM : return 13;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 12;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else {
+        throw 'type:' + type;
+      }
+    };
+
+    _this.getLostPoint = function(qrcode) {
+
+      var moduleCount = qrcode.getModuleCount();
+
+      var lostPoint = 0;
+
+      // LEVEL1
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount; col += 1) {
+
+          var sameCount = 0;
+          var dark = qrcode.isDark(row, col);
+
+          for (var r = -1; r <= 1; r += 1) {
+
+            if (row + r < 0 || moduleCount <= row + r) {
+              continue;
+            }
+
+            for (var c = -1; c <= 1; c += 1) {
+
+              if (col + c < 0 || moduleCount <= col + c) {
+                continue;
+              }
+
+              if (r == 0 && c == 0) {
+                continue;
+              }
+
+              if (dark == qrcode.isDark(row + r, col + c) ) {
+                sameCount += 1;
+              }
+            }
+          }
+
+          if (sameCount > 5) {
+            lostPoint += (3 + sameCount - 5);
+          }
+        }
+      };
+
+      // LEVEL2
+
+      for (var row = 0; row < moduleCount - 1; row += 1) {
+        for (var col = 0; col < moduleCount - 1; col += 1) {
+          var count = 0;
+          if (qrcode.isDark(row, col) ) count += 1;
+          if (qrcode.isDark(row + 1, col) ) count += 1;
+          if (qrcode.isDark(row, col + 1) ) count += 1;
+          if (qrcode.isDark(row + 1, col + 1) ) count += 1;
+          if (count == 0 || count == 4) {
+            lostPoint += 3;
+          }
+        }
+      }
+
+      // LEVEL3
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount - 6; col += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row, col + 1)
+              &&  qrcode.isDark(row, col + 2)
+              &&  qrcode.isDark(row, col + 3)
+              &&  qrcode.isDark(row, col + 4)
+              && !qrcode.isDark(row, col + 5)
+              &&  qrcode.isDark(row, col + 6) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount - 6; row += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row + 1, col)
+              &&  qrcode.isDark(row + 2, col)
+              &&  qrcode.isDark(row + 3, col)
+              &&  qrcode.isDark(row + 4, col)
+              && !qrcode.isDark(row + 5, col)
+              &&  qrcode.isDark(row + 6, col) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      // LEVEL4
+
+      var darkCount = 0;
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount; row += 1) {
+          if (qrcode.isDark(row, col) ) {
+            darkCount += 1;
+          }
+        }
+      }
+
+      var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+      lostPoint += ratio * 10;
+
+      return lostPoint;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // QRMath
+  //---------------------------------------------------------------------
+
+  var QRMath = function() {
+
+    var EXP_TABLE = new Array(256);
+    var LOG_TABLE = new Array(256);
+
+    // initialize tables
+    for (var i = 0; i < 8; i += 1) {
+      EXP_TABLE[i] = 1 << i;
+    }
+    for (var i = 8; i < 256; i += 1) {
+      EXP_TABLE[i] = EXP_TABLE[i - 4]
+        ^ EXP_TABLE[i - 5]
+        ^ EXP_TABLE[i - 6]
+        ^ EXP_TABLE[i - 8];
+    }
+    for (var i = 0; i < 255; i += 1) {
+      LOG_TABLE[EXP_TABLE[i] ] = i;
+    }
+
+    var _this = {};
+
+    _this.glog = function(n) {
+
+      if (n < 1) {
+        throw 'glog(' + n + ')';
+      }
+
+      return LOG_TABLE[n];
+    };
+
+    _this.gexp = function(n) {
+
+      while (n < 0) {
+        n += 255;
+      }
+
+      while (n >= 256) {
+        n -= 255;
+      }
+
+      return EXP_TABLE[n];
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrPolynomial
+  //---------------------------------------------------------------------
+
+  function qrPolynomial(num, shift) {
+
+    if (typeof num.length == 'undefined') {
+      throw num.length + '/' + shift;
+    }
+
+    var _num = function() {
+      var offset = 0;
+      while (offset < num.length && num[offset] == 0) {
+        offset += 1;
+      }
+      var _num = new Array(num.length - offset + shift);
+      for (var i = 0; i < num.length - offset; i += 1) {
+        _num[i] = num[i + offset];
+      }
+      return _num;
+    }();
+
+    var _this = {};
+
+    _this.getAt = function(index) {
+      return _num[index];
+    };
+
+    _this.getLength = function() {
+      return _num.length;
+    };
+
+    _this.multiply = function(e) {
+
+      var num = new Array(_this.getLength() + e.getLength() - 1);
+
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        for (var j = 0; j < e.getLength(); j += 1) {
+          num[i + j] ^= QRMath.gexp(QRMath.glog(_this.getAt(i) ) + QRMath.glog(e.getAt(j) ) );
+        }
+      }
+
+      return qrPolynomial(num, 0);
+    };
+
+    _this.mod = function(e) {
+
+      if (_this.getLength() - e.getLength() < 0) {
+        return _this;
+      }
+
+      var ratio = QRMath.glog(_this.getAt(0) ) - QRMath.glog(e.getAt(0) );
+
+      var num = new Array(_this.getLength() );
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        num[i] = _this.getAt(i);
+      }
+
+      for (var i = 0; i < e.getLength(); i += 1) {
+        num[i] ^= QRMath.gexp(QRMath.glog(e.getAt(i) ) + ratio);
+      }
+
+      // recursive call
+      return qrPolynomial(num, 0).mod(e);
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // QRRSBlock
+  //---------------------------------------------------------------------
+
+  var QRRSBlock = function() {
+
+    var RS_BLOCK_TABLE = [
+
+      // L
+      // M
+      // Q
+      // H
+
+      // 1
+      [1, 26, 19],
+      [1, 26, 16],
+      [1, 26, 13],
+      [1, 26, 9],
+
+      // 2
+      [1, 44, 34],
+      [1, 44, 28],
+      [1, 44, 22],
+      [1, 44, 16],
+
+      // 3
+      [1, 70, 55],
+      [1, 70, 44],
+      [2, 35, 17],
+      [2, 35, 13],
+
+      // 4
+      [1, 100, 80],
+      [2, 50, 32],
+      [2, 50, 24],
+      [4, 25, 9],
+
+      // 5
+      [1, 134, 108],
+      [2, 67, 43],
+      [2, 33, 15, 2, 34, 16],
+      [2, 33, 11, 2, 34, 12],
+
+      // 6
+      [2, 86, 68],
+      [4, 43, 27],
+      [4, 43, 19],
+      [4, 43, 15],
+
+      // 7
+      [2, 98, 78],
+      [4, 49, 31],
+      [2, 32, 14, 4, 33, 15],
+      [4, 39, 13, 1, 40, 14],
+
+      // 8
+      [2, 121, 97],
+      [2, 60, 38, 2, 61, 39],
+      [4, 40, 18, 2, 41, 19],
+      [4, 40, 14, 2, 41, 15],
+
+      // 9
+      [2, 146, 116],
+      [3, 58, 36, 2, 59, 37],
+      [4, 36, 16, 4, 37, 17],
+      [4, 36, 12, 4, 37, 13],
+
+      // 10
+      [2, 86, 68, 2, 87, 69],
+      [4, 69, 43, 1, 70, 44],
+      [6, 43, 19, 2, 44, 20],
+      [6, 43, 15, 2, 44, 16],
+
+      // 11
+      [4, 101, 81],
+      [1, 80, 50, 4, 81, 51],
+      [4, 50, 22, 4, 51, 23],
+      [3, 36, 12, 8, 37, 13],
+
+      // 12
+      [2, 116, 92, 2, 117, 93],
+      [6, 58, 36, 2, 59, 37],
+      [4, 46, 20, 6, 47, 21],
+      [7, 42, 14, 4, 43, 15],
+
+      // 13
+      [4, 133, 107],
+      [8, 59, 37, 1, 60, 38],
+      [8, 44, 20, 4, 45, 21],
+      [12, 33, 11, 4, 34, 12],
+
+      // 14
+      [3, 145, 115, 1, 146, 116],
+      [4, 64, 40, 5, 65, 41],
+      [11, 36, 16, 5, 37, 17],
+      [11, 36, 12, 5, 37, 13],
+
+      // 15
+      [5, 109, 87, 1, 110, 88],
+      [5, 65, 41, 5, 66, 42],
+      [5, 54, 24, 7, 55, 25],
+      [11, 36, 12, 7, 37, 13],
+
+      // 16
+      [5, 122, 98, 1, 123, 99],
+      [7, 73, 45, 3, 74, 46],
+      [15, 43, 19, 2, 44, 20],
+      [3, 45, 15, 13, 46, 16],
+
+      // 17
+      [1, 135, 107, 5, 136, 108],
+      [10, 74, 46, 1, 75, 47],
+      [1, 50, 22, 15, 51, 23],
+      [2, 42, 14, 17, 43, 15],
+
+      // 18
+      [5, 150, 120, 1, 151, 121],
+      [9, 69, 43, 4, 70, 44],
+      [17, 50, 22, 1, 51, 23],
+      [2, 42, 14, 19, 43, 15],
+
+      // 19
+      [3, 141, 113, 4, 142, 114],
+      [3, 70, 44, 11, 71, 45],
+      [17, 47, 21, 4, 48, 22],
+      [9, 39, 13, 16, 40, 14],
+
+      // 20
+      [3, 135, 107, 5, 136, 108],
+      [3, 67, 41, 13, 68, 42],
+      [15, 54, 24, 5, 55, 25],
+      [15, 43, 15, 10, 44, 16],
+
+      // 21
+      [4, 144, 116, 4, 145, 117],
+      [17, 68, 42],
+      [17, 50, 22, 6, 51, 23],
+      [19, 46, 16, 6, 47, 17],
+
+      // 22
+      [2, 139, 111, 7, 140, 112],
+      [17, 74, 46],
+      [7, 54, 24, 16, 55, 25],
+      [34, 37, 13],
+
+      // 23
+      [4, 151, 121, 5, 152, 122],
+      [4, 75, 47, 14, 76, 48],
+      [11, 54, 24, 14, 55, 25],
+      [16, 45, 15, 14, 46, 16],
+
+      // 24
+      [6, 147, 117, 4, 148, 118],
+      [6, 73, 45, 14, 74, 46],
+      [11, 54, 24, 16, 55, 25],
+      [30, 46, 16, 2, 47, 17],
+
+      // 25
+      [8, 132, 106, 4, 133, 107],
+      [8, 75, 47, 13, 76, 48],
+      [7, 54, 24, 22, 55, 25],
+      [22, 45, 15, 13, 46, 16],
+
+      // 26
+      [10, 142, 114, 2, 143, 115],
+      [19, 74, 46, 4, 75, 47],
+      [28, 50, 22, 6, 51, 23],
+      [33, 46, 16, 4, 47, 17],
+
+      // 27
+      [8, 152, 122, 4, 153, 123],
+      [22, 73, 45, 3, 74, 46],
+      [8, 53, 23, 26, 54, 24],
+      [12, 45, 15, 28, 46, 16],
+
+      // 28
+      [3, 147, 117, 10, 148, 118],
+      [3, 73, 45, 23, 74, 46],
+      [4, 54, 24, 31, 55, 25],
+      [11, 45, 15, 31, 46, 16],
+
+      // 29
+      [7, 146, 116, 7, 147, 117],
+      [21, 73, 45, 7, 74, 46],
+      [1, 53, 23, 37, 54, 24],
+      [19, 45, 15, 26, 46, 16],
+
+      // 30
+      [5, 145, 115, 10, 146, 116],
+      [19, 75, 47, 10, 76, 48],
+      [15, 54, 24, 25, 55, 25],
+      [23, 45, 15, 25, 46, 16],
+
+      // 31
+      [13, 145, 115, 3, 146, 116],
+      [2, 74, 46, 29, 75, 47],
+      [42, 54, 24, 1, 55, 25],
+      [23, 45, 15, 28, 46, 16],
+
+      // 32
+      [17, 145, 115],
+      [10, 74, 46, 23, 75, 47],
+      [10, 54, 24, 35, 55, 25],
+      [19, 45, 15, 35, 46, 16],
+
+      // 33
+      [17, 145, 115, 1, 146, 116],
+      [14, 74, 46, 21, 75, 47],
+      [29, 54, 24, 19, 55, 25],
+      [11, 45, 15, 46, 46, 16],
+
+      // 34
+      [13, 145, 115, 6, 146, 116],
+      [14, 74, 46, 23, 75, 47],
+      [44, 54, 24, 7, 55, 25],
+      [59, 46, 16, 1, 47, 17],
+
+      // 35
+      [12, 151, 121, 7, 152, 122],
+      [12, 75, 47, 26, 76, 48],
+      [39, 54, 24, 14, 55, 25],
+      [22, 45, 15, 41, 46, 16],
+
+      // 36
+      [6, 151, 121, 14, 152, 122],
+      [6, 75, 47, 34, 76, 48],
+      [46, 54, 24, 10, 55, 25],
+      [2, 45, 15, 64, 46, 16],
+
+      // 37
+      [17, 152, 122, 4, 153, 123],
+      [29, 74, 46, 14, 75, 47],
+      [49, 54, 24, 10, 55, 25],
+      [24, 45, 15, 46, 46, 16],
+
+      // 38
+      [4, 152, 122, 18, 153, 123],
+      [13, 74, 46, 32, 75, 47],
+      [48, 54, 24, 14, 55, 25],
+      [42, 45, 15, 32, 46, 16],
+
+      // 39
+      [20, 147, 117, 4, 148, 118],
+      [40, 75, 47, 7, 76, 48],
+      [43, 54, 24, 22, 55, 25],
+      [10, 45, 15, 67, 46, 16],
+
+      // 40
+      [19, 148, 118, 6, 149, 119],
+      [18, 75, 47, 31, 76, 48],
+      [34, 54, 24, 34, 55, 25],
+      [20, 45, 15, 61, 46, 16]
+    ];
+
+    var qrRSBlock = function(totalCount, dataCount) {
+      var _this = {};
+      _this.totalCount = totalCount;
+      _this.dataCount = dataCount;
+      return _this;
+    };
+
+    var _this = {};
+
+    var getRsBlockTable = function(typeNumber, errorCorrectionLevel) {
+
+      switch(errorCorrectionLevel) {
+      case QRErrorCorrectionLevel.L :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+      case QRErrorCorrectionLevel.M :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+      case QRErrorCorrectionLevel.Q :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+      case QRErrorCorrectionLevel.H :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+      default :
+        return undefined;
+      }
+    };
+
+    _this.getRSBlocks = function(typeNumber, errorCorrectionLevel) {
+
+      var rsBlock = getRsBlockTable(typeNumber, errorCorrectionLevel);
+
+      if (typeof rsBlock == 'undefined') {
+        throw 'bad rs block @ typeNumber:' + typeNumber +
+            '/errorCorrectionLevel:' + errorCorrectionLevel;
+      }
+
+      var length = rsBlock.length / 3;
+
+      var list = [];
+
+      for (var i = 0; i < length; i += 1) {
+
+        var count = rsBlock[i * 3 + 0];
+        var totalCount = rsBlock[i * 3 + 1];
+        var dataCount = rsBlock[i * 3 + 2];
+
+        for (var j = 0; j < count; j += 1) {
+          list.push(qrRSBlock(totalCount, dataCount) );
+        }
+      }
+
+      return list;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrBitBuffer
+  //---------------------------------------------------------------------
+
+  var qrBitBuffer = function() {
+
+    var _buffer = [];
+    var _length = 0;
+
+    var _this = {};
+
+    _this.getBuffer = function() {
+      return _buffer;
+    };
+
+    _this.getAt = function(index) {
+      var bufIndex = Math.floor(index / 8);
+      return ( (_buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+    };
+
+    _this.put = function(num, length) {
+      for (var i = 0; i < length; i += 1) {
+        _this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+      }
+    };
+
+    _this.getLengthInBits = function() {
+      return _length;
+    };
+
+    _this.putBit = function(bit) {
+
+      var bufIndex = Math.floor(_length / 8);
+      if (_buffer.length <= bufIndex) {
+        _buffer.push(0);
+      }
+
+      if (bit) {
+        _buffer[bufIndex] |= (0x80 >>> (_length % 8) );
+      }
+
+      _length += 1;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrNumber
+  //---------------------------------------------------------------------
+
+  var qrNumber = function(data) {
+
+    var _mode = QRMode.MODE_NUMBER;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _data;
+
+      var i = 0;
+
+      while (i + 2 < data.length) {
+        buffer.put(strToNum(data.substring(i, i + 3) ), 10);
+        i += 3;
+      }
+
+      if (i < data.length) {
+        if (data.length - i == 1) {
+          buffer.put(strToNum(data.substring(i, i + 1) ), 4);
+        } else if (data.length - i == 2) {
+          buffer.put(strToNum(data.substring(i, i + 2) ), 7);
+        }
+      }
+    };
+
+    var strToNum = function(s) {
+      var num = 0;
+      for (var i = 0; i < s.length; i += 1) {
+        num = num * 10 + chatToNum(s.charAt(i) );
+      }
+      return num;
+    };
+
+    var chatToNum = function(c) {
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      }
+      throw 'illegal char :' + c;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrAlphaNum
+  //---------------------------------------------------------------------
+
+  var qrAlphaNum = function(data) {
+
+    var _mode = QRMode.MODE_ALPHA_NUM;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var s = _data;
+
+      var i = 0;
+
+      while (i + 1 < s.length) {
+        buffer.put(
+          getCode(s.charAt(i) ) * 45 +
+          getCode(s.charAt(i + 1) ), 11);
+        i += 2;
+      }
+
+      if (i < s.length) {
+        buffer.put(getCode(s.charAt(i) ), 6);
+      }
+    };
+
+    var getCode = function(c) {
+
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      } else if ('A' <= c && c <= 'Z') {
+        return c.charCodeAt(0) - 'A'.charCodeAt(0) + 10;
+      } else {
+        switch (c) {
+        case ' ' : return 36;
+        case '$' : return 37;
+        case '%' : return 38;
+        case '*' : return 39;
+        case '+' : return 40;
+        case '-' : return 41;
+        case '.' : return 42;
+        case '/' : return 43;
+        case ':' : return 44;
+        default :
+          throw 'illegal char :' + c;
+        }
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qr8BitByte
+  //---------------------------------------------------------------------
+
+  var qr8BitByte = function(data) {
+
+    var _mode = QRMode.MODE_8BIT_BYTE;
+    var _data = data;
+    var _bytes = qrcode.stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _bytes.length;
+    };
+
+    _this.write = function(buffer) {
+      for (var i = 0; i < _bytes.length; i += 1) {
+        buffer.put(_bytes[i], 8);
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrKanji
+  //---------------------------------------------------------------------
+
+  var qrKanji = function(data) {
+
+    var _mode = QRMode.MODE_KANJI;
+    var _data = data;
+
+    var stringToBytes = qrcode.stringToBytesFuncs['SJIS'];
+    if (!stringToBytes) {
+      throw 'sjis not supported.';
+    }
+    !function(c, code) {
+      // self test for sjis support.
+      var test = stringToBytes(c);
+      if (test.length != 2 || ( (test[0] << 8) | test[1]) != code) {
+        throw 'sjis not supported.';
+      }
+    }('\u53cb', 0x9746);
+
+    var _bytes = stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return ~~(_bytes.length / 2);
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _bytes;
+
+      var i = 0;
+
+      while (i + 1 < data.length) {
+
+        var c = ( (0xff & data[i]) << 8) | (0xff & data[i + 1]);
+
+        if (0x8140 <= c && c <= 0x9FFC) {
+          c -= 0x8140;
+        } else if (0xE040 <= c && c <= 0xEBBF) {
+          c -= 0xC140;
+        } else {
+          throw 'illegal char at ' + (i + 1) + '/' + c;
+        }
+
+        c = ( (c >>> 8) & 0xff) * 0xC0 + (c & 0xff);
+
+        buffer.put(c, 13);
+
+        i += 2;
+      }
+
+      if (i < data.length) {
+        throw 'illegal char at ' + (i + 1);
+      }
+    };
+
+    return _this;
+  };
+
+  //=====================================================================
+  // GIF Support etc.
+  //
+
+  //---------------------------------------------------------------------
+  // byteArrayOutputStream
+  //---------------------------------------------------------------------
+
+  var byteArrayOutputStream = function() {
+
+    var _bytes = [];
+
+    var _this = {};
+
+    _this.writeByte = function(b) {
+      _bytes.push(b & 0xff);
+    };
+
+    _this.writeShort = function(i) {
+      _this.writeByte(i);
+      _this.writeByte(i >>> 8);
+    };
+
+    _this.writeBytes = function(b, off, len) {
+      off = off || 0;
+      len = len || b.length;
+      for (var i = 0; i < len; i += 1) {
+        _this.writeByte(b[i + off]);
+      }
+    };
+
+    _this.writeString = function(s) {
+      for (var i = 0; i < s.length; i += 1) {
+        _this.writeByte(s.charCodeAt(i) );
+      }
+    };
+
+    _this.toByteArray = function() {
+      return _bytes;
+    };
+
+    _this.toString = function() {
+      var s = '';
+      s += '[';
+      for (var i = 0; i < _bytes.length; i += 1) {
+        if (i > 0) {
+          s += ',';
+        }
+        s += _bytes[i];
+      }
+      s += ']';
+      return s;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64EncodeOutputStream
+  //---------------------------------------------------------------------
+
+  var base64EncodeOutputStream = function() {
+
+    var _buffer = 0;
+    var _buflen = 0;
+    var _length = 0;
+    var _base64 = '';
+
+    var _this = {};
+
+    var writeEncoded = function(b) {
+      _base64 += String.fromCharCode(encode(b & 0x3f) );
+    };
+
+    var encode = function(n) {
+      if (n < 0) {
+        // error.
+      } else if (n < 26) {
+        return 0x41 + n;
+      } else if (n < 52) {
+        return 0x61 + (n - 26);
+      } else if (n < 62) {
+        return 0x30 + (n - 52);
+      } else if (n == 62) {
+        return 0x2b;
+      } else if (n == 63) {
+        return 0x2f;
+      }
+      throw 'n:' + n;
+    };
+
+    _this.writeByte = function(n) {
+
+      _buffer = (_buffer << 8) | (n & 0xff);
+      _buflen += 8;
+      _length += 1;
+
+      while (_buflen >= 6) {
+        writeEncoded(_buffer >>> (_buflen - 6) );
+        _buflen -= 6;
+      }
+    };
+
+    _this.flush = function() {
+
+      if (_buflen > 0) {
+        writeEncoded(_buffer << (6 - _buflen) );
+        _buffer = 0;
+        _buflen = 0;
+      }
+
+      if (_length % 3 != 0) {
+        // padding
+        var padlen = 3 - _length % 3;
+        for (var i = 0; i < padlen; i += 1) {
+          _base64 += '=';
+        }
+      }
+    };
+
+    _this.toString = function() {
+      return _base64;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64DecodeInputStream
+  //---------------------------------------------------------------------
+
+  var base64DecodeInputStream = function(str) {
+
+    var _str = str;
+    var _pos = 0;
+    var _buffer = 0;
+    var _buflen = 0;
+
+    var _this = {};
+
+    _this.read = function() {
+
+      while (_buflen < 8) {
+
+        if (_pos >= _str.length) {
+          if (_buflen == 0) {
+            return -1;
+          }
+          throw 'unexpected end of file./' + _buflen;
+        }
+
+        var c = _str.charAt(_pos);
+        _pos += 1;
+
+        if (c == '=') {
+          _buflen = 0;
+          return -1;
+        } else if (c.match(/^\s$/) ) {
+          // ignore if whitespace.
+          continue;
+        }
+
+        _buffer = (_buffer << 6) | decode(c.charCodeAt(0) );
+        _buflen += 6;
+      }
+
+      var n = (_buffer >>> (_buflen - 8) ) & 0xff;
+      _buflen -= 8;
+      return n;
+    };
+
+    var decode = function(c) {
+      if (0x41 <= c && c <= 0x5a) {
+        return c - 0x41;
+      } else if (0x61 <= c && c <= 0x7a) {
+        return c - 0x61 + 26;
+      } else if (0x30 <= c && c <= 0x39) {
+        return c - 0x30 + 52;
+      } else if (c == 0x2b) {
+        return 62;
+      } else if (c == 0x2f) {
+        return 63;
+      } else {
+        throw 'c:' + c;
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // gifImage (B/W)
+  //---------------------------------------------------------------------
+
+  var gifImage = function(width, height) {
+
+    var _width = width;
+    var _height = height;
+    var _data = new Array(width * height);
+
+    var _this = {};
+
+    _this.setPixel = function(x, y, pixel) {
+      _data[y * _width + x] = pixel;
+    };
+
+    _this.write = function(out) {
+
+      //---------------------------------
+      // GIF Signature
+
+      out.writeString('GIF87a');
+
+      //---------------------------------
+      // Screen Descriptor
+
+      out.writeShort(_width);
+      out.writeShort(_height);
+
+      out.writeByte(0x80); // 2bit
+      out.writeByte(0);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Global Color Map
+
+      // black
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+
+      // white
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+
+      //---------------------------------
+      // Image Descriptor
+
+      out.writeString(',');
+      out.writeShort(0);
+      out.writeShort(0);
+      out.writeShort(_width);
+      out.writeShort(_height);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Local Color Map
+
+      //---------------------------------
+      // Raster Data
+
+      var lzwMinCodeSize = 2;
+      var raster = getLZWRaster(lzwMinCodeSize);
+
+      out.writeByte(lzwMinCodeSize);
+
+      var offset = 0;
+
+      while (raster.length - offset > 255) {
+        out.writeByte(255);
+        out.writeBytes(raster, offset, 255);
+        offset += 255;
+      }
+
+      out.writeByte(raster.length - offset);
+      out.writeBytes(raster, offset, raster.length - offset);
+      out.writeByte(0x00);
+
+      //---------------------------------
+      // GIF Terminator
+      out.writeString(';');
+    };
+
+    var bitOutputStream = function(out) {
+
+      var _out = out;
+      var _bitLength = 0;
+      var _bitBuffer = 0;
+
+      var _this = {};
+
+      _this.write = function(data, length) {
+
+        if ( (data >>> length) != 0) {
+          throw 'length over';
+        }
+
+        while (_bitLength + length >= 8) {
+          _out.writeByte(0xff & ( (data << _bitLength) | _bitBuffer) );
+          length -= (8 - _bitLength);
+          data >>>= (8 - _bitLength);
+          _bitBuffer = 0;
+          _bitLength = 0;
+        }
+
+        _bitBuffer = (data << _bitLength) | _bitBuffer;
+        _bitLength = _bitLength + length;
+      };
+
+      _this.flush = function() {
+        if (_bitLength > 0) {
+          _out.writeByte(_bitBuffer);
+        }
+      };
+
+      return _this;
+    };
+
+    var getLZWRaster = function(lzwMinCodeSize) {
+
+      var clearCode = 1 << lzwMinCodeSize;
+      var endCode = (1 << lzwMinCodeSize) + 1;
+      var bitLength = lzwMinCodeSize + 1;
+
+      // Setup LZWTable
+      var table = lzwTable();
+
+      for (var i = 0; i < clearCode; i += 1) {
+        table.add(String.fromCharCode(i) );
+      }
+      table.add(String.fromCharCode(clearCode) );
+      table.add(String.fromCharCode(endCode) );
+
+      var byteOut = byteArrayOutputStream();
+      var bitOut = bitOutputStream(byteOut);
+
+      // clear code
+      bitOut.write(clearCode, bitLength);
+
+      var dataIndex = 0;
+
+      var s = String.fromCharCode(_data[dataIndex]);
+      dataIndex += 1;
+
+      while (dataIndex < _data.length) {
+
+        var c = String.fromCharCode(_data[dataIndex]);
+        dataIndex += 1;
+
+        if (table.contains(s + c) ) {
+
+          s = s + c;
+
+        } else {
+
+          bitOut.write(table.indexOf(s), bitLength);
+
+          if (table.size() < 0xfff) {
+
+            if (table.size() == (1 << bitLength) ) {
+              bitLength += 1;
+            }
+
+            table.add(s + c);
+          }
+
+          s = c;
+        }
+      }
+
+      bitOut.write(table.indexOf(s), bitLength);
+
+      // end code
+      bitOut.write(endCode, bitLength);
+
+      bitOut.flush();
+
+      return byteOut.toByteArray();
+    };
+
+    var lzwTable = function() {
+
+      var _map = {};
+      var _size = 0;
+
+      var _this = {};
+
+      _this.add = function(key) {
+        if (_this.contains(key) ) {
+          throw 'dup key:' + key;
+        }
+        _map[key] = _size;
+        _size += 1;
+      };
+
+      _this.size = function() {
+        return _size;
+      };
+
+      _this.indexOf = function(key) {
+        return _map[key];
+      };
+
+      _this.contains = function(key) {
+        return typeof _map[key] != 'undefined';
+      };
+
+      return _this;
+    };
+
+    return _this;
+  };
+
+  var createDataURL = function(width, height, getPixel) {
+    var gif = gifImage(width, height);
+    for (var y = 0; y < height; y += 1) {
+      for (var x = 0; x < width; x += 1) {
+        gif.setPixel(x, y, getPixel(x, y) );
+      }
+    }
+
+    var b = byteArrayOutputStream();
+    gif.write(b);
+
+    var base64 = base64EncodeOutputStream();
+    var bytes = b.toByteArray();
+    for (var i = 0; i < bytes.length; i += 1) {
+      base64.writeByte(bytes[i]);
+    }
+    base64.flush();
+
+    return 'data:image/gif;base64,' + base64;
+  };
+
+  //---------------------------------------------------------------------
+  // returns qrcode function.
+
+  return qrcode;
+}();
+
+return qrcode})();
+const shareBox=document.getElementById('shareBox');
+const shUrl=()=>location.origin+location.pathname+(typeof stateHash==='function'?stateHash():'');
+function shDesc(){if(GAME&&GAME.kind){const k=GAME.kind;if(k==='daily'){const st=GAME.st||{};return ['Dagens landsdel · nr. '+cnDay().no+' ',st.done?(st.win?`Jeg gættede dagens landsdel på ${st.g.length} forsøg. Hver dag gætter alle den samme landsdel – hvor mange forsøg skal du bruge?`:'Dagens landsdel slog mig. Kan du gætte den?'):'Hver dag gætter alle den samme landsdel, 6 forsøg: hvor mange skal du bruge?']}if(k==='endless')return ['Gæt landsdelen · uendelig',GAME.right!=null&&GAME.final!=null?`I uendelig tilstand gættede jeg ${GAME.right} landsdele. Kan du slå det?`:'Gæt landsdele ud fra specialiteter, kælenavne, BNP … indtil 3 fejl'];if(k==='guess')return ['Gæt landsdelen',GAME.final!=null?`Jeg fik ${GAME.final}/25 point. Kan du slå det? Find landsdelen på kortet ud fra ledetrådene`:'Læs ledetrådene (BNP, indbyggere, seværdigheder) og tryk på landsdelen på kortet. 5 runder, maks. 25'];if(k==='duel')return ['Landsdelsduel',`${GAME.best?'Min bedste stime i duellen: '+GAME.best+' . Kan du slå det?':''}To landsdele: hvem har mest BNP, flest indbyggere, varmest …? Hvor lang bliver din stime?`];return ['Spil på Civ-kortet over Danmark','Gæt landsdelen / Duel: test hvor godt du kender Danmark med rigtige tal']}const L=LENS[lens]?LENS[lens].t.replace(/ (.*?)/,''):'';
+ if(sel&&sel2)return [`${sel.short} vs ${sel2.short}`,`${sel.short} og ${sel2.short} : hvem vinder? BNP ${fmtG(sel.gdp)} vs ${fmtG(sel2.gdp)}, indbyggere ${fmtW(sel.pop)} vs ${fmtW(sel2.pop)}`];
+ if(sel)return [sel.short,`${sel.short} (${sel.prov}): GDP ${fmtG(sel.gdp)}, indbyggere ${fmtW(sel.pop)}, BNP-placering i Danmark nr. ${byG.indexOf(sel)+1} `];
+ if(selP)return [selP.short||selP.name,`${selP.name}: GDP ${fmtG(selP.gdp)}, indbyggere ${fmtW(selP.pop)}, omfatter ${selP.cities.length} landsdele`];
+ return [lens&&lens!=='terrain'?'Hele Danmark'+L+'Kort':'Danmarks 11 landsdele',`Et datakort i Civilization-stil: BNP, indbyggere, økonomi, turisme og klima for de 11 landsdele${lens&&lens!=='terrain'?', lag: '+L:''}`]}
+function shText(){const d=shDesc();if(GAME&&GAME.kind)return `[Civ-kort over Danmark ·  ${d[0]}】${d[1]} 👉 ${shUrl()}`;return `[Civ-kort over Danmark]${d[1]}. Sekskantterræn, motorveje, seværdigheder og et gættespil 👉 ${shUrl()}`}
+function drawQR(canvas,text,size,pad){const q=qrcode(0,'M');q.addData(text);q.make();const n=q.getModuleCount();const g=canvas.getContext('2d');const cs=(size-2*pad)/n;g.fillStyle='#fff';g.fillRect(0,0,size,size);g.fillStyle='#111';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))g.fillRect(Math.floor(pad+c*cs),Math.floor(pad+r*cs),Math.ceil(cs),Math.ceil(cs))}
+function copyTxt(t,btn,label){const done=()=>{btn.textContent='✓ Kopieret';setTimeout(()=>btn.textContent=label,1600)};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,()=>prompt('Kopiér:',t));else prompt('Kopiér:',t)}
+const isWX=/MicroMessenger/i.test(navigator.userAgent);
+function openShare(){T('Åbn deling');const u=shUrl(),d=shDesc();document.getElementById('shDesc').innerHTML=`Del: <b style="color:#ffd86b">${d[0]}</b><br>${d[1]}`;
+ const qc=document.getElementById('shQR');const k=2;qc.width=132*k;qc.height=132*k;drawQR(qc,u,132*k,6*k);
+ const nb=document.getElementById('shNative');nb.style.display=(navigator.share&&!isWX)?'':'none';
+ document.getElementById('shHint').textContent='Scan QR-koden med mobilen for at åbne kortet';
+ const t=encodeURIComponent(shText().replace(/ 👉 .*$/,'')),eu=encodeURIComponent(u);
+ const tu=encodeURIComponent(shText().replace(/ 👉 /,' ')),hu=encodeURIComponent(u.replace(/^https?:\/\//,''));document.getElementById('sh_wa').href=`https://wa.me/?text=${tu}`;document.getElementById('sh_x').href=`https://twitter.com/intent/tweet?text=${t}&url=${eu}`;document.getElementById('sh_li').href=`https://www.linkedin.com/sharing/share-offsite/?url=${eu}`;document.getElementById('sh_tg').href=`https://t.me/share/url?url=${eu}&text=${t}`;window.__shMain=`https://www.facebook.com/sharer/sharer.php?u=${eu}`;
+ document.getElementById('shPv').innerHTML='';shareBox.classList.add('on')}
+document.getElementById('shareBtn').onclick=openShare;
+const isMobUA=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+document.getElementById('shWx').onclick=()=>{T('Del på platform',{平台:'Facebook'});window.open(window.__shMain,'_blank','noopener')};
+document.getElementById('wxGuide').onclick=()=>document.getElementById('wxGuide').classList.remove('on');
+
+document.getElementById('shX').onclick=()=>shareBox.classList.remove('on');
+shareBox.onclick=e=>{if(e.target===shareBox)shareBox.classList.remove('on')};
+document.getElementById('shLink').onclick=e=>{T('Kopiér link');copyTxt(shUrl(),e.currentTarget,'🔗 Kopiér link')};
+document.getElementById('shText').onclick=e=>{T('Kopiér tekst');copyTxt(shText(),e.currentTarget,'📝 Kopiér tekst')};
+document.getElementById('shNative').onclick=()=>{T('Systemdeling');const d=shDesc();navigator.share({title:'Civ-kort over Danmark ·  '+d[0],text:shText().replace(/ 👉 .*$/,''),url:shUrl()}).catch(()=>{})};
+['sh_wa','sh_x','sh_li','sh_tg'].forEach(id=>document.getElementById(id).addEventListener('click',()=>T('Del på platform',{平台:document.getElementById(id).textContent})));
+function poster(){T('Lav plakat');const PW=1080,PH=1440,TOP=190,BOT=290,MH=PH-TOP-BOT;const c=document.createElement('canvas');c.width=PW;c.height=PH;const g=c.getContext('2d');
+ const bg=g.createLinearGradient(0,0,0,PH);bg.addColorStop(0,'#1b2230');bg.addColorStop(1,'#0e131b');g.fillStyle=bg;g.fillRect(0,0,PW,PH);
+ // map crop (cover)
+ const k0=cv.width/W,ar=PW/MH;let cx,cy,cw,ch;
+ if((!sel&&!selP)||(GAME&&GAME.kind)){const pts=cities.filter(c=>c.lat>17.5);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;pts.forEach(c=>{const X=sx(c.x),Y=sy(c.y);x0=Math.min(x0,X);x1=Math.max(x1,X);y0=Math.min(y0,Y);y1=Math.max(y1,Y)});x0-=40;x1+=60;y0-=40;y1+=60;cx=(x0+x1)/2*k0;cy=(y0+y1)/2*k0;cw=Math.max(x1-x0,(y1-y0)*ar)*k0;ch=cw/ar}
+ else{const pOpen=W>760&&panel.style.display==='block';const fx0=W>760?250:0,fx1=pOpen?W-360:W;cw=(fx1-fx0)*k0;ch=cw/ar;if(ch>cv.height){ch=cv.height;cw=ch*ar}cx=(fx0+fx1)/2*k0;cy=cv.height/2}
+ g.drawImage(cv,cx-cw/2,cy-ch/2,cw,ch,0,TOP,PW,MH);
+ const fade=(y0,y1,a,b)=>{const gr=g.createLinearGradient(0,y0,0,y1);gr.addColorStop(0,a);gr.addColorStop(1,b);g.fillStyle=gr;g.fillRect(0,y0,PW,y1-y0)};
+ fade(TOP,TOP+60,'rgba(27,34,48,1)','rgba(27,34,48,0)');fade(PH-BOT-70,PH-BOT,'rgba(14,19,27,0)','rgba(14,19,27,1)');
+ g.strokeStyle='#d9b25f';g.lineWidth=6;g.strokeRect(18,18,PW-36,PH-36);
+ const d=shDesc();g.textAlign='center';g.fillStyle='#f2c94c';g.font='700 78px "Noto Serif SC","Songti SC",serif';g.fillText('Civ-kort over Danmark',PW/2,112);
+ g.fillStyle='#f3ead6';g.font='500 40px "Noto Sans SC",sans-serif';g.fillText(d[0],PW/2,170);
+ // bottom
+ const qs=210,qx=PW-60-qs,qy=PH-BOT+30;const qc=document.createElement('canvas');qc.width=qc.height=qs;drawQR(qc,shUrl(),qs,10);g.drawImage(qc,qx,qy);
+ g.textAlign='left';g.fillStyle='#ffd86b';g.font='700 40px "Noto Sans SC",sans-serif';g.fillText(GAME&&GAME.kind?'Scan og spil':'Scan for at åbne kortet',64,qy+58);
+ g.fillStyle='#e9dfc8';g.font='30px "Noto Sans SC",sans-serif';const lines=['337  landsdele · satellitterræn · motorveje','Spil: Gæt landsdelen / Duel'];lines.forEach((l,i)=>g.fillText(l,64,qy+112+i*44));
+ g.fillStyle='#8fa6bd';g.font='26px sans-serif';g.fillText('brucetools.com/map',64,qy+200);
+ g.fillStyle='rgba(200,200,200,.55)';g.font='18px sans-serif';g.textAlign='center';g.fillText('Data: Eurostat (2024–2025) · statistisk visualisering',PW/2,PH-30);
+ {const url=c.toDataURL('image/jpeg',0.9);const pv=document.getElementById('shPv');pv.innerHTML=`<div class="pvh">${isWX||innerWidth<760?'Hold nede for at gemme eller sende':'Plakaten er klar (1080×1440)'}</div><img alt="Del plakat" src="${url}"><br><a href="${url}" download="civ-kort-danmark-${d[0].replace(/\s/g,'')}.jpg">⬇ Download plakat</a>`;pv.scrollIntoView({behavior:'smooth',block:'nearest'})}}
+document.getElementById('shPoster').onclick=()=>{draw();requestAnimationFrame(()=>requestAnimationFrame(poster))};
+
+// ---------- sound effects (WebAudio, no files) ----------
+let SFX_ON=true;try{SFX_ON=localStorage.getItem('dkciv_sfx')!=='0'}catch(e){}
+let _ac=null;const ac=()=>{if(!_ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;_ac=new A()}if(_ac.state==='suspended')_ac.resume();return _ac};
+function tone(f,t0,d,type,vol,f2){const a=ac();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type=type||'sine';const t=a.currentTime+t0;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||0.18,t+0.015);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+0.05)}
+function sfx(k){if(!SFX_ON)return;try{
+ if(k==='ok'){[523,659,784,1047].forEach((f,i)=>tone(f,i*0.075,0.22,'triangle',0.2))}
+ else if(k==='no'){tone(220,0,0.16,'square',0.07,160);tone(150,0.13,0.22,'square',0.07,110)}
+ else if(k==='lose'){[392,330,262,196].forEach((f,i)=>tone(f,i*0.13,0.26,'triangle',0.16))}
+ else if(k==='win'){[523,659,784].forEach((f,i)=>tone(f,i*0.1,0.18,'triangle',0.18));[1047,1319,1568].forEach(f=>tone(f,0.34,0.6,'triangle',0.1))}
+ else if(k==='tick'){tone(880,0,0.05,'sine',0.06)}
+ else if(k==='heart'){tone(330,0,0.12,'sawtooth',0.06,180)}
+}catch(e){}}
+function sfxBtn(){return `<button class="x snd" id="gg_snd" title="Lyd">${SFX_ON?'🔊':'🔇'}</button>`}
+document.addEventListener('click',e=>{if(e.target&&e.target.id==='gg_snd'){SFX_ON=!SFX_ON;try{localStorage.setItem('dkciv_sfx',SFX_ON?'1':'0')}catch(_){}e.target.textContent=SFX_ON?'🔊':'🔇';if(SFX_ON)sfx('tick')}});
+
+// ---------- leaderboard (Cloudflare D1 via /api/lb) ----------
+const LB_OK=/brucetools\.com$/.test(location.hostname);const GP='dk_';
+const LBN={daily:'Dagens landsdel',guess:'Gæt landsdelen · standard',endless:'Gæt landsdelen · uendelig',duel:'Landsdelsduel'};
+const LBU={guess:'p',endless:'',duel:'stime'};
+function lbUid(){try{let u=localStorage.getItem('dkciv_uid');if(!u){u=(Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)).slice(0,16);localStorage.setItem('dkciv_uid',u)}return u}catch(e){return 'anon'+Math.floor(Math.random()*1e9)}}
+function lbName(){try{return localStorage.getItem('dkciv_name')||''}catch(e){return''}}
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+async function lbToken(game){if(!LB_OK)return null;try{const r=await fetch('/api/lb/start',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({game:GP+game})});return (await r.json()).token||null}catch(e){return null}}
+function lbFmt(game,x){return game==='daily'?`${7-x.score}/6 forsøg`+(x.detail?` · ${x.detail>=60?Math.floor(x.detail/60)+'p':''}${x.detail%60}s`:''):game==='duel'?`stime ${x.score}`:game==='endless'?`${x.score} `:`${x.score} p`}
+function lbList(game,d){if(!d.top||!d.top.length)return '<div class="lbe">Ingen endnu. Bliv den første!</div>';return '<ol class="lbl">'+d.top.map((x,i)=>`<li class="${x.me?'me':''}"><span class="rk">${i<3?['🥇','🥈','🥉'][i]:i+1}</span><span class="nm">${esc(x.name)}${x.me?' <small> (mig)</small>':''}</span><span class="sc">${lbFmt(game,x)}</span></li>`).join('')+'</ol>'}
+// 结束页里的上榜表单
+function lbForm(game){if(!LB_OK)return '';return `<div class="lbx" id="gg_lb"><div class="lbt">🏆 Kom på den danske rangliste</div><div class="gin"><input id="gg_lbn" maxlength="12" placeholder="Dit kaldenavn (maks. 12)" value="${esc(lbName())}"><button id="gg_lbs">Send</button></div><div class="lbm" id="gg_lbm"></div></div>`}
+function lbBind(game,score,detail,token){const b=document.getElementById('gg_lbs');if(!b)return;const m=document.getElementById('gg_lbm');
+ if(!token){m.textContent='Ranglisten kunne ikke nås i denne runde. Prøv i næste.';b.disabled=true;return}
+ if(score<=0){m.textContent='Med 0 point kan du ikke komme på listen. En runde mere!';b.disabled=true;return}
+ b.onclick=async()=>{const name=document.getElementById('gg_lbn').value.trim();try{localStorage.setItem('dkciv_name',name)}catch(e){}b.disabled=true;b.textContent='Sender …';
+  try{const r=await fetch('/api/lb/submit',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({game:GP+game,token,score,detail,name,uid:lbUid()})});const d=await r.json();
+   if(!d.ok){m.innerHTML=`<span class="nf">${esc(d.error||'Afsendelse mislykkedes')}</span>`;b.textContent='Send';return}
+   T('Indsend point',{游戏:LBN[game]});sfx('ok');b.textContent='✓ På ranglisten';
+   const L=await (await fetch(`/api/lb?game=${GP+game}&uid=${lbUid()}`)).json();
+   m.innerHTML=`Din rekord <b>${lbFmt(game,{score:d.best})}</b>, plads <b>${d.rank}</b>  (ud af ${d.total}  spillere)`+lbList(game,L)}
+  catch(e){m.innerHTML='<span class="nf">Netværksfejl, prøv igen senere</span>';b.disabled=false;b.textContent='Send'}}}
+// 排行榜页面
+async function lbView(game,period){game=game||'daily';period=period||'all';T('Se ranglisten',{游戏:LBN[game]});GAME={hide:false,kind:'menu'};document.body.classList.add('game');
+ const tabs=Object.keys(LBN).map(k=>`<button class="tb${k===game?' on':''}" data-g="${k}">${LBN[k]}</button>`).join('');
+ if(game==='daily')period='today';const per=(game==='daily'?[['today','I dag · plads '+cnDay().no+' ']]:[['all','Nogensinde'],['week','Denne uge'],['day','24 timer']]).map(([k,t])=>`<button class="tb sm${k===period?' on':''}" data-p="${k}">${t}</button>`).join('');
+ gEl.innerHTML=`<h3>🏆 Dansk rangliste<span>${sfxBtn()}<button class="x" id="gg_gx">×</button></span></h3><div class="tbs">${tabs}</div><div class="tbs">${per}</div><div id="gg_lbv" class="lbv">${LB_OK?'Indlæser …':'Ranglisten virker kun på brucetools.com/map'}</div><div class="btns"><button id="gg_lbp">▶ Spil</button><button id="gg_gm">Tilbage</button></div>`;
+ document.getElementById('gg_gx').onclick=gameExit;document.getElementById('gg_gm').onclick=gameMenu;document.getElementById('gg_lbp').onclick=()=>game==='daily'?dailyStart():game==='duel'?duelStart():guessStart(game==='endless'?'endless':'');
+ gEl.querySelectorAll('.tb[data-g]').forEach(b=>b.onclick=()=>lbView(b.dataset.g,period));gEl.querySelectorAll('.tb[data-p]').forEach(b=>b.onclick=()=>lbView(game,b.dataset.p));
+ if(!LB_OK)return;try{const d=await (await fetch(`/api/lb?game=${GP+game}&period=${period}&uid=${lbUid()}`)).json();const v=document.getElementById('gg_lbv');if(!v)return;
+  v.innerHTML=`<div class="lbs"> ${d.total} spillere på ranglisten${d.me?` · Min rekord: <b>${lbFmt(game,d.me)}</b>, plads <b>${d.me.rank}</b> `:''}</div>`+lbList(game,d)}catch(e){const v=document.getElementById('gg_lbv');if(v)v.textContent='Kunne ikke indlæse, tjek forbindelsen'}}
+
+// ---------- first-visit tour ----------
+function tourMaybe(force){let seen=false;try{seen=localStorage.getItem('dkciv_tour')==='1'}catch(e){}if((seen&&!force)||REC)return;
+ const bj=cities.find(c=>c.short==='København')||cities[0];
+ const steps=[
+  {t:'👆 Tryk på en landsdel for at se tallene',d:'Tryk på en landsdels flag: til højre vises BNP, indbyggere, areal, specialiteter og udvikling, og du kan sammenligne med en anden.',tg:()=>{const X=sx(bj.x)+OX,Y=sy(bj.y)+OY;return {x:X-46,y:Y-34,w:92,h:68,r:34}}},
+  {t:'🎨 Skift lag nederst',d:'GDP, tæthed, BNP pr. indbygger, temperatur, service, turisme … ét tryk, og hele Danmark skifter farve.',tg:()=>document.getElementById('lens')},
+  {t:'🎮 Spil og kom på ranglisten',d:'Dagens landsdel, Gæt landsdelen og Duel: hvor godt kender du Danmark? Dine point kommer på ranglisten.',tg:()=>document.getElementById('gameBtn')}];
+ let k=0;const ov=document.createElement('div');ov.id='tour';document.body.appendChild(ov);
+ const end=()=>{ov.remove();try{localStorage.setItem('dkciv_tour','1')}catch(e){}removeEventListener('resize',show)};
+ function show(){const st=steps[k];let r=st.tg();if(r instanceof Element){const b=r.getBoundingClientRect();r={x:b.left-6,y:b.top-6,w:b.width+12,h:b.height+12,r:14}}
+  const vw=innerWidth,vh=innerHeight,bw=Math.min(320,vw-24);let bx=Math.min(Math.max(12,r.x+r.w/2-bw/2),vw-bw-12),by=r.y+r.h+14;const below=by+170<vh;if(!below)by=Math.max(12,r.y-14-170);
+  ov.innerHTML=`<div class="ring" style="left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;border-radius:${r.r}px"></div><div class="bub" style="left:${bx}px;top:${by}px;width:${bw}px"><div class="tt">${st.t}</div><div class="dd">${st.d}</div><div class="bb"><span>${k+1} / ${steps.length}</span><button class="sk">Spring over</button><button class="nx">${k<steps.length-1?'Næste ›':'Kom i gang 🚀'}</button></div></div>`;
+  ov.querySelector('.sk').onclick=()=>{T('新手引导跳过',{步骤:String(k+1)});end()};ov.querySelector('.nx').onclick=()=>{if(k<steps.length-1){k++;show()}else{T('新手引导完成');end()}}}
+ addEventListener('resize',show);T('新手引导开始');show()}
+
+// ---------- data feedback ----------
+const fbBox=document.getElementById('fbBox');
+function openFb(t){T('打开纠错',{对象:t});fbBox.dataset.t=t;document.getElementById('fbT').textContent=t;document.getElementById('fbC').value='';document.getElementById('fbM').textContent='';document.getElementById('fbM').className='shint';const b=document.getElementById('fbS');b.disabled=false;b.textContent='Send';fbBox.classList.add('on')}
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a.fbl');if(a){e.preventDefault();openFb(a.dataset.t)}});
+document.getElementById('fbX').onclick=()=>fbBox.classList.remove('on');fbBox.onclick=e=>{if(e.target===fbBox)fbBox.classList.remove('on')};
+document.getElementById('fbS').onclick=async()=>{const m=document.getElementById('fbM'),b=document.getElementById('fbS');const content=document.getElementById('fbC').value.trim();if(content.length<2){m.className='shint no';m.textContent='Beskriv, hvad der er galt';return}
+ b.disabled=true;b.textContent='Sender …';try{const r=await fetch('/api/feedback',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({target:'Danmark·'+fbBox.dataset.t,field:document.getElementById('fbF').value,content,contact:document.getElementById('fbK').value.trim(),page:location.hash})});const d=await r.json();
+  if(d.ok){T('提交纠错',{对象:fbBox.dataset.t});m.className='shint';m.textContent='✓ Modtaget, tak! Vi retter efter kontrol.';b.textContent='✓ Sendt';setTimeout(()=>fbBox.classList.remove('on'),1800)}else{m.className='shint no';m.textContent=d.error||'Afsendelse mislykkedes';b.disabled=false;b.textContent='Send'}}
+ catch(e){m.className='shint no';m.textContent='Netværksfejl, prøv igen senere';b.disabled=false;b.textContent='Send'}};
+// ---------- mini games ----------
+function drawGameDots(){const r=Math.max(3,Math.min(6,view.s*9));ctx.save();
+ for(const c of cities){if(c.lat<=17.5&&c.short!=='三沙')continue;const X=sx(c.x),Y=sy(c.y);if(X<-10||Y<-10||X>W+10||Y>H+10)continue;const h=GAME.hov===c;ctx.beginPath();ctx.arc(X,Y,h?r+3:r,0,7);ctx.fillStyle=h?'#ffd86b':'rgba(255,248,225,.92)';ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle='rgba(40,25,5,.85)';ctx.stroke()}
+ for(const c of (GAME.wrong||[])){const X=sx(c.x),Y=sy(c.y);ctx.font='700 13px "Noto Sans SC",sans-serif';ctx.textAlign='center';const t='✕ '+c.short;const w=ctx.measureText(t).width+12;ctx.fillStyle='rgba(170,40,30,.92)';ctx.beginPath();ctx.roundRect(X-w/2,Y-30,w,20,10);ctx.fill();ctx.fillStyle='#fff';ctx.fillText(t,X,Y-15.5);ctx.beginPath();ctx.arc(X,Y,r+1,0,7);ctx.fillStyle='#e0503c';ctx.fill()}
+ ctx.restore()}
+
+let GAME=null;const _gS=()=>setTimeout(()=>{try{syncHash(true)}catch(e){}},0);const gEl=document.getElementById('game');
+const gPool=()=>cities.filter(c=>c.gdp&&c.pop).sort((a,b)=>b.gdp-a.gdp).slice(0,160);
+const grnd=a=>a[Math.floor(Math.random()*a.length)];
+function gameExit(){_gS();GAME=null;document.body.classList.remove('game');gEl.innerHTML='';window.__close&&window.__close();draw()}
+function gameMenu(){_gS();T('小游戏菜单');GAME={hide:false,kind:'menu'};document.body.classList.add('game');window.__close&&window.__close();
+ gEl.innerHTML=`<h3>🎮 Civ-kort over Danmark · Spil<span>${sfxBtn()}<button class="x" id="gg_gx">×</button></span></h3><button class="gbadge" style="width:100%;margin:6px 0 4px;padding:8px;border-radius:10px;border:1px solid rgba(217,178,95,.6);background:rgba(217,178,95,.12);color:#ffe7a3;cursor:pointer">${__bdgLabel()}</button><a href="${__DLYU}" style="display:block;text-align:center;margin:0 0 8px;padding:7px;border-radius:10px;border:1px solid rgba(94,200,245,.5);background:rgba(94,200,245,.1);color:#bfe9ff;text-decoration:none">${__DLYT}</a><div class="btns" style="flex-direction:column"><button id="gg_g0" class="hot">📅 Dagens landsdel · nr. ${cnDay().no} <br><small>Hver dag gætter alle den samme landsdel, 6 forsøg; del dit gitter</small></button><button id="gg_g1">🗺 Gæt landsdelen · standard<br><small>Gæt med ledetråde · 5 runder, maks. 25, sjovt med venner</small></button><button id="gg_g3">♾ Gæt landsdelen · uendelig<br><small>Bliv ved med at gætte indtil 3 fejl: hvor mange klarer du?</small></button><button id="gg_g2">⚔ Landsdelsduel<br><small>Hvilken landsdel har mest BNP / flest indbyggere? Stimeudfordring</small></button><button class="gblitz">⏱ ${__BZ.name}<br><small>${__BZ.desc}</small></button><button id="gg_g4">🏆 Dansk rangliste<br><small>Hvem er Danmarks geografimester?</small></button></div>`;
+ document.getElementById('gg_gx').onclick=gameExit;document.getElementById('gg_g0').onclick=dailyStart;document.getElementById('gg_g1').onclick=()=>guessStart();document.getElementById('gg_g3').onclick=()=>guessStart('endless');document.getElementById('gg_g4').onclick=()=>lbView();document.getElementById('gg_g2').onclick=duelStart}
+document.getElementById('gameBtn').onclick=gameMenu;window.__game={get g(){return GAME},cities,menu:gameMenu,clues:c=>guessClues(c)};
+const dirOf=(a,b)=>{const dx=b.x-a.x,dy=b.y-a.y;const ang=Math.atan2(-dy,dx)*180/Math.PI;const d=['øst','nordøst','nord','nordvest','vest','sydvest','syd','sydøst'];return d[Math.round(((ang+360)%360)/45)%8]};
+function guessStart(mode){_gS();const EN=mode==='endless';T(EN?'猜地区无尽开始':'猜地区开始');document.body.classList.add('game');window.__close&&window.__close();const pool=gPool().slice();for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}const picks=EN?pool:pool.slice(0,5);let best=0;try{best=+localStorage.getItem('dkciv_endless')||0}catch(e){}GAME={hide:true,kind:EN?'endless':'guess',endless:EN,lives:3,right:0,best,round:0,score:0,picks};{const G0=GAME;lbToken(EN?'endless':'guess').then(t=>G0.token=t)}const t=fitTarget();fly({__box:1,x:t.x,y:t.y},t.s);guessRound()}
+function guessClues(c){const t=cityType(c);const cl=[`🏷 Type: <b>${t[0]}</b> (${t[1]})`,`💴 GDP <b>${fmtG(c.gdp)}</b> · 👥 Indbyggere <b>${fmtW(c.pop)}</b>`];
+ const tv=c.tv||['',''];const wd=c.wd&&c.wd.length?`🏛 Kendt for: <b>${c.wd[0][1]}</b>${c.wd[1]?` · ${c.wd[1][1]}`:''}`:'';const cm=c.clim?`🌡 Middeltemp. <b>${c.clim[0]}℃</b>, nedbør ${Math.round(c.clim[1])} mm`:'';
+ const cand=[];const add=x=>{if(x&&!cand.includes(x))cand.push(x)};
+ if(tv[1])add(`🍜 Specialiteter: <b>${tv[1]}</b>`);add(wd);if(tv[0])add(`🏯 Kælenavn: <b>${tv[0]}</b>`);
+ if(c.area)add(`📐 Areal ca. <b>${fmtA(c.area)}</b> km², tæthed ${Math.round(c.pop*10000/c.area).toLocaleString()} indb./km²`);
+ if(c.clim)add(cm);
+ {const rl=(c.rail||[]).filter(r=>![...c.short].some(ch=>r.includes(ch)));if(rl.length)add(`🛣 Motorveje: <b>${rl.slice(0,3).join(', ')}</b>`)}
+ if(c.food!=null&&c.prod!=null&&c.serv!=null){const t3=c.food+c.prod+c.serv;if(t3>0)add(`🏭 Struktur (landbrug : industri : service) <b>${(c.food/t3*100).toFixed(1)} : ${(c.prod/t3*100).toFixed(1)} : ${(c.serv/t3*100).toFixed(1)}</b> (landbrug : industri : service)`)}
+ if(c.hp)add(`🏠 Boligpris ca. <b>${c.hp.toLocaleString()}</b> /m²`);
+ if(cand.length<2)add(`🗺 Areal i regionen: nr. ${1+cities.filter(x=>x.prov===c.prov&&x.area>(c.area||0)).length} `);cl.push(cand[0],cand[1]);
+ cl.push(`📍 Region: <b>${c.prov}</b>`);return cl}
+
+// ---------- daily city (每日一地区) ----------
+const DAILY_EPOCH=Date.UTC(2026,11,2);// 第 1 期: 2026-12-02 (北京时间)
+function cnDay(){const t=Date.now()+8*3600e3;const d=new Date(t);const ds=d.toISOString().slice(0,10);const no=Math.floor((Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())-DAILY_EPOCH)/86400e3)+1;const next=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()+1)-8*3600e3;return {ds,no,next}}
+function dailyCity(no){const pool=gPool().slice().sort((a,b)=>a.short.localeCompare(b.short,'zh'));let x=20261202;const rnd=()=>{x|=0;x=x+0x6D2B79F5|0;let t=Math.imul(x^x>>>15,1|x);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};for(let i=pool.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}return pool[(no-1)%pool.length]}
+const ARW={'øst':'➡️','nordøst':'↗️','nord':'⬆️','nordvest':'↖️','vest':'⬅️','sydvest':'↙️','syd':'⬇️','sydøst':'↘️'};
+function dColor(p,c){if(p===c)return '🟩';const km=Math.hypot(p.x-c.x,p.y-c.y);return km<300||p.prov===c.prov?'🟨':km<800?'🟧':'🟥'}
+function dLoad(k,def){try{return JSON.parse(localStorage.getItem(k))||def}catch(e){return def}}
+function dSave(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function dailyStart(){_gS();T('每日一地区开始');document.body.classList.add('game');window.__close&&window.__close();const D0=cnDay(),c=dailyCity(D0.no);const key='dkciv_daily_'+D0.ds;const st=dLoad(key,{g:[],done:false,win:false,t0:Date.now()});
+ GAME={hide:!st.done,kind:'daily',daily:true,D:D0,c,st,key,wrong:[]};const g=GAME;g.wrong=st.g.map(n=>cities.find(x=>x.short===n)).filter(x=>x&&x!==c);
+ if(!st.done){lbToken('daily').then(t=>g.token=t);const t=fitTarget();fly({__box:1,x:t.x,y:t.y},t.s)}else{sel=c;fly(c,0.7)}
+ const MAX=6;
+ const row=p=>{const km=Math.round(Math.hypot(p.x-c.x,p.y-c.y));return `<div class="drow">${dColor(p,c)} <b>${p.short}</b> <small>${p.prov}</small><span>${p===c?'🎯 Rigtigt':`${ARW[dirOf(p,c)]} ${km} km`}</span></div>`};
+ const grid=()=>st.g.map(n=>{const p=cities.find(x=>x.short===n);return p?dColor(p,c):''}).join('');
+ const shareTxt=()=>`Civ-kort over Danmark · Dagens landsdel nr.${D0.no} ${st.win?st.g.length:'X'}/${MAX}\n${grid()}\n${location.origin}${location.pathname}#game=daily`;
+ const stats=()=>dLoad('dkciv_daily_stats',{played:0,wins:0,cur:0,max:0,last:0,dist:[0,0,0,0,0,0]});
+ const finish=win=>{st.done=true;st.win=win;st.t1=Date.now();dSave(key,st);const S=stats();if(S.last!==D0.no){S.played++;if(win){S.wins++;S.dist[st.g.length-1]++;S.cur=S.last===D0.no-1?S.cur+1:1;S.max=Math.max(S.max,S.cur)}else S.cur=0;S.last=D0.no;dSave('dkciv_daily_stats',S)}
+  T('每日一地区完成',{结果:win?st.g.length+'/6':'X/6'});sfx(win?'win':'lose');g.hide=false;sel=c;fly(c,0.7);_gS();render()};
+ const cd=()=>{const ms=D0.next-Date.now();if(ms<=0)return 'Opdateret, genindlæs siden';const h=Math.floor(ms/3600e3),m=Math.floor(ms%3600e3/60e3),s2=Math.floor(ms%60e3/1e3);return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s2).padStart(2,'0')}`};
+ const render=(msg,cls)=>{const shown=Math.min(5,2+st.g.length-(st.win?1:0));const cl=guessClues(c).slice(0,st.done?5:shown);const rows=st.g.map(n=>cities.find(x=>x.short===n)).filter(Boolean).map(row).join('');
+  let body;
+  if(!st.done){body=`${cl.map(x=>`<div class="clue">${x}</div>`).join('')}${rows?`<div class="drows">${rows}</div>`:''}<div class="msg ${cls||''}">${msg||`👉 I dag gætter alle den samme landsdel. ${MAX} forsøg; hver fejl giver en ledetråd mere`}</div><div class="gin"><input id="gg_in" placeholder="Skriv en landsdel, f.eks. Fyn" autocomplete="off" enterkeyhint="go"><button id="gg_go">Gæt ✓</button></div><div class="gsug" id="gg_sug"></div><div class="dleg">🟩 rigtigt　🟨 inden for 300 km eller samme region　🟧 inden for 800 km　🟥 længere væk</div>`}
+  else{const S=stats();window.__res={k:'daily',no:D0.no,win:st.win,n:st.g.length,ans:c.short,S,sq:st.g.map(n=>{const p=cities.find(x=>x.short===n);return p?dColor(p,c):'🟥'})};const mx=Math.max(1,...S.dist);body=`<div class="q" style="font-size:16px">${st.win?`🎉 nr. <b>${st.g.length}</b> forsøg: gættet!`:'😢 Ikke gættet i dag'}Svaret er <b style="color:#ffd86b;font-size:20px">${c.short}</b> (${c.prov})</div><div class="dgrid">${grid()}</div>${rows?`<div class="drows">${rows}</div>`:''}
+   <div class="dstat"><div><b>${S.played}</b>Spillet</div><div><b>${S.played?Math.round(S.wins/S.played*100):0}%</b>Andel</div><div><b>${S.cur}</b>stime</div><div><b>${S.max}</b>Bedste stime</div></div>
+   <div class="ddist">${S.dist.map((n,i)=>`<div><span>${i+1}</span><i style="width:${Math.max(6,n/mx*100)}%" class="${st.win&&st.g.length===i+1?'on':''}">${n}</i></div>`).join('')}</div>
+   ${lbForm('daily')}<div class="dnext">Næste landsdel om <b id="gg_cd">${cd()}</b></div>
+   <div class="btns"><button id="gg_dcp">📋 Kopiér gitter</button><button class="gcard">🖼 ${__CL.btn}</button><a href="${__DLYU}" style="flex-basis:100%;order:9;text-align:center;padding:9px 10px;border-radius:10px;border:1px solid rgba(94,200,245,.6);background:rgba(94,200,245,.1);color:#bfe9ff;text-decoration:none">${__DLYT}</a><button id="gg_gsh">📤 Del / plakat</button><button id="gg_dlb">🏆 I dag</button><button id="gg_gm">Tilbage</button></div>`}
+  gEl.innerHTML=`<h3>📅 Dagens landsdel <small>nr. ${D0.no}  · ${st.done?(st.win?'Klaret':'Slut'):` ${MAX-st.g.length} forsøg`}</small><span>${sfxBtn()}<button class="x" id="gg_gx">×</button></span></h3>${body}`;
+  document.getElementById('gg_gx').onclick=gameExit;
+  if(!st.done){const inp=document.getElementById('gg_in'),sug=document.getElementById('gg_sug');const norm=v=>v.trim().replace(/(市|地区|自治州|盟)$/,'');const match=v=>{v=norm(v);if(!v)return[];const ex=cities.filter(x=>x.short===v||x.name===v||norm(x.name)===v);const st2=cities.filter(x=>!ex.includes(x)&&(x.short.startsWith(v)||x.name.startsWith(v)));const inc=cities.filter(x=>!ex.includes(x)&&!st2.includes(x)&&(x.short.includes(v)||x.name.includes(v)));return ex.concat(st2,inc).slice(0,6)};
+   const go=x=>{if(!x){const m=match(inp.value);x=m[0];if(!x){sug.innerHTML='<span class="nf">Ikke fundet, prøv en anden stavemåde</span>';return}}g.pick(x)};inp.oninput=()=>{const m=match(inp.value);sug.innerHTML=m.map((x,i)=>`<button data-i="${i}">${x.short}<small>${x.prov}</small></button>`).join('');sug.querySelectorAll('button').forEach(b=>b.onclick=()=>go(m[+b.dataset.i]))};inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}};document.getElementById('gg_go').onclick=()=>go();if(!isMobUA)setTimeout(()=>inp.focus(),50)}
+  else{document.getElementById('gg_gm').onclick=gameMenu;document.getElementById('gg_gsh').onclick=openShare;document.getElementById('gg_dlb').onclick=()=>lbView('daily','today');
+   document.getElementById('gg_dcp').onclick=e=>{T('复制每日成绩');copyTxt(shareTxt(),e.currentTarget,'📋 Kopiér gitter')};
+   lbBind('daily',st.win?MAX+1-st.g.length:0,Math.round(((st.t1||Date.now())-st.t0)/1000),g.token);
+   clearInterval(window.__dcd);window.__dcd=setInterval(()=>{const e=document.getElementById('gg_cd');if(!e){clearInterval(window.__dcd);return}e.textContent=cd()},1000)}};
+ g.pick=p=>{if(st.done||!p)return;if(st.g.includes(p.short)){render(`Allerede prøvet: ${p.short} , vælg en anden`,'no');return}st.g.push(p.short);dSave(key,st);
+  if(p===c){finish(true);return}g.wrong.push(p);draw();if(st.g.length>=MAX){finish(false);return}sfx('no');const km=Math.round(Math.hypot(p.x-c.x,p.y-c.y));render(`${dColor(p,c)} Ikke ${p.short}. Svaret ligger mod <b>${dirOf(p,c)}</b>, ca. <b>${km}</b> km`,'no')};
+ render()}
+function guessRound(){const g=GAME;const c=g.picks[g.round];g.tries=0;g.shown=1;g.done=false;g.hide=true;g.wrong=[];sel=null;
+ const render=(msg,cls)=>{const cl=guessClues(c).slice(0,g.shown);gEl.innerHTML=`<h3>🗺 Gæt landsdelen${g.endless?' ♾':''} <small>${g.endless?`nr. ${g.round+1} spørgsmål · rigtige ${g.right} · ${'❤️'.repeat(g.lives)}${'🖤'.repeat(3-g.lives)}`:`nr. ${g.round+1}/5 Runde`} · point ${g.score}</small><span>${sfxBtn()}<button class="x" id="gg_gx">×</button></span></h3>${cl.map(x=>`<div class="clue">${x}</div>`).join('')}<div class="msg ${cls||''}">${msg||'👉 Skriv en landsdel eller tryk på kortet: hver prik er en landsdel, hele området tæller (3 forsøg)'}</div>${g.done?'':`<div class="gin"><input id="gg_in" placeholder="Skriv en landsdel, f.eks. Fyn" autocomplete="off" enterkeyhint="go"><button id="gg_go">Gæt ✓</button></div><div class="gsug" id="gg_sug"></div>`}<div class="btns">${g.done?`<button id="gg_gn">${g.endless?(g.lives>0&&g.round<g.picks.length-1?'Næste ▶':'Se resultatet 🏆'):(g.round<4?'Næste runde ▶':'Samlet score 🏆')}</button>`:`<button id="gg_gh">💡 En ledetråd mere (−1 p)</button><button id="gg_gs">🏳 Giv op</button>`}</div>`;
+  document.getElementById('gg_gx').onclick=gameExit;if(g.done)document.getElementById('gg_gn').onclick=()=>{g.round++;const more=g.endless?(g.lives>0&&g.round<g.picks.length):g.round<5;more?guessRound():guessEnd()};else{const inp=document.getElementById('gg_in'),sug=document.getElementById('gg_sug');const norm=v=>v.trim().replace(/(市|地区|自治州|盟)$/,'');const match=v=>{v=norm(v);if(!v)return[];const ex=cities.filter(x=>x.short===v||x.name===v||norm(x.name)===v);const st=cities.filter(x=>!ex.includes(x)&&(x.short.startsWith(v)||x.name.startsWith(v)));const inc=cities.filter(x=>!ex.includes(x)&&!st.includes(x)&&(x.short.includes(v)||x.name.includes(v)));return ex.concat(st,inc).slice(0,6)};const go=x=>{if(!x){const m=match(inp.value);x=m[0];if(!x){sug.innerHTML='<span class="nf">Ikke fundet, prøv en anden stavemåde</span>';return}}T('猜地区输入');g.pick(x)};inp.oninput=()=>{const m=match(inp.value);sug.innerHTML=m.map((x,i)=>`<button data-i="${i}">${x.short}<small>${x.prov}</small></button>`).join('');sug.querySelectorAll('button').forEach(b=>b.onclick=()=>go(m[+b.dataset.i]))};inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}};document.getElementById('gg_go').onclick=()=>go();if(!isMobUA)setTimeout(()=>inp.focus(),50);document.getElementById('gg_gh').onclick=()=>{if(g.shown<5){g.shown++;sfx('tick');render()}};document.getElementById('gg_gs').onclick=()=>reveal(false)}};
+ const reveal=(ok,pts)=>{g.done=true;if(ok)g.right++;else if(g.endless)g.lives--;sfx(ok?'ok':(g.endless&&g.lives<=0?'lose':g.endless?'heart':'lose'));g.hide=false;sel=c;fly(c,0.7);render(ok?`🎉 Rigtigt! Det er <b>${c.short}</b> (${c.prov}), +${pts} p`:`Svaret er <b>${c.short}</b> (${c.prov})${g.endless?(g.lives>0?`, liv tilbage: ${g.lives} `:', ingen liv tilbage'):''}`,ok?'ok':'no')};
+ g.pick=p=>{if(g.done){return}if(!p)return;if(p===c){const pts=Math.max(1,5-g.tries-(g.shown-1));g.score+=pts;reveal(true,pts);return}g.tries++;g.wrong.push(p);draw();if(g.tries<3)sfx('no');const km=Math.round(Math.hypot(p.x-c.x,p.y-c.y));if(g.tries>=3){reveal(false);return}if(g.shown<5)g.shown++;render(`❌ Ikke ${p.short}. Svaret ligger mod <b>${dirOf(p,c)}</b>, ca. <b>${km}</b> km (tilbage: ${3-g.tries}  forsøg)`,'no')};
+ render()}
+function guessEnd(){_gS();const g=GAME;setTimeout(()=>sfx('win'),150);const EN=g.endless;let nb=false;if(EN&&g.right>g.best){nb=true;try{localStorage.setItem('dkciv_endless',g.right)}catch(e){}}T(EN?'猜地区无尽完成':'猜地区完成',EN?{猜对:String(g.right)}:{得分:String(g.score)});GAME={hide:false,kind:EN?'endless':'guess',final:g.score,right:g.right,best:Math.max(g.best,g.right)};const t=fitTarget();fly({__box:1,x:t.x,y:t.y},t.s);sel=null;const share=EN?`I uendelig tilstand på Civ-kortet over Danmark gættede jeg: ${g.right} landsdele. Kan du slå det? ${location.origin}${location.pathname}#game=endless`:`På Civ-kortet over Danmark fik jeg ${g.score}/25 point. Kan du slå det? ${location.origin}${location.pathname}#game=guess`;
+ window.__res={k:EN?'endless':'guess',score:g.score,right:g.right,round:g.round};gEl.innerHTML=`<h3>🏆 Gæt landsdelen${EN?' · Uendelig':' · I alt'}<span>${sfxBtn()}<button class="x" id="gg_gx">×</button></span></h3>${EN?`<div class="q">Gættede landsdele</div><div class="q" style="font-size:44px;color:#ffd86b;font-family:'Noto Serif SC',serif">${g.right}<span style="font-size:18px;color:#cdbf9f">  · af ${g.round} spørgsmål · point ${g.score}</span></div><div class="q">${nb?'🎉 Ny rekord!':'Rekord: '+Math.max(g.best,g.right)+' '}　${g.right>=30?'🌟 Danmarks geografimester!':g.right>=12?'👍 Imponerende':'💪 En runde mere'}</div>`:`<div class="q" style="font-size:40px;color:#ffd86b;font-family:'Noto Serif SC',serif">${g.score}<span style="font-size:18px;color:#cdbf9f"> / 25</span></div><div class="q">${g.score>=20?'🌟 Danmarks geografimester!':g.score>=12?'👍 Meget godt':'💪 Prøv igen'}</div>`}${lbForm(EN?'endless':'guess')}<div class="btns"><button id="gg_gr">🔁 Spil igen</button><button class="gcard">🖼 ${__CL.btn}</button><button id="gg_gc">🔗 Kopiér resultatet og udfordr dine venner</button><button id="gg_gsh">📤 Del / plakat</button><button id="gg_gm">Tilbage</button></div>`;
+ document.getElementById('gg_gx').onclick=gameExit;lbBind(EN?'endless':'guess',EN?g.right:g.score,EN?g.score:g.right,g.token);document.getElementById('gg_gr').onclick=()=>guessStart(EN?'endless':'');document.getElementById('gg_gm').onclick=gameMenu;document.getElementById('gg_gsh').onclick=openShare;document.getElementById('gg_gc').onclick=e=>{T('复制游戏战绩');navigator.clipboard?navigator.clipboard.writeText(share).then(()=>e.target.textContent='✓ Kopieret'):prompt('复制分享文字',share)}}
+const DUELM=[['GDP',c=>c.gdp,fmtG],['Indbyggere',c=>c.pop,fmtW],['BNP pr. indbygger',c=>c.pc,v=>NUM(v)],['Boligpris',c=>c.hp,v=>v.toLocaleString()+' /m²'],['Middeltemp.',c=>c.clim?c.clim[0]:null,v=>v+'℃'],['Årsnedbør',c=>c.clim?c.clim[1]:null,v=>Math.round(v)+' mm'],['GDP Gennemsnitlig vækst',c=>cagr(c),v=>v.toFixed(1)+'%']];
+function duelStart(){_gS();T('地区对决开始');document.body.classList.add('game');window.__close&&window.__close();let best=0;try{best=+localStorage.getItem('dkciv_duel')||0}catch(e){}GAME={hide:false,kind:'duel',streak:0,best};{const G0=GAME;lbToken('duel').then(t=>G0.token=t)}duelRound()}
+function duelRound(){const g=GAME;const pool=gPool();let a,b,m,va,vb,n=0;do{m=grnd(DUELM);a=grnd(pool);b=grnd(pool);va=m[1](a);vb=m[1](b);n++}while((a===b||va==null||vb==null||va===vb||Math.abs(va-vb)/Math.max(Math.abs(va),Math.abs(vb),1e-9)<0.04)&&n<200);
+ g.a=a;g.b=b;g.m=m;g.done=false;sel=a;sel2=b;const L0=W>760?60:10,R0=W>760?W-60:W-10,T0=W>760?380:80,B0=W>760?H-90:H*0.5;const dx=Math.abs(a.x-b.x)+400,dy=Math.abs(a.y-b.y)+300;const z=Math.max(0.12,Math.min(1.4,(R0-L0)/dx,(B0-T0)/dy));fly({__box:1,x:(a.x+b.x)/2-((L0+R0)/2-W/2)/z,y:(a.y+b.y)/2-((T0+B0)/2-H/2)/z},z);
+ const card=(c,id)=>`<button id="${id}"><b>${c.short}</b><span>${c.prov}</span><i></i></button>`;
+ gEl.innerHTML=`<h3>⚔ Landsdelsduel <small>stime ${g.streak} · Rekord ${g.best}</small><span>${sfxBtn()}<button class="x" id="gg_gx">×</button></span></h3><div class="q">Hvilken landsdel har mest <b>${m[0]}</b> ?</div><div class="duel">${card(a,'gg_da')}<div class="vs">VS</div>${card(b,'gg_db')}</div><div class="msg" id="gg_dm"></div><div class="btns" id="gg_dbt"></div>`;
+ document.getElementById('gg_gx').onclick=gameExit;const choose=w=>{if(g.done)return;g.done=true;const ok=(w==='a')===(va>vb);if(g.blitz){g.total++;if(ok)g.right++;sfx(ok?'ok':'no');document.getElementById(va>vb?'gg_da':'gg_db').classList.add('win');document.getElementById(va>vb?'gg_db':'gg_da').classList.add('lose');document.querySelector('#gg_da i').textContent=m[2](va);document.querySelector('#gg_db i').textContent=m[2](vb);__blitzHud();setTimeout(()=>{if(GAME===g&&!g.over)duelRound()},ok?350:900);return}document.querySelector('#gg_da i').textContent=m[2](va);document.querySelector('#gg_db i').textContent=m[2](vb);document.getElementById(va>vb?'gg_da':'gg_db').classList.add('win');document.getElementById(va>vb?'gg_db':'gg_da').classList.add('lose');
+  const dm=document.getElementById('gg_dm');if(ok){sfx('ok');g.streak++;if(g.streak>g.best){g.best=g.streak;try{localStorage.setItem('dkciv_duel',g.best)}catch(e){}}dm.className='msg ok';dm.innerHTML=`✅ Rigtigt! Stime <b>${g.streak}</b>`;document.getElementById('gg_dbt').innerHTML='<button id="gg_dn">Næste ▶</button>';document.getElementById('gg_dn').onclick=duelRound}
+  else{sfx('lose');T('地区对决结束',{连胜:String(g.streak)});g.last=g.streak;dm.className='msg no';dm.innerHTML=`❌ Forkert. Stime i denne runde: <b>${g.streak}</b>`;const share=`Min stime i Landsdelsduellen på Civ-kortet over Danmark: ${g.streak} . Kan du slå det? ${location.origin}${location.pathname}#game=duel`;const tok=g.token,stk=g.streak;window.__res={k:'duel',streak:stk};g.token=null;lbToken('duel').then(t=>g.token=t);document.getElementById('gg_dbt').insertAdjacentHTML('beforebegin',lbForm('duel'));lbBind('duel',stk,0,tok);document.getElementById('gg_dbt').innerHTML='<button id="gg_dr">🔁 Start forfra</button><button id="gg_dc">🔗 Kopiér resultat</button><button class="gcard">🖼 '+__CL.btn+'</button><button id="gg_dsh">📤 Del</button><button id="gg_dmn">Tilbage</button>';g.streak=0;document.getElementById('gg_dr').onclick=duelRound;document.getElementById('gg_dmn').onclick=gameMenu;document.getElementById('gg_dsh').onclick=openShare;document.getElementById('gg_dc').onclick=e=>{T('复制游戏战绩');navigator.clipboard?navigator.clipboard.writeText(share).then(()=>e.target.textContent='✓ Kopieret'):prompt('复制分享文字',share)}}};
+ document.getElementById('gg_da').onclick=()=>choose('a');document.getElementById('gg_db').onclick=()=>choose('b');if(g.blitz)__blitzHud()}
+// ---------- video material mode ----------
+const recOv=document.getElementById('recOv'),recCard=document.getElementById('recCard');
+function recLayout(){if(!REC)return;recOv.style.left=OX+'px';recOv.style.width=W+'px';recOv.style.height=H+'px';recOv.style.setProperty('--rw',W+'px')}
+function recText(){document.getElementById('recTitle').textContent=document.getElementById('rcT').value;document.getElementById('recSub').textContent=document.getElementById('rcS').value}
+['rcT','rcS'].forEach(id=>document.getElementById(id).addEventListener('input',recText));
+function setRec(on){if(on)T('Videotilstand');REC=on;document.body.classList.toggle('rec',on);if(!on){recStop();recCard.classList.remove('on')}window.__close&&window.__close();resize();fit();draw();recText()}
+document.getElementById('recBtn').onclick=()=>setRec(true);document.getElementById('rcExit').onclick=()=>setRec(false);
+const ty=c=>cityType(c)[0];
+function cardCity(c){const w=(c.wd&&c.wd[0])?`<div class="w">${c.wd[0][0]} ${c.wd[0][1]} · ${ty(c)}</div>`:`<div class="w">${ty(c)}</div>`;
+ return `<div class="nm serif">${c.short}</div><div class="pv">${c.prov}${c.rk_gdp?` · GDP Danmark nr. ${c.rk_gdp} `:''}</div><div class="g"><div><b>${c.gdp?fmtG(c.gdp):'—'}</b><span>GDP</span></div><div><b>${c.pop?fmtW(c.pop):'—'}</b><span>Indbyggere</span></div><div><b>${c.pc?NUM(c.pc):'—'}</b><span>BNP pr. indbygger</span></div></div>${w}`}
+function cardVs(a,b){const r=(l,x,y,f)=>`<div class="row"><span class="a">${x==null?'—':f(x)}</span><span>${l}</span><span class="b">${y==null?'—':f(y)}</span></div>`;const pc=v=>NUM(v);
+ return `<div class="vs"><div class="nm serif">${a.short}</div><div class="vx">VS</div><div class="nm serif">${b.short}</div></div>${r('GDP',a.gdp,b.gdp,fmtG)}${r('Indbyggere',a.pop,b.pop,fmtW)}${r('BNP pr. indbygger',a.pc,b.pc,pc)}${r('Industri',a.prod,b.prod,fmtG)}${r('Type',ty(a),ty(b),v=>v)}`}
+let recTimer=null,recIdx=0,recSteps=[];
+function recStop(){clearTimeout(recTimer);recTimer=null;document.body.classList.remove('playing')}
+function fitTarget(){const v={...view};fit();const t={x:view.cx,y:view.cy,s:view.s};Object.assign(view,v);return t}
+function recPlay(){if(recTimer){recStop();return}const d=Math.max(2,+document.getElementById('rcD').value||4)*1000;const showCard=document.getElementById('rcC').checked;
+ recSteps=document.getElementById('rcR').value.split(/[,, , \n]+/).map(x=>x.trim()).filter(Boolean);recIdx=-1;document.body.classList.add('playing');recCard.classList.remove('on');
+ const t=fitTarget();fly({__box:1,x:t.x,y:t.y},t.s);
+ const next=()=>{recIdx++;recCard.classList.remove('on');if(recIdx>=recSteps.length){window.__close();const t=fitTarget();fly({__box:1,x:t.x,y:t.y},t.s);recTimer=setTimeout(()=>{recCard.innerHTML=`<div class="nm serif" style="text-align:center;font-size:calc(var(--rw) * .06)">Civ-kort over Danmark</div><div class="pv" style="text-align:center">11  landsdele · rigtige tal · brucetools.com/map/dk</div>`;if(showCard)recCard.classList.add('on');recTimer=setTimeout(recStop,d)},1000);return}
+  const it=recSteps[recIdx];const m=it.split(/vs|VS|对比|:|: /).map(x=>x.trim()).filter(Boolean);
+  if(m.length===2){const a=findCity(m[0]),b=findCity(m[1]);if(a&&b){openCompare(a,b);setTimeout(()=>{recCard.innerHTML=cardVs(a,b);if(showCard)recCard.classList.add('on')},1100)}}
+  else{const c=findCity(it);if(c){fly(c,2.0);setTimeout(()=>{recCard.innerHTML=cardCity(c);if(showCard)recCard.classList.add('on')},1000)}else{const P=PV.find(p=>p.short===it||p.name===it);if(P){openProv(P,true)}}}
+  recTimer=setTimeout(next,d+1000)};
+
+ if(document.getElementById('rcTL').checked){const b=document.querySelector('#lens button[data-l="gdp"]');if(lens!=='gdp'&&b)b.click();document.body.classList.add('tl');setYear(2019);recCard.innerHTML=`<div class="nm serif" style="text-align:center;font-size:calc(var(--rw) * .06)">BNP pr. landsdel</div><div class="pv" style="text-align:center">2019 → 2024 · Lysere = mere BNP</div>`;if(document.getElementById('rcC').checked)recCard.classList.add('on');let yy=2019;const iv=setInterval(()=>{yy++;setYear(yy);if(yy>=2024){clearInterval(iv);recTimer=setTimeout(()=>{document.body.classList.remove('tl');recCard.classList.remove('on');next()},1600)}},1300);recTimer=1;return}
+ recTimer=setTimeout(next,1600)}
+document.getElementById('rcPlay').onclick=recPlay;
+function recShot(){T('视频模式导出PNG');const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;const g=c.getContext('2d');g.drawImage(cv,0,0);const k=c.width/W;g.textAlign='center';
+ const t=document.getElementById('rcT').value,st=document.getElementById('rcS').value;g.shadowColor='rgba(0,0,0,.85)';g.shadowBlur=14*k;
+ g.font=`700 ${W*.085*k}px "Noto Serif SC","Songti SC",serif`;g.fillStyle='#f2c94c';g.fillText(t,c.width/2,H*.055*k+W*.085*k);
+ g.font=`${W*.04*k}px "Noto Sans SC",sans-serif`;g.fillStyle='#f3ead6';g.fillText(st,c.width/2,H*.055*k+W*.17*k);
+ g.font=`${W*.022*k}px sans-serif`;g.fillStyle='rgba(240,230,210,.8)';g.shadowBlur=4*k;g.fillText('brucetools.com/map/dk · Data: Eurostat',c.width/2,c.height-H*.015*k);
+ c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=(t||'Civ-kort over Danmark')+'.png';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)},'image/png')}
+document.getElementById('rcShot').onclick=recShot;
+document.getElementById('rcLink').onclick=()=>{const q=new URLSearchParams({rec:1,t:document.getElementById('rcT').value,s:document.getElementById('rcS').value,r:document.getElementById('rcR').value,d:document.getElementById('rcD').value});const u=location.origin+location.pathname+'#'+q.toString();navigator.clipboard?navigator.clipboard.writeText(u).then(()=>{const b=document.getElementById('rcLink');b.textContent='✓ Kopieret';setTimeout(()=>b.textContent='🔗 Kopiér link',1500)}):prompt('Link',u)};
+addEventListener('keydown',e=>{if(!REC||e.target.closest('#recCtl input,#recCtl textarea'))return;if(e.key===' '){e.preventDefault();recPlay()}else if(e.key==='s'||e.key==='S')recShot();else if(e.key==='Escape')setRec(false)});
+function recFromHash(){const h=location.hash.slice(1);if(!/(^|&)rec=1/.test(h))return false;const q=new URLSearchParams(h);if(q.get('t')!=null)document.getElementById('rcT').value=q.get('t');if(q.get('s')!=null)document.getElementById('rcS').value=q.get('s');if(q.get('r'))document.getElementById('rcR').value=q.get('r');if(q.get('d'))document.getElementById('rcD').value=q.get('d');setRec(true);if(q.get('play')==='1')setTimeout(recPlay,800);return true}
+addEventListener('hashchange',()=>{if(location.hash!==lastHash){lastHash=location.hash;applyHash()}});
+resize();fit();legend();board();draw();setTimeout(()=>{{const h=location.hash;const src=/game=/.test(h)?'Spillink':/rec=1/.test(h)?'Videolink':/(^#|&)(c|p|vs)=/.test(h)?'Landsdelslink':h.length>1?'Andet link':'Direkte';T('Åbn kortet',{来源:src,设备:innerWidth<760?'Mobil':'computer'})}if(recFromHash())return;if(/game=guess/.test(location.hash)){guessStart();return}if(/game=daily/.test(location.hash)){dailyStart();return}if(/game=endless/.test(location.hash)){guessStart('endless');return}if(/game=duel/.test(location.hash)){duelStart();return}if(/game=(menu|1)/.test(location.hash)){gameMenu();return}if(location.hash.length<2||/tour=1/.test(location.hash))setTimeout(()=>tourMaybe(/tour=1/.test(location.hash)),1300);applyHash()},50);
+requestAnimationFrame(()=>requestAnimationFrame(()=>{const l=document.getElementById('loader');if(l){l.classList.add('out');setTimeout(()=>l.remove(),700)}}));
+// deep link: #city=深圳
+const m=location.hash.match(/city=([^&]+)/);if(m){const c=cities.find(x=>x.short===decodeURIComponent(m[1]));if(c)setTimeout(()=>fly(c),300)}
+const __CL={"btn": "Resultatbillede", "right": "rigtige", "streak": "stime", "ans": "Svar", "scan": "Scan og spil", "save": "Hold nede for at gemme, eller download og del", "dl": "⬇ Download", "share": "📤 Del", "close": "Luk", "played": "Spillet", "win": "Andel", "cur": "Stime", "of": "runder", "guess": "point", "endless": "Rigtige", "duel": "Bedste stime"},__MAPNAME="Civ-kort over Danmark";
+document.addEventListener('click',e=>{if(e.target.closest('.gcard'))gameCard()});
+function gameCard(){const r=window.__res;if(!r)return;const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+ const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#1d2937');bg.addColorStop(1,'#0b1118');g.fillStyle=bg;g.fillRect(0,0,W,H);
+ g.strokeStyle='rgba(217,178,95,.85)';g.lineWidth=4;g.strokeRect(30,30,W-60,H-60);g.strokeStyle='rgba(217,178,95,.3)';g.lineWidth=2;g.strokeRect(44,44,W-88,H-88);
+ const F='"Noto Serif SC","Songti SC","Noto Serif JP",Georgia,serif',S='"PingFang SC","Hiragino Sans","Microsoft YaHei",sans-serif';
+ const h3=document.querySelector('#game h3')||document.querySelector('#gend .card h3');const gt=r.t||(h3?(h3.childNodes[0].textContent||'').split(' · ')[0].trim():'');
+ g.textAlign='center';g.fillStyle='#cdbf9f';g.font=`34px ${S}`;g.fillText(__MAPNAME,W/2,140);
+ g.fillStyle='#fff';g.font=`bold 52px ${F}`;g.fillText(gt+(r.k==='daily'?' #'+r.no:''),W/2,220);
+ let big='',sub='';if(r.k==='daily'){big=(r.win?r.n:'X')+'/6';sub=''}else if(r.k==='guess'){big=r.score+'/25';sub=__CL.guess}else if(r.k==='endless'){big=String(r.right);sub=__CL.endless+' · '+r.round+' '+__CL.of}else if(r.k==='sc'){big=r.score+'/'+r.max;sub=r.sub||__CL.guess}else if(r.k==='blitz'){big=String(r.score);sub=r.sub}else{big=String(r.streak);sub=__CL.duel}
+ g.fillStyle='#ffd86b';g.font=`bold 230px ${F}`;g.fillText(big,W/2,500);g.fillStyle='#e9e2cf';g.font=`44px ${S}`;g.fillText(sub,W/2,580);
+ let y=650;if(r.k==='daily'&&r.sq){const col={'🟩':'#3fb950','🟨':'#e3b341','🟧':'#f0883e','🟥':'#da3633'};const n=r.sq.length,s=90,gap=18,x0=W/2-(n*s+(n-1)*gap)/2;
+  r.sq.forEach((q,i)=>{g.fillStyle=col[q]||'#555';g.beginPath();g.roundRect?g.roundRect(x0+i*(s+gap),y,s,s,14):g.rect(x0+i*(s+gap),y,s,s);g.fill()});y+=150;
+  if(r.S){const st=[[r.S.played,__CL.played],[(r.S.played?Math.round(r.S.wins/r.S.played*100):0)+'%',__CL.win],[r.S.cur,__CL.cur]];st.forEach((a,i)=>{const x=W/2+(i-1)*260;g.fillStyle='#fff';g.font=`bold 64px ${F}`;g.fillText(String(a[0]),x,y+60);g.fillStyle='#9aa3a8';g.font=`30px ${S}`;g.fillText(a[1],x,y+105)});y+=160}}
+ const url=location.origin+location.pathname+(r.k==='sc'?'':'#game='+(r.k==='endless'?'guess':r.k));
+ if(typeof drawQR==='function')try{const q=document.createElement('canvas');q.width=q.height=260;drawQR(q,url,260,14);g.fillStyle='#fff';g.fillRect(W/2-150,960,300,300);g.drawImage(q,W/2-130,980,260,260)}catch(e){}
+ g.fillStyle='#cdbf9f';g.font=`30px ${S}`;if(typeof drawQR==='function')g.fillText(__CL.scan+' · '+location.host+location.pathname,W/2,1300);else{g.font=`bold 40px ${S}`;g.fillText('👉 '+location.host+location.pathname,W/2,1150)}
+ const im=c.toDataURL('image/png');let ov=document.getElementById('gcOv');if(!ov){ov=document.createElement('div');ov.id='gcOv';ov.style.cssText='position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px';document.body.appendChild(ov)}
+ ov.innerHTML=`<div style="color:#cdbf9f;font-size:13px">${__CL.save}</div><img src="${im}" alt="" style="max-height:72vh;max-width:92vw;border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,.6)"><div style="display:flex;gap:8px"><a id="gcDl" href="${im}" download="result.png" style="background:#d9b25f;color:#1a1408;padding:8px 14px;border-radius:10px;text-decoration:none;font-weight:700">${__CL.dl}</a><button id="gcSh" style="display:none;background:rgba(217,178,95,.2);color:#ffe7a3;border:1px solid rgba(217,178,95,.6);border-radius:10px;padding:8px 14px">${__CL.share}</button><button id="gcX" style="background:none;color:#ccc;border:1px solid #555;border-radius:10px;padding:8px 14px">${__CL.close}</button></div>`;
+ ov.style.display='flex';document.getElementById('gcX').onclick=()=>ov.style.display='none';ov.onclick=e=>{if(e.target===ov)ov.style.display='none'};
+ c.toBlob(b=>{try{const f=new File([b],'result.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){const sb=document.getElementById('gcSh');sb.style.display='';sb.onclick=()=>navigator.share({files:[f],text:url}).catch(()=>{})}}catch(e){}});
+ try{T('生成成绩图',{游戏:r.k})}catch(e){}}
+const __BL={"title": "Mærker", "streak": "Dagsstime", "days": "dage", "got": "Opnået", "locked": "Låst", "new": "Nyt mærke", "close": "Luk", "note": "Mærkerne gemmes i denne browser og gælder alle kort. Dagens gåde på et hvilket som helst kort tæller som dagens besøg.", "b": [["first", "🌱", "Første skridt", "Løs din første daglige gåde"], ["s3", "🔥", "Tre i træk", "Stime på 3 dage"], ["s7", "🔥", "En uge", "Stime på 7 dage"], ["s30", "🏆", "En hel måned", "Stime på 30 dage"], ["ace", "🎯", "I første forsøg", "Dagens gåde gættet i første forsøg"], ["w10", "⭐", "Ti løst", "10 daglige gåder løst"], ["w50", "🌟", "Halvtreds løst", "50 daglige gåder løst"], ["all", "🌍", "Alle kort", "Dagens gåde løst på alle kort"], ["map3", "🗺", "Opdagelsesrejsende", "Spil på 3 forskellige kort"], ["g20", "🧠", "Geografies", "20+ point i et gættespil"], ["g25", "💯", "Fuld pot", "25/25 i et gættespil"], ["e20", "🚀", "Ustoppelig", "20 rigtige i uendelig tilstand"], ["d10", "⚔", "Ti i træk", "10 dueller vundet i træk"], ["d25", "🛡", "Mester", "25 dueller vundet i træk"], ["q9", "🌐", "Ørneøje", "9+ i globusquizzen"], ["f80", "📍", "Skarpskytte", "80+ i “Find landet”"], ["b25", "⏱", "Hurtige hænder", "25 rigtige i 60-sekunders-udfordringen"]]},__MAPID="dk",__DLYU="/map/daily/en/",__DLYT="🗓 Dagens udfordring · alle kort";
+const __BK='civ_badges';
+function __bdgLoad(){try{return JSON.parse(localStorage.getItem(__BK))||{}}catch(e){return{}}}
+function __bdgSave(o){try{localStorage.setItem(__BK,JSON.stringify(o))}catch(e){}}
+function __today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function __streak(o){const ds=new Set(o.days||[]);let n=0;const d=new Date();if(!ds.has(__today()))d.setDate(d.getDate()-1);
+ for(;;){const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(!ds.has(k))break;n++;d.setDate(d.getDate()-1)}return n}
+function __bdgEval(o){const e=o.e||{};const st=__streak(o);const best=Math.max(st,o.bestStreak||0);o.bestStreak=best;const dm=new Set(Object.keys(o.dm||{}));
+ return {first:(o.dn||0)>=1,s3:best>=3,s7:best>=7,s30:best>=30,ace:!!e.ace,w10:(o.dw||0)>=10,w50:(o.dw||0)>=50,all:['cn','us','es','jp','fr','kr','de','uk','eu','it','nl','pl','be','se','ie','at','dk','w'].every(m=>dm.has(m)),
+  map3:Object.keys(o.pm||{}).length>=3,g20:(e.g||0)>=20,g25:(e.g||0)>=25,e20:(e.e||0)>=20,d10:(e.d||0)>=10,d25:(e.d||0)>=25,q9:(e.q||0)>=9,f80:(e.f||0)>=80,b25:(e.b||0)>=25}}
+function __bdgLabel(){const o=__bdgLoad();const ok=__bdgEval(o);const n=Object.values(ok).filter(Boolean).length;return `🏅 ${__BL.title} ${n}/${__BL.b.length} · 🔥 ${__streak(o)} ${__BL.days}`}
+function __rec(r){if(!r)return;const o=__bdgLoad();const before=__bdgEval(o);o.e=o.e||{};o.pm=o.pm||{};o.pm[__MAPID]=1;
+ if(r.k==='daily'){o.dd=o.dd||{};const id=__MAPID+':'+r.no;if(!o.dd[id]){o.dd[id]=r.win?r.n:0;o.dn=(o.dn||0)+1;if(r.win){o.dw=(o.dw||0)+1;if(r.n===1)o.e.ace=1}
+   o.days=Array.from(new Set((o.days||[]).concat([__today()]))).slice(-400);o.dm=o.dm||{};o.dm[__MAPID]=1}
+  o.dt=o.dt||{};const td=__today();o.dt[td]=o.dt[td]||{};if(!o.dt[td][__MAPID])o.dt[td][__MAPID]={n:r.n,win:!!r.win,no:r.no,sq:(r.sq||[]).join('')};const ks=Object.keys(o.dt).sort();while(ks.length>60)delete o.dt[ks.shift()]}
+ else if(r.k==='guess')o.e.g=Math.max(o.e.g||0,r.score||0);else if(r.k==='endless')o.e.e=Math.max(o.e.e||0,r.right||0);else if(r.k==='duel')o.e.d=Math.max(o.e.d||0,r.streak||0);
+ else if(r.k==='blitz')o.e.b=Math.max(o.e.b||0,r.score||0);else if(r.k==='sc'){if(r.max===10)o.e.q=Math.max(o.e.q||0,r.score||0);else o.e.f=Math.max(o.e.f||0,r.score||0)}
+ const after=__bdgEval(o);__bdgSave(o);const nw=__BL.b.filter(b=>after[b[0]]&&!before[b[0]]);if(nw.length)__bdgToast(nw)}
+function __bdgToast(nw){const t=document.createElement('div');t.style.cssText='position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:70;background:linear-gradient(180deg,#2a2210,#171208);border:1.5px solid #d9b25f;color:#ffe7a3;border-radius:14px;padding:10px 18px;font-size:15px;box-shadow:0 8px 30px rgba(0,0,0,.6);cursor:pointer;text-align:center';
+ t.innerHTML=`<div style="font-size:12px;color:#cdbf9f">${__BL.new}</div>`+nw.map(b=>`<div><b>${b[1]} ${b[2]}</b></div>`).join('');t.onclick=()=>{t.remove();__bdgPanel()};document.body.appendChild(t);setTimeout(()=>t.remove(),5000)}
+function __bdgPanel(){const o=__bdgLoad();const ok=__bdgEval(o);let ov=document.getElementById('bdgOv');if(!ov){ov=document.createElement('div');ov.id='bdgOv';ov.style.cssText='position:fixed;inset:0;z-index:65;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;padding:12px';document.body.appendChild(ov)}
+ const n=Object.values(ok).filter(Boolean).length;
+ ov.innerHTML=`<div style="width:min(560px,96vw);max-height:90vh;overflow:auto;background:linear-gradient(180deg,#1d2430,#121821);border:1.5px solid rgba(217,178,95,.7);border-radius:16px;padding:16px;color:#f3ead6">
+ <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:19px;color:#ffd86b">🏅 ${__BL.title} · ${n}/${__BL.b.length}</b><button id="bdgX" style="background:none;border:0;color:#aaa;font-size:22px;cursor:pointer">×</button></div>
+ <div style="display:flex;gap:10px;margin:10px 0"><div style="flex:1;background:rgba(255,255,255,.05);border-radius:10px;padding:8px;text-align:center"><div style="font-size:26px;color:#ffd86b;font-weight:700">🔥 ${__streak(o)}</div><div style="font-size:12px;color:#9aa3a8">${__BL.streak} (${__BL.days})</div></div><div style="flex:1;background:rgba(255,255,255,.05);border-radius:10px;padding:8px;text-align:center"><div style="font-size:26px;color:#ffd86b;font-weight:700">${o.dw||0}/${o.dn||0}</div><div style="font-size:12px;color:#9aa3a8">✓ / 📅</div></div></div>
+ <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px">${__BL.b.map(b=>`<div style="border:1px solid ${ok[b[0]]?'rgba(217,178,95,.7)':'rgba(255,255,255,.1)'};border-radius:10px;padding:8px;${ok[b[0]]?'background:rgba(217,178,95,.12)':'opacity:.45;filter:grayscale(1)'}"><div style="font-size:26px">${b[1]}</div><b style="font-size:14px">${b[2]}</b><div style="font-size:11.5px;color:#9aa3a8">${b[3]}</div></div>`).join('')}</div>
+ <div style="font-size:11.5px;color:#8b96a0;margin-top:10px">${__BL.note}</div></div>`;
+ ov.style.display='flex';document.getElementById('bdgX').onclick=()=>ov.style.display='none';ov.onclick=e=>{if(e.target===ov)ov.style.display='none'}}
+document.addEventListener('click',e=>{if(e.target.closest('.gbadge')){e.stopPropagation();__bdgPanel()}},true);
+(function(){let v;Object.defineProperty(window,'__res',{configurable:true,get(){return v},set(x){v=x;try{__rec(x)}catch(e){}}})})();
+const __BZ={"name": "60-sekunders-udfordring", "desc": "Hvad er størst? Så mange rigtige svar som muligt på 60 sekunder – fejl stopper ikke spillet", "res": "rigtige svar på 60 sekunder", "again": "Igen", "back": "Tilbage", "unit": "rigtige"};
+function __blitzHud(){const g=GAME;if(!g||!g.blitz)return;const left=Math.max(0,60-Math.floor((Date.now()-g.t0)/1000));const h=document.querySelector('#game h3');if(h&&h.childNodes[0]&&h.childNodes[0].nodeType===3)h.childNodes[0].textContent='⏱ '+__BZ.name+' ';const sm=document.querySelector('#game h3 small');if(sm)sm.textContent=`⏱ ${left}s · ✓ ${g.right} / ${g.total}`}
+function __blitzStart(){duelStart();const g=GAME;g.blitz=true;g.right=0;g.total=0;g.t0=Date.now();g.btoken=null;Promise.resolve(lbToken('blitz')).then(t=>g.btoken=t);try{T('60秒挑战开始')}catch(e){}__blitzHud();
+ g.tm=setInterval(()=>{if(GAME!==g){clearInterval(g.tm);return}__blitzHud();if(Date.now()-g.t0>=60000){clearInterval(g.tm);__blitzEnd(g)}},250)}
+function __blitzEnd(g){g.over=true;g.done=true;let best=0;const bk='blitz_best_'+__MAPID;try{best=+localStorage.getItem(bk)||0;if(g.right>best)localStorage.setItem(bk,g.right)}catch(e){}
+ window.__res={k:'blitz',score:g.right,total:g.total,sub:__BZ.name};try{T('60秒挑战完成',{得分:String(g.right)})}catch(e){}
+ gEl.innerHTML=`<h3>⏱ ${__BZ.name}<span>${sfxBtn()}<button class="x" id="gg_gx">×</button></span></h3><div class="q" style="font-size:48px;color:#ffd86b;font-family:'Noto Serif SC',serif">${g.right}<span style="font-size:18px;color:#cdbf9f"> / ${g.total}</span></div><div class="q">${__BZ.res}${g.right>best&&best?' · 🎉':''} · 🏆 ${Math.max(best,g.right)}</div>${lbForm('blitz')}<div class="btns"><button id="bz_again">🔁 ${__BZ.again}</button><button class="gcard">🖼 ${__CL.btn}</button><button id="bz_m">${__BZ.back}</button></div>`;
+ document.getElementById('gg_gx').onclick=gameExit;lbBind('blitz',g.right,g.total,g.btoken);document.getElementById('bz_again').onclick=__blitzStart;document.getElementById('bz_m').onclick=gameMenu;try{sfx('win')}catch(e){}}
+try{LBN.blitz=__BZ.name;LBU.blitz=__BZ.unit}catch(e){}
+document.addEventListener('click',e=>{if(e.target.closest('.gblitz'))__blitzStart()});
+if(/game=blitz/.test(location.hash))setTimeout(__blitzStart,900);
+const __EM={"btn": "</> Indlejr på hjemmeside", "title": "Indlejr dette kort", "desc": "Indsæt koden nedenfor på din hjemmeside, blog eller i editoren (HTML-tilstand) for at vise det interaktive kort.", "size": "Størrelse", "s1": "Bred (100 % × 600)", "s2": "Kvadratisk (600 × 600)", "s3": "Stående (375 × 667)", "view": "Åbn aktuel visning (sted / lag / spil)", "copy": "Kopiér kode", "copied": "Kopieret ✓", "preview": "Forhåndsvisning ↗", "note": "Gratis at bruge – behold BruceTools-henvisningen i kortet.", "open": "Åbn hele kortet på BruceTools ↗", "close": "Luk"};
+(function(){const E=__EM,emb=/[?&]embed=1/.test(location.search+' '+((performance.getEntriesByType&&performance.getEntriesByType('navigation')[0]||{}).name||''))||(function(){try{return window.top!==window.self}catch(e){return true}})();
+const st=document.createElement('style');st.textContent=`#embBox{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:14px}
+#embBox .eb{background:#151b23;border:1px solid rgba(217,178,95,.6);border-radius:14px;max-width:560px;width:100%;padding:16px 18px;color:#e9e2cf;font-size:13px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+#embBox h3{margin:0 0 6px;font-size:17px;color:#ffe7a3;display:flex;justify-content:space-between;align-items:center}#embBox h3 button{background:none;border:0;color:#e9e2cf;font-size:22px;cursor:pointer}
+#embBox p{margin:4px 0 10px;opacity:.85;line-height:1.5}#embBox .sz{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 8px}#embBox .sz button{flex:1;min-width:120px;padding:6px;border-radius:8px;border:1px solid rgba(217,178,95,.5);background:transparent;color:#e9e2cf;cursor:pointer;font:inherit}
+#embBox .sz button.on{background:#d9b25f;color:#1a1408;font-weight:700}#embBox textarea{width:100%;box-sizing:border-box;height:92px;background:#0d1117;color:#bfe9ff;border:1px solid #333c47;border-radius:8px;padding:8px;font:12px/1.4 ui-monospace,Consolas,monospace;resize:vertical}
+#embBox .ac{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center}#embBox .ac button,#embBox .ac a{padding:8px 14px;border-radius:9px;border:1px solid rgba(217,178,95,.7);background:linear-gradient(180deg,#e7c46f,#b98f3a);color:#1a1408;font-weight:700;cursor:pointer;text-decoration:none;font:inherit;font-weight:700}
+#embBox .ac a{background:transparent;color:#ffe7a3}#embBox label{display:flex;gap:6px;align-items:center;cursor:pointer}#embBox small{display:block;margin-top:8px;opacity:.6}
+#embCredit{position:fixed;left:8px;bottom:8px;z-index:40;background:rgba(20,26,34,.92);border:1px solid rgba(217,178,95,.6);border-radius:12px;padding:4px 10px;font-size:12px;color:#ffe7a3;text-decoration:none}
+body.emb #langSw,body.emb #ctySw,body.emb #globeSw,body.emb a.sw{display:none!important}body.emb #src{display:none!important}`;document.head.appendChild(st);
+const base=()=>location.origin+location.pathname;let W='100%',H=600;
+function code(){const v=document.getElementById('embView'),h=v&&v.checked?location.hash:'';const t=(document.title||'').split(' | ')[0].replace(/"/g,'&quot;');
+ return `<iframe src="${base()}?embed=1${h}" width="${W}" height="${H}" style="border:0;border-radius:12px;max-width:100%" loading="lazy" allowfullscreen title="${t}"></iframe>`}
+function upd(){const ta=document.getElementById('embCode');if(ta)ta.value=code();const p=document.getElementById('embPv');if(p)p.href=`${base()}?embed=1${document.getElementById('embView').checked?location.hash:''}`}
+function open(){let b=document.getElementById('embBox');if(!b){b=document.createElement('div');b.id='embBox';
+ b.innerHTML=`<div class="eb"><h3>${E.title}<button id="embX" aria-label="${E.close}">×</button></h3><p>${E.desc}</p><div>${E.size}</div><div class="sz"><button data-w="100%" data-h="600" class="on">${E.s1}</button><button data-w="600" data-h="600">${E.s2}</button><button data-w="375" data-h="667">${E.s3}</button></div>
+ <label><input type="checkbox" id="embView" checked> ${E.view}</label><textarea id="embCode" readonly></textarea><div class="ac"><button id="embCopy">${E.copy}</button><a id="embPv" target="_blank" rel="noopener">${E.preview}</a></div><small>${E.note}</small></div>`;
+ document.body.appendChild(b);b.addEventListener('click',e=>{if(e.target===b||e.target.id==='embX')b.style.display='none';const z=e.target.closest('.sz button');if(z){b.querySelectorAll('.sz button').forEach(x=>x.classList.toggle('on',x===z));W=z.dataset.w;H=+z.dataset.h;upd()}
+  if(e.target.id==='embCopy'){const ta=document.getElementById('embCode');ta.select();const done=()=>{e.target.textContent=E.copied;setTimeout(()=>e.target.textContent=E.copy,1600)};
+   if(navigator.clipboard)navigator.clipboard.writeText(ta.value).then(done,()=>{document.execCommand('copy');done()});else{document.execCommand('copy');done()}
+   try{window.LA&&LA.track&&LA.track('embed_copy')}catch(_){}}});
+ document.getElementById('embView').addEventListener('change',upd)}
+ const sb=document.getElementById('shareBox');if(sb)sb.style.display='none';b.style.display='flex';upd()}
+document.addEventListener('click',e=>{if(e.target.closest('#shEmbed,#embBtn'))open()});
+const sbtn=document.getElementById('shEmbed');if(sbtn)sbtn.textContent=E.btn;
+const tb=document.getElementById('embBtn');if(tb)tb.title=E.btn;
+if(emb){document.body.classList.add('emb');['cnciv','usciv','esciv','jpciv','frciv'].forEach(k=>{try{localStorage.setItem(k+'_tour','1')}catch(e){}});
+ const a=document.createElement('a');a.id='embCredit';a.target='_blank';a.rel='noopener';a.textContent='🗺 BruceTools · '+E.open;
+ const fix=()=>{a.href=base()+location.hash};fix();window.addEventListener('hashchange',fix);a.addEventListener('mouseenter',fix);document.body.appendChild(a)}
+})();
+const __VT={"tpl": "Skabelon", "none": "Egen", "gdp": "Top 10 BNP (fra 10 til 1)", "pc": "Top 10 BNP pr. indbygger", "pop": "Top 10 indbyggere", "gr": "Top 10 vækst", "duel": "Kæmpernes dueller (1 mod 2, 3 mod 4 …)", "prov": "Rundtur i en region (vælg)", "tg": "{c}: top 10 {u} efter BNP", "tpc": "{c}: top 10 BNP pr. indbygger", "tpop": "{c}: de 10 største {u}", "tgr": "{c}: de 10 hurtigst voksende {u}", "tduel": "{c}: kæmpernes duel", "tprov": "{p}: BNP-rundtur", "sub": "Rigtige tal {y}", "sub10": "Rigtige tal {y} · fra 10 til 1", "subgr": "Gns. nominel vækst {a}→{y}", "vid": "🎥 Optag video", "vrec": "⏺ Optager … (tryk for at stoppe)", "vno": "Denne browser kan ikke optage fanen. Brug Chrome eller Edge på computeren, eller skærmoptag 9:16-området.", "vhint": "Browseren spørger, hvad der skal deles – vælg “Denne fane”. Den stående video downloades automatisk til sidst.", "vdone": "Video downloadet"},__VC="Danmark",__VU="landsdele";
+(function(){if(!document.getElementById('recCtl'))return;const V=__VT;const $=id=>document.getElementById(id);
+const fm=(t,o)=>t.replace(/\{(\w)\}/g,(_,k)=>o[k]!=null?o[k]:'');
+const yr=Math.max(...cities.map(c=>+c.gdpYear||0).filter(Boolean))||'';const y0=(cities.find(c=>c.gh&&c.gh.length)||{gh:[]}).gh.length?yr-(cities.find(c=>c.gh&&c.gh.length).gh.length):'';
+const ok=cities.filter(c=>c.gdp&&c.pop);const nm=c=>c.short;
+const top=(f,n)=>ok.filter(c=>f(c)!=null&&isFinite(f(c))).sort((a,b)=>f(b)-f(a)).slice(0,n);
+const pcv=c=>c.gdp/c.pop,grv=c=>{try{return cagr(c)}catch(e){return null}};
+function lensTo(l){const b=document.querySelector(`#lens button[data-l="${l}"]`);if(b&&!b.classList.contains('on'))b.click()}
+const P={};ok.forEach(c=>{(P[c.prov]=P[c.prov]||[]).push(c)});const PL=Object.keys(P).filter(k=>P[k].length>1).sort((a,b)=>P[b].reduce((s,c)=>s+c.gdp,0)-P[a].reduce((s,c)=>s+c.gdp,0));
+const sel=$('rcTpl'),ps=$('rcTplP');$('rcTplT').textContent=V.tpl;
+[['none',V.none],['gdp',V.gdp],['pc',V.pc],['pop',V.pop],['gr',V.gr],['duel',V.duel]].concat(PL.length?[['prov',V.prov]]:[]).forEach(([k,t])=>{const o=document.createElement('option');o.value=k;o.textContent=t;sel.appendChild(o)});
+PL.forEach(p=>{const o=document.createElement('option');o.value=p;o.textContent=p;ps.appendChild(o)});
+function apply(){const k=sel.value;ps.style.display=k==='prov'?'':'none';if(k==='none')return;const c=__VC,u=__VU;let r=[],t='',s=fm(V.sub,{y:yr});
+ if(k==='gdp'){r=top(c=>c.gdp,10).reverse().map(nm);t=fm(V.tg,{c,u});s=fm(V.sub10,{y:yr});lensTo('gdp')}
+ else if(k==='pc'){r=top(pcv,10).reverse().map(nm);t=fm(V.tpc,{c,u});s=fm(V.sub10,{y:yr});lensTo('pc')}
+ else if(k==='pop'){r=top(c=>c.pop,10).reverse().map(nm);t=fm(V.tpop,{c,u});s=fm(V.sub10,{y:yr});lensTo('density')}
+ else if(k==='gr'){r=top(grv,10).reverse().map(nm);t=fm(V.tgr,{c,u});s=fm(V.subgr,{a:y0,y:yr});lensTo('gr')}
+ else if(k==='duel'){const a=top(c=>c.gdp,8);for(let i=0;i+1<a.length;i+=2)r.push(nm(a[i])+' vs '+nm(a[i+1]));t=fm(V.tduel,{c,u});lensTo('gdp')}
+ else if(k==='prov'){const p=ps.value||PL[0];r=[p].concat(P[p].sort((a,b)=>b.gdp-a.gdp).slice(0,8).map(nm));t=fm(V.tprov,{p});lensTo('gdp')}
+ $('rcT').value=t;$('rcS').value=s;$('rcR').value=r.join(', ');$('rcD').value=k==='duel'?5:3;$('rcTL').checked=false;recText();try{T('视频模板',{模板:k})}catch(e){}}
+sel.addEventListener('change',apply);ps.addEventListener('change',apply);
+// ---- 录制视频：共享当前标签页，裁出 9:16 区域，导出 mp4/webm ----
+const vb=$('rcVid');vb.textContent=V.vid;const can=!!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia&&window.MediaRecorder);
+let recA=null;
+async function vrec(){if(recA){recA.stop();return}if(!can){alert(V.vno);return}
+ let st;try{st=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:30},audio:false,preferCurrentTab:true,selfBrowserSurface:'include'})}catch(e){return}
+ const v=document.createElement('video');v.muted=true;v.playsInline=true;v.srcObject=st;await v.play().catch(()=>{});
+ const ov=document.getElementById('recOv'),R0=ov.getBoundingClientRect();const OW=1080,OH=Math.round(OW*R0.height/R0.width/2)*2;
+ const out=document.createElement('canvas');out.width=OW;out.height=OH;const g=out.getContext('2d');
+ const types=['video/mp4;codecs=avc1.42E01E','video/mp4','video/webm;codecs=vp9','video/webm'];const mt=types.find(t=>MediaRecorder.isTypeSupported(t))||'';
+ const mr=new MediaRecorder(out.captureStream(30),mt?{mimeType:mt,videoBitsPerSecond:8e6}:{});const ch=[];mr.ondataavailable=e=>e.data.size&&ch.push(e.data);
+ let live=true;const loop=()=>{if(!live)return;const R=ov.getBoundingClientRect(),kx=v.videoWidth/innerWidth,ky=v.videoHeight/innerHeight;
+  if(v.videoWidth)g.drawImage(v,R.left*kx,R.top*ky,R.width*kx,R.height*ky,0,0,OW,OH);requestAnimationFrame(loop)};loop();
+ mr.onstop=()=>{live=false;st.getTracks().forEach(t=>t.stop());clearInterval(w);recA=null;vb.textContent=V.vid;document.body.classList.remove('vrec');if(document.body.classList.contains('playing'))recPlay();
+  const b=new Blob(ch,{type:mt||'video/webm'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=($('rcT').value||__MAPNAME)+(/mp4/.test(mt)?'.mp4':'.webm');document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);try{T('视频模式导出视频',{格式:/mp4/.test(mt)?'mp4':'webm'})}catch(e){}};
+ recA=mr;mr.start(500);vb.textContent=V.vrec;document.body.classList.add('vrec');
+ setTimeout(()=>{if(!document.body.classList.contains('playing'))recPlay()},700);let seen=false;
+ const w=setInterval(()=>{const p=document.body.classList.contains('playing');if(p)seen=true;if(seen&&!p&&recA){setTimeout(()=>recA&&recA.stop(),600)}},300);
+ st.getVideoTracks()[0].addEventListener('ended',()=>recA&&recA.stop())}
+vb.addEventListener('click',vrec);vb.title=V.vhint;
+const tip=document.querySelector('#recCtl .tip');if(tip&&can){const d=document.createElement('div');d.className='tip';d.textContent='🎥 '+V.vhint;tip.after(d)}
+const st=document.createElement('style');st.textContent='#rcTplL select{width:100%;margin-top:3px;padding:4px;background:#0d1117;color:#e9e2cf;border:1px solid #333c47;border-radius:6px;font:inherit}#rcVid{background:linear-gradient(180deg,#e45b5b,#a52d2d)!important;color:#fff!important}body.vrec #recCtl{opacity:.25}';document.head.appendChild(st);
+})();
+
+})();
