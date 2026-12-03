@@ -14,7 +14,7 @@ function rankBy(k){const a=cities.filter(c=>c[k]!=null).sort((x,y)=>y[k]-x[k]);a
 const byG=rankBy('gdp'),byP=rankBy('pop'),byPC=rankBy('pc'),byT=rankBy('tech'),byC=rankBy('cult'),byI=rankBy('inc');
 // five-axis percentile scores
 cities.forEach(c=>{c.ax_food=c.food;c.ax_prod=c.prod;c.ax_gold=c.serv!=null?c.serv:(c.gdp!=null?c.gdp*0.5:null);c.ax_tech=c.tech*10+(c.sy||0)*5+(c.pat?Math.log10(c.pat)*4:0)+(c.gdp||0)/1e5;c.ax_cult=c.cult*10+(c.wd?c.wd.length:0)*3+(c.wh||0)*5;if(c.techG!=null){c.tech=c.techG;c.ax_tech=c.techG}if(c.cultG!=null){c.cult=c.cultG;c.ax_cult=c.cultG}});
-const AX=[['food','Jídlo','#9cd16b'],['prod','Výroba','#e8945a'],['gold','Zlato','#f2c94c'],['tech','Služby','#6cc3f0'],['cult','Cestovní ruch','#c99cf0']];
+const AX=[['food','Jídlo','#9cd16b'],['prod','Výroba','#e8945a'],['gold','Zlato','#f2c94c'],['tech','Služby','#6cc3f0'],['cult','Turistika','#c99cf0']];
 AX.forEach(([k])=>{const a=cities.filter(c=>c['ax_'+k]!=null).map(c=>c['ax_'+k]).sort((x,y)=>x-y);const n=a.length;cities.forEach(c=>{const v=c['ax_'+k];if(v==null){c['pc_'+k]=null;return}let lo=0,hi=n;{let l=0,r=n;while(l<r){const m=(l+r)>>1;if(a[m]<v)l=m+1;else r=m}lo=l}{let l=0,r=n;while(l<r){const m=(l+r)>>1;if(a[m]<=v)l=m+1;else r=m}hi=l}c['pc_'+k]=Math.round(100*(lo+(hi-lo)/2)/n)})});
 const apOf=c=>(D.airports||[]).filter(a=>a.c===cities.indexOf(c)).sort((a,b)=>a.k-b.k);
 function ghSVG(c){const v=c.isProv?[0,1,2,3,4].map(i=>c.cities.reduce((a,x)=>a+(x.gh?x.gh[i]:0),0)).concat([c.cities.reduce((a,x)=>a+(x.gh?x.gdp:0),0)]):c.gh.concat([c.gdp]);const S=260,H0=110,mx=Math.max(...v);let g='';
@@ -266,7 +266,7 @@ function openCity(c){if(!REC&&!GAME)T('Otevřít kraj',{州:c.short});if(cmpA&&c
  <div class="kv"><span>Obyvatelé</span><span>${c.rk_pop?'č. '+c.rk_pop+' ':'—'}</span></div>
  <div class="kv"><span>HDP na obyvatele</span><span>${c.rk_pc?'č. '+c.rk_pc+' ':'—'}</span></div>
  <div class="kv"><span>Služby</span><span>${c.rk_tech?'č. '+c.rk_tech+' ':'—'}</span></div>
- <div class="kv"><span>Cestovní ruch</span><span>${c.rk_cult?'č. '+c.rk_cult+' ':'—'}</span></div></div>
+ <div class="kv"><span>Turistika</span><span>${c.rk_cult?'č. '+c.rk_cult+' ':'—'}</span></div></div>
  <div class="sec"><h4>Území a zeměpis</h4>
  <div class="kv"><span>Rozloha (v polích)</span><span>${p.areaKm2?Math.round(p.areaKm2).toLocaleString()+' km²':'—'}</span></div>
  <div class="kv"><span>Hustota</span><span>${c.dens?Math.round(c.dens).toLocaleString()+' ob./km²':'—'}</span></div>
@@ -297,7 +297,7 @@ function openProv(P,doFly){if(!REC)T('Otevřít oblast',{州:P.short||P.name});s
  ${P.cities.some(x=>x.gh)?`<div class="sec"><h4>GDP Vývoj HDP (součet)<span style="float:right;font-weight:400;font-size:12px;color:#9fe07a">prům. +${cagr(P).toFixed(1)}%</span></h4>${ghSVG(P)}</div>`:''}
  <div class="sec"><h4>Profil oblasti <span style="float:right;font-weight:400;font-size:12px;opacity:.85"><b style="color:#ffd86b">${t[0]}</b> · ${t[1]}</span></h4>${radarSVG(P)}<div style="font-size:11px;opacity:.6;text-align:center;margin-top:-2px">Hodnoty: percentil mezi ${nP}  oblastí, percentil</div></div>
  ${P.pat||P.rd?`<div class="sec"><h4>科技投入 (2025)</h4>${P.pat?`<div class="kv"><span>发明专利有效量</span><span>${P.pat.toLocaleString()} 件</span></div><div class="kv"><span>年度发明专利授权</span><span>${P.patG.toLocaleString()} 件</span></div>${P.pop?`<div class="kv"><span>每万人发明专利</span><span>${(P.pat/P.pop).toFixed(1)} 件</span></div>`:''}`:''}${P.rd?`<div class="kv"><span>R&D 经费</span><span>${fmtG(P.rd)}</span></div><div class="kv"><span>R&D 投入强度</span><span>${P.rdi}% (全捷克 2.80%)</span></div>`:''}<div style="font-size:11px;opacity:.6;margin-top:4px">来源: 国家知识产权局 2025 知识产权统计年报; 国家统计局 2025 年全捷克科技经费投入统计公报</div></div>`:''}
- <div class="sec"><h4>Pořadí v Česku</h4><div class="kv"><span>GDP</span><span>${rk('gdp')}</span></div><div class="kv"><span>Obyvatelé</span><span>${rk('pop')}</span></div><div class="kv"><span>HDP na obyvatele</span><span>${rk('pc')}</span></div><div class="kv"><span>Služby</span><span>${rk('tech')}</span></div><div class="kv"><span>Cestovní ruch</span><span>${rk('cult')}</span></div></div>
+ <div class="sec"><h4>Pořadí v Česku</h4><div class="kv"><span>GDP</span><span>${rk('gdp')}</span></div><div class="kv"><span>Obyvatelé</span><span>${rk('pop')}</span></div><div class="kv"><span>HDP na obyvatele</span><span>${rk('pc')}</span></div><div class="kv"><span>Služby</span><span>${rk('tech')}</span></div><div class="kv"><span>Turistika</span><span>${rk('cult')}</span></div></div>
  ${cs.length>1?`<div class="sec"><h4>HDP krajů v oblasti</h4><ol class="plist">${cs.map((c,i)=>`<li data-c="${cities.indexOf(c)}"><span class="n">${i+1}</span><span class="c">${c.short}${c.capital?' ★':''}</span><span class="b"><i style="width:${c.gdp/mx*100}%"></i></span><span class="v">${fmtG(c.gdp)}</span></li>`).join('')}</ol><div style="font-size:11px;opacity:.6;margin-top:4px">Klepni na název pro profil</div></div>`:''}
  ${P.wdN?`<div class="sec"><h4>Památky v oblasti (${P.wdN})</h4><div class="wgs">${P.cities.filter(c=>c.wd&&c.wd.length).flatMap(c=>c.wd.slice(0,1).map(w=>`<span>${w[0]} ${w[1]}</span>`)).slice(0,24).join('')}</div></div>`:''}`;
  panel.style.display='block';panelExtras();const pc=document.getElementById('pclose');if(pc)pc.onclick=()=>window.__close();panel.scrollTop=0;document.body.classList.add('po');
