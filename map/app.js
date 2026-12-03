@@ -3271,4 +3271,22 @@ const btn=document.createElement('button');btn.id='pnBtn';btn.textContent=f(E.bt
 if(/[#&]patch=1/.test(location.hash))setTimeout(open,900);
 })();
 
+;(()=>{try{
+const LMS=[[116.41, 39.9, 115, 124], [121.47, 31.23, 73, 124], [113.26, 23.13, 36, 124], [114.06, 22.54, 74, 124], [106.55, 29.56, 119, 124], [104.07, 30.57, 124, 101], [114.31, 30.59, 110, 124], [108.94, 34.34, 72, 124], [120.16, 30.27, 124, 124], [118.8, 32.06, 93, 124], [117.2, 39.08, 116, 124], [120.59, 31.3, 69, 124], [114.17, 22.32, 107, 124], [121.51, 25.04, 33, 124], [113.63, 34.75, 41, 124], [112.94, 28.23, 124, 97]],CELL=128;
+const h=location.hash.match(/art=([01])/);if(h){try{localStorage.setItem('civ_art',h[1])}catch(e){}}
+let on=true;try{on=localStorage.getItem('civ_art')!=='0'}catch(e){}
+if(!on)return;
+const img=new Image();img.src='/map/landmarks.webp?v=1';img.onload=()=>draw();
+const byHex={},list=[];
+LMS.forEach((m,i)=>{let best=null,bd=0.45;cities.forEach(c=>{if(c.hex==null||c.hex<0)return;const d=Math.hypot(c.lon-m[0],c.lat-m[1]);if(d<bd){bd=d;best=c}});if(best&&byHex[best.hex]==null){byHex[best.hex]=i;list.push([best,i,m[2],m[3]])}});
+const ready=()=>img.complete&&img.naturalWidth>0;
+const _dc=drawCity;drawCity=function(k,x,y,hs){if(URB[k]===2&&byHex[k]!=null&&ready()&&!(GAME&&GAME.hide)){ctx.fillStyle='rgba(60,45,25,.28)';ctx.beginPath();hexPath(ctx,x,y,hs/R,0.82);ctx.fill();return}_dc(k,x,y,hs)};
+const f0=window.__fog;window.__fog=()=>{if(ready()&&!(GAME&&GAME.hide)){const s=view.s,hs=R*s;if(hs<=9){if(f0)f0();return}const SH=Math.max(40,Math.min(230,hs*3.7));
+ list.slice().sort((a,b)=>a[0].y-b[0].y).forEach(([c,i,w,hh])=>{const[x,y]=hc(c.hex),X=sx(x),Y=sy(y);if(X<-200||X>W+200||Y<-100||Y>H+300)return;const sc=SH/124,dw=w*sc,dh=hh*sc,by=Y-hs*0.18;
+  ctx.save();ctx.fillStyle='rgba(0,0,0,.28)';ctx.beginPath();ctx.ellipse(X,by-dh*0.04,dw*0.46,Math.max(2,dw*0.13),0,0,Math.PI*2);ctx.fill();
+  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+  ctx.drawImage(img,(i%4)*CELL+(CELL-w)/2,Math.floor(i/4)*CELL+CELL-hh,w,hh,X-dw/2,by-dh,dw,dh);ctx.restore()})}
+ if(f0)f0()};
+}catch(e){console.warn('landmark',e)}})();
+
 })();
