@@ -61,7 +61,7 @@ function hexAt(x,y){let j=Math.round((y-M.miny)/VH);let best=-1,bd=1e9;for(let j
 function hc(k){const j=(k/COLS)|0,i=k-j*COLS;return[M.minx+i*HW+((j&1)?HW/2:0),M.miny+j*VH]}
 function nbrs(k){const j=(k/COLS)|0,i=k-j*COLS,o=j&1;const d=o?[[1,0],[-1,0],[0,-1],[1,-1],[0,1],[1,1]]:[[1,0],[-1,0],[-1,-1],[0,-1],[-1,1],[0,1]];const r=[];for(const[a,b]of d){const ii=i+a,jj=j+b;if(ii>=0&&ii<COLS&&jj>=0&&jj<ROWS)r.push(jj*COLS+ii)}return r}
 // urban hexes
-const URB=new Uint8Array(N),UT=new Uint8Array(N);const tierOf=c=>{const p=c.pop||0;return p>=1500?4:p>=600?3:p>=300?2:p>=100?1:0};
+const URB=new Uint8Array(N),UT=new Uint8Array(N);const _pq=cities.map(c=>c.pop||0).sort((a,b)=>a-b),_q=f=>_pq[Math.min(_pq.length-1,Math.floor(_pq.length*f))]||1e12;const _T=[_q(.5),_q(.75),_q(.9),_q(.97)];const tierOf=c=>{const p=c.pop||0;const ab=p>=1500?4:p>=600?3:p>=300?2:p>=100?1:0;const rl=p>=_T[3]?4:p>=_T[2]?3:p>=_T[1]?2:p>=_T[0]?1:0;return Math.max(ab,rl)};
 cities.forEach(c=>{const k=hexAt(c.x,c.y);c.hex=k;if(k<0)return;let rad=c.pop>=1500?2:c.pop>=600?1:0;if(c.kind==='sar'&&c.short!=='Taiwan')rad=c.short==='Hong Kong'?1:0;if(c.short==='Taiwan')rad=0;
  const t=tierOf(c);let ring=[k];URB[k]=2;UT[k]=Math.max(UT[k],t);for(let r=0;r<rad;r++){const nx=[];ring.forEach(h=>nbrs(h).forEach(n=>{if(!URB[n]&&TER[n]!==0&&TER[n]!==1&&TER[n]!==12){URB[n]=1;UT[n]=Math.max(0,t-1-r);nx.push(n)}}));ring=nx}});
 // 地形晕渲: 西北光源, 按相邻格海拔差算明暗 (-5..5), 文明式立体感

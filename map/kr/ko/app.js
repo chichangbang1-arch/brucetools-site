@@ -61,9 +61,14 @@ function hexAt(x,y){let j=Math.round((y-M.miny)/VH);let best=-1,bd=1e9;for(let j
 function hc(k){const j=(k/COLS)|0,i=k-j*COLS;return[M.minx+i*HW+((j&1)?HW/2:0),M.miny+j*VH]}
 function nbrs(k){const j=(k/COLS)|0,i=k-j*COLS,o=j&1;const d=o?[[1,0],[-1,0],[0,-1],[1,-1],[0,1],[1,1]]:[[1,0],[-1,0],[-1,-1],[0,-1],[-1,1],[0,1]];const r=[];for(const[a,b]of d){const ii=i+a,jj=j+b;if(ii>=0&&ii<COLS&&jj>=0&&jj<ROWS)r.push(jj*COLS+ii)}return r}
 // urban hexes
-const URB=new Uint8Array(N);
+const URB=new Uint8Array(N),UT=new Uint8Array(N);const _pq=cities.map(c=>c.pop||0).sort((a,b)=>a-b),_q=f=>_pq[Math.min(_pq.length-1,Math.floor(_pq.length*f))]||1e12;const _T=[_q(.5),_q(.75),_q(.9),_q(.97)];const tierOf=c=>{const p=c.pop||0;const ab=p>=1500?4:p>=600?3:p>=300?2:p>=100?1:0;const rl=p>=_T[3]?4:p>=_T[2]?3:p>=_T[1]?2:p>=_T[0]?1:0;return Math.max(ab,rl)};
 cities.forEach(c=>{const k=hexAt(c.x,c.y);c.hex=k;if(k<0)return;let rad=c.pop>=1500?2:c.pop>=600?1:0;if(c.kind==='sar'&&c.short!=='台湾')rad=c.short==='香港'?1:0;if(c.short==='台湾')rad=0;
- let ring=[k];URB[k]=2;for(let r=0;r<rad;r++){const nx=[];ring.forEach(h=>nbrs(h).forEach(n=>{if(!URB[n]&&TER[n]!==0&&TER[n]!==1&&TER[n]!==12){URB[n]=1;nx.push(n)}}));ring=nx}});
+ const t=tierOf(c);let ring=[k];URB[k]=2;UT[k]=Math.max(UT[k],t);for(let r=0;r<rad;r++){const nx=[];ring.forEach(h=>nbrs(h).forEach(n=>{if(!URB[n]&&TER[n]!==0&&TER[n]!==1&&TER[n]!==12){URB[n]=1;UT[n]=Math.max(0,t-1-r);nx.push(n)}}));ring=nx}});
+// 地形晕渲: 西北光源, 按相邻格海拔差算明暗 (-5..5), 文明式立体感
+const SH=new Int8Array(N);{const sl=new Float32Array(N),land=k=>{const t=TER[k];return t!==0&&t!==1&&t!==11&&t!==12};const E=k=>ELV[k]*10;const a=[];for(let k=0;k<N;k++){if(!land(k))continue;const j=(k/COLS)|0,i=k-j*COLS,o=j&1;const at=(ii,jj)=>{if(ii<0||ii>=COLS||jj<0||jj>=ROWS)return k;const q=jj*COLS+ii;return land(q)?q:k};const w=at(i-1,j),e=at(i+1,j),nw=at(o?i:i-1,j-1),se=at(o?i+1:i,j+1);sl[k]=((E(w)+E(nw))-(E(e)+E(se)))/2/(HW*1000);if(sl[k])a.push(Math.abs(sl[k]))}a.sort((x,y)=>x-y);const p9=Math.max(a.length?a[Math.floor(a.length*0.9)]:0,0.012);for(let k=0;k<N;k++)SH[k]=Math.max(-5,Math.min(5,Math.round(sl[k]/p9*4)))}
+function shadeHexes(c,ks,pos,s,dim){const g={};for(const k of ks){const v=SH[k];if(v)(g[v]||(g[v]=[])).push(k)}for(const v in g){c.fillStyle=v>0?`rgba(255,250,230,${(v*0.055*dim).toFixed(3)})`:`rgba(20,12,0,${(-v*0.07*dim).toFixed(3)})`;c.beginPath();let n=0;for(const k of g[v]){const[x,y]=pos(k);hexPath(c,x,y,s,1.02);if(++n%400===0){c.fill();c.beginPath()}}c.fill()}}
+// 格子倒角: 左上亮边, 右下暗边
+function bevelHexes(c,ks,pos,s){const lw=Math.max(1,R*s*0.07);c.lineWidth=lw;c.lineJoin='round';const r=1-lw/(R*s)*0.6;[[ [3,4,5,0],'rgba(255,255,240,.16)'],[[0,1,2,3],'rgba(0,0,0,.2)']].forEach(([vs,col])=>{c.strokeStyle=col;c.beginPath();let n=0;for(const k of ks){const[x,y]=pos(k);c.moveTo(x+HX[vs[0]]*s*r,y+HY[vs[0]]*s*r);for(let a=1;a<4;a++)c.lineTo(x+HX[vs[a]]*s*r,y+HY[vs[a]]*s*r);if(++n%400===0){c.stroke();c.beginPath()}}c.stroke()})}
 // ---------- stats ----------
 
 const __L='ko-KR',__C='원';
@@ -134,6 +139,7 @@ const BS=0.5;const cache={};
 function buildCache(L){const w=Math.ceil(COLS*HW*BS+HW*BS),h=Math.ceil(ROWS*VH*BS+R*BS*2);const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');
  const groups={};for(let k=0;k<N;k++){const col=URB[k]&&L==='terrain'?'#b9a585':LENS[L].col(k);(groups[col]||(groups[col]=[])).push(k)}
  for(const col in groups){g.fillStyle=col;g.beginPath();let n=0;for(const k of groups[col]){const[x,y]=hc(k);hexPath(g,(x-M.minx+HW/2)*BS,(y-M.miny+R)*BS,BS,1.04);if(++n%400===0){g.fill();g.beginPath()}}g.fill()}
+ if(L==='terrain'||L==='elev'){const ks=[];for(let k=0;k<N;k++)if(SH[k])ks.push(k);shadeHexes(g,ks,k=>{const[x,y]=hc(k);return[(x-M.minx+HW/2)*BS,(y-M.miny+R)*BS]},BS,1.15)}
  // subtle grid inside china
  g.strokeStyle='rgba(0,0,0,0.10)';g.lineWidth=0.5;g.beginPath();{let n=0;for(let k=0;k<N;k++){if(PREF[k]<0)continue;const[x,y]=hc(k);hexPath(g,(x-M.minx+HW/2)*BS,(y-M.miny+R)*BS,BS,1);if(++n%400===0){g.stroke();g.beginPath()}}}g.stroke();
  return c}
@@ -153,8 +159,13 @@ function deco(k,x,y,s){const t=TER[k];const hs=R*s;if(URB[k]){drawCity(k,x,y,hs)
  else if(t===3||t===8){ctx.strokeStyle=t===3?'rgba(110,130,50,.6)':'rgba(120,110,80,.6)';ctx.lineWidth=Math.max(1,hs*0.04);for(let i=0;i<5;i++){const ox=(rnd(k,i)-0.5)*hs*1.1,oy=(rnd(k,i+4)-0.5)*hs*0.9;ctx.beginPath();ctx.moveTo(ox+x-hs*0.06,oy+y);ctx.lineTo(ox+x,oy+y-hs*0.14);ctx.lineTo(ox+x+hs*0.06,oy+y);ctx.stroke()}}
  else if(t===1||t===0||t===11){ctx.strokeStyle='rgba(255,255,255,.08)';ctx.lineWidth=Math.max(1,hs*0.04);ctx.beginPath();const oy=(rnd(k,2)-0.5)*hs*0.6;ctx.moveTo(x-hs*0.35,y+oy);ctx.quadraticCurveTo(x-hs*0.17,y+oy-hs*0.1,x,y+oy);ctx.quadraticCurveTo(x+hs*0.17,y+oy+hs*0.1,x+hs*0.35,y+oy);ctx.stroke()}
  ctx.restore()}
-function drawCity(k,x,y,hs){ctx.save();const n=URB[k]===2?7:4;for(let i=0;i<n;i++){const ox=(rnd(k,i)-0.5)*hs*1.0,w=hs*(0.16+rnd(k,i+1)*0.12),h=hs*(0.25+rnd(k,i+2)*(URB[k]===2?0.75:0.4));const oy=hs*0.35+(rnd(k,i+3)-0.5)*hs*0.3;
-  ctx.fillStyle=i%2?'#e8dcc2':'#cdbb98';ctx.fillRect(x+ox-w/2,y+oy-h,w,h);ctx.fillStyle='#8a7350';ctx.fillRect(x+ox,y+oy-h,w/2,h);ctx.fillStyle='rgba(255,230,150,.7)';for(let r=1;r<4;r++)if(h>hs*0.3)ctx.fillRect(x+ox-w*0.3,y+oy-h+r*h/4,w*0.2,Math.max(1,hs*0.03))}
+function box(x,y,w,h,f,sd,tp){const d=w*0.42;ctx.fillStyle=sd;ctx.beginPath();ctx.moveTo(x+w/2,y);ctx.lineTo(x+w/2+d,y-d*0.55);ctx.lineTo(x+w/2+d,y-h-d*0.55);ctx.lineTo(x+w/2,y-h);ctx.fill();ctx.fillStyle=f;ctx.fillRect(x-w/2,y-h,w,h);ctx.fillStyle=tp;ctx.beginPath();ctx.moveTo(x-w/2,y-h);ctx.lineTo(x-w/2+d,y-h-d*0.55);ctx.lineTo(x+w/2+d,y-h-d*0.55);ctx.lineTo(x+w/2,y-h);ctx.fill()}
+const BPAL=[['#e9dcc0','#a88e64','#f6ecd6'],['#d6c3a0','#96794f','#eadbbd'],['#c9d3dc','#7f8e9c','#e4ebf1'],['#e2c9a6','#a07850','#f1dfc4']];
+function drawCity(k,x,y,hs){ctx.save();const t=UT[k],ctr=URB[k]===2;const n=[4,5,6,7,9][t]+(ctr?3:0),hm=[0.32,0.45,0.62,0.85,1.1][t]*(ctr?1.25:0.85);
+ ctx.fillStyle='rgba(60,45,25,.28)';ctx.beginPath();hexPath(ctx,x,y,hs/R,0.82);ctx.fill();
+ const bs=[];for(let i=0;i<n;i++){const ox=(rnd(k,i)-0.5)*hs*1.05,oy=hs*0.42+(rnd(k,i+3)-0.5)*hs*0.62,w=hs*(0.15+rnd(k,i+1)*0.11)*(t>=3?0.9:1),h=hs*(0.16+rnd(k,i+2)*hm)*(1-Math.abs(ox)/hs*0.5);bs.push([oy,ox,w,h,i])}
+ bs.sort((a,b)=>a[0]-b[0]).forEach(([oy,ox,w,h,i])=>{const P=BPAL[(k+i)%4];box(x+ox,y+oy-hs*0.25,w,h,P[0],P[1],P[2]);if(h>hs*0.35){ctx.fillStyle='rgba(255,226,140,.75)';const fl=Math.min(6,Math.floor(h/(hs*0.12)));for(let r=1;r<fl;r++)ctx.fillRect(x+ox-w*0.32,y+oy-hs*0.25-h+r*h/fl,w*0.64,Math.max(1,hs*0.022))}});
+ if(ctr&&t>=3){const tx=x+hs*0.05,ty=y+hs*0.12,th=hs*(t===4?1.75:1.35),tw=hs*0.13;box(tx,ty,tw,th,'#dfe8ef','#8797a5','#f4f8fb');ctx.strokeStyle='#dfe8ef';ctx.lineWidth=Math.max(1,hs*0.03);ctx.beginPath();ctx.moveTo(tx+tw*0.2,ty-th-tw*0.2);ctx.lineTo(tx+tw*0.2,ty-th-hs*0.3);ctx.stroke()}
  ctx.restore()}
 // ---------- draw ----------
 let raf=0;function draw(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;render()})}
@@ -165,6 +176,7 @@ function render(){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#1d3f5e';ctx.
  else{const x0=wx(-HW*s),x1=wx(W+HW*s),y0=wy(-R*s*2),y1=wy(H+R*s*2);const j0=Math.max(0,Math.floor((y0-M.miny)/VH)),j1=Math.min(ROWS-1,Math.ceil((y1-M.miny)/VH));const i0=Math.max(0,Math.floor((x0-M.minx)/HW)-1),i1=Math.min(COLS-1,Math.ceil((x1-M.minx)/HW));
   const groups={};for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*COLS+i;const col=URB[k]&&L==='terrain'?'#b9a585':LENS[L].col(k);(groups[col]||(groups[col]=[])).push(k)}
   for(const col in groups){ctx.fillStyle=col;ctx.beginPath();let n=0;for(const k of groups[col]){const[x,y]=hc(k);hexPath(ctx,sx(x),sy(y),s,1.01);if(++n%400===0){ctx.fill();ctx.beginPath()}}ctx.fill()}
+  {const vis=[];for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*COLS+i,t=TER[k];if(t!==0&&t!==1&&t!==11&&t!==12)vis.push(k)}const pos=k=>{const[x,y]=hc(k);return[sx(x),sy(y)]};if(L==='terrain'||L==='elev')shadeHexes(ctx,vis,pos,s,1);if(R*s>7)bevelHexes(ctx,vis,pos,s)}
   ctx.strokeStyle='rgba(0,0,0,0.16)';ctx.lineWidth=1;ctx.beginPath();{let n=0;for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*COLS+i;if(PREF[k]<0)continue;const[x,y]=hc(k);hexPath(ctx,sx(x),sy(y),s,1);if(++n%400===0){ctx.stroke();ctx.beginPath()}}}ctx.stroke();
   if(L==='terrain'&&R*s>9){for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*COLS+i;if(TER[k]===12)continue;const[x,y]=hc(k);deco(k,sx(x),sy(y),s)}}
   else if(R*s>9){for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*COLS+i;if(URB[k]){const[x,y]=hc(k);drawCity(k,sx(x),sy(y),R*s)}}}
