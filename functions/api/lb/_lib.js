@@ -6,10 +6,11 @@ export const GAMES = {
   kr_daily: { max: 6, minSec: s => 5 }, kr_guess: { max: 25, minSec: s => 10 }, kr_endless: { max: 16, minSec: s => s * 2.5 }, kr_duel: { max: 1000, minSec: s => s * 0.8 },   // 韩国版
   de_daily: { max: 6, minSec: s => 5 }, de_guess: { max: 25, minSec: s => 10 }, de_endless: { max: 400, minSec: s => s * 2.5 }, de_duel: { max: 1000, minSec: s => s * 0.8 },   // 德国版
   uk_daily: { max: 6, minSec: s => 5 }, uk_guess: { max: 25, minSec: s => 10 }, uk_endless: { max: 182, minSec: s => s * 2.5 }, uk_duel: { max: 1000, minSec: s => s * 0.8 },   // 英国版
+  eu_daily: { max: 6, minSec: s => 5 }, eu_guess: { max: 25, minSec: s => 10 }, eu_endless: { max: 244, minSec: s => s * 2.5 }, eu_duel: { max: 1000, minSec: s => s * 0.8 },   // 欧盟总图
   w_daily: { max: 6, minSec: s => 5 },   // 世界地球仪：每日一国
   w_quiz: { max: 10, minSec: s => s * 1.5 }, w_find: { max: 100, minSec: s => Math.min(40, s * 0.3) },   // 世界地球仪：认国家 / 找国家
   us_daily: { max: 6, minSec: s => 5 }, us_guess: { max: 25, minSec: s => 10 }, us_endless: { max: 386, minSec: s => s * 2.5 }, us_duel: { max: 1000, minSec: s => s * 0.8 },
-  blitz: { max: 150, minSec: s => Math.min(50, s * 0.4) }, us_blitz: { max: 150, minSec: s => Math.min(50, s * 0.4) }, es_blitz: { max: 150, minSec: s => Math.min(50, s * 0.4) }, jp_blitz: { max: 150, minSec: s => Math.min(50, s * 0.4) }, fr_blitz: { max: 150, minSec: s => Math.min(50, s * 0.4) }, kr_blitz: { max: 150, minSec: s => Math.min(50, s * 0.4) }, de_blitz: { max: 150, minSec: s => Math.min(50, s * 0.4) }, uk_blitz: { max: 150, minSec: s => Math.min(50, s * 0.4) },   // 60 秒挑战：score = 60 秒内答对题数
+  blitz: { max: 150, minSec: s => Math.min(50, s * 0.4) }, us_blitz: { max: 150, minSec: s => Math.min(50, s * 0.4) }, es_blitz: { max: 150, minSec: s => Math.min(50, s * 0.4) }, jp_blitz: { max: 150, minSec: s => Math.min(50, s * 0.4) }, fr_blitz: { max: 150, minSec: s => Math.min(50, s * 0.4) }, kr_blitz: { max: 150, minSec: s => Math.min(50, s * 0.4) }, de_blitz: { max: 150, minSec: s => Math.min(50, s * 0.4) }, uk_blitz: { max: 150, minSec: s => Math.min(50, s * 0.4) }, eu_blitz: { max: 150, minSec: s => Math.min(50, s * 0.4) },   // 60 秒挑战：score = 60 秒内答对题数
   daily:   { max: 6,    minSec: s => 5 },            // 每日一城：score = 7 - 猜的次数，每人每天一次
   guess:   { max: 25,   minSec: s => 10 },           // 标准赛：5 题，满分 25
   endless: { max: 160,  minSec: s => s * 2.5 },      // 无尽模式：score = 猜对城市数
