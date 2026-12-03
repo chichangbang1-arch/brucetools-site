@@ -447,3 +447,21 @@
 
 /map/bg/bg/app.js
   Cache-Control: public, max-age=31536000, immutable
+
+/map/hr/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/hr/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/hr/en/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/hr/en/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/hr/hr/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/hr/hr/app.js
+  Cache-Control: public, max-age=31536000, immutable
