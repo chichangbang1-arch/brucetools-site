@@ -2268,4 +2268,29 @@
   <url><loc>https://brucetools.com/map/ro/city/timis/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://brucetools.com/map/ro/en/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://brucetools.com/map/ro/ro/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+
+  <url><loc>https://brucetools.com/map/fi/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/fi/cities/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/fi/city/satakunta/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/fi/city/central-finland/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/fi/city/south-ostrobothnia/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/fi/city/ostrobothnia/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/fi/city/pirkanmaa/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/fi/city/helsinki-uusimaa/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/fi/city/southwest-finland/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/fi/city/kanta-hame/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/fi/city/south-karelia/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/fi/city/paijat-hame/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/fi/city/kymenlaakso/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/fi/city/central-ostrobothnia/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/fi/city/lapland/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/fi/city/kainuu/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/fi/city/north-ostrobothnia/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/fi/city/south-savo/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/fi/city/north-savo/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/fi/city/north-karelia/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/fi/city/aland/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/fi/en/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/fi/fi/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/fi/sv/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
 </urlset>
