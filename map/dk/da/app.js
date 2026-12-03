@@ -18,7 +18,7 @@ const AX=[['food','Mad','#9cd16b'],['prod','Produktion','#e8945a'],['gold','Guld
 AX.forEach(([k])=>{const a=cities.filter(c=>c['ax_'+k]!=null).map(c=>c['ax_'+k]).sort((x,y)=>x-y);const n=a.length;cities.forEach(c=>{const v=c['ax_'+k];if(v==null){c['pc_'+k]=null;return}let lo=0,hi=n;{let l=0,r=n;while(l<r){const m=(l+r)>>1;if(a[m]<v)l=m+1;else r=m}lo=l}{let l=0,r=n;while(l<r){const m=(l+r)>>1;if(a[m]<=v)l=m+1;else r=m}hi=l}c['pc_'+k]=Math.round(100*(lo+(hi-lo)/2)/n)})});
 const apOf=c=>(D.airports||[]).filter(a=>a.c===cities.indexOf(c)).sort((a,b)=>a.k-b.k);
 function ghSVG(c){const v=c.isProv?[0,1,2,3,4].map(i=>c.cities.reduce((a,x)=>a+(x.gh?x.gh[i]:0),0)).concat([c.cities.reduce((a,x)=>a+(x.gh?x.gdp:0),0)]):c.gh.concat([c.gdp]);const S=260,H0=110,mx=Math.max(...v);let g='';
- v.forEach((x,i)=>{const bw=26,gap=(S-v.length*bw)/(v.length+1),X=gap+i*(bw+gap),h=Math.max(2,x/mx*(H0-30)),Y=H0-14-h;const cur=(2019+i)===yr;g+=`<g class="ghb${cur?' cur':''}"><rect class="hit" x="${X-gap/2}" y="0" width="${bw+gap}" height="${H0}" fill="transparent"/><rect class="bar" x="${X}" y="${Y}" width="${bw}" height="${h}" rx="3" fill="${cur?'#ffd86b':'rgba(242,201,76,.45)'}"/><text x="${X+bw/2}" y="${H0-2}" text-anchor="middle" font-size="10" fill="#9aa3a8">${String(2019+i).slice(2)}</text>`;const big=i===0||i===v.length-1||cur;const lab=(x/10).toLocaleString(__L,{maximumFractionDigits:1});const yo=i>0&&v[i-1]?((x/v[i-1]-1)*100).toFixed(1):null;g+=`<title>${2019+i} : ${lab}  mia. €${yo!==null?` (ift. året før ${yo>0?'+':''}${yo}%)`:''}</title><text x="${X+bw/2}" y="${Y-4}" text-anchor="middle" font-size="${big?9.5:8}" fill="${big?'#e9dcc0':'#bfb59e'}">${lab}</text></g>`});
+ v.forEach((x,i)=>{const bw=26,gap=(S-v.length*bw)/(v.length+1),X=gap+i*(bw+gap),h=Math.max(2,x/mx*(H0-30)),Y=H0-14-h;const cur=(2019+i)===yr;g+=`<g class="ghb${cur?' cur':''}"><rect class="hit" x="${X-gap/2}" y="0" width="${bw+gap}" height="${H0}" fill="transparent"/><rect class="bar" x="${X}" y="${Y}" width="${bw}" height="${h}" rx="3" fill="${cur?'#ffd86b':'rgba(242,201,76,.45)'}"/><text x="${X+bw/2}" y="${H0-2}" text-anchor="middle" font-size="10" fill="#9aa3a8">${String(2019+i).slice(2)}</text>`;const big=i===0||i===v.length-1||cur;const lab=(x/10).toLocaleString(__L,{maximumFractionDigits:1});const yo=i>0&&v[i-1]?((x/v[i-1]-1)*100).toFixed(1):null;g+=`<title>${2019+i} : ${lab}  mia. kr.${yo!==null?` (ift. året før ${yo>0?'+':''}${yo}%)`:''}</title><text x="${X+bw/2}" y="${Y-4}" text-anchor="middle" font-size="${big?9.5:8}" fill="${big?'#e9dcc0':'#bfb59e'}">${lab}</text></g>`});
  return `<svg viewBox="0 0 ${S} ${H0}" width="100%" style="max-width:320px;display:block;margin:4px auto 0">${g}</svg>`}
 function radarSVG(c,c2){const S=240,cx=S/2,cy=118,R=78;const pt=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/5;return[cx+Math.cos(a)*r,cy+Math.sin(a)*r]};
  let g='';[25,50,75,100].forEach(p=>{g+=`<polygon points="${AX.map((_,i)=>pt(i,R*p/100).join(',')).join(' ')}" fill="${p===100?'rgba(255,255,255,.03)':'none'}" stroke="rgba(255,255,255,${p===50?.28:.12})" ${p===50?'stroke-dasharray="3 3"':''}/>`});
@@ -66,7 +66,7 @@ cities.forEach(c=>{const k=hexAt(c.x,c.y);c.hex=k;if(k<0)return;let rad=c.pop>=1
  let ring=[k];URB[k]=2;for(let r=0;r<rad;r++){const nx=[];ring.forEach(h=>nbrs(h).forEach(n=>{if(!URB[n]&&TER[n]!==0&&TER[n]!==1&&TER[n]!==12){URB[n]=1;nx.push(n)}}));ring=nx}});
 // ---------- stats ----------
 
-const __L='da-DK',__C='€';
+const __L='da-DK',__C='kr.';
 const NUM=v=>{v=+v;if(!isFinite(v))return'—';const a=Math.abs(v);return a>=1e9?(v/1e9).toLocaleString(__L,{maximumFractionDigits:2})+' mia.':a>=1e6?(v/1e6).toLocaleString(__L,{maximumFractionDigits:2})+' mio.':a>=1e4?(v/1e3).toLocaleString(__L,{maximumFractionDigits:0})+' t.':Math.round(v).toLocaleString(__L)};
 const MONEY=v=>{v=+v;const a=Math.abs(v);return a>=1e12?(v/1e12).toLocaleString(__L,{maximumFractionDigits:2})+' bio. '+__C:a>=1e9?(v/1e9).toLocaleString(__L,{maximumFractionDigits:1})+' mia. '+__C:(v/1e6).toLocaleString(__L,{maximumFractionDigits:0})+' mio. '+__C};
 const fmtW=v=>NUM(v*1e4);
@@ -97,7 +97,7 @@ const LENS={
  pre:{t:'Årsnedbør (mm)',val:c=>c.isProv?null:(c.clim?c.clim[1]:null),log:true,ramp:R_RAIN,unit:v=>Math.round(v)+'mm'},
  gr:{t:'GDP Gennemsnitlig nominel vækst 2019→2024',val:c=>cagr(c),log:false,ramp:R_GR,unit:v=>v.toFixed(1)+'%'},
  density:{t:'Befolkningstæthed (indb./km²)',val:c=>c.dens,log:true,ramp:R_POP,unit:v=>Math.round(v).toLocaleString()},
- pc:{t:'BNP pr. indbygger (EUR)',val:c=>c.pc,log:false,ramp:R_PC,unit:v=>NUM(v)},
+ pc:{t:'BNP pr. indbygger (DKK)',val:c=>c.pc,log:false,ramp:R_PC,unit:v=>NUM(v)},
  food:{t:'Mad (primære erhverv)',val:c=>c.food,log:true,ramp:[[40,45,20],[90,110,30],[150,175,50],[205,220,90],[245,250,180]],unit:v=>fmtG(v)},
  prod:{t:'Produktion (industri + byggeri)',val:c=>c.prod,log:true,ramp:[[45,30,25],[110,55,30],[180,90,40],[230,140,60],[255,215,150]],unit:v=>fmtG(v)},
  tech:{t:'Teknologi',val:c=>c.tech||null,log:true,ramp:[[30,40,70],[40,90,150],[60,160,210],[150,230,255],[235,250,255]],unit:v=>level==='prov'?NUM(v):Math.round(v)+' '},
@@ -107,7 +107,7 @@ const LENS={
  elev:{t:'Højde (m)',col:k=>{if(TER[k]<=1)return TCOL[TER[k]];if(TER[k]===12)return TCOL[12];return ramp(R_EL,Math.pow(ELV[k]*10/6000,0.8))}},
 };
 LENS.food.t='Mad (BVT i landbrug, skovbrug og fiskeri)';LENS.prod.t='Produktion (BVT i industri + byggeri)';LENS.tech.t='Service (BVT i IKT, finans og erhvervsservice)';LENS.tech.unit=v=>fmtG(v);
-LENS.cult.t='Turisme (overnatninger om året)';LENS.cult.unit=v=>NUM(v*1e4);LENS.pc.t='BNP pr. indbygger (EUR)';LENS.pc.unit=v=>''+NUM(v)+' €';
+LENS.cult.t='Turisme (overnatninger om året)';LENS.cult.unit=v=>NUM(v*1e4);LENS.pc.t='BNP pr. indbygger (DKK)';LENS.pc.unit=v=>''+NUM(v)+' kr.';
 for(const key of['gdp','density','pc','food','prod','tech','cult','inc','urb','gr','hp','tmp','pre']){const L=LENS[key];const vs=cities.map(L.val).filter(v=>v!=null&&(key==='gr'||key==='tmp'||v>0)).sort((a,b)=>a-b);L.min=vs[Math.floor(vs.length*0.02)];L.max=vs[Math.min(vs.length-1,Math.floor(vs.length*0.98))];if(key==='tech'||key==='cult'){L.min=1;L.max=vs[vs.length-1]}
  L.norm=v=>L.log?(Math.log(v)-Math.log(L.min))/(Math.log(L.max)-Math.log(L.min)):(v-L.min)/(L.max-L.min);
  {const pv=PVm.map(L.val).filter(v=>v!=null&&v>0).sort((a,b)=>a-b);L.pmin=pv[0];L.pmax=pv[pv.length-1];if(key==='tech'||key==='cult')L.pmin=Math.max(1,L.pmin)}
@@ -316,7 +316,7 @@ function openCompare(A,B){if(!REC)T('Sammenlign',{地区对:A.short+' vs '+B.sho
   <div class="vs"><div><h2 class="serif" style="color:#f2c94c">${A.short}</h2><div class="sub">${A.prov} · ${ty(A)}</div></div><div class="vsx">VS</div><div style="text-align:right"><h2 class="serif" style="color:#5ec8f5">${B.short}</h2><div class="sub">${B.prov} · ${ty(B)}</div></div></div></div>
   <div class="sec"><h4>Profilsammenligning</h4>${radarSVG(A,B)}</div>
   <div class="sec"><h4>Økonomi og befolkning</h4>
-  ${row('GDP',A.gdp,B.gdp,fmtG)}${row('Indbyggere',A.pop,B.pop,fmtW)}${row('BNP pr. indbygger (EUR)',pcv(A),pcv(B),fi)}${row('Overnatninger (× 10.000)',A.cultG,B.cultG,fi)}
+  ${row('GDP',A.gdp,B.gdp,fmtG)}${row('Indbyggere',A.pop,B.pop,fmtW)}${row('BNP pr. indbygger (DKK)',pcv(A),pcv(B),fi)}${row('Overnatninger (× 10.000)',A.cultG,B.cultG,fi)}
   ${row('Landbrug',A.food,B.food,fi)}${row('Industri',A.prod,B.prod,fi)}${row('Service',A.serv,B.serv,fi)}
   ${row('GDP Placering i Danmark',A.rk_gdp,B.rk_gdp,rk,true)}</div>
   <div class="sec"><h4>Teknologi og kultur</h4>${row('“双一流”高校',A.sy||0,B.sy||0,fi)}${row('国家级高新区',A.gx||0,B.gx||0,fi)}${row('5A 景区',A.a5||0,B.a5||0,fi)}${row('Verdensarv',A.wh||0,B.wh||0,fi)}</div>
