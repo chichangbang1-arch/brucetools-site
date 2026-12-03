@@ -249,7 +249,7 @@ function render(){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#1d3f5e';ctx.
   if(L==='terrain'&&R*s>9){for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*COLS+i;if(TER[k]===12)continue;const[x,y]=hc(k);deco(k,sx(x),sy(y),s)}}
   else if(R*s>9){for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*COLS+i;if(URB[k]){const[x,y]=hc(k);drawCity(k,sx(x),sy(y),R*s)}}}
  }
- drawRivers(L);
+ if(window.__cfill)window.__cfill(L);drawRivers(L);
  // prefecture borders
  if(s>0.9){ctx.strokeStyle='rgba(255,245,220,.22)';ctx.lineWidth=0.8;ctx.setLineDash([3,3]);ctx.beginPath();D.prefLines.forEach(r=>poly(r,true));ctx.stroke();ctx.setLineDash([])}
  if(s>1.25){if(!CTY)loadCounties();else drawCounties(s)}
@@ -3346,5 +3346,87 @@ drawDistricts=function(c){const ds=districts(c);if(!ds.length||c.hex<0)return;co
   const t=d.n+(d.x?` ×${d.x.toFixed(1)}`:'');const fs=Math.max(11,Math.min(14,hs*0.24));ctx.font=`700 ${fs}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';const tw=ctx.measureText(t).width+12;
   ctx.fillStyle='rgba(30,22,8,.92)';rr(X-tw/2,ty-1,tw,fs+6,(fs+6)/2);ctx.fill();ctx.strokeStyle='rgba(233,196,106,.7)';ctx.lineWidth=1;rr(X-tw/2,ty-1,tw,fs+6,(fs+6)/2);ctx.stroke();ctx.fillStyle='#ffe7a3';ctx.fillText(t,X,ty+fs/2+2)});ctx.restore()};
 }catch(e){console.warn('distart',e)}})();
+
+;(()=>{try{
+const S={"rep": "County report", "gdp": "GDP", "pop": "Population", "pc": "GDP per capita", "area": "Area", "dens": "Density", "km": "km²", "per": "/km²", "rkN": "#{n} of all counties by GDP", "rkP": "#{n} in {p}", "rkC": "#{n} of {m} in {c}", "share": "{v}% of {c} GDP", "b100": "Top-100 county #{n}", "bQ": "¥100bn county", "bQd": "¥100bn district", "est": "≈ estimated from last year share", "loc": "Locate", "board": "County ranks", "tabs": ["Top counties", "Top districts", "Per capita", "Population"], "btitle": "County leaderboards", "bnote": "Counties = counties, county-level cities, banners; districts = urban districts. GDP from local statistical bulletins (≈ = estimate).", "yi": "", "wy": "", "wan": "", "yuan": "", "nod": "No GDP data", "close": "Close", "lens": "County colours", "gdpd": "GDP density"},EN=true,KIND="1011110110111100000011111110110000101110111111110000000000000000001100000000011110111111010010000001111111011100000000000000000000000000000000000000000000000000000000000000000000000000000000000100000100100100100100100011111111111100011111100000000000000001010000111100000011111010011011000000000000000101111111111111111001000111000001101000000000000101111101100000000010111011000000110010000000100010001000000000011000000010000000200020111100000000000000021000000000100000000000000000001000001000000110001001010000100100110010000001111111111111200000101100000000100100010111111102000101000000000000011100000000111100000000011100010011000000001111111111001111111100110001011111111111011010001001100001010100000000000000000000000000000002000000000000000000011001110101111111111000000000000000000000000001001000000000001010001111000000000000000111011011111110000000000000100011110000000000011101010010200001001000010111110100100101000100010100001111111111111110000001111000011110111001000000101101000000000000000100010000000000000001011000000011110000000000000000000010001101101111111000000010010000000000000000110110001010000000200000001001000010010000100010100110000000010111000010001000011000101111111011111111111011111100011010101011110111110000000011101011000000111111100000000000000000000000000000000000101110011111101001110101010011000000010010010101111111100101011111010111000010000000010101010100110000111111010101010000000110110000000000000000102000010101011010101001000000011000011120000000000000000000000000000000000011011011111111111110000111100110001101011111111110110110000000000000000000000000000200010010000000101011011010000000000000100000111000001000000101001001001000000000000000101111111111101111110000000010000110010001000000000000111101011011110110011111111010110000101101111111000001011111100000101000001010110000000111111100101110111111111001110101011110000000000001100011011000010011000000000000000000011100000011000001110111111000001101010010101000001000011111111001001010100000001111011111011110101000010000000000010110000000100000000000000110000011101000001010000000000100111111111111011100111000000000000001000000000000001101110100002000111111100001111001011111100000000000000000101011000000000000000000000000100000111000010000100000110001000100001010100010101001110010001010101111111110000000010110110001101001000101010001100000000000000000000000001110011111001100000000000000000000000000011011000101111111000000011001000011011000000000001111111111111110111110101000110101011100000000000100000000001111000011010000000000000000000000100000000110100100010100100110000000000000101111110000000011001101000000110111000010000000000000020000001111001000000011111111111111010000000000000000000000100000000000000000000000000000000020000000000000000000100112101111101111111111111111111011111010110000000000000000000000000000100000020000001111110010101100000000000000000000",RATE=7.1875;
+const fG=v=>EN?(v*1e8/RATE/1e9>=1?'$'+(v*1e8/RATE/1e9).toFixed(1)+'B':'$'+Math.round(v*1e8/RATE/1e6)+'M'):(v>=10000?(v/10000).toFixed(2)+S.wy:Math.round(v).toLocaleString()+S.yi);
+const fP=v=>EN?(v>=100?(v/100).toFixed(2)+'M':Math.round(v*10)+'K'):(v>=1?v.toFixed(1)+S.wan:Math.round(v*10000).toLocaleString());
+const isD=o=>/区$/.test(o.n)||/District$/i.test(o.n);
+const st=document.createElement('style');st.textContent=`
+#ctyCard{position:fixed;left:14px;bottom:64px;width:330px;max-width:calc(100vw - 28px);z-index:8;background:linear-gradient(180deg,#1b2430,#121820);border:1px solid #b8913f;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.55);color:#e9e2cf;font-size:13px;display:none;overflow:hidden}
+#ctyCard .hd{display:flex;align-items:center;gap:10px;padding:12px 14px 10px;border-bottom:1px solid rgba(232,196,106,.25)}
+#ctyCard .md{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:20px;background:radial-gradient(circle at 35% 30%,#5b4a2a,#241c10);border:2px solid #e3b85a;box-shadow:inset 0 0 0 2px rgba(0,0,0,.4)}
+#ctyCard .k{font-size:10.5px;letter-spacing:.28em;color:#c9a86a;text-transform:uppercase}
+#ctyCard .t{font-family:"Noto Serif SC","Songti SC",Georgia,serif;font-size:22px;line-height:1.15;color:#f6e7c1}
+#ctyCard .sub{font-size:11.5px;opacity:.7}
+#ctyCard .x{margin-left:auto;align-self:flex-start;width:28px;height:28px;border-radius:50%;border:1px solid rgba(232,196,106,.5);background:transparent;color:#e9e2cf;cursor:pointer}
+#ctyCard .bd{padding:10px 14px 12px}
+#ctyCard .big{font-family:Georgia,"Noto Serif SC",serif;font-size:30px;color:#ffd86b;line-height:1}
+#ctyCard .grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin-top:10px}
+#ctyCard .grid b{display:block;font-size:15px;color:#f3e3bb}#ctyCard .grid span{font-size:11px;opacity:.65}
+#ctyCard .rk{margin-top:10px;display:flex;flex-direction:column;gap:5px}
+#ctyCard .rk div{display:flex;align-items:center;gap:8px}#ctyCard .rk i{flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.08);position:relative;overflow:hidden}#ctyCard .rk i em{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#b8862f,#f3cf6a);border-radius:3px}
+#ctyCard .bg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}#ctyCard .bg span{font-size:11px;padding:3px 8px;border-radius:10px;border:1px solid #c9a24f;color:#ffe3a0;background:rgba(201,162,79,.12)}
+#ctyCard .ac{display:flex;gap:8px;margin-top:12px}#ctyCard .ac button{flex:1;padding:7px;border-radius:9px;border:1px solid rgba(232,196,106,.55);background:rgba(232,196,106,.1);color:#f3e3bb;cursor:pointer;font-size:12.5px}
+#ctyBoard{position:fixed;inset:0;z-index:30;background:rgba(5,8,12,.6);display:none;align-items:center;justify-content:center}
+#ctyBoard .w{width:min(560px,94vw);max-height:86vh;display:flex;flex-direction:column;background:linear-gradient(180deg,#1b2430,#121820);border:1px solid #b8913f;border-radius:16px;color:#e9e2cf;overflow:hidden}
+#ctyBoard .h{padding:14px 16px;border-bottom:1px solid rgba(232,196,106,.25);display:flex;align-items:center}#ctyBoard .h div{font-family:"Noto Serif SC",Georgia,serif;font-size:22px;color:#f6e7c1;letter-spacing:.06em}
+#ctyBoard .h button{margin-left:auto;width:30px;height:30px;border-radius:50%;border:1px solid rgba(232,196,106,.5);background:transparent;color:#e9e2cf;cursor:pointer}
+#ctyBoard .tb{display:flex;gap:0;margin:10px 16px 6px;border:1px solid rgba(232,196,106,.5);border-radius:9px;overflow:hidden}#ctyBoard .tb button{flex:1;padding:7px 4px;background:transparent;border:0;color:#e9e2cf;cursor:pointer;font-size:12.5px;letter-spacing:.08em}#ctyBoard .tb button.on{background:linear-gradient(180deg,#6b5524,#4a3a18);color:#ffe7a8}
+#ctyBoard .ls{overflow:auto;padding:4px 16px 10px}#ctyBoard .r{display:grid;grid-template-columns:34px 1fr auto;gap:2px 10px;align-items:center;padding:7px 8px;margin:5px 0;border:1px solid rgba(232,196,106,.22);border-radius:10px;cursor:pointer;background:rgba(255,255,255,.02)}
+#ctyBoard .r:hover{border-color:#e3b85a}#ctyBoard .r .n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:#e9d29a;color:#2a1f0c}#ctyBoard .r .nm{font-family:"Noto Serif SC",Georgia,serif;font-size:15px}#ctyBoard .r .nm small{font-family:sans-serif;font-size:11px;opacity:.6;margin-left:6px}
+#ctyBoard .r .v{font-weight:700;color:#ffd86b}#ctyBoard .r i{grid-column:2/4;height:4px;border-radius:2px;background:rgba(255,255,255,.07);position:relative;overflow:hidden}#ctyBoard .r i em{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#b8862f,#f3cf6a)}
+#ctyBoard .nt{font-size:11px;opacity:.6;padding:0 16px 12px}
+@media (max-width:760px){#ctyCard{left:8px;right:8px;width:auto;bottom:58px}}`;document.head.appendChild(st);
+const card=document.createElement('div');card.id='ctyCard';document.body.appendChild(card);
+const bd=document.createElement('div');bd.id='ctyBoard';bd.innerHTML=`<div class="w"><div class="h"><div>${S.btitle}</div><button>✕</button></div><div class="tb">${S.tabs.map((t,i)=>`<button data-i="${i}" class="${i?'':'on'}">${t}</button>`).join('')}</div><div class="ls"></div><div class="nt">${S.bnote}</div></div>`;document.body.appendChild(bd);
+bd.querySelector('.h button').onclick=()=>bd.style.display='none';bd.onclick=e=>{if(e.target===bd)bd.style.display='none'};
+let SELC=null,RK=null;
+const areaOf=o=>{let a=0;o.r.forEach(r=>{let s=0;for(let i=0;i<r.length;i++){const p=r[i],q=r[(i+1)%r.length];s+=p[0]*q[1]-q[0]*p[1]}a+=Math.abs(s)/2});return a};
+const prep=()=>{if(RK||!CTY)return;CTY.forEach(o=>{o._a=areaOf(o);const c=cities[o.c];o._pv=c?c.prov:'';o._cs=c?c.short:'';const ix=CTY.indexOf(o);o._d=KIND[ix]==='1';o._pf=KIND[ix]==='2';o._pc=o.g&&o.p?o.g*1e4/o.p:null;
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;o.r.forEach(r=>r.forEach(([x,y])=>{if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}));o._bb=[x0,y0,x1,y1]});
+ const wg=CTY.filter(o=>o.g).sort((a,b)=>b.g-a.g);wg.forEach((o,i)=>o._rn=i+1);
+ const cn=wg.filter(o=>!o._d&&!o._pf);cn.forEach((o,i)=>o._rc=i+1);const ds=wg.filter(o=>o._d);ds.forEach((o,i)=>o._rd=i+1);
+ const byP={},byC={};wg.forEach(o=>{(byP[o._pv]=byP[o._pv]||[]).push(o);(byC[o.c]=byC[o.c]||[]).push(o)});Object.values(byP).forEach(a=>a.forEach((o,i)=>o._rp=i+1));Object.values(byC).forEach(a=>a.forEach((o,i)=>{o._rcc=i+1;o._ncc=a.length}));
+ RK={wg,cn,ds,pc:wg.filter(o=>o._pc&&o.p>=20&&!o._pf).sort((a,b)=>b._pc-a._pc),pop:CTY.filter(o=>o.p).sort((a,b)=>b.p-a.p),n:wg.length}};
+const inPoly=(x,y,r)=>{let ins=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const[xi,yi]=r[i],[xj,yj]=r[j];if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))ins=!ins}return ins};
+const findAt=(x,y)=>{if(!CTY)return null;prep();for(const o of CTY){const b=o._bb;if(x<b[0]||x>b[2]||y<b[1]||y>b[3])continue;if(o.r.some(r=>inPoly(x,y,r)))return o}return null};
+const show=o=>{prep();SELC=o;const c=cities[o.c];const big=o.g?fG(o.g):S.nod;const bdg=[];if(o._rc&&o._rc<=100)bdg.push('🏆 '+S.b100.replace('{n}',o._rc));if(o.g>=1000)bdg.push('💰 '+(o._d?S.bQd:S.bQ));
+ const rows=[];if(o._rn)rows.push([S.rkN.replace('{n}',o._rn),1-(o._rn-1)/RK.n]);if(o._rp)rows.push([S.rkP.replace('{p}',o._pv).replace('{n}',o._rp),1-(o._rp-1)/Math.max(1,RK.wg.filter(x=>x._pv===o._pv).length)]);if(o._rcc)rows.push([S.rkC.replace('{c}',o._cs).replace('{n}',o._rcc).replace('{m}',o._ncc),1-(o._rcc-1)/Math.max(1,o._ncc)]);
+ const sh=o.g&&c&&c.gdp?S.share.replace('{c}',o._cs).replace('{v}',(o.g/(EN?c.gdp*RATE:c.gdp)*100).toFixed(1)):'';
+ card.innerHTML=`<div class="hd"><div class="md">${o._d?'🏙':'🌾'}</div><div><div class="k">${S.rep}</div><div class="t">${o.n}</div><div class="sub">${o._cs} · ${o._pv}</div></div><button class="x" title="${S.close}">✕</button></div>
+ <div class="bd"><div class="big">${o.e&&o.g?'≈':''}${big}</div>${sh?`<div class="sub" style="margin-top:4px">${sh}</div>`:''}
+ <div class="grid"><div><span>${S.pop}</span><b>${o.p?fP(o.p):'—'}</b></div><div><span>${S.pc}</span><b>${o._pc?(EN?'$'+Math.round(o._pc/RATE).toLocaleString():Math.round(o._pc).toLocaleString()+S.yuan):'—'}</b></div>
+ <div><span>${S.area}</span><b>${Math.round(o._a).toLocaleString()} ${S.km}</b></div><div><span>${S.dens}</span><b>${o.p?Math.round(o.p*1e4/o._a).toLocaleString()+' '+S.per:'—'}</b></div></div>
+ ${rows.length?`<div class="rk">${rows.map(([t,f])=>`<div><span style="min-width:150px">${t}</span><i><em style="width:${Math.max(4,f*100)}%"></em></i></div>`).join('')}</div>`:''}
+ ${bdg.length?`<div class="bg">${bdg.map(b=>`<span>${b}</span>`).join('')}</div>`:''}
+ ${o.e?`<div class="sub" style="margin-top:8px">${S.est}</div>`:''}
+ <div class="ac"><button data-a="loc">📍 ${S.loc}</button><button data-a="bd">🏆 ${S.board}</button></div></div>`;
+ card.style.display='block';card.querySelector('.x').onclick=()=>{card.style.display='none';SELC=null;draw()};
+ card.querySelector('[data-a=loc]').onclick=()=>fly({__box:1,x:o.l[0],y:o.l[1]+(W<=760?H*0.22/3:0)},3.2);card.querySelector('[data-a=bd]').onclick=()=>openBoard(o._d?1:0);draw()};
+const openBoard=t=>{if(!CTY){loadCounties();setTimeout(()=>openBoard(t),600);return}prep();bd.style.display='flex';const tb=[...bd.querySelectorAll('.tb button')];const render=i=>{tb.forEach((b,j)=>b.classList.toggle('on',j===i));
+  const L=[RK.cn,RK.ds,RK.pc,RK.pop][i].slice(0,100);const val=o=>i===2?o._pc:i===3?o.p:o.g;const mx=val(L[0])||1;
+  bd.querySelector('.ls').innerHTML=L.map((o,k)=>`<div class="r" data-k="${CTY.indexOf(o)}"><span class="n">${k+1}</span><span class="nm">${o.n}<small>${o._cs} · ${o._pv}</small></span><span class="v">${i===2?(EN?'$'+Math.round(o._pc/RATE).toLocaleString():(o._pc/1e4).toFixed(1)+S.wan+S.yuan):i===3?fP(o.p):(o.e?'≈':'')+fG(o.g)}</span><i><em style="width:${val(o)/mx*100}%"></em></i></div>`).join('');
+  bd.querySelectorAll('.r').forEach(e=>e.onclick=()=>{const o=CTY[+e.dataset.k];bd.style.display='none';fly({__box:1,x:o.l[0],y:o.l[1]+(W<=760?H*0.22/3:0)},3.2);setTimeout(()=>show(o),300)})};
+ tb.forEach((b,i)=>b.onclick=()=>render(i));render(t||0)};
+window.__ctyBoard=openBoard;
+// 点击：放大到区县层时，点到区县就出报告卡（城市面板照常打开）
+const _cl=click;click=function(e){_cl(e);if(GAME||view.s<=1.25)return;if(!CTY){loadCounties();return}const o=findAt(wx(e.clientX-OX),wy(e.clientY-OY));if(o)show(o);else{card.style.display='none';SELC=null}};
+// 搜索：没有匹配城市时按区县名查
+const sb=document.getElementById('search');if(sb)sb.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const q=sb.value.trim();if(!q)return;const hitC=cities.some(c=>c.short===q||c.name===q||(c.short||'').startsWith(q));if(hitC)return;
+  const go=()=>{const o=CTY.find(o=>o.n===q)||CTY.find(o=>o.n.replace(/(自治县|县|市|区|旗)$/,'')===q)||CTY.find(o=>o.n.startsWith(q));if(o){prep();fly({__box:1,x:o.l[0],y:o.l[1]+(W<=760?H*0.22/3:0)},3.2);setTimeout(()=>show(o),350)}};
+  e.stopImmediatePropagation();e.preventDefault();if(CTY)go();else{loadCounties();const t=setInterval(()=>{if(CTY){clearInterval(t);go()}},200)}},true);
+// 选中区县描金边
+const f0=window.__fog;window.__fog=()=>{if(f0)f0();if(SELC&&view.s>1.25){ctx.save();ctx.lineJoin='round';ctx.strokeStyle='rgba(0,0,0,.55)';ctx.lineWidth=6;ctx.beginPath();SELC.r.forEach(r=>{ctx.moveTo(sx(r[0][0]),sy(r[0][1]));for(let i=1;i<r.length;i++)ctx.lineTo(sx(r[i][0]),sy(r[i][1]));ctx.closePath()});ctx.stroke();ctx.strokeStyle='#ffd86b';ctx.lineWidth=2.5;ctx.stroke();ctx.restore()}};
+// 放大后数据图层按区县着色（GDP 图层 = GDP 密度，人均 GDP 图层 = 区县人均，人口密度图层 = 区县人口密度）
+const RAMP=['#3b2f4a','#5a3d5c','#8a4a58','#b9634a','#dc8a3c','#f0b93f','#fae27a'];
+window.__cfill=L=>{if(!CTY||view.s<=1.25||!['gdp','pc','density'].includes(L))return;prep();const val=o=>L==='gdp'?(o.g?o.g/o._a:null):L==='pc'?o._pc:(o.p?o.p*1e4/o._a:null);
+ if(!window.__cq||window.__cqL!==L){const vs=CTY.map(val).filter(v=>v>0).sort((a,b)=>a-b);window.__cq=[.15,.3,.45,.6,.75,.9].map(f=>vs[Math.floor(vs.length*f)]);window.__cqL=L}
+ const q=window.__cq;const x0=wx(-50),x1=wx(W+50),y0=wy(-50),y1=wy(H+50);ctx.save();ctx.globalAlpha=0.5;
+ CTY.forEach(o=>{const b=o._bb;if(b[2]<x0||b[0]>x1||b[3]<y0||b[1]>y1)return;const v=val(o);if(!(v>0))return;let k=0;while(k<q.length&&v>q[k])k++;ctx.fillStyle=RAMP[k];ctx.beginPath();o.r.forEach(r=>{ctx.moveTo(sx(r[0][0]),sy(r[0][1]));for(let i=1;i<r.length;i++)ctx.lineTo(sx(r[i][0]),sy(r[i][1]));ctx.closePath()});ctx.fill()});ctx.restore()};
+// 排行榜面板加一个县域榜入口
+const addBtn=()=>{const host=document.querySelector('#board .lvs');if(!host||document.getElementById('ctyBtn'))return;const b=document.createElement('button');b.id='ctyBtn';b.textContent='🏞 '+S.board;b.style.cssText='margin:6px 0 4px;width:100%;padding:6px;border-radius:8px;border:1px solid rgba(232,196,106,.55);background:rgba(232,196,106,.1);color:#f3e3bb;cursor:pointer;font-size:12.5px';b.onclick=()=>openBoard(0);host.parentElement.insertBefore(b,host.nextSibling)};addBtn();setTimeout(addBtn,800);
+if(/#cty=1/.test(location.hash))setTimeout(()=>openBoard(0),900);
+}catch(e){console.warn('cnty',e)}})();
 
 })();
