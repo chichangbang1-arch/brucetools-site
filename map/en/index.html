@@ -14,7 +14,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://brucetools.com/map/en/">
 <link rel="alternate" hreflang="zh-CN" href="https://brucetools.com/map/"><link rel="alternate" hreflang="en" href="https://brucetools.com/map/en/">
-<link rel="preload" href="/map/en/data.js?v=bdf5a13e1d" as="script">
+<link rel="preload" href="/map/en/data.js?v=c01e080e38" as="script">
 <style>
 :root{--gold:#d9b25f;--gold2:#f3d58c;--ink:#0e1620;--panel:rgba(16,24,34,.92);--line:rgba(217,178,95,.35);--txt:#e9e2cf;--dim:#9aa3a8}
 *{box-sizing:border-box}
@@ -243,6 +243,15 @@ body.rec #shareBtn,body.rec #gameBtn{display:none}
 #fbBox .shint{font-size:13px;margin-top:8px;color:#9fe07a;min-height:18px}#fbBox .shint.no{color:#ff9a7a}#panel a.fbl{cursor:pointer;color:#cdbf9f}
 #ctySw{position:fixed;right:14px;top:calc(50% - 128px);z-index:7;display:block;white-space:nowrap;background:rgba(20,26,34,.92);border:1.5px solid rgba(94,200,245,.7);color:#bfe9ff;border-radius:16px;padding:6px 10px;font-size:13px;font-weight:700;text-decoration:none;margin-bottom:6px;box-shadow:0 4px 14px rgba(0,0,0,.4)}#ctySw:hover{background:rgba(94,200,245,.22)}body.game #ctySw,body.rec #ctySw,body.po #ctySw{display:none}@media (max-width:760px){#ctySw{top:98px;right:10px;padding:5px 9px;font-size:12px}}
 #globeSw{position:fixed;right:14px;top:calc(50% - 90px);z-index:7;white-space:nowrap;background:rgba(20,26,34,.92);border:1.5px solid rgba(217,178,95,.75);color:#f3d58c;border-radius:16px;padding:6px 10px;font-size:13px;font-weight:700;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.4)}#globeSw:hover{background:rgba(217,178,95,.2)}body.game #globeSw,body.rec #globeSw,body.po #globeSw{display:none}@media (max-width:760px){#globeSw{top:134px;right:10px;padding:5px 9px;font-size:12px}}
+#panel .ctabs{display:flex;gap:4px;margin:10px 0 2px;position:sticky;top:0;z-index:3;background:linear-gradient(#14202bf2,#14202be6);padding:6px 0;border-bottom:1px solid rgba(217,178,95,.35)}
+#panel .ctabs button{flex:1;background:rgba(255,255,255,.04);border:1px solid rgba(217,178,95,.3);color:#d9cfb8;border-radius:6px;padding:5px 0;font-size:12px;cursor:pointer}
+#panel .ctabs button.on{background:#3a2c10;color:#ffd86b;border-color:#e9c46a}
+#panel .pic{margin:6px 0 12px}#panel .pic .pt{font-size:12px;font-weight:700;color:#e9c46a;letter-spacing:.5px}#panel .pic .pt small{font-weight:400;color:#9aa3a8;margin-left:6px}
+#panel .pf{display:flex;flex-wrap:wrap;gap:1px;margin:5px 0 3px}#panel .pf i svg{fill:currentColor;display:block}
+#panel .pn{display:flex;align-items:center;gap:6px;font-size:10px;color:#9aa3a8;margin:2px 0 5px}#panel .pn div{flex:1;display:flex;height:5px;border-radius:3px;overflow:hidden}
+#panel .pl{display:flex;flex-wrap:wrap;gap:1px 10px;font-size:11px;color:#cfc6b0}#panel .pl b{font-weight:400}#panel .pl em{font-style:normal;font-size:9px;color:#9fe07a}#panel .pl em.dn{color:#f08a7a}
+#panel .note{font-size:10.5px;color:#8b949a;margin-top:4px;line-height:1.5}
+#panel table.sim{width:100%;font-size:12px;border-collapse:collapse}#panel table.sim td,#panel table.sim th{padding:4px 2px;text-align:right;border-bottom:1px dashed rgba(255,255,255,.07)}#panel table.sim th{font-weight:400;color:#9aa3a8;font-size:11px}#panel table.sim td:first-child,#panel table.sim th:first-child{text-align:left}#panel table.sim tr.me td{color:#ffd86b}#panel table.sim tr[data-k]{cursor:pointer}#panel table.sim tr[data-k]:hover td{background:rgba(233,196,106,.08)}
 #langSw{display:flex;flex:none;gap:2px;background:rgba(20,26,34,.92);border:1px solid rgba(217,178,95,.6);border-radius:14px;padding:3px;font-size:12px}#langSw a{color:#e9e2cf;text-decoration:none;padding:3px 8px;border-radius:10px}#langSw a.on{background:#d9b25f;color:#1a1408;font-weight:700}#langSw a:hover:not(.on){background:rgba(217,178,95,.2)}body.game #langSw,body.rec #langSw{display:none}@media (max-width:760px){#langSw{position:fixed;top:auto;bottom:118px;right:10px;z-index:8;font-size:11px}}</style>
 </head>
 <body>
@@ -314,8 +323,8 @@ body.rec #shareBtn,body.rec #gameBtn{display:none}
 <a id="ctySw" href="/map/us/en/" title="Switch to the US map">🌐 US map</a>
 <a id="globeSw" href="/map/world/en/" title="World globe">🌏 Globe</a>
 <div id="zoom"><button id="zin" title="Zoom in">＋</button><button id="zout" title="Zoom out">－</button><button id="zfit" title="All China">⌂</button></div>
-<script src="/map/en/data.js?v=bdf5a13e1d"></script>
-<script src="/map/en/app.js?v=b160ab4385"></script>
+<script src="/map/en/data.js?v=c01e080e38"></script>
+<script src="/map/en/app.js?v=91512c45c5"></script>
 <script src="/assets/la.js?v=2" defer></script>
 
 </body>
