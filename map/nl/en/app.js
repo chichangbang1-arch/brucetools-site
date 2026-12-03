@@ -3276,29 +3276,31 @@ let on=true;try{const h=location.hash.match(/art=([01])/);if(h)localStorage.setI
 if(!on)return;
 const TS=[[124, 111], [123, 124], [124, 109], [124, 116], [123, 124], [124, 115], [124, 124], [123, 124], [124, 100], [124, 89], [124, 101], [124, 86], [124, 92], [124, 104], [124, 97], [124, 99]],CS=[[124, 107], [124, 106], [124, 92], [124, 106], [124, 97], [124, 103], [124, 112], [124, 115], [124, 104], [124, 113], [124, 115], [124, 118], [124, 122], [124, 123], [124, 117], [124, 121]],CELL=128,MID="nl",CON=52,ASIA=MID==='cn'||MID==='jp'||MID==='kr';const GH=()=>typeof GAME!=='undefined'&&GAME&&GAME.hide;
 const ti=new Image(),ci=new Image();ti.src='/map/terrain.webp?v=1';ci.src='/map/cities_eu.webp?v=1';
-const fi=new Image();fi.src='/map/fields.webp?v=1';const FR=[[0,0,212,140],[0,140,212,158]];
-const ok=im=>im.complete&&im.naturalWidth>0;ti.onload=ci.onload=fi.onload=()=>{try{for(const k in cache)delete cache[k]}catch(e){}draw()};
+const gi=new Image();gi.src='/map/ground.webp?v=1';
+const ok=im=>im.complete&&im.naturalWidth>0;ti.onload=ci.onload=gi.onload=()=>{try{for(const k in cache)delete cache[k]}catch(e){}draw()};
 // 纬度 ↔ 世界 y 线性拟合，用来分南北（针叶/阔叶、梯田、蒙古包）
 let a=0,b=0;{let n=0,sx=0,sy=0,sxx=0,sxy=0;cities.forEach(c=>{if(c.lat==null)return;n++;sx+=c.lat;sy+=c.y;sxx+=c.lat*c.lat;sxy+=c.lat*c.y});b=(n*sxy-sx*sy)/(n*sxx-sx*sx);a=(sy-b*sx)/n}
 const latOf=k=>(hc(k)[1]-a)/b;
 const spr=(im,S,i,x,y,w)=>{const[sw,sh]=S[i];const h=w*sh/sw;ctx.drawImage(im,(i%4)*CELL+(CELL-sw)/2,Math.floor(i/4)*CELL+CELL-sh,sw,sh,x-w/2,y-h,w,h)};
 const _deco=deco;
 deco=function(k,x,y,s){const t=TER[k],hs=R*s;if(URB[k]||!ok(ti))return _deco(k,x,y,s);
- const r=rnd(k,11),lat=latOf(k);let i=-1,w=0,base=y+hs*0.55;
- if(t===9){i=r<0.5?0:1;w=hs*1.75}
- else if(t===10){i=(r<0.35||lat>40)?2:3;w=hs*1.75}
- else if(t===5){i=lat>CON?(r<0.7?4:5):(r<0.75?5:4);w=hs*1.6}
- else if(t===6){i=r<0.7?6:7;w=hs*1.6}
- else if(t===4){if(r<0.55){i=8;w=hs*1.35}}
- else if(t===7){if(r<0.45){i=9;w=hs*1.3}}
- else if(t===8){if(MID==='cn'&&r<0.18){i=10;w=hs*1.15}}
- else if(t===3){if(MID==='cn'&&r<0.12&&lat>38){i=11;w=hs*1.1}}
- else if(t===2&&ok(fi)){const j=(ASIA&&lat<(MID==='cn'?30:40)&&rnd(k,12)<0.6)?1:0;const[fx,fy,fw,fh]=FR[j];const bw=hs*1.75,bh=hs*2.02,sc=Math.max(bw/fw,bh/fh)*1.02;
-  ctx.save();ctx.beginPath();hexPath(ctx,x,y,s,0.97);ctx.clip();ctx.globalAlpha=0.88;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+ const r=rnd(k,11),lat=latOf(k);let i=-1,w=0,base=y+hs*0.55,g=-1,ga=0.82;
+ if(t===9){i=r<0.5?0:1;w=hs*1.75;g=6;ga=0.55}
+ else if(t===10){i=(r<0.35||lat>40)?2:3;w=hs*1.75;g=8;ga=0.8}
+ else if(t===5){i=lat>CON?(r<0.7?4:5):(r<0.75?5:4);w=hs*1.6;g=2;ga=0.5}
+ else if(t===6){i=r<0.7?6:7;w=hs*1.6;g=2;ga=0.5}
+ else if(t===4){g=(MID==='cn'&&lat>38)?3:2;ga=0.72;if(r<0.55){i=8;w=hs*1.35}}
+ else if(t===7){g=rnd(k,16)<0.55?5:6;ga=0.85}
+ else if(t===8){g=4;ga=0.8;if(MID==='cn'&&r<0.12){i=10;w=hs*1.15}}
+ else if(t===3){g=(MID==='cn'&&lat>38)||rnd(k,17)<0.35?3:2;ga=0.8;if(MID==='cn'&&r<0.1&&lat>38){i=11;w=hs*1.1}}
+ else if(t===2){g=(ASIA&&lat<(MID==='cn'?30:40)&&rnd(k,12)<0.6)?1:0;ga=0.88}
+ else if(t===13){g=7;ga=0.85}
+ if(g>=0&&ok(gi)){const GS=288,win=GS*0.72,bw=hs*1.75,bh=hs*2.02,sc=Math.max(bw/win,bh/win)*1.02;
+  const gx=(g%3)*GS+rnd(k,14)*(GS-win),gy=Math.floor(g/3)*GS+rnd(k,15)*(GS-win);
+  ctx.save();ctx.beginPath();hexPath(ctx,x,y,s,0.985);ctx.clip();ctx.globalAlpha=ga;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
   if(rnd(k,13)<0.5){ctx.translate(x,y);ctx.scale(-1,1);ctx.translate(-x,-y)}
-  const ox=(rnd(k,14)-0.5)*Math.max(0,fw*sc-bw),oy=(rnd(k,15)-0.5)*Math.max(0,fh*sc-bh);ctx.drawImage(fi,fx,fy,fw,fh,x-fw*sc/2+ox,y-fh*sc/2+oy,fw*sc,fh*sc);ctx.restore();return}
- else if(t===13){if(r<0.6){i=14;w=hs*1.25}}
- if(i<0)return _deco(k,x,y,s);
+  ctx.drawImage(gi,gx,gy,win,win,x-win*sc/2,y-win*sc/2,win*sc,win*sc);ctx.restore()}
+ if(i<0){if(g<0)return _deco(k,x,y,s);return}
  ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';spr(ti,TS,i,x,base,w);ctx.restore()};
 const _dc=drawCity;
 drawCity=function(k,x,y,hs){if(!ok(ci)||GH())return _dc(k,x,y,hs);
