@@ -555,3 +555,21 @@
 
 /map/si/sl/app.js
   Cache-Control: public, max-age=31536000, immutable
+
+/map/pt/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/pt/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/pt/en/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/pt/en/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/pt/pt/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/pt/pt/app.js
+  Cache-Control: public, max-age=31536000, immutable

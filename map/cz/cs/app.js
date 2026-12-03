@@ -2954,7 +2954,7 @@ function __today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMon
 function __streak(o){const ds=new Set(o.days||[]);let n=0;const d=new Date();if(!ds.has(__today()))d.setDate(d.getDate()-1);
  for(;;){const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(!ds.has(k))break;n++;d.setDate(d.getDate()-1)}return n}
 function __bdgEval(o){const e=o.e||{};const st=__streak(o);const best=Math.max(st,o.bestStreak||0);o.bestStreak=best;const dm=new Set(Object.keys(o.dm||{}));
- return {first:(o.dn||0)>=1,s3:best>=3,s7:best>=7,s30:best>=30,ace:!!e.ace,w10:(o.dw||0)>=10,w50:(o.dw||0)>=50,all:['cn','us','es','jp','fr','kr','de','uk','eu','it','nl','pl','be','se','ie','at','dk','cz','ro','fi','hu','sk','bg','hr','el','lt','lv','ee','si','w'].every(m=>dm.has(m)),
+ return {first:(o.dn||0)>=1,s3:best>=3,s7:best>=7,s30:best>=30,ace:!!e.ace,w10:(o.dw||0)>=10,w50:(o.dw||0)>=50,all:['cn','us','es','jp','fr','kr','de','uk','eu','it','nl','pl','be','se','ie','at','dk','cz','ro','fi','hu','sk','bg','hr','el','lt','lv','ee','si','pt','w'].every(m=>dm.has(m)),
   map3:Object.keys(o.pm||{}).length>=3,g20:(e.g||0)>=20,g25:(e.g||0)>=25,e20:(e.e||0)>=20,d10:(e.d||0)>=10,d25:(e.d||0)>=25,q9:(e.q||0)>=9,f80:(e.f||0)>=80,b25:(e.b||0)>=25}}
 function __bdgLabel(){const o=__bdgLoad();const ok=__bdgEval(o);const n=Object.values(ok).filter(Boolean).length;return `🏅 ${__BL.title} ${n}/${__BL.b.length} · 🔥 ${__streak(o)} ${__BL.days}`}
 function __rec(r){if(!r)return;const o=__bdgLoad();const before=__bdgEval(o);o.e=o.e||{};o.pm=o.pm||{};o.pm[__MAPID]=1;
