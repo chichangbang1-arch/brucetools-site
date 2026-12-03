@@ -271,7 +271,7 @@ function render(){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#1d3f5e';ctx.
  if(sel){const c=sel;const[x,y]=hc(c.hex);ctx.strokeStyle=sel2?'#f2c94c':'#fff3c4';ctx.lineWidth=3;ctx.beginPath();hexPath(ctx,sx(x),sy(y),s,1.3);ctx.stroke()}
  if(selP){const pl=D.provLines.find(p=>p.name===selP.name);if(pl){ctx.save();ctx.lineJoin='round';ctx.strokeStyle='rgba(0,0,0,.6)';ctx.lineWidth=7;ctx.beginPath();poly(pl.rings,true);ctx.stroke();ctx.strokeStyle='#ffe28a';ctx.lineWidth=3;ctx.beginPath();poly(pl.rings,true);ctx.stroke();ctx.restore()}}
  if(sel2){const[x,y]=hc(sel2.hex);ctx.strokeStyle='#5ec8f5';ctx.lineWidth=3;ctx.beginPath();hexPath(ctx,sx(x),sy(y),s,1.3);ctx.stroke()}
- if(GAME&&GAME.hide){flagRects=[];drawGameDots()}else if(level==='prov'&&view.s<0.75&&!sel)drawProvFlags();else drawFlags();if(sel&&!sel2&&!GAME&&s>=1.5)drawDistricts(sel);
+ if(window.__fog)window.__fog();if(GAME&&GAME.hide){flagRects=[];drawGameDots()}else if(level==='prov'&&view.s<0.75&&!sel)drawProvFlags();else drawFlags();if(sel&&!sel2&&!GAME&&s>=1.5)drawDistricts(sel);
 }
 // ---------- rivers ----------
 const RLAB=(()=>{const best={};D.rivers.forEach(r=>{if(!r.n)return;let len=0;for(let i=1;i<r.pts.length;i++)len+=Math.hypot(r.pts[i][0]-r.pts[i-1][0],r.pts[i][1]-r.pts[i-1][1]);if(!best[r.n]||len>best[r.n].len)best[r.n]={len,r}});
@@ -3142,6 +3142,57 @@ async function vrec(){if(recA){recA.stop();return}if(!can){alert(V.vno);return}
 vb.addEventListener('click',vrec);vb.title=V.vhint;
 const tip=document.querySelector('#recCtl .tip');if(tip&&can){const d=document.createElement('div');d.className='tip';d.textContent='🎥 '+V.vhint;tip.after(d)}
 const st=document.createElement('style');st.textContent='#rcTplL select{width:100%;margin-top:3px;padding:4px;background:#0d1117;color:#e9e2cf;border:1px solid #333c47;border-radius:6px;font:inherit}#rcVid{background:linear-gradient(180deg,#e45b5b,#a52d2d)!important;color:#fff!important}body.vrec #recCtl{opacity:.25}';document.head.appendChild(st);
+})();
+const __FP={"btn": "👣 Footprint", "title": "My Civ Footprint", "hint": "Tap places on the map to mark them visited; tap again to undo", "explored": "Explored", "pop": "Population", "gdp": "GDP", "wonders": "Wonders", "poster": "🖼 Make poster", "exit": "Exit", "clear": "Clear", "ranks": ["Scout", "Traveler", "Explorer", "Conqueror", "Ruler of the Realm"]},__FPID="ee";
+(function(){const E=__FP,MID=__FPID,KEY='civ_fp';let all={};try{all=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
+const key=c=>c.zs||c.short;let V=new Set(all[MID]||[]);let on=false,fc=null,armed=0;
+const save=()=>{all[MID]=[...V];try{localStorage.setItem(KEY,JSON.stringify(all))}catch(e){}};
+const st=document.createElement('style');st.textContent=`#fpBtn{position:fixed;right:14px;top:calc(50% - 166px);z-index:7;white-space:nowrap;background:rgba(20,26,34,.92);border:1.5px solid rgba(159,224,122,.75);color:#c9f0a8;border-radius:16px;padding:6px 10px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+#fpBtn.on{background:#9fe07a;color:#14200c}body.rec #fpBtn,body.po #fpBtn,body.emb #fpBtn,body.rec #fpBar,body.po #fpBar{display:none!important}
+#fpBar{position:fixed;left:50%;top:56px;transform:translateX(-50%);z-index:8;display:none;background:rgba(16,22,30,.95);border:1.5px solid rgba(159,224,122,.7);border-radius:14px;padding:8px 12px;color:#e9e2cf;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.5);max-width:94vw;text-align:center}
+#fpBar .r{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}#fpBar b{color:#ffe28a;font-size:15px}#fpBar .t{color:#9fe07a;font-weight:700}
+#fpBar button{padding:5px 10px;border-radius:9px;border:1px solid rgba(217,178,95,.7);background:transparent;color:#ffe7a3;cursor:pointer;font-family:inherit;font-size:12.5px}#fpBar button.go{background:linear-gradient(180deg,#e7c46f,#b98f3a);color:#1a1408;font-weight:700}
+#fpBar small{display:block;opacity:.65;margin-top:4px;font-size:11.5px}
+#fpOv{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.82);display:none;flex-direction:column;align-items:center;justify-content:center;padding:12px;gap:10px}#fpOv img{max-width:92vw;max-height:74vh;border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+#fpOv .ac{display:flex;gap:8px}#fpOv .ac a,#fpOv .ac button{padding:9px 16px;border-radius:10px;border:1px solid rgba(217,178,95,.7);background:linear-gradient(180deg,#e7c46f,#b98f3a);color:#1a1408;font-weight:700;text-decoration:none;cursor:pointer;font-family:inherit;font-size:14px}#fpOv small{color:#cdbf9f}
+@media (max-width:760px){#fpBtn{top:168px;right:10px;padding:5px 9px;font-size:12px}#fpBar{top:96px;font-size:12px;padding:6px 8px}#fpBar .r{gap:6px}#fpBar .t{display:none}#fpBar small{font-size:10.5px}}`;document.head.appendChild(st);
+function stats(){let n=0,p=0,g=0,w=0,P=0,G=0;cities.forEach(c=>{P+=c.pop||0;G+=c.gdp||0;if(V.has(key(c))){n++;p+=c.pop||0;g+=c.gdp||0;w+=(c.wd||[]).length}});
+ const f=n/cities.length;return{n,tot:cities.length,pp:P?p/P*100:0,gp:G?g/G*100:0,w,rank:n?E.ranks[n===cities.length?4:f>=.6?3:f>=.3?2:f>=.1?1:0]:''}}
+const pc=v=>(v>0&&v<1?'<1':Math.round(v))+'%';
+function fog(){if(fc)return fc;const w=Math.ceil(COLS*HW*BS+HW*BS),h=Math.ceil(ROWS*VH*BS+R*BS*2);fc=document.createElement('canvas');fc.width=w;fc.height=h;const g=fc.getContext('2d');
+ const vp=new Uint8Array(D.prefs.length);cities.forEach(c=>{if(V.has(key(c)))vp[c.prefIdx]=1});g.fillStyle='rgba(8,12,20,.74)';g.beginPath();let n=0;
+ for(let k=0;k<N;k++){const p=PREF[k];if(p<0||vp[p])continue;const[x,y]=hc(k);hexPath(g,(x-M.minx+HW/2)*BS,(y-M.miny+R)*BS,BS,1.04);if(++n%400===0){g.fill();g.beginPath()}}g.fill();
+ const vis=k=>{const p=PREF[k];return p>=0&&vp[p]},ED=[[0,1],[1,2],[2,3],[3,4],[4,5],[5,0]];g.fillStyle='rgba(255,224,130,.10)';g.strokeStyle='#ffd86b';g.lineWidth=Math.max(1.5,R*BS*0.16);g.lineCap='round';g.beginPath();const lit=[];
+ for(let k=0;k<N;k++){if(!vis(k))continue;lit.push(k);const j=(k/COLS)|0,i=k-j*COLS,o=j&1,[x,y]=hc(k),X=(x-M.minx+HW/2)*BS,Y=(y-M.miny+R)*BS;const nb=[[i+1,j],[o?i+1:i,j+1],[o?i:i-1,j+1],[i-1,j],[o?i:i-1,j-1],[o?i+1:i,j-1]];
+  nb.forEach(([ii,jj],e)=>{if(ii>=0&&ii<COLS&&jj>=0&&jj<ROWS&&vis(jj*COLS+ii))return;const[a,b]=ED[e];g.moveTo(X+HX[a]*BS,Y+HY[a]*BS);g.lineTo(X+HX[b]*BS,Y+HY[b]*BS)})}g.stroke();
+ g.beginPath();lit.forEach((k,n)=>{const[x,y]=hc(k);hexPath(g,(x-M.minx+HW/2)*BS,(y-M.miny+R)*BS,BS,1)});g.fill();return fc}
+window.__fog=()=>{if(!on)return;const c=fog(),s=view.s;ctx.imageSmoothingEnabled=true;ctx.drawImage(c,sx(M.minx-HW/2),sy(M.miny-R),c.width/BS*s,c.height/BS*s)};
+let bar=null;function upd(){if(!bar)return;const S=stats();bar.querySelector('.r').innerHTML=`<span class="t">${E.btn}</span><span>${E.explored} <b>${S.n}</b>/${S.tot}</span><span>👥 ${E.pop} <b>${pc(S.pp)}</b></span><span>💴 ${E.gdp} <b>${pc(S.gp)}</b></span><span>🏛 ${E.wonders} <b>${S.w}</b></span><button class="go" data-a="p">${E.poster}</button><button data-a="c">${E.clear}</button><button data-a="x">${E.exit}</button>`}
+function toggle(c){const k=key(c);if(V.has(k))V.delete(k);else V.add(k);save();fc=null;upd();draw();try{T('足迹标记',{地图:MID,数量:V.size})}catch(e){}}
+function setOn(v){on=v;btn.classList.toggle('on',on);if(on&&!bar){bar=document.createElement('div');bar.id='fpBar';bar.innerHTML=`<div class="r"></div><small>${E.hint}</small>`;document.body.appendChild(bar);
+  bar.addEventListener('click',e=>{const a=e.target.dataset&&e.target.dataset.a;if(a==='x')setOn(false);else if(a==='p')poster();else if(a==='c'){if(armed&&Date.now()-armed<3000){V=new Set();save();fc=null;armed=0;upd();draw()}else{armed=Date.now();e.target.textContent=E.clear+' ?'}}})}
+ if(bar)bar.style.display=on?'block':'none';if(on){try{if(typeof window.__close==='function'&&document.getElementById('panel').innerHTML)window.__close()}catch(e){}upd();try{T('足迹模式',{地图:MID})}catch(e){}}draw()}
+const btn=document.createElement('button');btn.id='fpBtn';btn.textContent=E.btn;btn.onclick=()=>setOn(!on);document.body.appendChild(btn);
+const _oc=openCity;openCity=function(c){if(on&&!GAME&&!REC&&c&&c.prefIdx!=null){toggle(c);return}return _oc.apply(this,arguments)};
+function poster(){const S=stats(),W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+ const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#1d2937');bg.addColorStop(1,'#0b1118');g.fillStyle=bg;g.fillRect(0,0,W,H);
+ g.strokeStyle='rgba(217,178,95,.85)';g.lineWidth=4;g.strokeRect(30,30,W-60,H-60);g.strokeStyle='rgba(217,178,95,.3)';g.lineWidth=2;g.strokeRect(44,44,W-88,H-88);
+ const F='"Noto Serif SC","Songti SC","Noto Serif JP",Georgia,serif',Sf='"PingFang SC","Hiragino Sans","Microsoft YaHei",sans-serif';
+ g.textAlign='center';g.fillStyle='#cdbf9f';g.font=`32px ${Sf}`;g.fillText(__MAPNAME,W/2,120);let fs=64;g.font=`bold ${fs}px ${F}`;while(g.measureText(E.title).width>W-160&&fs>36){fs-=4;g.font=`bold ${fs}px ${F}`}g.fillStyle='#fff';g.fillText(E.title,W/2,200);
+ if(S.rank){g.fillStyle='#9fe07a';g.font=`bold 40px ${F}`;g.fillText('— '+S.rank+' —',W/2,262)}
+ const base=getCache('terrain'),fg=fog(),bx=70,by=300,bw=W-140,bh=600;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(let k=0;k<N;k++){if(PREF[k]<0)continue;const[x,y]=hc(k),X=(x-M.minx+HW/2)*BS,Y=(y-M.miny+R)*BS;if(X<x0)x0=X;if(X>x1)x1=X;if(Y<y0)y0=Y;if(Y>y1)y1=Y}const pd=R*BS*3;x0-=pd;x1+=pd;y0-=pd;y1+=pd;
+ const sc=Math.min(bw/(x1-x0),bh/(y1-y0)),dw=base.width*sc,dh=base.height*sc,dx=bx+(bw-(x1-x0)*sc)/2-x0*sc,dy=by+(bh-(y1-y0)*sc)/2-y0*sc;
+ g.fillStyle='#16324b';g.fillRect(bx,by,bw,bh);g.save();g.beginPath();g.rect(bx,by,bw,bh);g.clip();g.drawImage(base,dx,dy,dw,dh);g.drawImage(fg,dx,dy,dw,dh);
+ g.fillStyle='#ffe28a';g.strokeStyle='rgba(0,0,0,.7)';g.lineWidth=2;cities.forEach(q=>{if(!V.has(key(q)))return;const X=dx+(q.x-M.minx+HW/2)*BS*sc,Y=dy+(q.y-M.miny+R)*BS*sc;g.beginPath();g.arc(X,Y,6,0,7);g.fill();g.stroke()});g.restore();
+ g.strokeStyle='rgba(217,178,95,.6)';g.lineWidth=2;g.strokeRect(bx,by,bw,bh);
+ const cols=[[S.n+'/'+S.tot,E.explored],[pc(S.pp),E.pop],[pc(S.gp),E.gdp],[String(S.w),E.wonders]];cols.forEach((a,i)=>{const x=W/2+(i-1.5)*240;g.fillStyle=i?'#fff':'#ffd86b';g.font=`bold 58px ${F}`;g.fillText(a[0],x,1000);g.fillStyle='#9aa3a8';let f2=28;g.font=`${f2}px ${Sf}`;while(g.measureText(a[1]).width>225&&f2>16){f2-=2;g.font=`${f2}px ${Sf}`}g.fillText(a[1],x,1045)});
+ const url=location.origin+location.pathname+'#fp=1';let hasQ=false;if(typeof drawQR==='function')try{const q=document.createElement('canvas');q.width=q.height=180;drawQR(q,url,180,10);g.fillStyle='#fff';g.fillRect(W/2-110,1085,220,220);g.drawImage(q,W/2-90,1105,180,180);hasQ=true}catch(e){}
+ g.fillStyle='#cdbf9f';if(hasQ){g.textAlign='left';g.font=`26px ${Sf}`;g.fillText(__CL.scan,W/2+130,1185);g.fillText(location.host+location.pathname,W/2+130,1225)}else{g.font=`bold 38px ${Sf}`;g.fillText('👉 '+location.host+location.pathname,W/2,1200)}
+ const im=c.toDataURL('image/png');let ov=document.getElementById('fpOv');if(!ov){ov=document.createElement('div');ov.id='fpOv';ov.innerHTML=`<img alt=""><small>${__CL.save}</small><div class="ac"><a id="fpDl" download="my-civ-footprint.png">${__CL.dl}</a><button id="fpSh" style="display:none">${__CL.share}</button><button id="fpX">${__CL.close}</button></div>`;document.body.appendChild(ov);ov.addEventListener('click',e=>{if(e.target===ov||e.target.id==='fpX')ov.style.display='none'})}
+ ov.querySelector('img').src=im;document.getElementById('fpDl').href=im;ov.style.display='flex';
+ c.toBlob(b=>{try{const f=new File([b],'my-civ-footprint.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){const sb=document.getElementById('fpSh');sb.style.display='';sb.onclick=()=>navigator.share({files:[f],text:url}).catch(()=>{})}}catch(e){}});
+ try{T('足迹海报',{地图:MID,数量:S.n})}catch(e){}}
+if(/[#&]fp=1/.test(location.hash))setTimeout(()=>setOn(true),600);
 })();
 
 })();
