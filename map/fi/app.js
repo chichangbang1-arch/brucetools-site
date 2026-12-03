@@ -94,8 +94,8 @@ function picto(title,sub,labels,colors,vals,nat){const tot=vals.reduce((a,b)=>a+
  const lg=vals.map((v,i)=>{const sh=v/tot*100;let m='';if(nat&&nat[i]>0.5){const q=sh/nat[i];if(q>=1.5)m='<em>▲</em>';else if(q<=0.67)m='<em class="dn">▼</em>'}return `<span><b style="color:${colors[i]}">■</b> ${labels[i]} ${sh.toFixed(sh<10?1:0)}%${m}</span>`}).join('');
  return `<div class="pic"><div class="pt">${title}<small>${sub}</small></div><div class="pf">${figs}</div>${nb}<div class="pl">${lg}</div></div>`}
 const AGEL=['0–14 岁','15–59 岁','60–64 岁','65 岁以上'],AGEC=['#9fd6f2','#e9c46a','#d98b4a','#b48ad8'],AGEL3=['0–14 岁','15–64 岁','65 岁以上'],AGEC3=['#9fd6f2','#e9c46a','#b48ad8'];
-const EMPL=['农林渔业','工业','建筑','贸易运输餐饮','信息通信','金融保险','房地产','专业与商务服务','公共管理教育卫生','文娱及其他服务'];
-const EMPD=[['🌾','粮仓'],['⚙️','工业区'],['🏗','营造司'],['🛍','市集'],['💻','科技园'],['🏦','金融街'],['🏘','新城'],['💼','商务区'],['🏛','政府广场'],['🎭','剧场']];
+const EMPL=['农林渔业','工业','建筑','贸易运输餐饮','信息通信','金融保险','房地产','专业与商务服务','公共管理教育卫生','文娱及其他服务','贸易运输餐饮与信息','金融地产与商务服务','公共服务与其他'];
+const EMPD=[['🌾','粮仓'],['⚙️','工业区'],['🏗','营造司'],['🛍','市集'],['💻','科技园'],['🏦','金融街'],['🏘','新城'],['💼','商务区'],['🏛','政府广场'],['🎭','剧场'],['🛍','市集'],['💼','商务区'],['🏛','政府广场']];
 const EDUL=['大学','高中','初中','小学','其他'],EDUC=['#8fd3ff','#7fbf9a','#e9c46a','#d98b4a','#6c7378'];
 const INDBL=['农林牧渔','采矿','制造业','电力燃气水','建筑','批发零售','交通物流','住宿餐饮','信息技术','金融','房地产','租赁商务','科研技术','水利环境','居民服务','教育','卫生社工','文体娱乐','公共管理'];
 function peopleSec(c){let h='';
@@ -319,14 +319,14 @@ function openCity(c){if(!REC&&!GAME)T('打开区',{区:c.short});if(cmpA&&c!==cm
  ${c.sc?`<div class="sec" style="padding-top:0"><div style="display:flex;height:10px;border-radius:5px;overflow:hidden"><div style="width:${c.sc[0]}%;background:#9cbf5c"></div><div style="width:${c.sc[1]}%;background:#e08a48"></div><div style="width:${c.sc[2]}%;background:#6f9fe0"></div></div><div style="display:flex;justify-content:space-between;font-size:11px;color:#9aa3a8;margin-top:4px"><span>产业结构（农:工:服） ${c.sc.join(' : ')}</span><span>Eurostat ${c.scYear}</span></div></div>`:''}
  ${c.gh?`<div class="sec te"><h4>GDP 历年变化（亿元）<span style="float:right;font-weight:400;font-size:12px;color:#9fe07a">年均 ${cagr(c)>=0?'+':''}${cagr(c).toFixed(1)}%</span></h4>${ghSVG(c)}</div>`:''}${(c.hp||c.hpBand||c.clim||apOf(c).length)?`<div class="sec"><h4>生活与气候</h4>${c.hp?`<div class="kv"><span>🏠 二手房均价（2025）</span><span>${c.hp.toLocaleString()} 元/㎡</span></div>`:c.hpBand?`<div class="kv"><span>🏠 二手房均价（2025）</span><span>约 5,000–7,500 元/㎡</span></div>`:''}${c.clim?`<div class="kv"><span>🌡 年均气温</span><span>${c.clim[0]}℃（1月 ${c.clim[2]}℃ · 7月 ${c.clim[3]}℃）</span></div><div class="kv"><span>🌧 年降水量</span><span>${Math.round(c.clim[1])} 毫米</span></div>`:''}${apOf(c).length?`<div class="kv"><span>✈ 民用机场</span><span>${apOf(c).map(a=>a.i||a.n).join(' · ')}</span></div>`:''}</div>`:''}<div class="sec"><h4>下辖区县 <span class="cnt" style="float:right;font-weight:400;font-size:12px;opacity:.7"></span></h4><div id="ctyBox"></div></div><div class="sec"><h4>区五维 <span style="float:right;font-weight:400;font-size:12px;opacity:.85">${(()=>{const t=cityType(c);return `<b style="color:#ffd86b">${t[0]}</b> · ${t[1]}`})()}</span></h4>${radarSVG(c)}<div style="font-size:11px;opacity:.6;text-align:center;margin-top:-2px">数值为全芬兰 ${cities.length} 城百分位（50 = 中位数，虚线圈）</div></div>
  ${(c.wd&&c.wd.length)||(c.wg&&c.wg.length)?`<div class="sec"><h4>地标</h4>${(c.wd||[]).map(t=>`<div class="wd"><i>${t[0]}</i><div><b>${t[1]}</b><small>${t[2]}</small></div></div>`).join('')}${c.wg&&c.wg.length?`<div class="wgs">${c.wg.map(t=>`<span>${t[0]} ${t[1]}</span>`).join('')}</div>`:''}</div>`:''}
- <div class="sec"><h4>科技与文化</h4>
+ ${CV?'':`<div class="sec"><h4>科技与文化</h4>
  <div class="kv"><span>“双一流”建设高校</span><span>${c.sy||0} 所</span></div>
  <div class="kv"><span>国家级高新区</span><span>${c.gx||0} 个</span></div>${c.pat?`
  <div class="kv"><span>发明专利有效量（2025）</span><span>${c.pat.toLocaleString()} 件</span></div><div class="kv"><span>2025 年发明专利授权</span><span>${c.patG.toLocaleString()} 件</span></div>${c.pop?`<div class="kv"><span>每万人发明专利</span><span>${(c.pat/c.pop).toFixed(1)} 件</span></div>`:''}`:''}${c.rd?`<div class="kv"><span>R&D 经费（2025）</span><span>${fmtG(c.rd)} · 强度 ${c.rdi}%</span></div>`:''}
  <div class="kv"><span>5A级旅游景区</span><span>${c.a5||0} 个</span></div>
  <div class="kv"><span>世界遗产</span><span>${c.wh||0} 处</span></div>
  <div class="kv"><span>国家历史文化名城</span><span>${c.mc?(c.mc>1?c.mc+' 座（含下辖县市）':'是'):'—'}</span></div>
- <div class="kv"><span>城镇化率</span><span>${c.urb?c.urb.toFixed(1)+'%':'—'}</span></div>${c.fis?`<div class="kv"><span>一般公共预算收入（2025）</span><span>${fmtG(c.fis)}</span></div>`:''}${c.edu?`<div class="kv"><span>大学学历人口（每10万人，2020）</span><span>${c.edu.toLocaleString()}</span></div>`:''}${c.bed?`<div class="kv"><span>每千人口床位</span><span>${c.bed.toFixed(1)} 张</span></div>`:''}</div>
+ <div class="kv"><span>城镇化率</span><span>${c.urb?c.urb.toFixed(1)+'%':'—'}</span></div>${c.fis?`<div class="kv"><span>一般公共预算收入（2025）</span><span>${fmtG(c.fis)}</span></div>`:''}${c.edu?`<div class="kv"><span>大学学历人口（每10万人，2020）</span><span>${c.edu.toLocaleString()}</span></div>`:''}${c.bed?`<div class="kv"><span>每千人口床位</span><span>${c.bed.toFixed(1)} 张</span></div>`:''}</div>`}
 ${jobSec(c)} <div class="sec"><h4>全芬兰排名</h4>
  <div class="kv"><span>GDP</span><span>${c.rk_gdp?'第 '+c.rk_gdp+' 名':'—'}${c.provRk?' · 大区内第 '+c.provRk:''}</span></div>
  <div class="kv"><span>常住人口</span><span>${c.rk_pop?'第 '+c.rk_pop+' 名':'—'}</span></div>
