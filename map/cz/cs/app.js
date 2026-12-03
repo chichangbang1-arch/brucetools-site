@@ -30,7 +30,7 @@ function radarSVG(c,c2){const S=240,cx=S/2,cy=118,R=78;const pt=(i,r)=>{const a=
  AX.forEach(([k,n,col],i)=>{const[x,y]=pt(i,R+22);const v=c['pc_'+k];g+=`<text x="${x}" y="${y-3}" text-anchor="middle" fill="${col}" font-size="12.5" font-weight="700">${n}</text>`+(c2?`<text x="${x}" y="${y+12}" text-anchor="middle" font-size="11.5"><tspan fill="#f2c94c">${v??'—'}</tspan><tspan fill="#8a8a8a"> : </tspan><tspan fill="#5ec8f5">${c2['pc_'+k]??'—'}</tspan></text>`:`<text x="${x}" y="${y+12}" text-anchor="middle" fill="#e9dcc0" font-size="11.5">${v==null?'—':v}</text>`)});
  return `<svg viewBox="0 0 ${S} 236" width="100%" style="max-width:300px;display:block;margin:0 auto">${g}</svg>`}
 function cityType(c){const v=AX.map(([k,n])=>[n,c['pc_'+k]??0]);const avg=v.reduce((a,b)=>a+b[1],0)/5;const top=[...v].sort((a,b)=>b[1]-a[1]);
- if(avg>=85)return['Všestranný','ve všech pěti oblastech mezi nejlepšími v Česku'];const T={Jídlo: 'Zemědělský',Výroba: 'Průmysl',Zlato: 'Obchod',Služby: 'Finance',Cestovní ruch: 'Cestovní ruch'};
+ if(avg>=85)return['Všestranný','ve všech pěti oblastech mezi nejlepšími v Česku'];const T={Jídlo: 'Zemědělský',Výroba: 'Průmysl',Zlato: 'Obchod',Služby: 'Finance',Cestovní ruch: 'Turistika'};
  if(top[0][1]-top[1][1]<6&&top[1][1]>=70)return[T[top[0][0]]+'–'+T[top[1][0]]+'',`${top[0][0]}, ${top[1][0]} vyniká`];return[T[top[0][0]],`${top[0][0]} je silnou stránkou, ${top[4][0]} nejslabší`]}
 // ---------- province aggregates ----------
 let level='city';
