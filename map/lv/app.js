@@ -3273,4 +3273,36 @@ const btn=document.createElement('button');btn.id='pnBtn';btn.textContent=f(E.bt
 if(/[#&]patch=1/.test(location.hash))setTimeout(open,900);
 })();
 
+;(()=>{try{
+let on=true;try{const h=location.hash.match(/art=([01])/);if(h)localStorage.setItem('civ_art',h[1]);on=localStorage.getItem('civ_art')!=='0'}catch(e){}
+if(!on)return;
+const TS=[[124, 111], [123, 124], [124, 109], [124, 116], [123, 124], [124, 115], [124, 124], [123, 124], [124, 100], [124, 89], [124, 101], [124, 86], [124, 92], [124, 104], [124, 97], [124, 99]],CS=[[124, 107], [124, 106], [124, 92], [124, 106], [124, 97], [124, 103], [124, 112], [124, 115], [124, 104], [124, 113], [124, 115], [124, 118], [124, 122], [124, 123], [124, 117], [124, 121]],CELL=128,MID="lv",CON=52,ASIA=MID==='cn'||MID==='jp'||MID==='kr';const GH=()=>typeof GAME!=='undefined'&&GAME&&GAME.hide;
+const ti=new Image(),ci=new Image();ti.src='/map/terrain.webp?v=1';ci.src='/map/cities_eu.webp?v=1';
+const ok=im=>im.complete&&im.naturalWidth>0;ti.onload=ci.onload=()=>{try{for(const k in cache)delete cache[k]}catch(e){}draw()};
+// 纬度 ↔ 世界 y 线性拟合，用来分南北（针叶/阔叶、梯田、蒙古包）
+let a=0,b=0;{let n=0,sx=0,sy=0,sxx=0,sxy=0;cities.forEach(c=>{if(c.lat==null)return;n++;sx+=c.lat;sy+=c.y;sxx+=c.lat*c.lat;sxy+=c.lat*c.y});b=(n*sxy-sx*sy)/(n*sxx-sx*sx);a=(sy-b*sx)/n}
+const latOf=k=>(hc(k)[1]-a)/b;
+const spr=(im,S,i,x,y,w)=>{const[sw,sh]=S[i];const h=w*sh/sw;ctx.drawImage(im,(i%4)*CELL+(CELL-sw)/2,Math.floor(i/4)*CELL+CELL-sh,sw,sh,x-w/2,y-h,w,h)};
+const _deco=deco;
+deco=function(k,x,y,s){const t=TER[k],hs=R*s;if(URB[k]||!ok(ti))return _deco(k,x,y,s);
+ const r=rnd(k,11),lat=latOf(k);let i=-1,w=0,base=y+hs*0.55;
+ if(t===9){i=r<0.5?0:1;w=hs*1.75}
+ else if(t===10){i=(r<0.35||lat>40)?2:3;w=hs*1.75}
+ else if(t===5){i=lat>CON?(r<0.7?4:5):(r<0.75?5:4);w=hs*1.6}
+ else if(t===6){i=r<0.7?6:7;w=hs*1.6}
+ else if(t===4){if(r<0.55){i=8;w=hs*1.35}}
+ else if(t===7){if(r<0.45){i=9;w=hs*1.3}}
+ else if(t===8){if(MID==='cn'&&r<0.18){i=10;w=hs*1.15}}
+ else if(t===3){if(MID==='cn'&&r<0.12&&lat>38){i=11;w=hs*1.1}}
+ else if(t===2){if(r<0.16){i=(ASIA&&lat<(MID==='cn'?30:40)&&rnd(k,12)<0.6)?13:12;w=hs*1.15}}
+ else if(t===13){if(r<0.6){i=14;w=hs*1.25}}
+ if(i<0)return _deco(k,x,y,s);
+ ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';spr(ti,TS,i,x,base,w);ctx.restore()};
+const _dc=drawCity;
+drawCity=function(k,x,y,hs){if(!ok(ci)||GH())return _dc(k,x,y,hs);
+ const t=UT[k],ctr=URB[k]===2;const row=ctr?[1,1,2,3,3][t]:[0,0,1,2,2][t];const i=row*4+((k*7)%4);
+ ctx.save();ctx.fillStyle='rgba(60,45,25,.28)';ctx.beginPath();hexPath(ctx,x,y,hs/R,0.82);ctx.fill();
+ ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';spr(ci,CS,i,x,y+hs*0.62,hs*(ctr?1.85:1.6));ctx.restore()};
+}catch(e){console.warn('tiles',e)}})();
+
 })();
