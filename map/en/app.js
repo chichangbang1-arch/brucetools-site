@@ -269,7 +269,7 @@ function render(){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#1d3f5e';ctx.
  if(sel){const c=sel;const[x,y]=hc(c.hex);ctx.strokeStyle=sel2?'#f2c94c':'#fff3c4';ctx.lineWidth=3;ctx.beginPath();hexPath(ctx,sx(x),sy(y),s,1.3);ctx.stroke()}
  if(selP){const pl=D.provLines.find(p=>p.name===selP.name);if(pl){ctx.save();ctx.lineJoin='round';ctx.strokeStyle='rgba(0,0,0,.6)';ctx.lineWidth=7;ctx.beginPath();poly(pl.rings,true);ctx.stroke();ctx.strokeStyle='#ffe28a';ctx.lineWidth=3;ctx.beginPath();poly(pl.rings,true);ctx.stroke();ctx.restore()}}
  if(sel2){const[x,y]=hc(sel2.hex);ctx.strokeStyle='#5ec8f5';ctx.lineWidth=3;ctx.beginPath();hexPath(ctx,sx(x),sy(y),s,1.3);ctx.stroke()}
- if(window.__fog)window.__fog();if(GAME&&GAME.hide){flagRects=[];drawGameDots()}else if(level==='prov'&&view.s<0.75&&!sel)drawProvFlags();else drawFlags();if(sel&&!sel2&&!GAME&&s>=1.5)drawDistricts(sel);
+ if(window.__fog)window.__fog();if(GAME&&GAME.hide){flagRects=[];drawGameDots()}else if(level==='prov'&&view.s<0.75&&!sel)drawProvFlags();else drawFlags();if(window.__postFlags)window.__postFlags();if(sel&&!sel2&&!GAME&&s>=1.5)drawDistricts(sel);
 }
 // ---------- rivers ----------
 const RLAB=(()=>{const best={};D.rivers.forEach(r=>{if(!r.n)return;let len=0;for(let i=1;i<r.pts.length;i++)len+=Math.hypot(r.pts[i][0]-r.pts[i-1][0],r.pts[i][1]-r.pts[i-1][1]);if(!best[r.n]||len>best[r.n].len)best[r.n]={len,r}});
@@ -3464,5 +3464,46 @@ const f0=window.__fog;window.__fog=()=>{if(f0)f0();if(typeof GAME!=='undefined'&
  if(typeof sel!=='undefined'&&sel)paint(sel,'#ffd86b','rgba(255,216,107,.10)',!sel2);
  if(typeof sel2!=='undefined'&&sel2)paint(sel2,'#5ec8f5','rgba(94,200,245,.12)',false)};
 }catch(e){console.warn('hlsel',e)}})();
+
+;(()=>{try{
+if(typeof districts!=='function'||typeof flagRects==='undefined')return;
+const TT={"💻": "SOFTWARE CITY", "🌐": "INTERNET HUB", "🔬": "RESEARCH CITY", "🔌": "ELECTRONICS CITY", "🚗": "MOTOR CITY", "🚆": "MACHINE CITY", "🧵": "TEXTILE CITY", "👗": "FASHION CITY", "⛏": "COAL CITY", "🛢": "OIL CITY", "⚗": "CHEMICAL CITY", "💊": "PHARMA CITY", "🔥": "STEEL CITY", "⚡": "ELECTRIC CITY", "🏦": "FINANCE HUB", "📈": "FINANCE HUB", "🚂": "RAIL HUB", "⚓": "PORT CITY", "✈": "AIR HUB", "🎭": "CULTURE CITY", "🌾": "BREADBASKET", "⚙": "INDUSTRIAL CITY", "💡": "INNOVATION CITY", "🏗": "BUILDER CITY", "🛍": "TRADE CITY", "📦": "LOGISTICS HUB", "🏨": "TOURIST CITY", "💼": "BUSINESS CITY", "🎓": "KNOWLEDGE CITY", "🧪": "HIGH-TECH CITY", "🏯": "HERITAGE CITY", "cap": "CAPITAL", "y": ["Food", "Production", "Gold", "Science", "Culture"], "gr": "growth", "mm": "Minimap"};const key=e=>(e||'').replace(/️/g,'');
+// ---------- ① 称号 ----------
+const titleOf=c=>{if(c._ttl!==undefined)return c._ttl;let t=null;if(c.national)t=TT.cap;else{const ds=districts(c);const d=ds.find(d=>TT[key(d.e)]&&(d.x==null||d.x>=1.4));if(d)t=TT[key(d.e)]}return c._ttl=t};
+window.__cityTitle=titleOf;
+const ICON={'💻':'💻','🎓':'🎓'};
+const st=document.createElement('style');st.textContent=`.cttl{display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:3px 12px;border-radius:14px;border:1.5px solid #7fb2ff;background:linear-gradient(180deg,#24406e,#172a4a);color:#e3efff;font:700 12px/1.4 "Noto Serif SC",Georgia,serif;letter-spacing:.18em}
+#miniMap{position:fixed;left:12px;bottom:64px;width:210px;height:150px;z-index:5;border:1.5px solid rgba(212,168,76,.7);border-radius:10px;background:#0d1622;box-shadow:0 6px 18px rgba(0,0,0,.5);overflow:hidden;cursor:pointer}
+#miniMap canvas{display:block;width:100%;height:100%}
+body.mmL #legend{bottom:224px!important}
+@media (max-width:760px){#miniMap{display:none}}`;document.head.appendChild(st);
+const addBadge=()=>{if(typeof sel==='undefined'||!sel||sel.isProv)return;const t=titleOf(sel);const hd=document.querySelector('#panel .hd');if(!hd||!t||hd.querySelector('.cttl'))return;const b=document.createElement('div');b.className='cttl';b.textContent='◆ '+t;const sub=hd.querySelector('.sub');(sub||hd.querySelector('h2')).insertAdjacentElement('afterend',b)};
+new MutationObserver(addBadge).observe(document.getElementById('panel'),{childList:true,subtree:false});
+// ---------- ② 旗帜上的称号条 + 产出数字 ----------
+const Y=[['food','🌾','#9fd36b'],['prod','⚙','#f0a259'],['gdp','💰','#ffd86b'],['tech','🔬','#7cc5e8'],['cult','🏛','#c79bf0']];
+const short=v=>v>=10000?(v/10000).toFixed(1)+'万亿':v>=1?Math.round(v)+'':v.toFixed(1);
+const fmt=(k,v)=>{if(v==null||!(v>0))return'–';try{return k==='tech'||k==='cult'?Math.round(v)+'':LENS[k].unit(v).replace(/\s*(亿元|元)$/,'')}catch(e){return short(v)}};
+window.__postFlags=()=>{const s=view.s;if(s<0.75||(typeof GAME!=='undefined'&&GAME&&GAME.hide))return;ctx.save();ctx.textBaseline='middle';ctx.textAlign='center';
+ for(const r of flagRects){const c=r[4];if(!c||c.isProv)continue;const cx=(r[0]+r[2])/2;let top=r[1];
+  const t=titleOf(c);
+  if(t&&(s>1.05||c.capital||c.national||(c.pop||0)>=900)){ctx.font='700 10px "Noto Serif SC",Georgia,serif';const tw=ctx.measureText(t).width+16,th=15,ty=top-th-1;
+   ctx.fillStyle='rgba(20,36,66,.95)';rr(cx-tw/2,ty,tw,th,7);ctx.fill();ctx.strokeStyle='#7fb2ff';ctx.lineWidth=1;rr(cx-tw/2,ty,tw,th,7);ctx.stroke();ctx.fillStyle='#e3efff';ctx.fillText(t,cx,ty+th/2+.5);top=ty}
+  if(s>2.6){ctx.font='700 10.5px sans-serif';const cells=Y.map(([k,ic,col])=>{const v=k==='gdp'?(typeof gAt==='function'?gAt(c):c.gdp):LENS[k]?LENS[k].val(c):c[k];return [ic+' '+fmt(k,v),col]});
+   const g=c.gh&&c.gh.length?(c.gdp/c.gh[c.gh.length-1]-1)*100:null;if(g!=null&&isFinite(g))cells.push([(g>=0?'▲':'▼')+Math.abs(g).toFixed(1)+'%',g>=0?'#9fe07a':'#ff8a7a']);
+   const ws=cells.map(([t])=>ctx.measureText(t).width+8);const tot=ws.reduce((a,b)=>a+b,0)+8,h=16,yy=top-h-2;let x=cx-tot/2;
+   ctx.fillStyle='rgba(10,14,20,.88)';rr(x,yy,tot,h,5);ctx.fill();ctx.strokeStyle='rgba(212,168,76,.55)';ctx.lineWidth=1;rr(x,yy,tot,h,5);ctx.stroke();x+=4;
+   cells.forEach(([t,col],i)=>{ctx.fillStyle=col;ctx.fillText(t,x+ws[i]/2,yy+h/2+.5);x+=ws[i]})}}
+ ctx.restore()};
+// ---------- ③ 小地图 ----------
+const mm=document.createElement('div');mm.id='miniMap';mm.title=TT.mm;const mc=document.createElement('canvas');mm.appendChild(mc);document.body.appendChild(mm);document.body.classList.add('mmL');
+const MW=420,MH=300;mc.width=MW;mc.height=MH;const mx=mc.getContext('2d');
+const wW=COLS*HW+HW,wH=ROWS*VH+R*2;const k=Math.min(MW/wW,MH/wH),ox=(MW-wW*k)/2,oy=(MH-wH*k)/2;
+const drawMM=()=>{let c;try{c=getCache('terrain')}catch(e){return}mx.fillStyle='#16324f';mx.fillRect(0,0,MW,MH);mx.drawImage(c,ox,oy,wW*k,wH*k);
+ const x0=wx(0),y0=wy(0),x1=wx(W),y1=wy(H);const X=ox+(x0-M.minx+HW/2)*k,Yy=oy+(y0-M.miny+R)*k,Wd=(x1-x0)*k,Hd=(y1-y0)*k;
+ if(Wd<MW*0.97||Hd<MH*0.97){mx.fillStyle='rgba(255,216,107,.12)';mx.fillRect(X,Yy,Wd,Hd);mx.strokeStyle='#ffd86b';mx.lineWidth=3;mx.strokeRect(X,Yy,Wd,Hd)}};
+let mmT=0;const f0=window.__fog;window.__fog=()=>{if(f0)f0();cancelAnimationFrame(mmT);mmT=requestAnimationFrame(drawMM)};
+mm.addEventListener('click',e=>{const b=mc.getBoundingClientRect();const px=(e.clientX-b.left)/b.width*MW,py=(e.clientY-b.top)/b.height*MH;view.cx=(px-ox)/k+M.minx-HW/2;view.cy=(py-oy)/k+M.miny-R;draw()});
+setTimeout(drawMM,1500);
+}catch(e){console.warn('cityui',e)}})();
 
 })();
