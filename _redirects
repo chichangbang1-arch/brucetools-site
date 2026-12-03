@@ -17,3 +17,7 @@
 /cb/     /bluewhale/?utm_source=cnblogs&utm_medium=article&utm_campaign=cnblogs  302
 /x       /bluewhale/?utm_source=x&utm_medium=post&utm_campaign=x                 302
 /x/      /bluewhale/?utm_source=x&utm_medium=post&utm_campaign=x                 302
+
+# 希腊地图沿用欧盟统计代码 EL，ISO 代码 GR 跳转过去
+/map/gr /map/el/ 301
+/map/gr/* /map/el/:splat 301
