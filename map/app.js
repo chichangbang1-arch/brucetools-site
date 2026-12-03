@@ -41,7 +41,7 @@ PV.forEach(p=>{const cs=p.cities;const sum=k=>{let t=0,n=0;cs.forEach(c=>{if(c[k
  p.gdp=sum('gdp');p.pop=sum('pop');p.food=sum('food');p.prod=sum('prod');p.serv=sum('serv');p.area=sum('area');
  ['sy','gx','a5','wh','mc'].forEach(k=>p[k]=cs.reduce((a,c)=>a+(c[k]||0),0));p.tech=p.sy+p.gx;p.cult=p.a5+p.wh+p.mc;p.wdN=cs.reduce((a,c)=>a+(c.wd?c.wd.length:0),0);
  p.pc=(p.gdp&&p.pop)?p.gdp*1e8/(p.pop*1e4):null;p.dens=(p.pop&&p.area)?p.pop*1e4/p.area:null;
- const wavg=k=>{let t=0,w=0;cs.forEach(c=>{if(c[k]!=null&&c.pop){t+=c[k]*c.pop;w+=c.pop}});return w?t/w:null};p.inc=wavg('inc');p.urb=wavg('urb');
+ const wavg=k=>{let t=0,w=0;cs.forEach(c=>{if(c[k]!=null&&c.pop){t+=c[k]*c.pop;w+=c.pop}});return w?t/w:null};p.inc=wavg('inc');p.urb=wavg('urb');{const X=(D.provX||{})[p.name]||[];p.fis=X[0]!=null?X[0]:sum('fis');p.edu=X[1]!=null?X[1]:wavg('edu');p.bed=X[2]!=null?X[2]:wavg('bed')}
  p.cap=cs.find(c=>c.capital)||cs.slice().sort((a,b)=>(b.gdp||0)-(a.gdp||0))[0];
  const tf=(p.food||0)+(p.prod||0)+(p.serv||0);p.sc=tf>0?[p.food/tf*100,p.prod/tf*100,p.serv/tf*100]:null;
  p.ax_food=p.food;p.ax_prod=p.prod;p.ax_gold=p.serv!=null?p.serv:(p.gdp?p.gdp*0.5:null);p.ax_tech=p.tech*10+p.sy*5+(p.gdp||0)/1e5;const PT=(D.provTech||{})[p.short];if(PT){p.pat=PT[0];p.patG=PT[1];p.rd=PT[2];p.rdi=PT[3];p.techCnt=p.tech;p.tech=p.pat||0;p.ax_tech=Math.log10(p.pat||1)*10+Math.log10(p.rd||1)*10}p.ax_cult=p.cult*10+p.wdN*3+p.wh*5});
@@ -100,9 +100,12 @@ const LENS={
  cult:{t:'文化（5A景区 + 世界遗产 + 历史文化名城 数量）',val:c=>c.cult||null,log:true,ramp:[[50,25,45],[110,40,90],[180,70,120],[235,130,120],[255,220,170]],unit:v=>Math.round(v)+' 个'},
  inc:{t:'城镇居民人均可支配收入（元/年）',val:c=>c.inc,log:false,ramp:R_PC,unit:v=>(v/10000).toFixed(1)+'万'},
  urb:{t:'城镇化率（%）',val:c=>c.urb,log:false,ramp:R_POP,unit:v=>Math.round(v)+'%'},
+ fis:{t:'财政（一般公共预算收入 2025）',val:c=>c.fis,log:true,ramp:R_GOLD,unit:v=>fmtG(v)},
+ edu:{t:'大学学历人口（每10万人，七普 2020）',val:c=>c.edu,log:false,ramp:[[30,40,70],[40,90,150],[60,160,210],[150,230,255],[235,250,255]],unit:v=>Math.round(v).toLocaleString()},
+ bed:{t:'医疗（每千人口医疗卫生机构床位）',val:c=>c.bed,log:false,ramp:[[40,30,40],[110,40,60],[190,70,80],[240,140,120],[255,220,200]],unit:v=>v.toFixed(1)+' 张'},
  elev:{t:'海拔（米）',col:k=>{if(TER[k]<=1)return TCOL[TER[k]];if(TER[k]===12)return TCOL[12];return ramp(R_EL,Math.pow(ELV[k]*10/6000,0.8))}},
 };
-for(const key of['gdp','density','pc','food','prod','tech','cult','inc','urb','gr','hp','tmp','pre']){const L=LENS[key];const vs=cities.map(L.val).filter(v=>v!=null&&(key==='gr'||key==='tmp'||v>0)).sort((a,b)=>a-b);L.min=vs[Math.floor(vs.length*0.02)];L.max=vs[Math.min(vs.length-1,Math.floor(vs.length*0.98))];if(key==='tech'||key==='cult'){L.min=1;L.max=vs[vs.length-1]}
+for(const key of['gdp','density','pc','food','prod','tech','cult','inc','urb','fis','edu','bed','gr','hp','tmp','pre']){const L=LENS[key];const vs=cities.map(L.val).filter(v=>v!=null&&(key==='gr'||key==='tmp'||v>0)).sort((a,b)=>a-b);L.min=vs[Math.floor(vs.length*0.02)];L.max=vs[Math.min(vs.length-1,Math.floor(vs.length*0.98))];if(key==='tech'||key==='cult'){L.min=1;L.max=vs[vs.length-1]}
  L.norm=v=>L.log?(Math.log(v)-Math.log(L.min))/(Math.log(L.max)-Math.log(L.min)):(v-L.min)/(L.max-L.min);
  {const pv=PVm.map(L.val).filter(v=>v!=null&&v>0).sort((a,b)=>a-b);L.pmin=pv[0];L.pmax=pv[pv.length-1];if(key==='tech'||key==='cult')L.pmin=Math.max(1,L.pmin)}
  L.pnorm=v=>L.log?(Math.log(v)-Math.log(L.pmin))/(Math.log(L.pmax)-Math.log(L.pmin)):(v-L.pmin)/(L.pmax-L.pmin);
@@ -254,7 +257,7 @@ function openCity(c){if(!REC&&!GAME)T('打开城市',{城市:c.short});if(cmpA&&
  <div class="kv"><span>5A级旅游景区</span><span>${c.a5||0} 个</span></div>
  <div class="kv"><span>世界遗产</span><span>${c.wh||0} 处</span></div>
  <div class="kv"><span>国家历史文化名城</span><span>${c.mc?(c.mc>1?c.mc+' 座（含下辖县市）':'是'):'—'}</span></div>
- <div class="kv"><span>城镇化率</span><span>${c.urb?c.urb.toFixed(1)+'%':'—'}</span></div></div>
+ <div class="kv"><span>城镇化率</span><span>${c.urb?c.urb.toFixed(1)+'%':'—'}</span></div>${c.fis?`<div class="kv"><span>一般公共预算收入（2025）</span><span>${fmtG(c.fis)}</span></div>`:''}${c.edu?`<div class="kv"><span>大学学历人口（每10万人，2020）</span><span>${c.edu.toLocaleString()}</span></div>`:''}${c.bed?`<div class="kv"><span>每千人口床位</span><span>${c.bed.toFixed(1)} 张</span></div>`:''}</div>
  <div class="sec"><h4>全国排名</h4>
  <div class="kv"><span>GDP</span><span>${c.rk_gdp?'第 '+c.rk_gdp+' 名':'—'}${c.provRk?' · 省内第 '+c.provRk:''}</span></div>
  <div class="kv"><span>常住人口</span><span>${c.rk_pop?'第 '+c.rk_pop+' 名':'—'}</span></div>
@@ -323,7 +326,7 @@ function openCompare(A,B){if(!REC)T('两城对比',{城市对:A.short+' vs '+B.s
 const lg=document.getElementById('legend');
 function legend(){if(lens==='terrain'||lens==='hsr'){lg.innerHTML=`<div class="t serif">${lens==='hsr'?'中国高铁网（真实线路）':'地形'}</div><div class="sw">${[2,3,4,5,6,7,8,9,10,11].map(t=>`<span><i style="background:${TCOL[t]}"></i>${TNAME[t]}</span>`).join('')}</div>`;return}
  if(lens==='elev'){lg.innerHTML=`<div class="t serif">海拔（米）</div><div class="bar" style="background:linear-gradient(90deg,${[0,.2,.4,.6,.8,1].map(t=>ramp(R_EL,t)).join(',')})"></div><div class="row"><span>0</span><span>3000</span><span>6000+</span></div>`;return}
- const L=LENS[lens];lg.innerHTML=`<div class="t serif">${L.t}</div><div class="bar" style="background:linear-gradient(90deg,${[0,.2,.4,.6,.8,1].map(t=>ramp(L.ramp,t)).join(',')})"></div><div class="row"><span>${L.unit(level==='prov'?L.pmin:L.min)}</span><span>${L.unit(level==='prov'?L.pmax:L.max)}</span></div><div style="color:#9aa3a8;margin-top:4px">按${level==='prov'?'省级行政区':'地级行政区'}着色${L.log?'（对数刻度）':''}</div>${lens==='hp'?'<div style="color:#9aa3a8;margin-top:3px;font-size:11px">数据：安居客 2025 年均价。中段城市（约 5,065–7,451 元/㎡）榜单未列具体值，统一按区间中值着色</div>':lens==='tmp'||lens==='pre'?'<div style="color:#9aa3a8;margin-top:3px;font-size:11px">数据：NASA POWER 2001–2020 气候平均（市中心格点）</div>':''}`}
+ const L=LENS[lens];lg.innerHTML=`<div class="t serif">${L.t}</div><div class="bar" style="background:linear-gradient(90deg,${[0,.2,.4,.6,.8,1].map(t=>ramp(L.ramp,t)).join(',')})"></div><div class="row"><span>${L.unit(level==='prov'?L.pmin:L.min)}</span><span>${L.unit(level==='prov'?L.pmax:L.max)}</span></div><div style="color:#9aa3a8;margin-top:4px">按${level==='prov'?'省级行政区':'地级行政区'}着色${L.log?'（对数刻度）':''}</div>${lens==='hp'?'<div style="color:#9aa3a8;margin-top:3px;font-size:11px">数据：安居客 2025 年均价。中段城市（约 5,065–7,451 元/㎡）榜单未列具体值，统一按区间中值着色</div>':lens==='fis'||lens==='edu'||lens==='bed'?'<div style="color:#9aa3a8;margin-top:3px;font-size:11px">数据：各地 2025 年统计公报（财政）、第七次全国人口普查（学历）、卫生健康统计（床位，部分城市为 2022–2024 年），经 chinacivmap 整理</div>':lens==='tmp'||lens==='pre'?'<div style="color:#9aa3a8;margin-top:3px;font-size:11px">数据：NASA POWER 2001–2020 气候平均（市中心格点）</div>':''}`}
 // ---------- board ----------
 const blist=document.getElementById('blist');let bk='gdp';
 function board(){document.getElementById('btitle').textContent=(level==='prov'?'省份排行榜':'城市排行榜')+(yr<2025&&bk==='gdp'?` · ${yr}`:'');

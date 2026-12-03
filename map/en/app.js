@@ -41,7 +41,7 @@ PV.forEach(p=>{const cs=p.cities;const sum=k=>{let t=0,n=0;cs.forEach(c=>{if(c[k
  p.gdp=sum('gdp');p.pop=sum('pop');p.food=sum('food');p.prod=sum('prod');p.serv=sum('serv');p.area=sum('area');
  ['sy','gx','a5','wh','mc'].forEach(k=>p[k]=cs.reduce((a,c)=>a+(c[k]||0),0));p.tech=p.sy+p.gx;p.cult=p.a5+p.wh+p.mc;p.wdN=cs.reduce((a,c)=>a+(c.wd?c.wd.length:0),0);
  p.pc=(p.gdp&&p.pop)?p.gdp*1e8/(p.pop*1e4):null;p.dens=(p.pop&&p.area)?p.pop*1e4/p.area:null;
- const wavg=k=>{let t=0,w=0;cs.forEach(c=>{if(c[k]!=null&&c.pop){t+=c[k]*c.pop;w+=c.pop}});return w?t/w:null};p.inc=wavg('inc');p.urb=wavg('urb');
+ const wavg=k=>{let t=0,w=0;cs.forEach(c=>{if(c[k]!=null&&c.pop){t+=c[k]*c.pop;w+=c.pop}});return w?t/w:null};p.inc=wavg('inc');p.urb=wavg('urb');{const X=(D.provX||{})[p.name]||[];p.fis=X[0]!=null?X[0]:sum('fis');p.edu=X[1]!=null?X[1]:wavg('edu');p.bed=X[2]!=null?X[2]:wavg('bed')}
  p.cap=cs.find(c=>c.capital)||cs.slice().sort((a,b)=>(b.gdp||0)-(a.gdp||0))[0];
  const tf=(p.food||0)+(p.prod||0)+(p.serv||0);p.sc=tf>0?[p.food/tf*100,p.prod/tf*100,p.serv/tf*100]:null;
  p.ax_food=p.food;p.ax_prod=p.prod;p.ax_gold=p.serv!=null?p.serv:(p.gdp?p.gdp*0.5:null);p.ax_tech=p.tech*10+p.sy*5+(p.gdp||0)/1e5;const PT=(D.provTech||{})[p.short];if(PT){p.pat=PT[0];p.patG=PT[1];p.rd=PT[2];p.rdi=PT[3];p.techCnt=p.tech;p.tech=p.pat||0;p.ax_tech=Math.log10(p.pat||1)*10+Math.log10(p.rd||1)*10}p.ax_cult=p.cult*10+p.wdN*3+p.wh*5});
@@ -104,9 +104,12 @@ const LENS={
  cult:{t:'Culture',val:c=>c.cult||null,log:true,ramp:[[50,25,45],[110,40,90],[180,70,120],[235,130,120],[255,220,170]],unit:v=>Math.round(v)+' '},
  inc:{t:'Income',val:c=>c.inc,log:false,ramp:R_PC,unit:v=>NUM(v)},
  urb:{t:'Urbanization (%)',val:c=>c.urb,log:false,ramp:R_POP,unit:v=>Math.round(v)+'%'},
+ fis:{t:'Fiscal (general public budget revenue 2025)',val:c=>c.fis,log:true,ramp:R_GOLD,unit:v=>fmtG(v)},
+ edu:{t:'University-educated (per 100k people, 2020 census)',val:c=>c.edu,log:false,ramp:[[30,40,70],[40,90,150],[60,160,210],[150,230,255],[235,250,255]],unit:v=>Math.round(v).toLocaleString()},
+ bed:{t:'Healthcare (hospital beds per 1,000 people)',val:c=>c.bed,log:false,ramp:[[40,30,40],[110,40,60],[190,70,80],[240,140,120],[255,220,200]],unit:v=>v.toFixed(1)+' beds'},
  elev:{t:'Elevation (m)',col:k=>{if(TER[k]<=1)return TCOL[TER[k]];if(TER[k]===12)return TCOL[12];return ramp(R_EL,Math.pow(ELV[k]*10/6000,0.8))}},
 };
-for(const key of['gdp','density','pc','food','prod','tech','cult','inc','urb','gr','hp','tmp','pre']){const L=LENS[key];const vs=cities.map(L.val).filter(v=>v!=null&&(key==='gr'||key==='tmp'||v>0)).sort((a,b)=>a-b);L.min=vs[Math.floor(vs.length*0.02)];L.max=vs[Math.min(vs.length-1,Math.floor(vs.length*0.98))];if(key==='tech'||key==='cult'){L.min=1;L.max=vs[vs.length-1]}
+for(const key of['gdp','density','pc','food','prod','tech','cult','inc','urb','fis','edu','bed','gr','hp','tmp','pre']){const L=LENS[key];const vs=cities.map(L.val).filter(v=>v!=null&&(key==='gr'||key==='tmp'||v>0)).sort((a,b)=>a-b);L.min=vs[Math.floor(vs.length*0.02)];L.max=vs[Math.min(vs.length-1,Math.floor(vs.length*0.98))];if(key==='tech'||key==='cult'){L.min=1;L.max=vs[vs.length-1]}
  L.norm=v=>L.log?(Math.log(v)-Math.log(L.min))/(Math.log(L.max)-Math.log(L.min)):(v-L.min)/(L.max-L.min);
  {const pv=PVm.map(L.val).filter(v=>v!=null&&v>0).sort((a,b)=>a-b);L.pmin=pv[0];L.pmax=pv[pv.length-1];if(key==='tech'||key==='cult')L.pmin=Math.max(1,L.pmin)}
  L.pnorm=v=>L.log?(Math.log(v)-Math.log(L.pmin))/(Math.log(L.pmax)-Math.log(L.pmin)):(v-L.pmin)/(L.pmax-L.pmin);
@@ -258,7 +261,7 @@ function openCity(c){if(!REC&&!GAME)T('Open city',{城市:c.short});if(cmpA&&c!=
  <div class="kv"><span>5A tourist sites</span><span>${c.a5||0} </span></div>
  <div class="kv"><span>World Heritage</span><span>${c.wh||0} </span></div>
  <div class="kv"><span>National historic & cultural city</span><span>${c.mc?(c.mc>1?c.mc+'  (incl. counties)':'Yes'):'—'}</span></div>
- <div class="kv"><span>Urbanization</span><span>${c.urb?c.urb.toFixed(1)+'%':'—'}</span></div></div>
+ <div class="kv"><span>Urbanization</span><span>${c.urb?c.urb.toFixed(1)+'%':'—'}</span></div>${c.fis?`<div class="kv"><span>General public budget revenue (2025)</span><span>${fmtG(c.fis)}</span></div>`:''}${c.edu?`<div class="kv"><span>University-educated (per 100k, 2020)</span><span>${c.edu.toLocaleString()}</span></div>`:''}${c.bed?`<div class="kv"><span>Hospital beds per 1,000 people</span><span>${c.bed.toFixed(1)} beds</span></div>`:''}</div>
  <div class="sec"><h4>Rank in China</h4>
  <div class="kv"><span>GDP</span><span>${c.rk_gdp?'No. '+c.rk_gdp+' ':'—'}${c.provRk?' · in province No. '+c.provRk:''}</span></div>
  <div class="kv"><span>Population</span><span>${c.rk_pop?'No. '+c.rk_pop+' ':'—'}</span></div>
@@ -327,7 +330,7 @@ function openCompare(A,B){if(!REC)T('Compare',{城市对:A.short+' vs '+B.short}
 const lg=document.getElementById('legend');
 function legend(){if(lens==='terrain'||lens==='hsr'){lg.innerHTML=`<div class="t serif">${lens==='hsr'?'China high-speed rail (real lines)':'Terrain'}</div><div class="sw">${[2,3,4,5,6,7,8,9,10,11].map(t=>`<span><i style="background:${TCOL[t]}"></i>${TNAME[t]}</span>`).join('')}</div>`;return}
  if(lens==='elev'){lg.innerHTML=`<div class="t serif">Elevation (m)</div><div class="bar" style="background:linear-gradient(90deg,${[0,.2,.4,.6,.8,1].map(t=>ramp(R_EL,t)).join(',')})"></div><div class="row"><span>0</span><span>3000</span><span>6000+</span></div>`;return}
- const L=LENS[lens];lg.innerHTML=`<div class="t serif">${L.t}</div><div class="bar" style="background:linear-gradient(90deg,${[0,.2,.4,.6,.8,1].map(t=>ramp(L.ramp,t)).join(',')})"></div><div class="row"><span>${L.unit(level==='prov'?L.pmin:L.min)}</span><span>${L.unit(level==='prov'?L.pmax:L.max)}</span></div><div style="color:#9aa3a8;margin-top:4px">Colored by ${level==='prov'?'Province-level division':'Prefecture-level division'}${L.log?' (log scale)':''}</div>${lens==='hp'?'<div style="color:#9aa3a8;margin-top:3px;font-size:11px">Data: Anjuke 2025 average prices. Mid-ranked cities (about $700–1,040/m²) have no listed value and are colored at the band midpoint</div>':lens==='tmp'||lens==='pre'?'<div style="color:#9aa3a8;margin-top:3px;font-size:11px">Data: NASA POWER 2001–2020 climate averages (city-centre grid cell)</div>':''}`}
+ const L=LENS[lens];lg.innerHTML=`<div class="t serif">${L.t}</div><div class="bar" style="background:linear-gradient(90deg,${[0,.2,.4,.6,.8,1].map(t=>ramp(L.ramp,t)).join(',')})"></div><div class="row"><span>${L.unit(level==='prov'?L.pmin:L.min)}</span><span>${L.unit(level==='prov'?L.pmax:L.max)}</span></div><div style="color:#9aa3a8;margin-top:4px">Colored by ${level==='prov'?'Province-level division':'Prefecture-level division'}${L.log?' (log scale)':''}</div>${lens==='hp'?'<div style="color:#9aa3a8;margin-top:3px;font-size:11px">Data: Anjuke 2025 average prices. Mid-ranked cities (about $700–1,040/m²) have no listed value and are colored at the band midpoint</div>':lens==='fis'||lens==='edu'||lens==='bed'?'<div style="color:#9aa3a8;margin-top:3px;font-size:11px">Data: 2025 local statistical bulletins (fiscal), 7th National Census (education), health statistics (beds; some cities 2022–2024), compiled via chinacivmap</div>':lens==='tmp'||lens==='pre'?'<div style="color:#9aa3a8;margin-top:3px;font-size:11px">Data: NASA POWER 2001–2020 climate averages (city-centre grid cell)</div>':''}`}
 // ---------- board ----------
 const blist=document.getElementById('blist');let bk='gdp';
 function board(){document.getElementById('btitle').textContent=(level==='prov'?'Province ranking':'City ranking')+(yr<2025&&bk==='gdp'?` · ${yr}`:'');
