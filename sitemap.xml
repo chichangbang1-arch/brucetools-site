@@ -2447,4 +2447,19 @@
   <url><loc>https://brucetools.com/map/el/city/laconia-messenia/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://brucetools.com/map/el/en/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://brucetools.com/map/el/el/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+
+  <url><loc>https://brucetools.com/map/lt/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/lt/cities/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/lt/city/vilnius-county/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/lt/city/alytus-county/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/lt/city/kaunas-county/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/lt/city/klaipeda-county/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/lt/city/marijampole-county/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/lt/city/panevezys-county/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/lt/city/siauliai-county/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/lt/city/taurage-county/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/lt/city/telsiai-county/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/lt/city/utena-county/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/lt/en/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/lt/lt/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
 </urlset>
