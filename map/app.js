@@ -85,6 +85,13 @@ const R_HP=[[45,40,70],[90,60,130],[150,70,140],[210,90,110],[245,150,90],[255,2
 const R_TMP=[[60,90,200],[90,160,220],[170,215,210],[245,225,140],[240,150,80],[200,60,50]];
 const R_RAIN=[[200,170,110],[215,205,150],[160,205,170],[80,170,190],[40,110,190],[30,50,150]];
 const R_GR=[[150,40,40],[200,110,60],[220,190,110],[150,200,110],[60,170,110],[30,120,160]];
+const JOBL=['🔬 科学家','⚙️ 工人','💰 商人','📜 官员','🧑‍💼 其他专业','🎭 文化','🩺 医生','🌾 农民'],JOBC=['#8fd3ff','#d98b4a','#f0c24a','#b48ad8','#7fbf9a','#f0a6c8','#ff7b7b','#a8c76a'];
+const INDL=['软件和信息技术服务','互联网服务','研究和试验发展','电子设备制造','汽车制造','轨道、船舶、航空设备','纺织','服装','煤炭开采','石油天然气开采','化工','医药制造','钢铁','电气机械','银行','证券基金','铁路运输','水上运输','航空运输','文化艺术'];
+function jobSec(c){const j=c.job,pv=!!c.jobP;if(!j)return'';
+ const bar=j.c.map((v,i)=>v>0?`<i title="${JOBL[i]} ${(v*100).toFixed(1)}%" style="display:inline-block;height:12px;width:${v*100}%;background:${JOBC[i]}"></i>`:'').join('');
+ const leg=j.c.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]).slice(0,5).map(([v,i])=>`<span style="white-space:nowrap"><b style="color:${JOBC[i]}">■</b> ${JOBL[i]} ${(v*100).toFixed(1)}%</span>`).join('');
+ const sp=(j.t||[]).map(([k,v,n])=>`<div class="kv"><span>${INDL[k]}</span><span>${v}%（全国 ${n}% · ${(v/n).toFixed(1)} 倍）</span></div>`).join('');
+ return `<div class="sec"><h4>市民构成${pv?'（全省数据）':''}</h4><div style="display:flex;border-radius:4px;overflow:hidden;margin:4px 0 6px">${bar}</div><div style="font-size:11px;line-height:1.6;opacity:.85;display:flex;flex-wrap:wrap;gap:0 10px;white-space:normal">${leg}</div>${j.s?`<div class="kv"><span>科研、工程与 IT 人员</span><span>每 ${Math.round(j.s)} 名就业者中有 1 名</span></div>`:''}${sp?`<div style="font-size:12px;opacity:.7;margin-top:6px">特色行业（就业占比明显高于全国）</div>${sp}`:''}<div style="font-size:11px;opacity:.55;margin-top:4px">数据：第七次全国人口普查长表（10% 抽样，2020）${pv?'，该市未单独公布，显示所在省份':''}，经 chinacivmap 整理</div></div>`}
 const LENS={
  terrain:{t:'地形',col:k=>TCOL[TER[k]]},
  gdp:{t:'GDP（金币产出）',val:c=>gAt(c),log:true,ramp:R_GOLD,unit:v=>fmtG(v)},
@@ -258,7 +265,7 @@ function openCity(c){if(!REC&&!GAME)T('打开城市',{城市:c.short});if(cmpA&&
  <div class="kv"><span>世界遗产</span><span>${c.wh||0} 处</span></div>
  <div class="kv"><span>国家历史文化名城</span><span>${c.mc?(c.mc>1?c.mc+' 座（含下辖县市）':'是'):'—'}</span></div>
  <div class="kv"><span>城镇化率</span><span>${c.urb?c.urb.toFixed(1)+'%':'—'}</span></div>${c.fis?`<div class="kv"><span>一般公共预算收入（2025）</span><span>${fmtG(c.fis)}</span></div>`:''}${c.edu?`<div class="kv"><span>大学学历人口（每10万人，2020）</span><span>${c.edu.toLocaleString()}</span></div>`:''}${c.bed?`<div class="kv"><span>每千人口床位</span><span>${c.bed.toFixed(1)} 张</span></div>`:''}</div>
- <div class="sec"><h4>全国排名</h4>
+${jobSec(c)} <div class="sec"><h4>全国排名</h4>
  <div class="kv"><span>GDP</span><span>${c.rk_gdp?'第 '+c.rk_gdp+' 名':'—'}${c.provRk?' · 省内第 '+c.provRk:''}</span></div>
  <div class="kv"><span>常住人口</span><span>${c.rk_pop?'第 '+c.rk_pop+' 名':'—'}</span></div>
  <div class="kv"><span>人均GDP</span><span>${c.rk_pc?'第 '+c.rk_pc+' 名':'—'}</span></div>
@@ -294,7 +301,7 @@ function openProv(P,doFly){if(!REC)T('打开省份',{省份:P.short||P.name});se
  ${P.cities.some(x=>x.gh)?`<div class="sec"><h4>GDP 历年变化（地市合计）<span style="float:right;font-weight:400;font-size:12px;color:#9fe07a">年均 +${cagr(P).toFixed(1)}%</span></h4>${ghSVG(P)}</div>`:''}
  <div class="sec"><h4>省份五维 <span style="float:right;font-weight:400;font-size:12px;opacity:.85"><b style="color:#ffd86b">${t[0]}</b> · ${t[1]}</span></h4>${radarSVG(P)}<div style="font-size:11px;opacity:.6;text-align:center;margin-top:-2px">数值为全国 ${nP} 个省级行政区百分位</div></div>
  ${P.pat||P.rd?`<div class="sec"><h4>科技投入（2025）</h4>${P.pat?`<div class="kv"><span>发明专利有效量</span><span>${P.pat.toLocaleString()} 件</span></div><div class="kv"><span>年度发明专利授权</span><span>${P.patG.toLocaleString()} 件</span></div>${P.pop?`<div class="kv"><span>每万人发明专利</span><span>${(P.pat/P.pop).toFixed(1)} 件</span></div>`:''}`:''}${P.rd?`<div class="kv"><span>R&D 经费</span><span>${fmtG(P.rd)}</span></div><div class="kv"><span>R&D 投入强度</span><span>${P.rdi}%（全国 2.80%）</span></div>`:''}<div style="font-size:11px;opacity:.6;margin-top:4px">来源：国家知识产权局 2025 知识产权统计年报；国家统计局 2025 年全国科技经费投入统计公报</div></div>`:''}
- <div class="sec"><h4>全国排名</h4><div class="kv"><span>GDP</span><span>${rk('gdp')}</span></div><div class="kv"><span>常住人口</span><span>${rk('pop')}</span></div><div class="kv"><span>人均GDP</span><span>${rk('pc')}</span></div><div class="kv"><span>科技</span><span>${rk('tech')}</span></div><div class="kv"><span>文化</span><span>${rk('cult')}</span></div></div>
+${jobSec({job:(D.provJob||[])[P.idx]})} <div class="sec"><h4>全国排名</h4><div class="kv"><span>GDP</span><span>${rk('gdp')}</span></div><div class="kv"><span>常住人口</span><span>${rk('pop')}</span></div><div class="kv"><span>人均GDP</span><span>${rk('pc')}</span></div><div class="kv"><span>科技</span><span>${rk('tech')}</span></div><div class="kv"><span>文化</span><span>${rk('cult')}</span></div></div>
  ${cs.length>1?`<div class="sec"><h4>省内城市 GDP 排名</h4><ol class="plist">${cs.map((c,i)=>`<li data-c="${cities.indexOf(c)}"><span class="n">${i+1}</span><span class="c">${c.short}${c.capital?' ★':''}</span><span class="b"><i style="width:${c.gdp/mx*100}%"></i></span><span class="v">${fmtG(c.gdp)}</span></li>`).join('')}</ol><div style="font-size:11px;opacity:.6;margin-top:4px">点城市名打开城市详情</div></div>`:''}
  ${P.wdN?`<div class="sec"><h4>省内奇观（${P.wdN}）</h4><div class="wgs">${P.cities.filter(c=>c.wd&&c.wd.length).flatMap(c=>c.wd.slice(0,1).map(w=>`<span>${w[0]} ${w[1]}</span>`)).slice(0,24).join('')}</div></div>`:''}`;
  panel.style.display='block';panelExtras();const pc=document.getElementById('pclose');if(pc)pc.onclick=()=>window.__close();panel.scrollTop=0;document.body.classList.add('po');
