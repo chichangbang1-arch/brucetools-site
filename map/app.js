@@ -86,30 +86,36 @@ const R_TMP=[[60,90,200],[90,160,220],[170,215,210],[245,225,140],[240,150,80],[
 const R_RAIN=[[200,170,110],[215,205,150],[160,205,170],[80,170,190],[40,110,190],[30,50,150]];
 const R_GR=[[150,40,40],[200,110,60],[220,190,110],[150,200,110],[60,170,110],[30,120,160]];
 
+const CV=D.cv||null;
 const PERSON='<svg viewBox="0 0 10 22" width="11" height="24"><circle cx="5" cy="3.2" r="2.9"/><path d="M1 9Q1 6.7 3.2 6.7H6.8Q9 6.7 9 9V14.3H7.4V21.6H2.6V14.3H1Z"/></svg>';
 function picto(title,sub,labels,colors,vals,nat){const tot=vals.reduce((a,b)=>a+b,0)||1;const raw=vals.map(v=>v/tot*20);const n=raw.map(Math.floor);let r=20-n.reduce((a,b)=>a+b,0);raw.map((v,i)=>[v-n[i],i]).sort((a,b)=>b[0]-a[0]).slice(0,r).forEach(x=>n[x[1]]++);
  const figs=n.flatMap((k,i)=>Array(k).fill(i)).map(i=>`<i title="${labels[i]} ${(vals[i]/tot*100).toFixed(1)}%" style="color:${colors[i]}">${PERSON}</i>`).join('');
- const nb=nat?`<div class="pn"><span>全国</span><div>${nat.map((v,i)=>`<i style="width:${v}%;background:${colors[i]}"></i>`).join('')}</div></div>`:'';
+ const nb=nat?`<div class="pn"><span>${CV?CV.nat:'全国'}</span><div>${nat.map((v,i)=>`<i style="width:${v}%;background:${colors[i]}"></i>`).join('')}</div></div>`:'';
  const lg=vals.map((v,i)=>{const sh=v/tot*100;let m='';if(nat&&nat[i]>0.5){const q=sh/nat[i];if(q>=1.5)m='<em>▲</em>';else if(q<=0.67)m='<em class="dn">▼</em>'}return `<span><b style="color:${colors[i]}">■</b> ${labels[i]} ${sh.toFixed(sh<10?1:0)}%${m}</span>`}).join('');
  return `<div class="pic"><div class="pt">${title}<small>${sub}</small></div><div class="pf">${figs}</div>${nb}<div class="pl">${lg}</div></div>`}
-const AGEL=['0–14 岁','15–59 岁','60–64 岁','65 岁以上'],AGEC=['#9fd6f2','#e9c46a','#d98b4a','#b48ad8'];
+const AGEL=['0–14 岁','15–59 岁','60–64 岁','65 岁以上'],AGEC=['#9fd6f2','#e9c46a','#d98b4a','#b48ad8'],AGEL3=['0–14 岁','15–64 岁','65 岁以上'],AGEC3=['#9fd6f2','#e9c46a','#b48ad8'];
+const EMPL=['农林渔业','工业','建筑','贸易运输餐饮','信息通信','金融保险','房地产','专业与商务服务','公共管理教育卫生','文娱及其他服务'];
+const EMPD=[['🌾','粮仓'],['⚙️','工业区'],['🏗','营造司'],['🛍','市集'],['💻','科技园'],['🏦','金融街'],['🏘','新城'],['💼','商务区'],['🏛','政府广场'],['🎭','剧场']];
 const EDUL=['大学','高中','初中','小学','其他'],EDUC=['#8fd3ff','#7fbf9a','#e9c46a','#d98b4a','#6c7378'];
 const INDBL=['农林牧渔','采矿','制造业','电力燃气水','建筑','批发零售','交通物流','住宿餐饮','信息技术','金融','房地产','租赁商务','科研技术','水利环境','居民服务','教育','卫生社工','文体娱乐','公共管理'];
 function peopleSec(c){let h='';
- if(c.age)h+=picto('年龄','七普 2020',AGEL,AGEC,c.age,D.nat?D.nat.age:null);
+ if(c.age)h+=c.age.length===3?picto(CV?CV.age:'年龄',CV?CV.ageSub:(D.ageSub||''),CV?CV.agel:AGEL3,AGEC3,c.age,D.nat?D.nat.age:null):picto('年龄','七普 2020',AGEL,AGEC,c.age,D.nat?D.nat.age:null);
  if(c.edu4)h+=picto('学历'+(c.eduP?'（全省数据）':''),'每 10 万人受教育程度',EDUL,EDUC,c.edu4,D.nat?D.nat.edu:null);
- if(c.ph){const ys=[2000,2010,2020].concat(c.pop?[2025]:[]),vs=c.ph.concat(c.pop?[c.pop]:[]),mx=Math.max(...vs);
-  h+=`<div class="pic"><div class="pt">人口变化<small>2000 → 2025（万人）</small></div>${vs.map((v,i)=>`<div class="tb"><span style="width:40px">${ys[i]}</span><div class="b"><div style="width:${v/mx*100}%"></div></div><span class="p" style="width:64px">${fmtW(v)}</span></div>`).join('')}${c.sr?`<div class="kv"><span>性别比（女 = 100）</span><span>${c.sr}</span></div>`:''}</div>`}
- return h?`<div class="sec tp"><h4>人口画像</h4>${h}<div class="note">数据：第五、六、七次全国人口普查及 2025 年统计公报，经 chinacivmap 整理。▲▼ = 比全国高 50% 以上 / 低三分之一以上</div></div>`:''}
-function indSec(c){const j=c.job;if(!j||!j.i)return'';const N=D.nat?D.nat.ind:null;const rows=j.i.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]).slice(0,10);const mx=rows[0][0]||1;
+ if(c.ph){const ys=(c.phY||[2000,2010,2020]).concat(c.pop&&!c.phY?[2025]:[]),vs=c.ph.concat(c.pop&&!c.phY?[c.pop]:[]),mx=Math.max(...vs);
+  h+=`<div class="pic"><div class="pt">${CV?CV.pop:'人口变化'}<small>${c.phY?ys[0]+' → '+ys[ys.length-1]:'2000 → 2025（万人）'}</small></div>${vs.map((v,i)=>`<div class="tb"><span style="width:40px">${ys[i]}</span><div class="b"><div style="width:${v/mx*100}%"></div></div><span class="p" style="width:64px">${fmtW(v)}</span></div>`).join('')}${c.sr?`<div class="kv"><span>性别比（女 = 100）</span><span>${c.sr}</span></div>`:''}</div>`}
+ return h?`<div class="sec tp"><h4>${CV?CV.people:'人口画像'}</h4>${h}<div class="note">${CV?CV.peopleNote:D.peopleNote||'数据：第五、六、七次全国人口普查及 2025 年统计公报，经 chinacivmap 整理。▲▼ = 比全国高 50% 以上 / 低三分之一以上'}</div></div>`:''}
+function indSec(c){if(c.emp){const N=D.nat&&D.nat.emp;const rows=c.emp.map((v,i)=>[v,i]).filter(r=>r[0]!=null).sort((a,b)=>b[0]-a[0]);const mx=rows[0][0]||1;return `<div class="sec tw"><h4>${CV?CV.emp:'就业结构'}</h4>${rows.map(([v,i])=>`<div class="tb"><span style="width:96px">${(CV?CV.empl:EMPL)[i]}</span><div class="b"><div style="width:${v/mx*100}%"></div></div><span class="p" style="width:84px">${v.toFixed(1)}%${N&&N[i]>0?` <small style="opacity:.65">×${(v/N[i]).toFixed(1)}</small>`:''}</span></div>`).join('')}<div class="note">${CV?CV.empNote:(D.empNote||'')}</div></div>`}const j=c.job;if(!j||!j.i)return'';const N=D.nat?D.nat.ind:null;const rows=j.i.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]).slice(0,10);const mx=rows[0][0]||1;
  return `<div class="sec tw"><h4>就业结构${c.jobP?'（全省数据）':''}</h4>${rows.map(([v,i])=>`<div class="tb"><span style="width:62px">${INDBL[i]}</span><div class="b"><div style="width:${v/mx*100}%"></div></div><span class="p" style="width:84px">${v.toFixed(1)}%${N&&N[i]>0?` <small style="opacity:.65">×${(v/N[i]).toFixed(1)}</small>`:''}</span></div>`).join('')}<div class="note">就业人口按行业分布（前 10 个行业），×N 为占比相当于全国的倍数。数据：第七次全国人口普查长表（10% 抽样，2020），经 chinacivmap 整理</div></div>`}
-function simSec(c){if(!c.pop)return'';const pool=cities.filter(x=>x.pop&&x.gdp&&x.kind!=='sar').sort((a,b)=>Math.abs(a.pop-c.pop)-Math.abs(b.pop-c.pop));const top=pool.slice(0,6);if(!top.includes(c))top.unshift(c);
- const f=v=>v==null?'—':v;return `<div class="sec tc"><h4>人口相近的城市</h4><table class="sim"><tr><th>城市</th><th>人口</th><th>人均GDP</th><th>收入</th><th>增速</th></tr>${top.map(x=>{const g=cagr(x);return `<tr ${x===c?'class="me"':`data-k="${cities.indexOf(x)}"`}><td>${x.short}</td><td>${fmtW(x.pop)}</td><td>${x.pc?(x.pc/10000).toFixed(1)+'万':'—'}</td><td>${x.inc?(x.inc/10000).toFixed(1)+'万':'—'}</td><td>${g!=null?(g>=0?'+':'')+g.toFixed(1)+'%':'—'}</td></tr>`}).join('')}</table><div class="note">按常住人口最接近排序；收入为城镇居民人均可支配收入，增速为 2019→2025 年均名义 GDP 增速。点一行打开该城市</div></div>`}
+function simSec(c){if(!c.pop)return'';const hasI=cities.some(x=>x.inc);const pool=cities.filter(x=>x.pop&&x.gdp&&x.kind!=='sar').sort((a,b)=>Math.abs(a.pop-c.pop)-Math.abs(b.pop-c.pop));const top=pool.slice(0,6);if(!top.includes(c))top.unshift(c);
+ const f=v=>v==null?'—':v;return `<div class="sec tc"><h4>${CV?CV.simT:(D.simTitle||'人口相近的城市')}</h4><table class="sim"><tr><th>${CV?CV.sim[0]:'城市'}</th><th>${CV?CV.sim[1]:'人口'}</th><th>${CV?CV.sim[2]:'人均GDP'}</th>${hasI?'<th>收入</th>':''}<th>${CV?CV.sim[3]:'增速'}</th></tr>${top.map(x=>{const g=cagr(x);return `<tr ${x===c?'class="me"':`data-k="${cities.indexOf(x)}"`}><td>${x.short}</td><td>${fmtW(x.pop)}</td><td>${x.pc?(x.pc/10000).toFixed(1)+'万':'—'}</td>${hasI?`<td>${x.inc?(x.inc/10000).toFixed(1)+'万':'—'}</td>`:''}<td>${g!=null?(g>=0?'+':'')+g.toFixed(1)+'%':'—'}</td></tr>`}).join('')}</table><div class="note">${CV?CV.simN:D.simNote||'按常住人口最接近排序；收入为城镇居民人均可支配收入，增速为 2019→2025 年均名义 GDP 增速。点一行打开该城市'}</div></div>`}
 
 const DIST_D=[['💻','软件园','软件和信息技术服务'],['🌐','互联网园','互联网服务'],['🔬','研究院','研究和试验发展'],['🔌','电子工坊','电子设备制造'],['🚗','汽车城','汽车制造'],['🚆','重装工厂','轨道、船舶、航空设备'],['🧵','纺织坊','纺织'],['👗','制衣坊','服装'],['⛏','煤矿','煤炭开采'],['🛢','油田','石油天然气开采'],['⚗️','化工园','化工'],['💊','药谷','医药制造'],['🔥','钢铁厂','钢铁'],['⚡','电机厂','电气机械'],['🏦','银行街','银行'],['📈','交易所','证券基金'],['🚂','铁路枢纽','铁路运输'],['⚓','港口','水上运输'],['✈️','航空港','航空运输'],['🎭','艺术区','文化艺术']];
 const DIST_B=[['🌾','粮仓'],['⛏','矿场'],['⚙️','工业区'],['💡','电站'],['🏗','营造司'],['🛍','市集'],['📦','物流港'],['🏨','旅游区'],['💻','科技园'],['🏦','金融街'],['🏘','新城'],['💼','商务区'],['🔬','科研区'],['🌳','园林'],['🧺','街坊'],['🎓','学园'],['🩺','医馆'],['🎭','剧场'],['🏛','政府广场']];
 let NATSC=null;function natSc(){if(NATSC)return NATSC;let a=[0,0,0];cities.forEach(c=>{if(c.food&&c.prod&&c.serv){a[0]+=c.food;a[1]+=c.prod;a[2]+=c.serv}});const t=a[0]+a[1]+a[2];return NATSC=a.map(v=>v/t*100)}
 function districts(c){if(c._dist)return c._dist;const out=[];const seen=new Set();const push=o=>{if(seen.has(o.e)||out.length>=4)return;seen.add(o.e);out.push(o)};
+ if(CV){if(c.emp&&D.nat&&D.nat.emp)c.emp.map((v,i)=>[v!=null&&D.nat.emp[i]?v/D.nat.emp[i]:0,i,v]).filter(a=>a[0]>=1.2&&a[2]>=2).sort((a,b)=>b[0]-a[0]).forEach(([q,i,v])=>push({e:EMPD[i][0],n:CV?CV.empd[i]:EMPD[i][1],x:q,d:CV?CV.dd.replace('{s}',CV.empl[i]).replace('{v}',v.toFixed(1)).replace('{n}',D.nat.emp[i].toFixed(1)):`${EMPL[i]}就业占 ${v.toFixed(1)}%，全国 ${D.nat.emp[i].toFixed(1)}%`}));
+  if(c.tpc&&D.nat.tpc&&c.tpc/D.nat.tpc>=1.5)push({e:'🏨',n:CV?CV.tour:'旅游区',x:c.tpc/D.nat.tpc,d:CV?CV.tourD.replace('{v}',c.tpc.toFixed(1)).replace('{n}',D.nat.tpc.toFixed(1)):`人均过夜游客 ${c.tpc.toFixed(1)} 晚，全国 ${D.nat.tpc.toFixed(1)} 晚`});
+  return c._dist=out}
  if(c.job&&!c.jobP){(c.job.t||[]).forEach(([k,v,n])=>push({e:DIST_D[k][0],n:DIST_D[k][1],x:v/n,d:`${DIST_D[k][2]}就业占 ${v}%，全国 ${n}%`}));
   if(c.job.i&&D.nat)c.job.i.map((v,i)=>[v/D.nat.ind[i],i,v]).filter(a=>a[0]>=1.3&&a[2]>=2).sort((a,b)=>b[0]-a[0]).forEach(([q,i,v])=>push({e:DIST_B[i][0],n:DIST_B[i][1],x:q,d:`${INDBL[i]}就业占 ${v.toFixed(1)}%，全国 ${D.nat.ind[i].toFixed(1)}%`}))}
  else if(c.sc){const N=natSc();[[0,'🌾','粮仓','第一产业',1.4],[1,'⚙️','工业区','第二产业',1.12],[2,'💼','商务区','第三产业',1.08]].forEach(([i,e,n,l,th])=>{const q=c.sc[i]/N[i];if(q>=th)push({e,n,x:q,d:`${l}占 GDP ${c.sc[i]}%，全国 ${N[i].toFixed(1)}%`})})}
@@ -120,20 +126,20 @@ function districts(c){if(c._dist)return c._dist;const out=[];const seen=new Set(
  return c._dist=out}
 const DDIR=[[-0.5,1],[0.5,1],[-1.5,1],[1.5,1],[0,2],[-1,2]];
 function drawDistricts(c){const ds=districts(c);if(!ds.length||c.hex<0)return;const s=view.s;const[x0,y0]=hc(c.hex);const hs=R*s;
- ctx.save();ds.forEach((d,i)=>{const[dx,dy]=DDIR[i];const x=x0+dx*HW,y=y0+dy*VH;const X=sx(x),Y=sy(y);
+ const kk=Math.max(1,Math.ceil(125/(HW*s)));ctx.save();ds.forEach((d,i)=>{const[dx,dy]=DDIR[i];const x=x0+dx*HW*kk,y=y0+dy*VH*kk;const X=sx(x),Y=sy(y);
   ctx.setLineDash([4,3]);ctx.strokeStyle='rgba(255,226,140,.85)';ctx.lineWidth=1.6;ctx.beginPath();hexPath(ctx,X,Y,s,1);ctx.stroke();ctx.setLineDash([]);
   const b=Math.max(24,Math.min(60,hs*0.9));ctx.fillStyle='rgba(18,40,46,.92)';rr(X-b/2,Y-b/2-4,b,b,b*0.22);ctx.fill();ctx.strokeStyle='#e9c46a';ctx.lineWidth=1.6;rr(X-b/2,Y-b/2-4,b,b,b*0.22);ctx.stroke();
   ctx.font=`${Math.round(b*0.6)}px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(d.e,X,Y-3);
   const t=d.n+(d.x?` ×${d.x.toFixed(1)}`:'');const fs=Math.max(11,Math.min(14,hs*0.24));ctx.font=`700 ${fs}px sans-serif`;const tw=ctx.measureText(t).width+12;const ty=Y+b/2;
   ctx.fillStyle='rgba(30,22,8,.92)';rr(X-tw/2,ty-1,tw,fs+6,(fs+6)/2);ctx.fill();ctx.strokeStyle='rgba(233,196,106,.7)';ctx.lineWidth=1;rr(X-tw/2,ty-1,tw,fs+6,(fs+6)/2);ctx.stroke();ctx.fillStyle='#ffe7a3';ctx.fillText(t,X,ty+fs/2+2)});ctx.restore()}
-function distSec(c){const ds=districts(c);if(!ds.length)return'';return `<div class="sec"><h4>城市特色区</h4>${ds.map(d=>`<div class="wd"><i>${d.e}</i><div><b>${d.n}${d.x?` <span style="color:#9fe07a;font-weight:400">×${d.x.toFixed(1)}</span>`:''}</b><small>${d.d}</small></div></div>`).join('')}<div class="note">放大地图可见特色区立在城市周围的格子上，位置为示意，不代表实际所在。×N = 该行业占比相当于全国的倍数${c.jobP||!c.job?'；本市无普查分行业数据，按三次产业结构判断':''}</div></div>`}
+function distSec(c){const ds=districts(c);if(!ds.length)return'';return `<div class="sec"><h4>${CV?CV.dist:'城市特色区'}</h4>${ds.map(d=>`<div class="wd"><i>${d.e}</i><div><b>${d.n}${d.x?` <span style="color:#9fe07a;font-weight:400">×${d.x.toFixed(1)}</span>`:''}</b><small>${d.d}</small></div></div>`).join('')}<div class="note">${CV?CV.distNote:`放大地图可见特色区立在城市周围的格子上，位置为示意，不代表实际所在。×N = 该行业占比相当于全国的倍数${c.emp?'':(c.jobP||!c.job?'；本市无普查分行业数据，按三次产业结构判断':'')}`}</div></div>`}
 let CTAB='ov';
 function cityTabs(c){const kids=[...panel.children];const first=kids.findIndex(e=>e.classList.contains('sec')&&e.querySelector('h4'));if(first<0)return;
  const add=document.createElement('div');add.innerHTML=distSec(c).replace('<div class="sec">','<div class="sec td">')+peopleSec(c)+indSec(c)+simSec(c);
  const G={ov:[],pp:[],ec:[],ct:[],cp:[]};
  kids.slice(first).forEach(e=>{if(e.querySelector('#ctyBox'))G.ct.push(e);else if(e.classList.contains('tj'))G.pp.push(e);else if(e.classList.contains('te'))G.ec.push(e);else G.ov.push(e)});
  [...add.children].forEach(e=>{if(e.classList.contains('tp'))G.pp.unshift(e);else if(e.classList.contains('tw'))G.ec.push(e);else if(e.classList.contains('tc'))G.cp.push(e);else if(e.classList.contains('td'))G.ov.unshift(e)});
- const L={ov:'概览',pp:'市民',ec:'经济',ct:'区县',cp:'对比'};const keys=Object.keys(G).filter(k=>G[k].length);if(!keys.includes(CTAB))CTAB='ov';
+ const L=CV?CV.tabs:{ov:'概览',pp:'市民',ec:'经济',ct:'区县',cp:'对比'};const keys=Object.keys(G).filter(k=>G[k].length);if(!keys.includes(CTAB))CTAB='ov';
  const bar=document.createElement('div');bar.className='ctabs';bar.innerHTML=keys.map(k=>`<button data-t="${k}" class="${k===CTAB?'on':''}">${L[k]}</button>`).join('');
  const ref=kids[first];panel.insertBefore(bar,ref);
  keys.forEach(k=>{const w=document.createElement('div');w.dataset.tab=k;w.style.display=k===CTAB?'':'none';G[k].forEach(e=>w.appendChild(e));panel.insertBefore(w,ref&&ref.parentNode===panel?ref:null)});
@@ -403,7 +409,7 @@ document.querySelectorAll('#lens button[data-l]').forEach(b=>b.onclick=()=>{cons
  document.querySelectorAll('#lens button[data-l]:not(#hsrBtn):not(#wdBtn)').forEach(x=>x.classList.remove('on'));b.classList.add('on');lens=l;legend();draw()});
 function legendHS(){if(showHSR&&lens==='terrain'){lg.innerHTML=`<div class="t serif">中国高铁网（真实线路）</div><div style="display:flex;align-items:center;gap:8px"><span style="width:36px;height:5px;background:#ffd35a;display:inline-block;border:1px solid #5a1a0a"></span>干线（≥350 km）</div><div style="display:flex;align-items:center;gap:8px;margin-top:4px"><span style="width:36px;height:3px;background:#e9b949;display:inline-block"></span>其他高铁/城际</div><div style="font-size:11px;opacity:.7;margin-top:4px">数据：OpenStreetMap highspeed 线路</div>`}else legend()}
 // ---------- fly ----------
-let anim=null;function fly(c,zoom){const s1=zoom||Math.max(view.s,c&&c.short&&!c.__box&&!GAME&&!REC?3.6:2.2),x1=c.x,y1=c.y+((!c.__box&&W<=760)?(REC?H*0.06:H*0.22)/s1:0),s0=view.s,x0=view.cx,y0=view.cy,t0=performance.now();cancelAnimationFrame(anim);
+let anim=null;function fly(c,zoom){const s1=zoom||Math.max(view.s,c&&c.short&&!c.__box&&!GAME&&!REC?50/R:2.2),x1=c.x,y1=c.y+((!c.__box&&W<=760)?(REC?H*0.06:H*0.22)/s1:0),s0=view.s,x0=view.cx,y0=view.cy,t0=performance.now();cancelAnimationFrame(anim);
  const step=t=>{let u=Math.min(1,(t-t0)/900);u=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;view.s=s0*Math.pow(s1/s0,u);view.cx=x0+(x1-x0)*u;view.cy=y0+(y1-y0)*u;render();if(u<1)anim=requestAnimationFrame(step)};anim=requestAnimationFrame(step);if(!c.__box)openCity(c)}
 // ---------- search ----------
 const se=document.getElementById('search'),sg=document.getElementById('sugg');
@@ -475,7 +481,7 @@ function drawCounties(s){const x0=wx(-50),x1=wx(W+50),y0=wy(-50),y1=wy(H+50);con
    if(hasG){const t=(o.e?'≈':'')+(o.g>=10000?(o.g/10000).toFixed(2)+'万亿':Math.round(o.g)+'亿');ctx.font=`700 ${fs-1}px sans-serif`;ctx.strokeText(t,X,Y+fs/2+2);ctx.fillStyle='#ffd86b';ctx.fillText(t,X,Y+fs/2+2)}})}
  ctx.restore()}
 function fillCty(c){const box=document.getElementById('ctyBox');if(!box)return;if(!CTY){box.innerHTML='<div style="font-size:12px;opacity:.6">区县数据加载中…</div>';loadCounties();return}
- const ci=cities.indexOf(c);const cs=CTY.filter(o=>o.c===ci);if(!cs.length){box.parentElement.style.display='none';return}
+ const ci=cities.indexOf(c);const cs=CTY.filter(o=>o.c===ci);if(!cs.length){box.parentElement.style.display='none';const tb=panel.querySelector('.ctabs [data-t="ct"]');if(tb){tb.style.display='none';if(CTAB==='ct')panel.querySelector('.ctabs [data-t="ov"]').click()}return}
  const wg=cs.filter(o=>o.g).sort((a,b)=>b.g-a.g),ng=cs.filter(o=>!o.g);const mx=wg.length?wg[0].g:1;
  box.innerHTML=(wg.length?`<ol class="plist">${wg.map((o,i)=>`<li data-k="${CTY.indexOf(o)}"><span class="n">${i+1}</span><span class="c" style="width:78px">${o.n}</span><span class="b"><i style="width:${o.g/mx*100}%"></i></span><span class="v">${o.e?'≈':''}${o.g>=10000?(o.g/10000).toFixed(2)+'万亿':Math.round(o.g)+'亿'}${o.p?`<small style="display:block;font-size:10px;opacity:.6;font-weight:400">${fmtW(o.p)}</small>`:''}</span></li>`).join('')}</ol><div style="font-size:11px;opacity:.6;margin-top:4px">区县 GDP 为 ${Math.max(...wg.map(o=>o.y))} 年数据（各地统计公报，聚汇数据汇编，经 chinacivmap 整理；≈ 为按上年份额估算）· 点名称在地图上定位</div>`:'')+
  (ng.length?`<div class="wgs" style="margin-top:6px">${ng.map(o=>`<span data-k="${CTY.indexOf(o)}" style="cursor:pointer">${o.n}</span>`).join('')}</div>${wg.length?'':'<div style="font-size:11px;opacity:.6;margin-top:4px">该市区县 GDP 暂无数据，仅显示行政区划 · 点名称定位</div>'}`:'');
