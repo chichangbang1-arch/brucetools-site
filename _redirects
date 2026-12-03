@@ -21,3 +21,13 @@
 # 希腊地图沿用欧盟统计代码 EL，ISO 代码 GR 跳转过去
 /map/gr /map/el/ 301
 /map/gr/* /map/el/:splat 301
+
+# 文明地图的各平台专属短链接（城市短视频合集「文明地图」用）：跳到中国文明地图并带来源参数
+/map/sph   /map/?utm_source=shipinhao&utm_medium=video&utm_campaign=civmap   302
+/map/sph/  /map/?utm_source=shipinhao&utm_medium=video&utm_campaign=civmap   302
+/map/bili  /map/?utm_source=bilibili&utm_medium=video&utm_campaign=civmap    302
+/map/bili/ /map/?utm_source=bilibili&utm_medium=video&utm_campaign=civmap    302
+/map/dy    /map/?utm_source=douyin&utm_medium=video&utm_campaign=civmap      302
+/map/dy/   /map/?utm_source=douyin&utm_medium=video&utm_campaign=civmap      302
+/map/yt    /map/?utm_source=youtube&utm_medium=video&utm_campaign=civmap     302
+/map/yt/   /map/?utm_source=youtube&utm_medium=video&utm_campaign=civmap     302
