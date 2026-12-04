@@ -3344,6 +3344,69 @@ draw();
 }catch(e){console.warn('civlook',e)}})();
 
 ;(()=>{try{
+if(typeof cities==='undefined'||typeof TER==='undefined'||/[#&]wx=0/.test(location.hash))return;
+const S={"src": "Live weather: Open-Meteo.com"};let on=true,WX=null;
+const OWN=t=>!(t===0||t===1||t===11||t===12);
+const CL=cities.filter(c=>c.lon!=null&&c.lat!=null&&c.x!=null&&!c.isProv);if(CL.length<2)return;
+const ll=(x,y)=>{let b=null,bd=1e18;for(const c of CL){const d=(c.x-x)**2+(c.y-y)**2;if(d<bd){bd=d;b=c}}const lat=b.lat-(y-b.y)/110.57;return[b.lon+(x-b.x)/(111.32*Math.cos(lat*Math.PI/180)),lat]};
+// 采样点：先按人口取城市，再用本国陆地格补空白；间距按国土面积定，最多 ~180 点
+let nOwn=0,bx=[1e9,1e9,-1e9,-1e9];for(let k=0;k<N;k++)if(OWN(TER[k])){nOwn++;const[x,y]=hc(k);if(x<bx[0])bx[0]=x;if(y<bx[1])bx[1]=y;if(x>bx[2])bx[2]=x;if(y>bx[3])bx[3]=y}
+const D=Math.max(22,Math.sqrt(nOwn*2.598*R*R/170));const P=[];const far=(x,y)=>P.every(p=>(p[0]-x)**2+(p[1]-y)**2>D*D);
+CL.slice().sort((a,b)=>(b.pop||0)-(a.pop||0)).forEach(c=>{if(P.length<200&&far(c.x,c.y))P.push([c.x,c.y])});
+for(let k=0;k<N&&P.length<210;k+=7)if(OWN(TER[k])){const[x,y]=hc(k);if(far(x,y))P.push([x,y])}
+const PLL=P.map(p=>{const q=ll(p[0],p[1]);return[Math.round(q[1]*2)/2,Math.round(q[0]*2)/2]});
+// 噪声贴图（分形值噪声，可平铺）
+const NS=256,NZ=new Float32Array(NS*NS);{const oct=[[4,0.55],[8,0.28],[16,0.12],[32,0.05]];for(const[f,a]of oct){const g=new Float32Array((f+1)*(f+1));for(let i=0;i<g.length;i++)g[i]=Math.random();for(let i=0;i<f;i++)g[i*(f+1)+f]=g[i*(f+1)];for(let j=0;j<=f;j++)g[f*(f+1)+j]=g[j];
+ for(let y=0;y<NS;y++)for(let x=0;x<NS;x++){const u=x/NS*f,v=y/NS*f,i=Math.floor(u),j=Math.floor(v),fu=u-i,fv=v-j,su=fu*fu*(3-2*fu),sv=fv*fv*(3-2*fv);const a00=g[j*(f+1)+i],a10=g[j*(f+1)+i+1],a01=g[(j+1)*(f+1)+i],a11=g[(j+1)*(f+1)+i+1];NZ[y*NS+x]+=a*((a00*(1-su)+a10*su)*(1-sv)+(a01*(1-su)+a11*su)*sv)}}}
+// 世界栅格
+const M0=Math.max(300,2.4*D+120),X0=bx[0]-M0,Y0=bx[1]-M0,X1=bx[2]+M0,Y1=bx[3]+M0;const KM=Math.max((X1-X0)/900,(Y1-Y0)/900,1.2);const RW=Math.ceil((X1-X0)/KM),RH=Math.ceil((Y1-Y0)/KM);
+const mkC=()=>{const c=document.createElement('canvas');c.width=RW;c.height=RH;return c};const CC=mkC(),SH=mkC(),RN=mkC(),SN=mkC();
+const pat=(f)=>{const c=document.createElement('canvas');c.width=c.height=24;f(c.getContext('2d'));return c};
+const rainP=pat(g=>{g.strokeStyle='rgba(150,190,235,.95)';g.lineWidth=1.2;for(const[x,y]of[[3,2],[15,9],[8,16],[20,20]]){g.beginPath();g.moveTo(x,y);g.lineTo(x-3,y+7);g.stroke()}});
+const snowP=pat(g=>{g.fillStyle='#fff';for(const[x,y,r]of[[4,4,1.4],[15,8,1.1],[9,17,1.5],[20,19,1.1]]){g.beginPath();g.arc(x,y,r,0,7);g.fill()}});
+function build(){const d=WX.d;const n=P.length;const V=k=>d.map(r=>r[k]);const cl=V(2),pr=V(3),sf=V(4),sd=V(5),cd=V(1);
+ // 粗网格 IDW
+ const GW=110,GH=Math.max(30,Math.round(GW*RH/RW));const G=[new Float32Array(GW*GH),new Float32Array(GW*GH),new Float32Array(GW*GH),new Float32Array(GW*GH),new Float32Array(GW*GH)];
+ for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){const x=X0+(i+0.5)/GW*(X1-X0),y=Y0+(j+0.5)/GH*(Y1-Y0);let w=0,a=[0,0,0,0,0],mn=1e18;
+  for(let q=0;q<n;q++){if(d[q][2]==null)continue;const dd=(P[q][0]-x)**2+(P[q][1]-y)**2+1;if(dd<mn)mn=dd;const ww=1/(dd*dd);w+=ww;a[0]+=ww*cl[q];a[1]+=ww*pr[q];a[2]+=ww*((sf[q]>0||(cd[q]>=71&&cd[q]<=77)||cd[q]===85||cd[q]===86)?1:0);a[3]+=ww*sd[q];a[4]+=ww*(cd[q]>=95?1:0)}
+  const fade=Math.max(0,Math.min(1,1.6-Math.sqrt(mn)/(D*1.4)));const o=j*GW+i;for(let t=0;t<5;t++)G[t][o]=w?a[t]/w*(t===3?1:fade):0}
+ const smp=(t,x,y)=>{const u=Math.max(0,Math.min(GW-1.001,x*GW/RW-0.5)),v=Math.max(0,Math.min(GH-1.001,y*GH/RH-0.5)),i=Math.floor(u),j=Math.floor(v),fu=u-i,fv=v-j,g=G[t];return(g[j*GW+i]*(1-fu)+g[j*GW+i+1]*fu)*(1-fv)+(g[(j+1)*GW+i]*(1-fu)+g[(j+1)*GW+i+1]*fu)*fv};
+ const ci=CC.getContext('2d').createImageData(RW,RH),ri=RN.getContext('2d').createImageData(RW,RH),si=SN.getContext('2d').createImageData(RW,RH);const sc=NS/(900/KM);
+ for(let y=0;y<RH;y++)for(let x=0;x<RW;x++){const o=(y*RW+x)*4;const c=smp(0,x,y)/100,p=smp(1,x,y),sn=smp(2,x,y),dep=smp(3,x,y);
+  const nz=NZ[((Math.floor(y*sc)%NS+NS)%NS)*NS+((Math.floor(x*sc)%NS+NS)%NS)]+NZ[((Math.floor(y*sc*2.3)%NS+NS)%NS)*NS+((Math.floor(x*sc*2.3)%NS+NS)%NS)]*0.25;const eg=Math.min(1,Math.min(x,y,RW-x,RH-y)/(RW*0.06));
+  const th=1.12-c*0.9;const al=Math.max(0,Math.min(1,(nz-th)/0.3))*Math.min(1,c*1.6)*eg;const gr=p>0.3?Math.max(0.55,1-p*0.08):1;
+  ci.data[o]=238*gr;ci.data[o+1]=242*gr;ci.data[o+2]=248*gr;ci.data[o+3]=255*al*0.78;
+  if(p>0.05){const ra=Math.min(1,p/1.5)*Math.min(1,al*1.6+0.2);if(sn>0.5){si.data[o+3]=255*ra}else ri.data[o+3]=255*ra}
+  // 地面积雪（只在本国陆地）
+  if(dep>0.005||sn>0.6){const k=hexAt(X0+x*KM,Y0+y*KM);if(k>=0&&OWN(TER[k]))GS[y*RW+x]=Math.round(255*Math.min(0.62,dep>0.005?0.25+dep*3:0.18))}}
+ CC.getContext('2d').putImageData(ci,0,0);{const t=mkC(),g=t.getContext('2d');g.filter='blur(1.6px)';g.drawImage(CC,0,0);const c2=CC.getContext('2d');c2.clearRect(0,0,RW,RH);c2.drawImage(t,0,0)}RN.getContext('2d').putImageData(ri,0,0);SN.getContext('2d').putImageData(si,0,0);
+ for(const[c,p]of[[RN,rainP],[SN,snowP]]){const g=c.getContext('2d');g.globalCompositeOperation='source-in';g.fillStyle=g.createPattern(p,'repeat');g.fillRect(0,0,RW,RH);g.globalCompositeOperation='source-over'}
+ const sg=SH.getContext('2d');sg.clearRect(0,0,RW,RH);sg.drawImage(CC,0,0);sg.globalCompositeOperation='source-in';sg.fillStyle='rgba(20,30,45,.55)';sg.fillRect(0,0,RW,RH);sg.globalCompositeOperation='source-over';
+ const gi=GR.getContext('2d').createImageData(RW,RH);for(let q=0;q<GS.length;q++)if(GS[q]){gi.data[q*4]=245;gi.data[q*4+1]=248;gi.data[q*4+2]=252;gi.data[q*4+3]=GS[q]}GR.getContext('2d').putImageData(gi,0,0);
+ TH=G[4];TGW=GW;TGH=GH}
+const GR=mkC();const GS=new Uint8Array(RW*RH);let TH=null,TGW=0,TGH=0;
+const f0=window.__fog;window.__fog=()=>{if(f0)f0();if(!on||!WX||(typeof GAME!=='undefined'&&GAME&&GAME.hide))return;const s=view.s;const X=sx(X0),Y=sy(Y0),w=RW*KM*s,h=RH*KM*s;
+ ctx.save();ctx.imageSmoothingEnabled=true;ctx.globalAlpha=0.9;ctx.drawImage(GR,X,Y,w,h);
+ const za=s<0.9?1:Math.max(0.22,0.9/s);const off=Math.max(4,Math.min(26,40*s));
+ ctx.globalAlpha=za*0.6;ctx.drawImage(SH,X+off*0.6,Y+off,w,h);ctx.globalAlpha=za;ctx.drawImage(CC,X,Y,w,h);
+ if(s>0.5){ctx.globalAlpha=Math.min(1,za*1.4);ctx.imageSmoothingEnabled=false;ctx.drawImage(RN,X,Y,w,h);ctx.drawImage(SN,X,Y,w,h)}
+ ctx.restore()};
+// 城市面板：实时气温
+const near=c=>{let b=-1,bd=1e18;P.forEach((p,i)=>{const d=(p[0]-c.x)**2+(p[1]-c.y)**2;if(d<bd){bd=d;b=i}});return b};
+const IC=c=>c==null?'':c>=95?'⛈':c>=85?'🌨':c>=80?'🌦':c>=71&&c<=77?'❄️':c>=61?'🌧':c>=51?'🌦':c>=45?'🌫':c>=3?'☁️':c>=1?'⛅':'☀️';
+const chip=()=>{if(!WX||typeof sel==='undefined'||!sel||sel.isProv)return;const hd=document.querySelector('#panel .hd');if(!hd||hd.querySelector('.wxc'))return;const i=near(sel);const r=WX.d[i];if(!r||r[0]==null)return;
+ const d=document.createElement('span');d.className='wxc';d.style.cssText='display:inline-block;margin:4px 0 0 6px;padding:2px 8px;border-radius:10px;background:rgba(120,180,240,.16);border:1px solid rgba(120,180,240,.45);color:#d8ecff;font:600 12px sans-serif';
+ d.textContent=IC(r[1])+' '+Math.round(r[0])+'°C';d.title=S.src;hd.appendChild(d)};
+new MutationObserver(chip).observe(document.getElementById('panel'),{childList:true});
+// 开关（挂在时钟条右边）
+const b=document.createElement('div');b.id='wxBtn';b.textContent='🌦';b.title=S.src;b.style.cssText='position:fixed;bottom:64px;z-index:6;left:calc(50% + 150px);width:30px;height:30px;border-radius:15px;border:1px solid rgba(212,168,76,.7);background:rgba(16,20,30,.86);font:16px/30px sans-serif;text-align:center;cursor:pointer;opacity:.95';
+document.body.appendChild(b);b.onclick=()=>{on=!on;b.style.opacity=on?.95:.45;draw()};
+const pos=()=>{const c=document.getElementById('dnChip');if(c){const r=c.getBoundingClientRect();b.style.left=(r.right+6)+'px';b.style.bottom=(innerHeight-r.bottom)+'px'}};setInterval(pos,1500);setTimeout(pos,300);
+const load=()=>fetch('/api/weather?p='+PLL.map(p=>p.join(',')).join(';')).then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>{if(!j.d||j.d.length!==P.length)return;WX=j;GS.fill(0);build();draw();chip()}).catch(e=>console.warn('weather',e));
+load();setInterval(load,30*60000);
+}catch(e){console.warn('weather',e)}})();
+
+;(()=>{try{
 if(typeof cities==='undefined'||typeof TER==='undefined')return;
 if(/[#&]dn=0/.test(location.hash))return;
 const S={"tzn": "", "tz": "Europe/Brussels", "loc": "en-GB", "live": "Live day & night", "now": "Now", "off": "Off", "play": "▶ Play 24 h"};let on=true,off=0,playing=null;  // off = 预览偏移（小时）
