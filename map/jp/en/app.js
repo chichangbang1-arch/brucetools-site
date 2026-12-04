@@ -187,8 +187,8 @@ function render(){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#1d3f5e';ctx.
  if(s>1.25){if(!CTY)loadCounties();else drawCounties(s)}
  if(showAP||lens==='ap')drawAirports(s);
  // province borders
- ctx.strokeStyle='rgba(20,15,8,.55)';ctx.lineWidth=Math.min(5,Math.max(2,s*3.2));ctx.beginPath();D.provLines.forEach(p=>poly(p.rings,true));ctx.stroke();
- ctx.strokeStyle='rgba(245,230,190,.75)';ctx.lineWidth=Math.min(2,Math.max(1,s*1.4));ctx.beginPath();D.provLines.forEach(p=>poly(p.rings,true));ctx.stroke();
+ if(!(window.__provB&&window.__provB(s))){ctx.strokeStyle='rgba(20,15,8,.55)';ctx.lineWidth=Math.min(5,Math.max(2,s*3.2));ctx.beginPath();D.provLines.forEach(p=>poly(p.rings,true));ctx.stroke();
+ ctx.strokeStyle='rgba(245,230,190,.75)';ctx.lineWidth=Math.min(2,Math.max(1,s*1.4));ctx.beginPath();D.provLines.forEach(p=>poly(p.rings,true));ctx.stroke();}
  // national border
  ctx.strokeStyle='rgba(120,20,20,.55)';ctx.lineWidth=Math.min(12,Math.max(5,s*10));ctx.beginPath();poly(D.nationLines,true);ctx.stroke();
  ctx.strokeStyle='#e0b85a';ctx.lineWidth=Math.min(4,Math.max(2,s*3));ctx.beginPath();poly(D.nationLines,true);ctx.stroke();
@@ -3303,6 +3303,20 @@ window.__civ=function(L){pats();const s=view.s;ctx.save();ctx.transform(s,0,0,s,
  // 已探索边缘的焦边
  ctx.lineJoin='round';[[16,.07],[9,.10],[4,.16],[1.6,.30]].forEach(([w,a])=>{ctx.strokeStyle=`rgba(70,44,18,${a})`;ctx.lineWidth=w*px;ctx.stroke(P_EXPEDGE)});
  ctx.restore();ctx.restore()};
+// ---------- 文明疆界：每个省（地区）一种颜色，沿边界实线 + 向内发光带 ----------
+if(typeof PROV!=='undefined'&&typeof PV!=='undefined'){
+ const NP=PV.length,seg=Array.from({length:NP},()=>new Map()),key=(x,y)=>Math.round(x*4)+','+Math.round(y*4),adj=Array.from({length:NP},()=>new Set());
+ for(let k=0;k<N;k++){const q=PROV[k];if(q==null||q<0)continue;const[x,y]=cen(k);for(let a=0;a<6;a++){const n=NB[k*6+a];const qn=n>=0?PROV[n]:-1;if(qn===q)continue;if(qn>=0)adj[q].add(qn);const b=(a+1)%6;const p0=[x+HX[a],y+HY[a]],p1=[x+HX[b],y+HY[b]];const m=seg[q],k0=key(p0[0],p0[1]);(m.get(k0)||m.set(k0,[]).get(k0)).push([p0,p1])}}
+ const PP=seg.map(m=>{const out=[];for(const [k0,arr] of m){while(arr.length){const[s0,s1]=arr.pop();const r=[s0,s1];let cur=s1,g=0;while(g++<100000){const kk=key(cur[0],cur[1]);const nx=m.get(kk);if(!nx||!nx.length)break;const[,q1]=nx.pop();r.push(q1);cur=q1;if(kk===k0)break}out.push(r)}}return out.length?toPath(out):null});
+ const PAL=['#d6453d','#2f6fd6','#e3b23c','#2fa36b','#8e4fc9','#e07a2e','#1fa2a8','#c9478f','#7fb83a','#4fa3e0','#a8743f','#e46f8f','#5c6bc0','#b5b52a'];
+ const COL=new Array(NP).fill(-1);[...Array(NP).keys()].sort((a,b)=>adj[b].size-adj[a].size).forEach(i=>{const used=new Set([...adj[i]].map(j=>COL[j]));let c=(i*5)%PAL.length,t=0;while(used.has(c)&&t++<PAL.length)c=(c+1)%PAL.length;COL[i]=c});
+ const rgba=(h,a)=>`rgba(${parseInt(h.slice(1,3),16)},${parseInt(h.slice(3,5),16)},${parseInt(h.slice(5,7),16)},${a})`;
+ window.__provB=function(s){ctx.save();ctx.transform(s,0,0,s,sx(0),sy(0));ctx.lineJoin='round';const px=1/s;const band=Math.max(3,Math.min(18,R*0.55*s))*px,lw=Math.max(1.6,Math.min(3.2,s*2.2))*px;const terr=lens==='terrain'||lens==='hsr';
+  for(let i=0;i<NP;i++){const P=PP[i];if(!P)continue;const c=PAL[COL[i]];ctx.save();ctx.clip(P);
+   ctx.strokeStyle=rgba(c,terr?0.20:0.14);ctx.lineWidth=band*2;ctx.stroke(P);ctx.strokeStyle=rgba(c,terr?0.30:0.2);ctx.lineWidth=band*0.9;ctx.stroke(P);
+   ctx.strokeStyle='rgba(15,10,5,.55)';ctx.lineWidth=lw*2+2.2*px;ctx.stroke(P);ctx.strokeStyle=c;ctx.lineWidth=lw*2;ctx.stroke(P);ctx.restore()}
+  ctx.restore();return true};
+}
 draw();
 }catch(e){console.warn('civlook',e)}})();
 
