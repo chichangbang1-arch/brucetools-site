@@ -201,7 +201,7 @@ function render(){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#1d3f5e';ctx.
  if(sel){const c=sel;const[x,y]=hc(c.hex);ctx.strokeStyle=sel2?'#f2c94c':'#fff3c4';ctx.lineWidth=3;ctx.beginPath();hexPath(ctx,sx(x),sy(y),s,1.3);ctx.stroke()}
  if(selP){const pl=D.provLines.find(p=>p.name===selP.name);if(pl){ctx.save();ctx.lineJoin='round';ctx.strokeStyle='rgba(0,0,0,.6)';ctx.lineWidth=7;ctx.beginPath();poly(pl.rings,true);ctx.stroke();ctx.strokeStyle='#ffe28a';ctx.lineWidth=3;ctx.beginPath();poly(pl.rings,true);ctx.stroke();ctx.restore()}}
  if(sel2){const[x,y]=hc(sel2.hex);ctx.strokeStyle='#5ec8f5';ctx.lineWidth=3;ctx.beginPath();hexPath(ctx,sx(x),sy(y),s,1.3);ctx.stroke()}
- if(window.__fog)window.__fog();if(GAME&&GAME.hide){flagRects=[];drawGameDots()}else if(level==='prov'&&view.s<0.75&&!sel)drawProvFlags();else drawFlags();
+ if(window.__fog)window.__fog();if(GAME&&GAME.hide){flagRects=[];drawGameDots()}else if(level==='prov'&&view.s<0.75&&!sel)drawProvFlags();else drawFlags();if(window.__postFlags)window.__postFlags();
 }
 // ---------- rivers ----------
 const RLAB=(()=>{const best={};D.rivers.forEach(r=>{if(!r.n)return;let len=0;for(let i=1;i<r.pts.length;i++)len+=Math.hypot(r.pts[i][0]-r.pts[i-1][0],r.pts[i][1]-r.pts[i-1][1]);if(!best[r.n]||len>best[r.n].len)best[r.n]={len,r}});
@@ -3301,9 +3301,172 @@ const paint=(c,col,fill,dim)=>{const p=pOf(c);if(p<0)return;const{ks,E}=edges(p)
  ctx.lineCap='round';ctx.beginPath();E.forEach(e=>{ctx.moveTo(sx(e[0]),sy(e[1]));ctx.lineTo(sx(e[2]),sy(e[3]))});
  ctx.strokeStyle='rgba(0,0,0,.6)';ctx.lineWidth=Math.max(5,Math.min(11,s*7));ctx.stroke();
  ctx.strokeStyle=col;ctx.lineWidth=Math.max(2.5,Math.min(5,s*3.5));ctx.shadowColor=col;ctx.shadowBlur=12;ctx.stroke();ctx.restore()};
+window.__hlPaint=paint;
 const f0=window.__fog;window.__fog=()=>{if(f0)f0();if(typeof GAME!=='undefined'&&GAME&&GAME.hide)return;
  if(typeof sel!=='undefined'&&sel)paint(sel,'#ffd86b','rgba(255,216,107,.10)',!sel2);
  if(typeof sel2!=='undefined'&&sel2)paint(sel2,'#5ec8f5','rgba(94,200,245,.12)',false)};
 }catch(e){console.warn('hlsel',e)}})();
+
+;(()=>{try{
+if(typeof flagRects==='undefined')return;
+const TT={"cap": "CAPITAL", "mm": "Minimap"};const key=e=>(e||'').replace(/️/g,'');
+// ---------- ① 称号 ----------
+const titleOf=c=>{if(c._ttl!==undefined)return c._ttl;let t=null;if(c.national)t=TT.cap;else if(typeof districts==='function'){let ds=[];try{ds=districts(c)||[]}catch(e){}if(TT.byE){const d=ds.find(d=>TT[key(d.e)]&&(d.x==null||d.x>=1.4));if(d)t=TT[key(d.e)]}else{const d=ds.find(d=>d.n&&d.x!=null&&d.x>=1.4);if(d)t=String(d.n).replace(/<[^>]*>/g,'')}}return c._ttl=t};
+window.__cityTitle=titleOf;
+const ICON={'💻':'💻','🎓':'🎓'};
+const st=document.createElement('style');st.textContent=`.cttl{display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:3px 12px;border-radius:14px;border:1.5px solid #7fb2ff;background:linear-gradient(180deg,#24406e,#172a4a);color:#e3efff;font:700 12px/1.4 "Noto Serif SC",Georgia,serif;letter-spacing:.18em}
+#miniMap{position:fixed;left:12px;bottom:64px;width:210px;height:150px;z-index:5;border:1.5px solid rgba(212,168,76,.7);border-radius:10px;background:#0d1622;box-shadow:0 6px 18px rgba(0,0,0,.5);overflow:hidden;cursor:pointer}
+#miniMap canvas{display:block;width:100%;height:100%}
+body.mmL #legend{bottom:224px!important}
+@media (max-width:760px){#miniMap{display:none}}`;document.head.appendChild(st);
+const addBadge=()=>{if(typeof sel==='undefined'||!sel||sel.isProv)return;const t=titleOf(sel);const hd=document.querySelector('#panel .hd');if(!hd||!t||hd.querySelector('.cttl'))return;const b=document.createElement('div');b.className='cttl';b.textContent='◆ '+t;const sub=hd.querySelector('.sub');(sub||hd.querySelector('h2')).insertAdjacentElement('afterend',b)};
+new MutationObserver(addBadge).observe(document.getElementById('panel'),{childList:true,subtree:false});
+// ---------- ② 旗帜上的称号条 + 产出数字 ----------
+const Y=[['food','🌾','#9fd36b'],['prod','⚙','#f0a259'],['gdp','💰','#ffd86b'],['tech','🔬','#7cc5e8'],['cult','🏛','#c79bf0']];
+const short=v=>v>=10000?(v/10000).toFixed(1)+'万亿':v>=1?Math.round(v)+'':v.toFixed(1);
+const fmt=(k,v)=>{if(v==null||!(v>0))return'–';try{return k==='tech'||k==='cult'?Math.round(v)+'':LENS[k].unit(v).replace(/\s*(亿元|元)$/,'')}catch(e){return short(v)}};const hasY=k=>k==='gdp'||!!LENS[k];
+window.__postFlags=()=>{const s=view.s;if(s<0.75||(typeof GAME!=='undefined'&&GAME&&GAME.hide))return;ctx.save();ctx.textBaseline='middle';ctx.textAlign='center';const PL=[];const hit=(a)=>PL.some(q=>!(a[2]<q[0]||a[0]>q[2]||a[3]<q[1]||a[1]>q[3]));
+ for(const r of flagRects){PL.push([r[0],r[1],r[2],r[3]])}
+ for(const r of flagRects){const c=r[4];if(!c||c.isProv)continue;const cx=(r[0]+r[2])/2;let top=r[1];
+  const t=titleOf(c);
+  if(t&&(s>1.05||c.capital||c.national||(c.pop||0)>=900)){ctx.font='700 10px "Noto Serif SC",Georgia,serif';const tw=ctx.measureText(t).width+16,th=15,ty=top-th-1;
+   ctx.fillStyle='rgba(20,36,66,.95)';rr(cx-tw/2,ty,tw,th,7);ctx.fill();ctx.strokeStyle='#7fb2ff';ctx.lineWidth=1;rr(cx-tw/2,ty,tw,th,7);ctx.stroke();ctx.fillStyle='#e3efff';ctx.fillText(t,cx,ty+th/2+.5);top=ty}
+  if(s>2.6){ctx.font='700 10.5px sans-serif';const cells=Y.filter(([k])=>hasY(k)).map(([k,ic,col])=>{const v=k==='gdp'?(typeof gAt==='function'?gAt(c):c.gdp):LENS[k]?LENS[k].val(c):c[k];return [ic+' '+fmt(k,v),col]});
+   const g=c.gh&&c.gh.length?(c.gdp/c.gh[c.gh.length-1]-1)*100:null;if(g!=null&&isFinite(g))cells.push([(g>=0?'▲':'▼')+Math.abs(g).toFixed(1)+'%',g>=0?'#9fe07a':'#ff8a7a']);
+   const ws=cells.map(([t])=>ctx.measureText(t).width+8);const tot=ws.reduce((a,b)=>a+b,0)+8,h=16,yy=top-h-2;let x=cx-tot/2;const bx=[x,yy,x+tot,yy+h];if(hit(bx))continue;PL.push(bx);
+   ctx.fillStyle='rgba(10,14,20,.88)';rr(x,yy,tot,h,5);ctx.fill();ctx.strokeStyle='rgba(212,168,76,.55)';ctx.lineWidth=1;rr(x,yy,tot,h,5);ctx.stroke();x+=4;
+   cells.forEach(([t,col],i)=>{ctx.fillStyle=col;ctx.fillText(t,x+ws[i]/2,yy+h/2+.5);x+=ws[i]})}}
+ ctx.restore()};
+// ---------- ③ 小地图 ----------
+const mm=document.createElement('div');mm.id='miniMap';mm.title=TT.mm;const mc=document.createElement('canvas');mm.appendChild(mc);document.body.appendChild(mm);document.body.classList.add('mmL');
+const MW=420,MH=300;mc.width=MW;mc.height=MH;const mx=mc.getContext('2d');
+const wW=COLS*HW+HW,wH=ROWS*VH+R*2;const k=Math.min(MW/wW,MH/wH),ox=(MW-wW*k)/2,oy=(MH-wH*k)/2;
+const drawMM=()=>{let c;try{c=getCache('terrain')}catch(e){return}mx.fillStyle='#16324f';mx.fillRect(0,0,MW,MH);mx.drawImage(c,ox,oy,wW*k,wH*k);
+ const x0=wx(0),y0=wy(0),x1=wx(W),y1=wy(H);const X=ox+(x0-M.minx+HW/2)*k,Yy=oy+(y0-M.miny+R)*k,Wd=(x1-x0)*k,Hd=(y1-y0)*k;
+ if(Wd<MW*0.97||Hd<MH*0.97){mx.fillStyle='rgba(255,216,107,.12)';mx.fillRect(X,Yy,Wd,Hd);mx.strokeStyle='#ffd86b';mx.lineWidth=3;mx.strokeRect(X,Yy,Wd,Hd)}};
+let mmT=0;const f0=window.__fog;window.__fog=()=>{if(f0)f0();cancelAnimationFrame(mmT);mmT=requestAnimationFrame(drawMM)};
+mm.addEventListener('click',e=>{const b=mc.getBoundingClientRect();const px=(e.clientX-b.left)/b.width*MW,py=(e.clientY-b.top)/b.height*MH;view.cx=(px-ox)/k+M.minx-HW/2;view.cy=(py-oy)/k+M.miny-R;draw()});
+setTimeout(drawMM,1500);
+}catch(e){console.warn('cityui',e)}})();
+
+;(()=>{try{
+const S={"btn": "🏛 Advisors", "ttl": "Council of Advisors", "sub": "Your ministers report with real data · click a row to fly there", "tabs": ["Economy", "Prosperity", "Science & Culture", "People", "Energy", "Transport"], "gdp": "Total GDP", "pop": "Population", "sec": "Economic structure", "p": ["Agriculture", "Industry", "Services"], "topC": "Top cities", "topR": "Top regions", "gr": "Fastest growing", "m2": "A year of income buys", "m2u": "m²", "young": "Youngest (share aged 0–14)", "old": "Oldest (share aged 65+)", "air": "Most airports", "hub": "Most trunk routes", "plants": "power plants", "ports": "ports", "mix": "Power mix (capacity)", "capR": "Regions with most capacity", "big": "Largest plants", "src": "Same data as the map; power plants: WRI Global Power Plant Database 2021 (above size thresholds); ports: NGA World Port Index", "na": "No data for this on this map", "n": "", "lines": "", "ap": "", "types": {"coal": "Coal", "gas": "Gas", "oil": "Oil", "hydro": "Hydro", "wind": "Wind", "solar": "Solar", "nuke": "Nuclear", "geo": "Geothermal", "bio": "Biomass", "port": "Port"}, "lay": "⚡ Power & ports", "chip": "⚡ {n} power plants · {mw} · ⚓ {p} ports", "chip0": "⚓ {p} ports", "cov": "database coverage is incomplete (especially wind and solar); data circa 2019–2020"};let IF=null,on=false;
+const IC={coal:['🏭','#5b5b5b'],gas:['🔥','#c0612b'],oil:['🛢','#7a4b2a'],bio:['🌿','#6c9a3c'],hydro:['💧','#2f7fc1'],wind:['🌬','#4fb3a6'],solar:['☀','#d9a520'],nuke:['⚛','#8a5cc7'],geo:['♨','#b0505a'],port:['⚓','#2a5d8a']};
+fetch('/map/uk/infra.json').then(r=>r.json()).then(j=>{const a=Array.isArray(j)?j:j.p;window.__INFTOT=j.tot||null;IF=a.map(o=>({t:o[0],n:o[1],z:o[2],x:o[3],y:o[4],mw:o[5],k:hexAt(o[3],o[4])}));IF.forEach(o=>o.p=o.k>=0?PREF[o.k]:-1);IF=IF.filter(o=>o.k>=0||o.t==='port');window.__INF=IF;draw();chip();window.dispatchEvent(new Event('inf-ready'))}).catch(()=>{});
+const lens=document.getElementById('lens');if(lens){const b=document.createElement('button');b.id='infBtn';b.textContent=S.lay;b.onclick=()=>{on=!on;if(!on)window.__infT=null;b.classList.toggle('on',on);draw()};window.__infOn=v=>{on=v;b.classList.toggle('on',v)};const ap=document.getElementById('apBtn');lens.insertBefore(b,ap?ap.nextSibling:null)}
+const mwS=v=>v>=1000?(v/1000).toFixed(v>=10000?0:1)+' GW':Math.round(v)+' MW';
+const nm=o=>(false&&o.z)||o.n;
+const pOf=c=>c&&!c.isProv?(c.prefIdx!=null?c.prefIdx:(c.hex>=0?PREF[c.hex]:-1)):-1;
+const f0=window.__fog;window.__fog=()=>{if(f0)f0();if(!IF||(typeof GAME!=='undefined'&&GAME&&GAME.hide))return;const s=view.s;const sp=pOf(typeof sel!=='undefined'?sel:null);
+ if(!on&&(sp<0||s<1.1))return;if(s<0.55)return;
+ const x0=wx(-40),x1=wx(W+40),y0=wy(-40),y1=wy(H+40);ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';const placed=[];
+ const L=IF.filter(o=>o.x>x0&&o.x<x1&&o.y>y0&&o.y<y1&&(on||o.p===sp)&&(!window.__infT||o.t===window.__infT)).sort((a,b)=>(b.p===sp)-(a.p===sp)||b.mw-a.mw);
+ for(const o of L){const X=sx(o.x),Y=sy(o.y);const r=Math.max(7,Math.min(15,(o.t==='port'?9:5+Math.sqrt(o.mw)/9)*Math.min(1.4,s*0.7)));
+  ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.arc(X+1,Y+1.5,r+1.5,0,7);ctx.fill();
+  ctx.fillStyle=IC[o.t][1];ctx.beginPath();ctx.arc(X,Y,r,0,7);ctx.fill();ctx.strokeStyle='#f3e3bb';ctx.lineWidth=1.6;ctx.stroke();
+  ctx.font=`${Math.round(r*1.1)}px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif`;ctx.fillStyle='#fff';ctx.fillText(IC[o.t][0],X,Y+.5);
+  const lab=(o.p===sp&&s>1.4)||(on&&s>2.2&&(o.mw>=2000||o.t==='port'||o.t==='nuke'))||(on&&s>3.2);
+  if(lab){const t=nm(o)+(o.mw?' · '+mwS(o.mw):'');ctx.font='600 11px sans-serif';const w=ctx.measureText(t).width+12,h=17,lx=X-w/2,ly=Y+r+3;const R4=[lx,ly,lx+w,ly+h];
+   if(!placed.some(q=>!(R4[2]<q[0]||R4[0]>q[2]||R4[3]<q[1]||R4[1]>q[3]))){placed.push(R4);ctx.fillStyle='rgba(12,18,26,.9)';rr(lx,ly,w,h,4);ctx.fill();ctx.strokeStyle=IC[o.t][1];ctx.lineWidth=1.2;rr(lx,ly,w,h,4);ctx.stroke();ctx.fillStyle='#f3e3bb';ctx.fillText(t,X,ly+h/2+.5)}}}
+ ctx.restore()};
+// 城市面板：本市电厂/港口汇总
+const chip=()=>{if(!IF||typeof sel==='undefined'||!sel||sel.isProv)return;const hd=document.querySelector('#panel .hd');if(!hd||hd.querySelector('.infc'))return;const p=pOf(sel);const L=IF.filter(o=>o.p===p);const pl=L.filter(o=>o.t!=='port'),po=L.filter(o=>o.t==='port').length;if(!L.length)return;
+ const mw=pl.reduce((a,o)=>a+o.mw,0);const d=document.createElement('div');d.className='infc';d.title=S.src;d.style.cssText='margin-top:6px;font-size:12px;color:#cfe3f5;opacity:.9';
+ d.textContent=pl.length?S.chip.replace('{n}',pl.length).replace('{mw}',mwS(mw)).replace('{p}',po):S.chip0.replace('{p}',po);hd.appendChild(d)};
+new MutationObserver(chip).observe(document.getElementById('panel'),{childList:true});
+}catch(e){console.warn('infra',e)}})();
+
+;(()=>{try{
+if(typeof PV==='undefined'||typeof cities==='undefined'||typeof LENS==='undefined')return;
+const S={"btn": "🏛 Advisors", "ttl": "Council of Advisors", "sub": "Your ministers report with real data · click a row to fly there", "tabs": ["Economy", "Prosperity", "Science & Culture", "People", "Energy", "Transport"], "gdp": "Total GDP", "pop": "Population", "sec": "Economic structure", "p": ["Agriculture", "Industry", "Services"], "topC": "Top cities", "topR": "Top regions", "gr": "Fastest growing", "m2": "A year of income buys", "m2u": "m²", "young": "Youngest (share aged 0–14)", "old": "Oldest (share aged 65+)", "air": "Most airports", "hub": "Most trunk routes", "plants": "power plants", "ports": "ports", "mix": "Power mix (capacity)", "capR": "Regions with most capacity", "big": "Largest plants", "src": "Same data as the map; power plants: WRI Global Power Plant Database 2021 (above size thresholds); ports: NGA World Port Index", "na": "No data for this on this map", "n": "", "lines": "", "ap": "", "types": {"coal": "Coal", "gas": "Gas", "oil": "Oil", "hydro": "Hydro", "wind": "Wind", "solar": "Solar", "nuke": "Nuclear", "geo": "Geothermal", "bio": "Biomass", "port": "Port"}, "lay": "⚡ Power & ports", "chip": "⚡ {n} power plants · {mw} · ⚓ {p} ports", "chip0": "⚓ {p} ports", "cov": "database coverage is incomplete (especially wind and solar); data circa 2019–2020"};const MD=window.MAPDATA||{};
+const st=document.createElement('style');st.textContent=`
+#advBtn{margin-left:8px;padding:6px 14px;border-radius:20px;white-space:nowrap;border:1.5px solid rgba(212,168,76,.8);background:linear-gradient(180deg,#2a2213,#17120a);color:#f3e3bb;font:700 13px/1.2 "Noto Serif SC",Georgia,serif;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+#advBtn.on{background:linear-gradient(180deg,#5a4318,#2c210c)}
+#advP{position:fixed;left:12px;top:62px;width:350px;max-height:calc(100% - 180px);overflow:auto;z-index:7;display:none;background:var(--panel,#111a26);border:1.5px solid rgba(212,168,76,.55);border-radius:12px;box-shadow:0 10px 40px rgba(0,0,0,.55);color:#e8eef5;font-size:13px}
+#advP.on{display:block}
+#advP .ah{padding:12px 14px 8px;border-bottom:1px solid rgba(212,168,76,.3)}
+#advP .ah b{font:700 16px "Noto Serif SC",Georgia,serif;color:#f3e3bb}#advP .ah small{display:block;opacity:.7;margin-top:3px;font-size:11px}
+#advP .at{display:flex;flex-wrap:wrap;gap:5px;padding:8px 10px;border-bottom:1px solid rgba(255,255,255,.08)}
+#advP .at button{flex:1 1 30%;padding:6px 4px;border-radius:8px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:#cfd9e4;font-size:12px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#advP .at button.on{border-color:#d4a84c;background:rgba(212,168,76,.18);color:#ffe7a8;font-weight:700}
+#advP .ab{padding:8px 12px 12px}
+#advP .kp{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:4px 0 10px}
+#advP .kp div{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:7px 9px}
+#advP .kp i{display:block;font-style:normal;font-size:11px;opacity:.7}#advP .kp b{font-size:15px;color:#ffe7a8}
+#advP h4{margin:12px 0 5px;font:700 12px sans-serif;color:#9fc3e6;letter-spacing:.3px}
+#advP .rw{display:grid;grid-template-columns:18px 1fr auto;align-items:center;gap:6px;padding:3px 4px;border-radius:6px;cursor:pointer}
+#advP .rw:hover{background:rgba(212,168,76,.16)}
+#advP .rw em{font-style:normal;opacity:.55;font-size:11px;text-align:right}
+#advP .rw .nm{position:relative;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#advP .rw .br{position:absolute;left:0;bottom:0;height:3px;border-radius:2px;opacity:.85}
+#advP .rw span:last-child{font-variant-numeric:tabular-nums;color:#f3e3bb;font-size:12px}
+#advP .mx{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:4px 0 4px}
+#advP .lg{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11px;opacity:.85}#advP .lg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:3px;vertical-align:-1px}
+#advP .src{margin-top:10px;font-size:10.5px;opacity:.55;line-height:1.4}
+@media (max-width:760px){#advBtn{position:fixed;left:10px;top:104px;z-index:7;margin:0;padding:6px 12px;font-size:12px}#advP{left:6px;right:6px;width:auto;top:auto;bottom:112px;max-height:55%}}`;document.head.appendChild(st);
+const btn=document.createElement('button');btn.id='advBtn';btn.textContent=S.btn;{const sb=document.getElementById('shareBtn');if(sb&&sb.parentNode)sb.parentNode.insertBefore(btn,sb);else{btn.style.cssText='position:fixed;left:12px;top:60px;z-index:7';document.body.appendChild(btn)}}
+const P=document.createElement('div');P.id='advP';document.body.appendChild(P);
+let tab=0,HL=null;
+const L=k=>LENS[k]&&LENS[k].val?LENS[k]:null;
+const lab=k=>(LENS[k].t||'').split(/[（(]/)[0].trim();
+const V=(k,c)=>{try{const v=L(k).val(c);return v!=null&&isFinite(v)?v:null}catch(e){return null}};
+const U=(k,v)=>{try{return L(k).unit(v)}catch(e){return Math.round(v).toLocaleString()}};
+const fW=v=>{try{return fmtW(v)}catch(e){return Math.round(v).toLocaleString()}};
+const CS=()=>cities.filter(c=>!c.isProv&&c.kind!=='sar');
+const RS=()=>PV.filter(p=>p.cities&&p.cities.some(c=>c.kind!=='sar'));
+const esc=t=>String(t).replace(/[<>&]/g,m=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[m]));
+let ROWS=[];
+const list=(title,items,col)=>{if(!items.length)return'';const mx=Math.max(...items.map(o=>Math.abs(o.v)))||1;
+ return `<h4>${esc(title)}</h4>`+items.map((o,i)=>{ROWS.push(o.o);return `<div class="rw" data-i="${ROWS.length-1}"><em>${i+1}</em><span class="nm">${esc(o.n)}<span class="br" style="width:${Math.max(4,Math.abs(o.v)/mx*100)}%;background:${col}"></span></span><span>${esc(o.t)}</span></div>`}).join('')};
+const rank=(arr,k,n,col,title,asc)=>{if(!L(k))return'';const a=arr.map(c=>({o:c,v:V(k,c),n:c.short||c.name})).filter(o=>o.v!=null&&(asc||o.v>0)).sort((x,y)=>asc?x.v-y.v:y.v-x.v).slice(0,n);a.forEach(o=>o.t=U(k,o.v));return list(title||lab(k),a,col)};
+const kp=a=>`<div class="kp">${a.filter(x=>x&&x[1]).map(x=>`<div><i>${esc(x[0])}</i><b>${esc(x[1])}</b></div>`).join('')}</div>`;
+const sum=(arr,f)=>arr.reduce((t,c)=>t+(f(c)||0),0);
+const COL=['#ffd86b','#f39bb0','#7cc5e8','#9fd36b','#f0a259','#b39cf0'];
+const IC={coal:'#5b5b5b',gas:'#c0612b',oil:'#7a4b2a',hydro:'#2f7fc1',wind:'#4fb3a6',solar:'#d9a520',nuke:'#8a5cc7',geo:'#b0505a',bio:'#6c9a3c',port:'#2a5d8a'};
+const mwS=v=>v>=1000?(v/1000).toFixed(v>=10000?0:1)+' GW':Math.round(v)+' MW';
+const prov=c=>{if(!c)return null;return PV.find(p=>p.cities&&p.cities.includes(c))};
+const cityOfPref=p=>cities.find(c=>!c.isProv&&c.prefIdx===p);
+function body(){ROWS=[];const C=CS(),R=RS();let h='';const col=COL[tab];
+ if(tab===0){const g=sum(C,c=>c.gdp),pp=sum(C,c=>c.pop);const f=sum(C,c=>c.food),pr=sum(C,c=>c.prod),sv=sum(C,c=>c.serv),t=f+pr+sv;
+  h+=kp([[S.gdp,g?U('gdp',g):''],[S.pop,pp?fW(pp):''],[L('pc')?lab('pc'):'',L('pc')&&g&&pp?U('pc',g*1e8/(pp*1e4)):'']]);
+  if(t>0){const sh=[f,pr,sv].map(x=>x/t*100),cc=['#9fd36b','#f0a259','#7cc5e8'];h+=`<h4>${esc(S.sec)}</h4><div class="mx">${sh.map((x,i)=>`<span style="width:${x}%;background:${cc[i]}"></span>`).join('')}</div><div class="lg">${sh.map((x,i)=>`<span><i style="background:${cc[i]}"></i>${esc(S.p[i])} ${x.toFixed(1)}%</span>`).join('')}</div>`}
+  h+=rank(C,'gdp',10,col,S.topC)+rank(R,'gdp',8,col,S.topR)+rank(C,'gr',6,'#9fd36b',S.gr)}
+ else if(tab===1){h+=rank(C,'inc',8,col)+rank(C,'pc',8,col)+rank(C,'hp',8,col);
+  if(L('inc')&&L('hp')){const a=C.map(c=>({o:c,i:V('inc',c),p:V('hp',c),n:c.short})).filter(o=>o.i>0&&o.p>0).map(o=>(o.v=o.i/o.p,o.t=o.v.toFixed(1)+' '+S.m2u,o)).sort((x,y)=>x.v-y.v).slice(0,8);h+=list(S.m2+' (↓)',a,'#f39bb0')}}
+ else if(tab===2){h+=rank(C,'tech',8,col)+rank(C,'cult',8,'#c79bf0')+rank(C,'edu',8,'#9fd36b')}
+ else if(tab===3){const pp=sum(C,c=>c.pop);const ag=C.filter(c=>c.age&&c.age.length>=3&&c.pop);let y='',o='';
+  if(ag.length){const w=sum(ag,c=>c.pop);y=(sum(ag,c=>c.age[0]*c.pop)/w).toFixed(1)+'%';o=(sum(ag,c=>c.age[c.age.length-1]*c.pop)/w).toFixed(1)+'%'}
+  h+=kp([[S.pop,pp?fW(pp):''],(()=>{if(!L('urb'))return null;const u=C.filter(c=>V('urb',c)!=null&&V('urb',c)>0&&c.pop);const w=sum(u,c=>c.pop);return w?[lab('urb'),U('urb',sum(u,c=>V('urb',c)*c.pop)/w)]:null})(),[S.young,y],[S.old,o]]);
+  const pl=C.filter(c=>c.pop>0).sort((a,b)=>b.pop-a.pop).slice(0,10).map(c=>({o:c,v:c.pop,n:c.short,t:fW(c.pop)}));h+=list(S.topC,pl,col)+rank(C,'density',6,'#f0a259');
+  if(ag.length){const by=i=>ag.map(c=>({o:c,v:c.age[i<0?c.age.length-1:i],n:c.short})).sort((a,b)=>b.v-a.v).slice(0,6).map(o=>(o.t=o.v.toFixed(1)+'%',o));h+=list(S.young,by(0),'#9fd36b')+list(S.old,by(-1),'#b39cf0')}}
+ else if(tab===4){const I=window.__INF;if(!I||!I.length){h+=`<p style="opacity:.7">${esc(S.na)}</p>`}else{const pl=I.filter(o=>o.t!=='port');const T0=window.__INFTOT;let ty;if(T0)ty=Object.entries(T0).map(([t,v])=>({t,mw:v[0],n:v[1]}));else{const by={};pl.forEach(o=>{(by[o.t]=by[o.t]||{t:o.t,mw:0,n:0});by[o.t].mw+=o.mw;by[o.t].n++});ty=Object.values(by)}ty=ty.filter(o=>o.mw>0).sort((a,b)=>b.mw-a.mw);const tot=sum(ty,o=>o.mw),npl=sum(ty,o=>o.n);
+  h+=kp([[S.mix,mwS(tot)],[S.plants,npl+S.n],[S.ports,I.length-pl.length?(I.length-pl.length)+S.ap:'']]);
+  h+=`<div class="mx">${ty.map(o=>`<span style="width:${o.mw/tot*100}%;background:${IC[o.t]}"></span>`).join('')}</div>`;
+  h+=list(S.mix,ty.map(o=>({o:{__inf:o.t},v:o.mw,n:(S.types[o.t]||o.t)+' · '+o.n+S.n,t:mwS(o.mw)})),'#d9a520');
+  const pr={};pl.forEach(o=>{const c=cityOfPref(o.p);const p=prov(c);if(p){pr[p.idx]=pr[p.idx]||{o:p,v:0,n:p.short||p.name};pr[p.idx].v+=o.mw}});h+=list(S.capR,Object.values(pr).sort((a,b)=>b.v-a.v).slice(0,8).map(o=>(o.t=mwS(o.v),o)),col);
+  h+=list(S.big,pl.slice().sort((a,b)=>b.mw-a.mw).slice(0,8).map(o=>({o:{__pt:o},v:o.mw,n:(o.z||o.n)+' · '+(S.types[o.t]||o.t),t:mwS(o.mw)})),'#c0612b')}}
+ else if(tab===5){const A=(MD.airports||[]);const cnt={};A.forEach(a=>{if(a.c!=null&&cities[a.c])cnt[a.c]=(cnt[a.c]||0)+1});
+  const I=window.__INF||[];const po=I.filter(o=>o.t==='port');
+  h+=kp([['✈',A.length?A.length+S.ap:''],['⚓',po.length?po.length+S.ap:''],['🛤',C.filter(c=>c.rail&&c.rail.length).length?String(new Set([].concat(...C.map(c=>c.rail||[]))).size)+S.lines:'']]);
+  h+=list('✈ '+S.air,Object.entries(cnt).map(([i,n])=>({o:cities[i],v:n,n:cities[i].short,t:n+S.ap})).sort((a,b)=>b.v-a.v).slice(0,8),col);
+  h+=list('🛤 '+S.hub,C.filter(c=>c.rail&&c.rail.length).map(c=>({o:c,v:c.rail.length,n:c.short,t:c.rail.length+S.lines})).sort((a,b)=>b.v-a.v).slice(0,8),'#f0a259');
+  if(po.length){const pc={};po.forEach(o=>{const c=cityOfPref(o.p);if(c){pc[c.short]=pc[c.short]||{o:c,v:0,n:c.short};pc[c.short].v++}});h+=list('⚓ '+S.ports,Object.values(pc).sort((a,b)=>b.v-a.v).slice(0,8).map(o=>(o.t=o.v+S.ap,o)),'#2a5d8a')}}
+ return h+`<div class="src">${esc(S.src)}${tab===4&&S.cov?' · '+esc(S.cov):''}</div>`}
+function render(){P.innerHTML=`<div class="ah"><b>🏛 ${esc(S.ttl)}</b><small>${esc(S.sub)}</small></div><div class="at">${S.tabs.map((t,i)=>`<button data-t="${i}" class="${i===tab?'on':''}">${['💰','🏠','🔬','👥','⚡','🚆'][i]} ${esc(t)}</button>`).join('')}</div><div class="ab">${body()}</div>`;
+ P.querySelectorAll('.at button').forEach(b=>b.onclick=()=>{tab=+b.dataset.t;render();P.scrollTop=0});
+ P.querySelectorAll('.rw').forEach(r=>{const o=ROWS[+r.dataset.i];r.onmouseenter=()=>{HL=o;draw()};r.onmouseleave=()=>{HL=null;draw()};r.onclick=()=>go(o)})}
+function go(o){if(!o)return;
+ if(o.__inf){window.__infT=window.__infT===o.__inf?null:o.__inf;if(window.__infOn)window.__infOn(true);draw();return}
+ if(o.__pt){fly({x:o.__pt.x,y:o.__pt.y,__box:1},3);return}
+ if(o.isProv){if(typeof openProv==='function'){if(level!=='prov'&&typeof setLevel==='function')setLevel('prov');openProv(o,true)}return}
+ if(typeof level!=='undefined'&&level==='prov'&&typeof setLevel==='function')setLevel('city');openCity(o);fly(o)}
+const bd=()=>document.getElementById('board');btn.onclick=()=>{const on=!P.classList.contains('on');P.classList.toggle('on',on);btn.classList.toggle('on',on);const b=bd();if(b)b.style.visibility=on?'hidden':'';if(on)render();else{HL=null;draw()}};
+window.addEventListener('inf-ready',()=>{if(P.classList.contains('on')&&(tab===4||tab===5))render()});
+const f0=window.__fog;window.__fog=()=>{if(f0)f0();if(!HL||!window.__hlPaint)return;
+ if(HL.isProv)(HL.cities||[]).forEach(c=>window.__hlPaint(c,'#7CFFB2','rgba(124,255,178,.14)',false));
+ else if(HL.__pt){const X=sx(HL.__pt.x),Y=sy(HL.__pt.y);ctx.save();ctx.strokeStyle='#7CFFB2';ctx.lineWidth=3;ctx.shadowColor='#7CFFB2';ctx.shadowBlur=12;ctx.beginPath();ctx.arc(X,Y,18,0,7);ctx.stroke();ctx.restore()}
+ else if(!HL.__inf)window.__hlPaint(HL,'#7CFFB2','rgba(124,255,178,.16)',false)};
+if(/[#&]adv=1/.test(location.hash))setTimeout(()=>btn.click(),600);
+}catch(e){console.warn('advisor',e)}})();
 
 })();
