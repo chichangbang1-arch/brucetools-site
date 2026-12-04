@@ -3234,12 +3234,16 @@ const ftile=(gg,v)=>{const key=gg*8+v;if(FT[key])return FT[key];const c=document
  const m=document.createElement('canvas');m.width=m.height=FTW;const mg=m.getContext('2d');mg.filter='blur('+(FTS*0.09)+'px)';mg.fillStyle='#fff';mg.beginPath();hexPath(mg,FTW/2,FTW/2,FTS/R,1.08);mg.fill();
  g.globalCompositeOperation='destination-in';g.drawImage(m,0,0);return FT[key]=c};
 let __gd=false;
+const WP={};const wpat=(t)=>{const[wg]=WOF(t);if(WP[wg])return WP[wg];const GS=288,c=document.createElement('canvas');c.width=c.height=256;c.getContext('2d').drawImage(wi,(wg%2)*GS+16,Math.floor(wg/2)*GS+16,GS-32,GS-32,0,0,256,256);return WP[wg]=ctx.createPattern(c,'repeat')};
+const shadow=(x,y,w,a)=>{const g=ctx.createRadialGradient(x+w*0.16,y-w*0.04,0,x+w*0.16,y-w*0.04,w*0.5);g.addColorStop(0,'rgba(10,16,8,'+a+')');g.addColorStop(1,'rgba(10,16,8,0)');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(x+w*0.16,y-w*0.04,w*0.5,w*0.2,0,0,7);ctx.fill()};
 const groundPass=(s)=>{const hs=R*s,x0=wx(-HW*s),x1=wx(W+HW*s),y0=wy(-R*s*2),y1=wy(H+R*s*2);const j0=Math.max(0,Math.floor((y0-M.miny)/VH)),j1=Math.min(ROWS-1,Math.ceil((y1-M.miny)/VH)),i0=Math.max(0,Math.floor((x0-M.minx)/HW)-1),i1=Math.min(COLS-1,Math.ceil((x1-M.minx)/HW));
  ctx.save();ctx.imageSmoothingEnabled=true;const sz=FTW*hs/FTS;
+ if(ok(wi)){const PW={};for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*COLS+i,t=TER[k];if(t!==0&&t!==1&&t!==11)continue;const[x,y]=hc(k);(PW[t]||(PW[t]=new Path2D()));hexPath(PW[t],sx(x),sy(y),s,1.02)}
+  for(const t in PW){const p=wpat(+t);if(!p)continue;p.setTransform(new DOMMatrix().translate(sx(0),sy(0)).scale(s*0.55));ctx.globalAlpha=WOF(+t)[1];ctx.fillStyle=p;ctx.fill(PW[t])}ctx.globalAlpha=1}
  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*COLS+i,t=TER[k];if(t===0||t===1||t===11||t===12||URB[k])continue;const[gg,ga]=GOF(k,t,latOf(k));if(gg<0)continue;const[x,y]=hc(k);ctx.globalAlpha=Math.max(0.94,Math.min(1,ga*1.08));ctx.drawImage(ftile(gg,Math.floor(rnd(k,14)*8)),sx(x)-sz/2,sy(y)-sz/2,sz,sz)}
  ctx.globalAlpha=1;ctx.strokeStyle='rgba(20,30,20,.07)';ctx.lineWidth=1;ctx.beginPath();let n=0;for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*COLS+i;if(PREF[k]<0)continue;const[x,y]=hc(k);hexPath(ctx,sx(x),sy(y),s,1);if(++n%400===0){ctx.stroke();ctx.beginPath()}}ctx.stroke();ctx.restore()};
 const BLEND=!/[#&]blend=0/.test(location.hash);
-deco=function(k,x,y,s){const t=TER[k],hs=R*s;if(BLEND&&ok(gi)&&!__gd){__gd=true;groundPass(s);queueMicrotask(()=>{__gd=false})}if((t===0||t===1||t===11)&&ok(wi)){const[wg,wa]=WOF(t);GDRAW(ctx,k,x,y,s,wg,wa,0.985,wi,2);return _deco(k,x,y,s)}if(URB[k]||!ok(ti))return _deco(k,x,y,s);
+deco=function(k,x,y,s){const t=TER[k],hs=R*s;if(BLEND&&ok(gi)&&!__gd){__gd=true;groundPass(s);queueMicrotask(()=>{__gd=false})}if((t===0||t===1||t===11)&&BLEND&&ok(wi))return _deco(k,x,y,s);if((t===0||t===1||t===11)&&ok(wi)){const[wg,wa]=WOF(t);GDRAW(ctx,k,x,y,s,wg,wa,0.985,wi,2);return _deco(k,x,y,s)}if(URB[k]||!ok(ti))return _deco(k,x,y,s);
  const r=rnd(k,11),lat=latOf(k);let i=-1,w=0,base=y+hs*0.55;const[g,ga]=GOF(k,t,lat);
  if(t===9){i=r<0.5?0:1;w=hs*1.75}
  else if(t===10){i=(r<0.35||lat>40)?2:3;w=hs*1.75}
@@ -3252,8 +3256,8 @@ deco=function(k,x,y,s){const t=TER[k],hs=R*s;if(BLEND&&ok(gi)&&!__gd){__gd=true;
  if(i<0){if(g<0)return _deco(k,x,y,s);return}
  ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
  if(BLEND&&(t===5||t===6)){const n=rnd(k,31)<0.5?2:3;const P=[];for(let q=0;q<n;q++){const ang=rnd(k,40+q)*6.283,rr=hs*(0.18+rnd(k,50+q)*0.3);P.push([x+Math.cos(ang)*rr,base-hs*0.32+Math.sin(ang)*rr*0.7,w*(0.56+rnd(k,60+q)*0.14),rnd(k,70+q)])}
-  P.sort((a,b)=>a[1]-b[1]).forEach(([px,py,ww,rr])=>{const ii=t===6?(rr<0.7?6:7):(latOf(k)>CON?(rr<0.7?4:5):(rr<0.75?5:4));spr(ti,TS,ii,px,py,ww)})}
- else if(BLEND&&(t===9||t===10||t===4)){spr(ti,TS,i,x+(rnd(k,32)-0.5)*hs*0.3,base+(rnd(k,33)-0.5)*hs*0.12,w*(0.85+rnd(k,34)*0.2))}
+  P.forEach(([px,py,ww])=>shadow(px,py,ww*0.8,0.22));P.sort((a,b)=>a[1]-b[1]).forEach(([px,py,ww,rr])=>{const ii=t===6?(rr<0.7?6:7):(latOf(k)>CON?(rr<0.7?4:5):(rr<0.75?5:4));spr(ti,TS,ii,px,py,ww)})}
+ else if(BLEND&&(t===9||t===10||t===4)){shadow(x+(rnd(k,32)-0.5)*hs*0.3,base,w*(t===4?0.85:1.05),t===4?0.2:0.32);spr(ti,TS,i,x+(rnd(k,32)-0.5)*hs*0.3,base+(rnd(k,33)-0.5)*hs*0.12,w*(0.85+rnd(k,34)*0.2))}
  else spr(ti,TS,i,x,base,w);ctx.restore()};
 const _dc=drawCity;
 drawCity=function(k,x,y,hs){if(!ok(ci)||GH())return _dc(k,x,y,hs);
@@ -3270,7 +3274,7 @@ const ok=i=>i.complete&&i.naturalWidth>0;[imL,imS].forEach(i=>i.onload=()=>draw(
 const WAT=t=>t===0||t===1||t===11, FOR=t=>t===12, OWN=t=>!WAT(t)&&!FOR(t);
 // 到本国陆地的格距（BFS）
 const DIST=new Int16Array(N).fill(999);{const q=[];for(let k=0;k<N;k++)if(OWN(TER[k])){DIST[k]=0;q.push(k)}for(let h=0;h<q.length;h++){const k=q[h],d=DIST[k];if(d>=8)continue;for(const n of nbrs(k))if(DIST[n]>d+1){DIST[n]=d+1;q.push(n)}}}
-const EXP=new Uint8Array(N);for(let k=0;k<N;k++){const t=TER[k];EXP[k]=OWN(t)||(WAT(t)&&DIST[k]<=4)?1:0}
+const EXP=new Uint8Array(N);for(let k=0;k<N;k++){const t=TER[k];EXP[k]=OWN(t)||(WAT(t)&&DIST[k]<=4)?1:0}window.__EXP=EXP;
 // 每条边的邻居（-1 = 出界）
 const cen=k=>hc(k);
 function nbAcross(k,a){const[x,y]=cen(k);const b=(a+1)%6;const mx=x+(HX[a]+HX[b])/2,my=y+(HY[a]+HY[b])/2;const px=2*mx-x,py=2*my-y;let best=-1,bd=R*R*0.3;for(const n of nbrs(k)){const[nx,ny]=cen(n);const d=(nx-px)**2+(ny-py)**2;if(d<bd){bd=d;best=n}}return best}
@@ -3559,6 +3563,11 @@ function frame(now){requestAnimationFrame(frame);if(now-last<33)return;last=now;
  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,lc.width,lc.height);
  if(!on||document.hidden||(typeof GAME!=='undefined'&&GAME)||(typeof REC!=='undefined'&&REC&&!S.rec))return;
  g.setTransform(lc.width/W,0,0,lc.height/H,0,0);const s=view.s,t=(now-T0)/1000;const inV=(X,Y,m)=>X>-m&&X<W+m&&Y>-m&&Y<H+m;
+ // 水面波光：已探索水域随机闪烁的细碎反光
+ if(s>0.55&&window.__EXP&&!/[#&]glint=0/.test(location.hash)){const E=window.__EXP;const x0=wx(0),x1=wx(W),y0=wy(0),y1=wy(H);const j0=Math.max(0,Math.floor((y0-M.miny)/VH)),j1=Math.min(ROWS-1,Math.ceil((y1-M.miny)/VH)),i0=Math.max(0,Math.floor((x0-M.minx)/HW)),i1=Math.min(COLS-1,Math.ceil((x1-M.minx)/HW));
+  if((j1-j0)*(i1-i0)<9000){const hs=R*s;g.lineCap='round';for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*COLS+i,tt=TER[k];if((tt!==0&&tt!==1&&tt!==11)||!E[k])continue;const[x,y]=hc(k);
+   for(let q=0;q<3;q++){const h=((k*2654435761+q*97)>>>0)%10007/10007;const ph=Math.sin(t*(0.7+h*0.9)+h*40);if(ph<0.86)continue;const a=(ph-0.86)/0.14;const X=sx(x)+(((h*7.3)%1)-0.5)*hs*1.3,Y=sy(y)+(((h*13.7)%1)-0.5)*hs*1.1,L=hs*(0.12+h*0.12);
+    g.strokeStyle='rgba(255,255,255,'+(0.75*a)+')';g.lineWidth=Math.max(1,hs*0.03);g.beginPath();g.moveTo(X-L/2,Y);g.lineTo(X+L/2,Y);g.stroke()}}}}
  // 线路车辆（线路显示时）
  const railOn=(typeof showHSR!=='undefined'&&showHSR)||(typeof lens!=='undefined'&&lens==='hsr');
  if(railOn&&s>0.18){const len=Math.max(5,Math.min(26,(TRAIN?14:6)*s+3)),wd=Math.max(2.2,Math.min(7,len*0.28));
