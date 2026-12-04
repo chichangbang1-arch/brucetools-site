@@ -3682,6 +3682,59 @@ load();setInterval(load,30*60000);
 
 ;(()=>{try{
 if(typeof cities==='undefined'||typeof TER==='undefined')return;
+const S={"aq": "Air quality", "aqsrc": "Live air quality: Open-Meteo / Copernicus CAMS model", "lv": ["Good", "Moderate", "Unhealthy for sensitive", "Unhealthy", "Very unhealthy", "Hazardous"], "eq": "Earthquakes, last 7 days", "eqsrc": "Earthquakes: USGS (M2.5+)", "none": "No M2.5+ earthquakes in this map area in the last 7 days", "ago": ["min ago", "h ago", "d ago"], "depth": "depth", "km": "km"};const AQON=!/[#&]aq=0/.test(location.hash),EQON=!/[#&]eq=0/.test(location.hash);
+const CL=cities.filter(c=>c.lon!=null&&c.lat!=null&&c.x!=null&&!c.isProv&&c.kind!=='sar');if(CL.length<3)return;
+const GH=()=>typeof GAME!=='undefined'&&GAME&&GAME.hide;
+const btn=(id,txt,title)=>{const b=document.createElement('div');b.id=id;b.textContent=txt;b.title=title;b.style.cssText='position:fixed;bottom:64px;z-index:6;left:50%;height:30px;min-width:30px;padding:0 7px;box-sizing:border-box;border-radius:15px;border:1px solid rgba(212,168,76,.7);background:rgba(16,20,30,.86);color:#f3e3bb;font:600 12px/28px sans-serif;text-align:center;cursor:pointer;opacity:.95;white-space:nowrap';document.body.appendChild(b);return b};
+const place=(b,after)=>{const pos=()=>{let c=null;for(const id of after.split('|')){const e=document.getElementById(id);if(e&&e.offsetParent!==null&&e.getBoundingClientRect().width>0){c=e;break}}if(c){const r=c.getBoundingClientRect();b.style.left=(r.right+6)+'px';b.style.bottom=(innerHeight-r.bottom)+'px'}};setInterval(pos,1500);setTimeout(pos,400)};
+// ---------- 空气质量 ----------
+if(AQON){let on=true,AQ=null;
+ const P=CL.slice().sort((a,b)=>(b.pop||0)-(a.pop||0)).slice(0,200);
+ const q=P.map(c=>(Math.round(c.lat*4)/4)+','+(Math.round(c.lon*4)/4)).join(';');
+ const lvl=a=>a==null?-1:a<=50?0:a<=100?1:a<=150?2:a<=200?3:a<=300?4:5;
+ const COL=['#4caf50','#d4c13a','#f08a24','#e0392b','#8e3fa8','#7a1f2b'];
+ const f0=window.__fog;window.__fog=()=>{if(f0)f0();if(!on||!AQ||GH())return;const s=view.s;ctx.save();
+  // 雾霾晕：AQI>50 的城市，半径随人口和污染程度增加
+  ctx.globalCompositeOperation='source-over';P.forEach((c,i)=>{const a=AQ.d[i]&&AQ.d[i][0];if(a==null||a<=50)return;const X=sx(c.x),Y=sy(c.y);const r=Math.max(18,Math.min(260,(26+Math.sqrt(c.pop||50)*2.2)*s*(0.8+Math.min(2,(a-50)/100))));if(X<-r||X>W+r||Y<-r||Y>H+r)return;
+   const L=lvl(a),al=Math.min(0.42,0.1+(a-50)/400);const col=L>=3?'120,90,110':L===2?'170,140,100':'190,180,150';const g=ctx.createRadialGradient(X,Y,0,X,Y,r);g.addColorStop(0,'rgba('+col+','+al+')');g.addColorStop(1,'rgba('+col+',0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(X,Y,r,0,7);ctx.fill()});
+  // AQI 小牌（放大后）
+  if(s>0.9){ctx.font='700 10px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';P.forEach((c,i)=>{const a=AQ.d[i]&&AQ.d[i][0];if(a==null)return;const X=sx(c.x)+R*s*0.55,Y=sy(c.y)+R*s*0.35;if(X<0||X>W||Y<0||Y>H)return;const t=String(Math.round(a));const w=ctx.measureText(t).width+8;ctx.fillStyle=COL[lvl(a)];ctx.beginPath();ctx.roundRect(X-w/2,Y-7,w,14,7);ctx.fill();ctx.fillStyle=lvl(a)===1?'#2a2a10':'#fff';ctx.fillText(t,X,Y+0.5)})}
+  ctx.restore()};
+ const near=c=>{let b=-1,bd=1e18;P.forEach((p,i)=>{const d=(p.x-c.x)**2+(p.y-c.y)**2;if(d<bd){bd=d;b=i}});return b};
+ const chip=()=>{if(!AQ||typeof sel==='undefined'||!sel||sel.isProv)return;const hd=document.querySelector('#panel .hd');if(!hd||hd.querySelector('.aqc'))return;const r=AQ.d[near(sel)];if(!r||r[0]==null)return;const L=lvl(r[0]);
+  const d=document.createElement('span');d.className='aqc';d.style.cssText='display:inline-block;margin:4px 0 0 6px;padding:2px 8px;border-radius:10px;background:'+COL[L]+'33;border:1px solid '+COL[L]+';color:#f2f2f2;font:600 12px sans-serif';
+  d.textContent='🌫 AQI '+Math.round(r[0])+' '+S.lv[L]+(r[1]!=null?' · PM2.5 '+Math.round(r[1]):'');d.title=S.aqsrc;hd.appendChild(d)};
+ new MutationObserver(chip).observe(document.getElementById('panel'),{childList:true});
+ const b=btn('aqBtn','🌫',S.aq+' — '+S.aqsrc);b.onclick=()=>{on=!on;b.style.opacity=on?.95:.45;draw();if(typeof T==='function')T((on?'':'✕ ')+S.aq)};place(b,'wxBtn|dnChip|liveBtn');
+ const load=()=>fetch('/api/air?p='+q).then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>{if(!j.d||j.d.length!==P.length)return;AQ=j;draw();chip()}).catch(e=>console.warn('air',e));
+ load();setInterval(load,30*60000);window.__aq=()=>AQ}
+// ---------- 地震 ----------
+if(EQON){let on=true,EQ=[];
+ // 经纬度 → 地图坐标：最近 6 个城市加权局部仿射
+ const fwd=(lon,lat)=>{const cosm=Math.cos(lat*Math.PI/180);const nn=CL.map(c=>[((c.lon-lon)*cosm)**2+(c.lat-lat)**2,c]).sort((a,b)=>a[0]-b[0]).slice(0,6);if(Math.sqrt(nn[0][0])>2.5)return null;
+  let Sxx=0,Sxy=0,Syy=0,Sx=0,Sy=0,Sw=0,Bx=[0,0,0],By=[0,0,0];for(const[d,c]of nn){const w=1/(Math.sqrt(d)+0.05),u=c.lon-lon,v=c.lat-lat;Sxx+=w*u*u;Sxy+=w*u*v;Syy+=w*v*v;Sx+=w*u;Sy+=w*v;Sw+=w;Bx[0]+=w*u*c.x;Bx[1]+=w*v*c.x;Bx[2]+=w*c.x;By[0]+=w*u*c.y;By[1]+=w*v*c.y;By[2]+=w*c.y}
+  const A=[[Sxx,Sxy,Sx],[Sxy,Syy,Sy],[Sx,Sy,Sw]];const sol=b=>{const m=A.map((r,i)=>[...r,b[i]]);for(let i=0;i<3;i++){let p=i;for(let k=i+1;k<3;k++)if(Math.abs(m[k][i])>Math.abs(m[p][i]))p=k;[m[i],m[p]]=[m[p],m[i]];if(Math.abs(m[i][i])<1e-12)return null;for(let k=0;k<3;k++){if(k===i)continue;const f=m[k][i]/m[i][i];for(let j=i;j<4;j++)m[k][j]-=f*m[i][j]}}return m[2][3]/m[2][2]};
+  const x=sol(Bx),y=sol(By);return x==null||y==null?null:[x,y]};
+ const lc=document.createElement('canvas');lc.style.cssText='position:fixed;pointer-events:none;z-index:2';cv.parentNode.insertBefore(lc,cv.nextSibling);const g=lc.getContext('2d');
+ let last=0;function frame(now){requestAnimationFrame(frame);if(now-last<50)return;last=now;const r=cv.getBoundingClientRect();if(lc.width!==cv.width||lc.height!==cv.height){lc.width=cv.width;lc.height=cv.height}lc.style.left=r.left+'px';lc.style.top=r.top+'px';lc.style.width=r.width+'px';lc.style.height=r.height+'px';
+  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,lc.width,lc.height);if(!on||!EQ.length||document.hidden||GH())return;g.setTransform(lc.width/W,0,0,lc.height/H,0,0);const s=view.s,t=now/1000,nowMs=Date.now();
+  for(const e of EQ){const X=sx(e.x),Y=sy(e.y);if(X<-100||X>W+100||Y<-100||Y>H+100)continue;const age=(nowMs-e.t)/3.6e6;const fresh=Math.max(0.25,1-age/168);const base=Math.max(8,(e.m-2)*7*Math.max(0.9,Math.min(2.2,s*1.5)));
+   const col=e.m>=6?'255,60,40':e.m>=5?'255,120,40':e.m>=4?'255,190,60':'255,230,120';
+   for(let k=0;k<3;k++){const ph=((t*(0.5+e.m*0.05)+k/3+e.ph)%1);const rr=base*(0.6+ph*2.6);g.strokeStyle='rgba('+col+','+((1-ph)*0.8*fresh).toFixed(3)+')';g.lineWidth=Math.max(1,(e.m-1.5)*0.6);g.beginPath();g.ellipse(X,Y,rr,rr*0.72,0,0,7);g.stroke()}
+   g.fillStyle='rgba('+col+','+(0.9*fresh).toFixed(3)+')';g.beginPath();g.arc(X,Y,Math.max(2,base*0.28),0,7);g.fill();g.strokeStyle='rgba(40,10,0,.7)';g.lineWidth=1;g.stroke();
+   if(s>0.5&&e.m>=4){g.font='700 11px sans-serif';g.textAlign='left';g.textBaseline='middle';const tx='M'+e.m.toFixed(1);g.lineWidth=3;g.strokeStyle='rgba(0,0,0,.7)';g.strokeText(tx,X+base*0.5+3,Y);g.fillStyle='#fff';g.fillText(tx,X+base*0.5+3,Y)}}}
+ requestAnimationFrame(frame);
+ const b=btn('eqBtn','🌋',S.eq+' — '+S.eqsrc);place(b,'aqBtn');
+ const ago=ms=>{const m=(Date.now()-ms)/60000;return m<60?Math.round(m)+' '+S.ago[0]:m<1440?Math.round(m/60)+' '+S.ago[1]:Math.round(m/1440)+' '+S.ago[2]};
+ let box=null;b.onclick=()=>{if(box){box.remove();box=null;return}box=document.createElement('div');box.style.cssText='position:fixed;bottom:100px;left:50%;transform:translateX(-50%);z-index:30;width:min(420px,92vw);max-height:46vh;overflow:auto;background:rgba(14,22,32,.96);border:1px solid #c9a04a;border-radius:10px;color:#eee;font:13px/1.5 sans-serif;padding:10px 12px;box-shadow:0 8px 30px rgba(0,0,0,.5)';
+  const L=EQ.slice().sort((a,b)=>b.t-a.t);box.innerHTML='<div style="display:flex;justify-content:space-between;font-weight:700;color:#f3d98b;margin-bottom:6px"><span>🌋 '+S.eq+' · '+L.length+'</span><span style="cursor:pointer" id="eqX">✕</span></div>'+(L.length?L.map((e,i)=>'<div data-i="'+i+'" style="cursor:pointer;padding:4px 0;border-top:1px solid rgba(255,255,255,.08)"><b style="color:'+(e.m>=5?'#ff8a5a':e.m>=4?'#ffc861':'#ffe9a0')+'">M'+e.m.toFixed(1)+'</b> '+(e.p||'').replace(/</g,'&lt;')+'<br><span style="opacity:.65;font-size:12px">'+ago(e.t)+' · '+S.depth+' '+e.d+' '+S.km+'</span></div>').join(''):'<div style="opacity:.75">'+S.none+'</div>')+'<div style="opacity:.5;font-size:11px;margin-top:6px">'+S.eqsrc+'</div>';
+  document.body.appendChild(box);box.querySelector('#eqX').onclick=()=>{box.remove();box=null};box.querySelectorAll('[data-i]').forEach(el=>el.onclick=()=>{const e=L[+el.dataset.i];view.cx=e.x;view.cy=e.y;view.s=Math.max(view.s,1.2);draw()})};
+ const load=()=>fetch('/api/quakes').then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>{const out=[];for(const q of j.q||[]){const p=fwd(q[0],q[1]);if(!p)continue;if(typeof hexAt==='function'&&hexAt(p[0],p[1])<0)continue;out.push({x:p[0],y:p[1],m:q[2]||0,t:q[3],d:q[4],p:q[5],ph:Math.random()})}EQ=out;b.textContent='🌋 '+EQ.length;b.style.opacity=EQ.length?.95:.6}).catch(e=>console.warn('quakes',e));
+ load();setInterval(load,10*60000);window.__eq=()=>EQ}
+}catch(e){console.warn('livedata',e)}})();
+
+;(()=>{try{
+if(typeof cities==='undefined'||typeof TER==='undefined')return;
 if(/[#&]dn=0/.test(location.hash))return;
 const S={"tzn": "", "tz": "Europe/Bratislava", "loc": "en-GB", "live": "Live day & night", "now": "Now", "off": "Off", "play": "▶ Play 24 h"};let on=true,off=0,playing=null;  // off = 预览偏移（小时）
 // 世界坐标(km) → 经纬度：用最近城市局部换算

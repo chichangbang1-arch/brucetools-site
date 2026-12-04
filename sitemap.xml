@@ -2529,4 +2529,5 @@
   <url><loc>https://brucetools.com/map/us/city/youngstown/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://brucetools.com/map/us/city/yuba-city/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://brucetools.com/map/us/city/yuma/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/us/en/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
 </urlset>
