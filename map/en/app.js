@@ -3506,4 +3506,31 @@ mm.addEventListener('click',e=>{const b=mc.getBoundingClientRect();const px=(e.c
 setTimeout(drawMM,1500);
 }catch(e){console.warn('cityui',e)}})();
 
+;(()=>{try{
+const S={"btn": "⚡ Power & ports", "types": {"coal": "coal", "gas": "gas", "hydro": "hydro", "wind": "wind", "solar": "solar", "nuke": "nuclear", "geo": "geothermal", "port": "port"}, "chip": "⚡ {n} power plants · {mw} · ⚓ {p} ports", "chip0": "⚓ {p} ports", "src": "Power plants: WRI Global Power Plant Database 2021 (above size thresholds); ports: NGA World Port Index"},EN=true;let IF=null,on=false;
+const IC={coal:['🏭','#5b5b5b'],gas:['🔥','#c0612b'],hydro:['💧','#2f7fc1'],wind:['🌬','#4fb3a6'],solar:['☀','#d9a520'],nuke:['⚛','#8a5cc7'],geo:['♨','#b0505a'],port:['⚓','#2a5d8a']};
+fetch('/map/infra.json').then(r=>r.json()).then(a=>{IF=a.map(o=>({t:o[0],n:o[1],z:o[2],x:o[3],y:o[4],mw:o[5],k:hexAt(o[3],o[4])}));IF.forEach(o=>o.p=o.k>=0?PREF[o.k]:-1);draw();chip()});
+const lens=document.getElementById('lens');if(lens){const b=document.createElement('button');b.id='infBtn';b.textContent=S.btn;b.onclick=()=>{on=!on;b.classList.toggle('on',on);draw()};const ap=document.getElementById('apBtn');lens.insertBefore(b,ap?ap.nextSibling:null)}
+const mwS=v=>v>=1000?(v/1000).toFixed(v>=10000?0:1)+(EN?' GW':' GW'):Math.round(v)+' MW';
+const nm=o=>EN?o.n:(o.z||o.n);
+const pOf=c=>c&&!c.isProv?(c.prefIdx!=null?c.prefIdx:(c.hex>=0?PREF[c.hex]:-1)):-1;
+const f0=window.__fog;window.__fog=()=>{if(f0)f0();if(!IF||(typeof GAME!=='undefined'&&GAME&&GAME.hide))return;const s=view.s;const sp=pOf(typeof sel!=='undefined'?sel:null);
+ if(!on&&(sp<0||s<1.1))return;if(s<0.55)return;
+ const x0=wx(-40),x1=wx(W+40),y0=wy(-40),y1=wy(H+40);ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';const placed=[];
+ const L=IF.filter(o=>o.x>x0&&o.x<x1&&o.y>y0&&o.y<y1&&(on||o.p===sp)).sort((a,b)=>(b.p===sp)-(a.p===sp)||b.mw-a.mw);
+ for(const o of L){const X=sx(o.x),Y=sy(o.y);const r=Math.max(7,Math.min(15,(o.t==='port'?9:5+Math.sqrt(o.mw)/9)*Math.min(1.4,s*0.7)));
+  ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.arc(X+1,Y+1.5,r+1.5,0,7);ctx.fill();
+  ctx.fillStyle=IC[o.t][1];ctx.beginPath();ctx.arc(X,Y,r,0,7);ctx.fill();ctx.strokeStyle='#f3e3bb';ctx.lineWidth=1.6;ctx.stroke();
+  ctx.font=`${Math.round(r*1.1)}px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif`;ctx.fillStyle='#fff';ctx.fillText(IC[o.t][0],X,Y+.5);
+  const lab=(o.p===sp&&s>1.4)||(on&&s>2.2&&(o.mw>=2000||o.t==='port'||o.t==='nuke'))||(on&&s>3.2);
+  if(lab){const t=nm(o)+(o.mw?' · '+mwS(o.mw):'');ctx.font='600 11px sans-serif';const w=ctx.measureText(t).width+12,h=17,lx=X-w/2,ly=Y+r+3;const R4=[lx,ly,lx+w,ly+h];
+   if(!placed.some(q=>!(R4[2]<q[0]||R4[0]>q[2]||R4[3]<q[1]||R4[1]>q[3]))){placed.push(R4);ctx.fillStyle='rgba(12,18,26,.9)';rr(lx,ly,w,h,4);ctx.fill();ctx.strokeStyle=IC[o.t][1];ctx.lineWidth=1.2;rr(lx,ly,w,h,4);ctx.stroke();ctx.fillStyle='#f3e3bb';ctx.fillText(t,X,ly+h/2+.5)}}}
+ ctx.restore()};
+// 城市面板：本市电厂/港口汇总
+const chip=()=>{if(!IF||typeof sel==='undefined'||!sel||sel.isProv)return;const hd=document.querySelector('#panel .hd');if(!hd||hd.querySelector('.infc'))return;const p=pOf(sel);const L=IF.filter(o=>o.p===p);const pl=L.filter(o=>o.t!=='port'),po=L.filter(o=>o.t==='port').length;if(!L.length)return;
+ const mw=pl.reduce((a,o)=>a+o.mw,0);const d=document.createElement('div');d.className='infc';d.title=S.src;d.style.cssText='margin-top:6px;font-size:12px;color:#cfe3f5;opacity:.9';
+ d.textContent=pl.length?S.chip.replace('{n}',pl.length).replace('{mw}',mwS(mw)).replace('{p}',po):S.chip0.replace('{p}',po);hd.appendChild(d)};
+new MutationObserver(chip).observe(document.getElementById('panel'),{childList:true});
+}catch(e){console.warn('infra',e)}})();
+
 })();
