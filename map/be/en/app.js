@@ -3287,7 +3287,13 @@ const GOF=(k,t,lat)=>t===9?[6,0.55]:t===10?[8,0.8]:(t===5||t===6)?[2,0.5]:t===4?
 const GDRAW=(g2,k,x,y,s,gg,ga,scl,IMG,NC)=>{IMG=IMG||gi;NC=NC||3;const GS=288,win=GS*0.72,hs=R*s,bw=hs*1.75,bh=hs*2.02,sc=Math.max(bw/win,bh/win)*1.02;const gx=(gg%NC)*GS+rnd(k,14)*(GS-win),gy=Math.floor(gg/NC)*GS+rnd(k,15)*(GS-win);
  g2.save();g2.beginPath();hexPath(g2,x,y,s,scl);g2.clip();g2.globalAlpha=ga;g2.imageSmoothingEnabled=true;if(rnd(k,13)<0.5){g2.translate(x,y);g2.scale(-1,1);g2.translate(-x,-y)}g2.drawImage(IMG,gx,gy,win,win,x-win*sc/2,y-win*sc/2,win*sc,win*sc);g2.restore()};
 const WOF=t=>t===11?[0,0.85]:t===1?[1,0.7]:t===0?[2,0.65]:[-1,0];
-const _bc=buildCache;buildCache=function(L){const c=_bc(L);if(L==='terrain'&&ok(gi)){const g2=c.getContext('2d');for(let k=0;k<N;k++){const t=TER[k];if(ok(wi)&&(t===0||t===1||t===11)){const[wg,wa]=WOF(t);const[x,y]=hc(k);GDRAW(g2,k,(x-M.minx+HW/2)*BS,(y-M.miny+R)*BS,BS,wg,wa*0.8,1.04,wi,2);continue}if(URB[k]||PREF[k]<0)continue;const[gg,ga]=GOF(k,t,latOf(k));if(gg<0)continue;const[x,y]=hc(k);GDRAW(g2,k,(x-M.minx+HW/2)*BS,(y-M.miny+R)*BS,BS,gg,ga*0.8,1.04)}}return c};
+const _bc=buildCache;buildCache=function(L){const c=_bc(L);if(L==='terrain'&&ok(gi)){const g2=c.getContext('2d');for(let k=0;k<N;k++){const t=TER[k];if(ok(wi)&&(t===0||t===1||t===11)){const[wg,wa]=WOF(t);const[x,y]=hc(k);GDRAW(g2,k,(x-M.minx+HW/2)*BS,(y-M.miny+R)*BS,BS,wg,wa*0.8,1.04,wi,2);continue}if(URB[k]||PREF[k]<0)continue;const[gg,ga]=GOF(k,t,latOf(k));if(gg<0)continue;const[x,y]=hc(k);GDRAW(g2,k,(x-M.minx+HW/2)*BS,(y-M.miny+R)*BS,BS,gg,ga*0.8,1.04)}
+  // 全国视角：山峰/树林/丘陵画进底图，画得比格子大、按行从后往前叠，缩小时连成山脊和林海（文明6 战略视图的手绘感）
+  if(ok(ti)&&!/[#&]ovp=0/.test(location.hash)){g2.save();g2.imageSmoothingEnabled=true;g2.imageSmoothingQuality='high';const hs=R*BS;
+   for(let k=0;k<N;k++){const t=TER[k];if(URB[k]||PREF[k]<0)continue;if(t!==9&&t!==10&&t!==5&&t!==6&&t!==4)continue;const r=rnd(k,11),lat=latOf(k);let i=-1,w=0;
+    if(t===9){i=r<0.5?0:1;w=hs*2.05}else if(t===10){i=(r<0.35||lat>40)?2:3;w=hs*2.05}else if(t===5){i=lat>CON?(r<0.7?4:5):(r<0.75?5:4);w=hs*1.75}else if(t===6){i=r<0.7?6:7;w=hs*1.75}else if(t===4){if(r<0.5){i=8;w=hs*1.45}}
+    if(i<0)continue;const[x,y]=hc(k);const X=(x-M.minx+HW/2)*BS+(rnd(k,21)-0.5)*hs*0.3,Y=(y-M.miny+R)*BS+hs*0.62;const[sw,sh]=TS[i];const h=w*sh/sw;g2.drawImage(ti,(i%4)*CELL+(CELL-sw)/2,Math.floor(i/4)*CELL+CELL-sh,sw,sh,X-w/2,Y-h,w,h)}
+   g2.restore()}}return c};
 window.__liveS=0.8;
 deco=function(k,x,y,s){const t=TER[k],hs=R*s;if((t===0||t===1||t===11)&&ok(wi)){const[wg,wa]=WOF(t);GDRAW(ctx,k,x,y,s,wg,wa,0.985,wi,2);return _deco(k,x,y,s)}if(URB[k]||!ok(ti))return _deco(k,x,y,s);
  const r=rnd(k,11),lat=latOf(k);let i=-1,w=0,base=y+hs*0.55;const[g,ga]=GOF(k,t,lat);
