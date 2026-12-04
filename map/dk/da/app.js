@@ -251,7 +251,7 @@ function render(){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#1d3f5e';ctx.
   if(L==='terrain'&&R*s>9){for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*COLS+i;if(TER[k]===12)continue;const[x,y]=hc(k);deco(k,sx(x),sy(y),s)}}
   else if(R*s>9){for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*COLS+i;if(URB[k]){const[x,y]=hc(k);drawCity(k,sx(x),sy(y),R*s)}}}
  }
- if(window.__cfill)window.__cfill(L);drawRivers(L);
+ if(window.__civ)window.__civ(L);if(window.__cfill)window.__cfill(L);drawRivers(L);
  // prefecture borders
  if(s>0.9){ctx.strokeStyle='rgba(255,245,220,.22)';ctx.lineWidth=0.8;ctx.setLineDash([3,3]);ctx.beginPath();D.prefLines.forEach(r=>poly(r,true));ctx.stroke();ctx.setLineDash([])}
  if(s>1.25){if(!CTY)loadCounties();else drawCounties(s)}
@@ -3309,6 +3309,74 @@ drawCity=function(k,x,y,hs){if(!ok(ci)||GH())return _dc(k,x,y,hs);
 }catch(e){console.warn('tiles',e)}})();
 
 ;(()=>{try{
+if(typeof TER==='undefined'||typeof HX==='undefined'||typeof nbrs!=='function')return;
+if(/[#&]civ=0/.test(location.hash))return;
+const imL=new Image(),imS=new Image();imL.src='/map/parch_land.webp?v=1';imS.src='/map/parch_sea.webp?v=1';
+const ok=i=>i.complete&&i.naturalWidth>0;[imL,imS].forEach(i=>i.onload=()=>draw());
+const WAT=t=>t===0||t===1||t===11, FOR=t=>t===12, OWN=t=>!WAT(t)&&!FOR(t);
+// 到本国陆地的格距（BFS）
+const DIST=new Int16Array(N).fill(999);{const q=[];for(let k=0;k<N;k++)if(OWN(TER[k])){DIST[k]=0;q.push(k)}for(let h=0;h<q.length;h++){const k=q[h],d=DIST[k];if(d>=8)continue;for(const n of nbrs(k))if(DIST[n]>d+1){DIST[n]=d+1;q.push(n)}}}
+const EXP=new Uint8Array(N);for(let k=0;k<N;k++){const t=TER[k];EXP[k]=OWN(t)||(WAT(t)&&DIST[k]<=4)?1:0}
+// 每条边的邻居（-1 = 出界）
+const cen=k=>hc(k);
+function nbAcross(k,a){const[x,y]=cen(k);const b=(a+1)%6;const mx=x+(HX[a]+HX[b])/2,my=y+(HY[a]+HY[b])/2;const px=2*mx-x,py=2*my-y;let best=-1,bd=R*R*0.3;for(const n of nbrs(k)){const[nx,ny]=cen(n);const d=(nx-px)**2+(ny-py)**2;if(d<bd){bd=d;best=n}}return best}
+const NB=new Int32Array(N*6);for(let k=0;k<N;k++)for(let a=0;a<6;a++)NB[k*6+a]=nbAcross(k,a);
+// 区域边界串成闭合环（世界坐标）
+function rings(pred){const seg=new Map();const key=(x,y)=>Math.round(x*4)+','+Math.round(y*4);
+ for(let k=0;k<N;k++){if(!pred(k))continue;const[x,y]=cen(k);for(let a=0;a<6;a++){const n=NB[k*6+a];if(n>=0&&pred(n))continue;const b=(a+1)%6;const p0=[x+HX[a],y+HY[a]],p1=[x+HX[b],y+HY[b]];const k0=key(p0[0],p0[1]);(seg.get(k0)||seg.set(k0,[]).get(k0)).push([p0,p1])}}
+ const out=[];for(const [k0,arr] of seg){while(arr.length){const[s0,s1]=arr.pop();const r=[s0,s1];let cur=s1,guard=0;while(guard++<200000){const kk=key(cur[0],cur[1]);const nx=seg.get(kk);if(!nx||!nx.length)break;const[q0,q1]=nx.pop();r.push(q1);cur=q1;if(kk===k0)break}out.push(r)}}return out}
+function edges(f){const P=new Path2D();for(let k=0;k<N;k++){const[x,y]=cen(k);for(let a=0;a<3;a++){}for(let a=0;a<6;a++){const n=NB[k*6+a];if(n<0||n<k)continue;if(!f(k,n))continue;const b=(a+1)%6;P.moveTo(x+HX[a],y+HY[a]);P.lineTo(x+HX[b],y+HY[b])}}return P}
+const toPath=(rs,P)=>{P=P||new Path2D();for(const r of rs){P.moveTo(r[0][0],r[0][1]);for(let i=1;i<r.length;i++)P.lineTo(r[i][0],r[i][1]);P.closePath()}return P};
+const BIG=1e6;
+const RE=rings(k=>EXP[k]);
+const P_UNEXP=toPath(RE,(()=>{const p=new Path2D();p.rect(M.minx-BIG,M.miny-BIG,3*BIG,3*BIG);return p})());   // evenodd：大矩形 − 已探索
+const P_EXPEDGE=toPath(RE);
+const P_LANDP=toPath(rings(k=>FOR(TER[k])));
+// 网格之外：把贴边的境外陆地向外延伸，避免网格矩形的直线截断
+{const ext=(x,y,w,h)=>{P_LANDP.rect(x,y,w,h)};const X0=M.minx-HW/2,X1=M.minx+(COLS-0.5)*HW+HW/2,Y0=M.miny-R,Y1=M.miny+(ROWS-1)*VH+R;
+ const solid=(f)=>{const a=[];for(let q=0;q<f.n;q++){let ok=1;for(let d=0;d<3;d++)if(!FOR(TER[f.k(q,d)]))ok=0;a.push(ok)}
+  return a.map((v,q)=>{if(!v)return 0;let d=0;while(d<60&&a[q-d-1]&&a[q+d+1])d++;return d+1})};  // 到最近的非实陆行的距离 → 外延长度，形成自然收尖
+ const L=solid({n:ROWS,k:(j,d)=>j*COLS+d}),Rr=solid({n:ROWS,k:(j,d)=>j*COLS+COLS-1-d}),T=solid({n:COLS,k:(i,d)=>d*COLS+i}),B=solid({n:COLS,k:(i,d)=>(ROWS-1-d)*COLS+i});
+ const len=d=>d>=60?BIG:HW*1.1*d*d;
+ for(let j=0;j<ROWS;j++){const y=M.miny+j*VH;if(L[j]){const l=len(L[j]);ext(X0-l,y-VH/2-0.5,l+HW*0.5,VH+1)}if(Rr[j]){const l=len(Rr[j]);ext(X1-HW*0.5,y-VH/2-0.5,l+HW*0.5,VH+1)}}
+ for(let i=0;i<COLS;i++){const x=M.minx+i*HW;if(T[i]){const l=len(T[i]);ext(x-HW/2-0.5,Y0-l,HW+1,l+R)}if(B[i]){const l=len(B[i]);ext(x-HW/2-0.5,Y1-R,HW+1,l+R)}}
+ const c=(a,b,x,y)=>{if(a>=8&&b>=8)ext(x,y,BIG,BIG)};c(L[0],T[0],X0-BIG,Y0-BIG);c(Rr[0],T[COLS-1],X1,Y0-BIG);c(L[ROWS-1],B[0],X0-BIG,Y1);c(Rr[ROWS-1],B[COLS-1],X1,Y1)}
+const P_EXPW=toPath(rings(k=>WAT(TER[k])&&EXP[k]&&TER[k]!==11));
+const P_COAST=edges((a,b)=>(FOR(TER[a])&&WAT(TER[b])&&!EXP[b])||(FOR(TER[b])&&WAT(TER[a])&&!EXP[a]));
+const P_SHAL=toPath(rings(k=>WAT(TER[k])&&EXP[k]&&DIST[k]<=1&&TER[k]!==11));
+const P_FOAM=edges((a,b)=>(OWN(TER[a])&&WAT(TER[b])&&TER[b]!==11)||(OWN(TER[b])&&WAT(TER[a])&&TER[a]!==11));
+const P_LAKE=edges((a,b)=>(OWN(TER[a])&&TER[b]===11)||(OWN(TER[b])&&TER[a]===11));
+let patL=null,patS=null;
+function pats(){if(!patL&&ok(imL)){patL=ctx.createPattern(imL,'repeat');patL.setTransform(new DOMMatrix().scale(0.4))}if(!patS&&ok(imS)){patS=ctx.createPattern(imS,'repeat');patS.setTransform(new DOMMatrix().scale(0.4))}}
+const rnd2=(k,i)=>{let h=(k*2654435761+i*40503)>>>0;h^=h>>>13;h=Math.imul(h,1274126177)>>>0;return(h&0xffff)/65536};
+window.__civ=function(L){pats();const s=view.s;ctx.save();ctx.transform(s,0,0,s,sx(0),sy(0));const px=1/s;
+ // 已探索的海：近岸浅水青绿 + 浪花
+ ctx.fillStyle='rgba(44,128,188,.62)';ctx.fill(P_EXPW);ctx.fillStyle='rgba(92,212,214,.48)';ctx.fill(P_SHAL);
+ if(s>0.45){ctx.lineCap='round';ctx.strokeStyle='rgba(235,250,255,.55)';ctx.lineWidth=Math.max(px*1.6,0.9);ctx.stroke(P_FOAM);
+  if(s>1){ctx.strokeStyle='rgba(235,250,255,.22)';ctx.lineWidth=px*5;ctx.stroke(P_FOAM)}
+  ctx.strokeStyle='rgba(225,245,250,.45)';ctx.lineWidth=Math.max(px*1.2,0.7);ctx.stroke(P_LAKE)}
+ // 羊皮纸：海纸铺满未探索区
+ ctx.save();ctx.clip(P_UNEXP,'evenodd');
+ ctx.fillStyle=patS||'#c6c8b6';ctx.fill(P_UNEXP,'evenodd');
+ // 海岸同心波纹（在海纸上画，随后陆纸盖住陆地一侧）
+ if(s>0.35){ctx.lineJoin='round';ctx.lineCap='round';const sp=Math.max(2.6,5.5*px),lw=Math.max(0.5,1.1*px);
+  for(let i=3;i>=1;i--){ctx.strokeStyle=`rgba(70,98,104,${0.16+0.12*(3-i)})`;ctx.lineWidth=sp*2*i+lw;ctx.stroke(P_COAST);ctx.strokeStyle=patS||'#c6c8b6';ctx.lineWidth=sp*2*i-lw;ctx.stroke(P_COAST)}}
+ ctx.fillStyle=patL||'#d8c59a';ctx.fill(P_LANDP);
+ // 陆地沿岸内阴影 + 墨线海岸
+ ctx.save();ctx.clip(P_LANDP);ctx.strokeStyle='rgba(120,88,48,.22)';ctx.lineWidth=Math.max(3,9*px);ctx.stroke(P_COAST);ctx.restore();
+ ctx.strokeStyle='rgba(78,52,28,.85)';ctx.lineWidth=Math.max(0.6,1.5*px);ctx.stroke(P_COAST);
+ // 纸面上的淡六角格与墨笔海浪
+ if(s>1.1){const x0=wx(0),x1=wx(W),y0=wy(0),y1=wy(H);const j0=Math.max(0,Math.floor((y0-M.miny)/VH)-1),j1=Math.min(ROWS-1,Math.ceil((y1-M.miny)/VH)+1),i0=Math.max(0,Math.floor((x0-M.minx)/HW)-1),i1=Math.min(COLS-1,Math.ceil((x1-M.minx)/HW)+1);
+  ctx.beginPath();const wv=new Path2D();for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*COLS+i;if(EXP[k])continue;const[x,y]=cen(k);hexPath(ctx,x,y,1,1);
+   if(WAT(TER[k])&&DIST[k]>=4&&rnd2(k,1)<0.09){const ox=x+(rnd2(k,2)-0.5)*R*0.6,oy=y+(rnd2(k,3)-0.5)*R*0.6,w=R*0.32;for(let q=0;q<2;q++){const bx=ox+(q-0.5)*w*1.05;wv.moveTo(bx-w/2,oy);wv.quadraticCurveTo(bx-w/4,oy-w*0.45,bx,oy);wv.quadraticCurveTo(bx+w/4,oy-w*0.45,bx+w/2,oy)}}}
+  ctx.strokeStyle='rgba(92,66,36,.12)';ctx.lineWidth=px;ctx.stroke();ctx.strokeStyle='rgba(66,92,100,.5)';ctx.lineWidth=Math.max(0.6,1.3*px);ctx.stroke(wv)}
+ // 已探索边缘的焦边
+ ctx.lineJoin='round';[[16,.07],[9,.10],[4,.16],[1.6,.30]].forEach(([w,a])=>{ctx.strokeStyle=`rgba(70,44,18,${a})`;ctx.lineWidth=w*px;ctx.stroke(P_EXPEDGE)});
+ ctx.restore();ctx.restore()};
+draw();
+}catch(e){console.warn('civlook',e)}})();
+
+;(()=>{try{
 const LMS=[["landmarks", 0, 116.41, 39.9, 0.45], ["landmarks", 1, 121.47, 31.23, 0.45], ["landmarks", 2, 113.26, 23.13, 0.45], ["landmarks", 3, 114.06, 22.54, 0.45], ["landmarks", 4, 106.55, 29.56, 0.45], ["landmarks", 5, 104.07, 30.57, 0.45], ["landmarks", 6, 114.31, 30.59, 0.45], ["landmarks", 7, 108.94, 34.34, 0.45], ["landmarks", 8, 120.16, 30.27, 0.45], ["landmarks", 9, 118.8, 32.06, 0.45], ["landmarks", 10, 117.2, 39.08, 0.45], ["landmarks", 11, 120.59, 31.3, 0.45], ["landmarks", 12, 114.17, 22.32, 0.45], ["landmarks", 13, 121.51, 25.04, 0.45], ["landmarks", 14, 113.63, 34.75, 0.45], ["landmarks", 15, 112.94, 28.23, 0.45], ["lm_eu", 0, 2.35, 48.86, 0.8], ["lm_eu", 1, -0.12, 51.5, 0.8], ["lm_eu", 2, 13.4, 52.52, 0.8], ["lm_eu", 3, 12.49, 41.89, 0.8], ["lm_eu", 4, -3.7, 40.42, 0.8], ["lm_eu", 5, 2.17, 41.39, 0.8], ["lm_eu", 6, 4.9, 52.37, 0.8], ["lm_eu", 7, 16.37, 48.21, 0.8], ["lm_eu", 8, 14.42, 50.09, 0.8], ["lm_eu", 9, 21.01, 52.23, 0.8], ["lm_eu", 10, 23.73, 37.98, 0.8], ["lm_eu", 11, -9.14, 38.72, 0.8], ["lm_eu", 12, 19.04, 47.5, 0.8], ["lm_eu", 13, 11.58, 48.14, 0.8], ["lm_eu", 14, 9.19, 45.46, 0.8], ["lm_eu", 15, 18.07, 59.33, 0.8], ["lm_am", 0, -74.0, 40.71, 0.8], ["lm_am", 1, -77.04, 38.9, 0.8], ["lm_am", 2, -122.42, 37.77, 0.8], ["lm_am", 3, -122.33, 47.61, 0.8], ["lm_am", 4, -87.63, 41.88, 0.8], ["lm_am", 5, -118.24, 34.05, 0.8], ["lm_am", 6, -75.16, 39.95, 0.8], ["lm_am", 7, -90.2, 38.63, 0.8], ["lm_am", 8, 139.69, 35.69, 1.0], ["lm_am", 9, 135.5, 34.69, 1.0], ["lm_am", 10, 135.76, 35.01, 1.0], ["lm_am", 11, 132.46, 34.4, 1.0], ["lm_am", 12, 136.91, 35.18, 1.0], ["lm_am", 13, 126.98, 37.57, 1.0], ["lm_am", 14, 129.08, 35.18, 1.0], ["lm_am", 15, 128.73, 36.57, 1.0], ["lm_cn2", 0, 121.549792, 29.868388, 0.3], ["lm_cn2", 1, 120.355173, 36.082982, 0.3], ["lm_cn2", 3, 113.122717, 23.028762, 0.3], ["lm_cn2", 5, 117.283042, 31.86119, 0.3], ["lm_cn2", 7, 117.000923, 36.675807, 0.3], ["lm_cn2", 8, 118.589421, 24.908853, 0.3], ["lm_cn2", 11, 123.429096, 41.796767, 0.3], ["lm_cn2", 12, 126.642464, 45.756967, 0.3], ["lm_cn2", 13, 102.712251, 25.040609, 0.3], ["lm_cn2", 14, 115.892151, 28.676493, 0.3], ["lm_cn2", 15, 114.502461, 38.045474, 0.3], ["lm_cn3", 2, 112.549248, 37.857014, 0.3], ["lm_cn3", 4, 87.617733, 43.792818, 0.3], ["lm_cn3", 5, 111.670801, 40.818311, 0.3], ["lm_cn3", 7, 101.778916, 36.623178, 0.3], ["lm_cn3", 8, 106.713478, 26.578343, 0.3], ["lm_cn3", 9, 112.434468, 34.663041, 0.3], ["lm_cn3", 10, 114.341447, 34.797049, 0.3], ["lm_cn3", 11, 119.421003, 32.393159, 0.3], ["lm_cn3", 15, 116.587245, 35.415393, 0.3], ["lm_cn4", 0, 120.301663, 31.574729, 0.3], ["lm_cn4", 1, 113.746262, 23.046237, 0.3], ["lm_cn4", 2, 121.618622, 38.91459, 0.3], ["lm_cn4", 3, 91.132212, 29.660361, 0.3], ["lm_cn4", 4, 110.299121, 25.274215, 0.3], ["lm_cn4", 5, 103.823557, 36.058039, 0.3], ["lm_cn4", 6, 106.278179, 38.46637, 0.3], ["lm_cn4", 7, 103.761263, 29.582024, 0.3], ["lm_cn4", 8, 110.479921, 29.127401, 0.3], ["lm_cn4", 9, 98.510795, 39.744023, 0.3], ["lm_cn4", 10, 119.306239, 26.075302, 0.3], ["lm_cn4", 11, 118.11022, 24.490474, 0.3], ["lm_cn4", 14, 118.317325, 29.709239, 0.3], ["lm_cn4", 15, 119.586579, 39.942531, 0.3]],SZ={"lm_eu": [[104, 124], [119, 124], [124, 105], [124, 108], [124, 98], [124, 122], [124, 111], [124, 124], [122, 124], [124, 124], [124, 103], [124, 120], [124, 112], [124, 124], [124, 124], [124, 118]], "lm_am": [[86, 124], [124, 103], [124, 123], [101, 124], [91, 124], [124, 99], [124, 120], [124, 118], [108, 124], [124, 118], [124, 106], [124, 124], [124, 120], [115, 124], [124, 104], [124, 112]], "landmarks": [[115, 124], [73, 124], [36, 124], [74, 124], [119, 124], [124, 101], [110, 124], [72, 124], [124, 124], [93, 124], [116, 124], [69, 124], [107, 124], [33, 124], [41, 124], [124, 97]], "lm_cn2": [[124, 124], [124, 122], [124, 124], [124, 124], [124, 124], [124, 124], [124, 124], [124, 124], [124, 124], [124, 124], [124, 117], [124, 123], [124, 124], [124, 124], [123, 124], [124, 113]], "lm_cn3": [[124, 111], [124, 124], [124, 120], [124, 116], [124, 123], [124, 121], [124, 124], [124, 124], [124, 123], [124, 110], [38, 124], [124, 103], [124, 124], [124, 124], [124, 124], [124, 122]], "lm_cn4": [[124, 118], [124, 107], [124, 114], [124, 112], [123, 124], [124, 106], [124, 99], [118, 124], [108, 124], [124, 119], [124, 117], [124, 123], [124, 107], [124, 123], [115, 124], [124, 122]]},CELL=128;
 const h=location.hash.match(/art=([01])/);if(h){try{localStorage.setItem('civ_art',h[1])}catch(e){}}
 let on=true;try{on=localStorage.getItem('civ_art')!=='0'}catch(e){}
@@ -3425,7 +3493,7 @@ const IC={coal:['🏭','#5b5b5b'],gas:['🔥','#c0612b'],oil:['🛢','#7a4b2a'],
 fetch('/map/dk/infra.json').then(r=>r.json()).then(j=>{const a=Array.isArray(j)?j:j.p;window.__INFTOT=j.tot||null;IF=a.map(o=>({t:o[0],n:o[1],z:o[2],x:o[3],y:o[4],mw:o[5],k:hexAt(o[3],o[4])}));IF.forEach(o=>o.p=o.k>=0?PREF[o.k]:-1);IF=IF.filter(o=>o.k>=0||o.t==='port');window.__INF=IF;draw();chip();window.dispatchEvent(new Event('inf-ready'))}).catch(()=>{});
 const lens=document.getElementById('lens');if(lens){const b=document.createElement('button');b.id='infBtn';b.textContent=S.lay;b.onclick=()=>{on=!on;if(!on)window.__infT=null;b.classList.toggle('on',on);draw()};window.__infOn=v=>{on=v;b.classList.toggle('on',v)};const ap=document.getElementById('apBtn');lens.insertBefore(b,ap?ap.nextSibling:null)}
 const mwS=v=>v>=1000?(v/1000).toFixed(v>=10000?0:1)+' GW':Math.round(v)+' MW';
-const nm=o=>(false&&o.z)||o.n;
+const nm=o=>false?(o.z||((S.types[o.t]||'')+(o.t==='port'?'':'站'))):o.n;
 const pOf=c=>c&&!c.isProv?(c.prefIdx!=null?c.prefIdx:(c.hex>=0?PREF[c.hex]:-1)):-1;
 const f0=window.__fog;window.__fog=()=>{if(f0)f0();if(!IF||(typeof GAME!=='undefined'&&GAME&&GAME.hide))return;const s=view.s;const sp=pOf(typeof sel!=='undefined'?sel:null);
  if(!on&&(sp<0||s<1.1))return;if(s<0.55)return;
