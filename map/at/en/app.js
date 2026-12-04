@@ -3414,6 +3414,56 @@ draw();
 }catch(e){console.warn('civlook',e)}})();
 
 ;(()=>{try{
+if(typeof cities==='undefined'||typeof TER==='undefined')return;
+if(/[#&]dn=0/.test(location.hash))return;
+const S={"tzn": "", "tz": "Europe/Vienna", "loc": "en-GB", "live": "Live day & night", "now": "Now", "off": "Off", "play": "▶ Play 24 h"};let on=true,off=0,playing=null;  // off = 预览偏移（小时）
+// 世界坐标(km) → 经纬度：用最近城市局部换算
+const CL=cities.filter(c=>c.lon!=null&&c.lat!=null&&c.x!=null);if(CL.length<2)return;
+const ll=(x,y)=>{let b=null,bd=1e18;for(const c of CL){const d=(c.x-x)**2+(c.y-y)**2;if(d<bd){bd=d;b=c}}const lat=b.lat-(y-b.y)/110.57;return[b.lon+(x-b.x)/(111.32*Math.cos(lat*Math.PI/180)),lat]};
+const OWN=t=>!(t===0||t===1||t===11||t===12);
+const sunEl=(lon,lat,t)=>{const d=new Date(t);const n=(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())-Date.UTC(d.getUTCFullYear(),0,0))/864e5;
+ const g=2*Math.PI/365*(n-1+(d.getUTCHours()-12)/24);const eot=229.18*(0.000075+0.001868*Math.cos(g)-0.032077*Math.sin(g)-0.014615*Math.cos(2*g)-0.040849*Math.sin(2*g));
+ const dec=0.006918-0.399912*Math.cos(g)+0.070257*Math.sin(g)-0.006758*Math.cos(2*g)+0.000907*Math.sin(2*g)-0.002697*Math.cos(3*g)+0.00148*Math.sin(3*g);
+ const mins=d.getUTCHours()*60+d.getUTCMinutes()+d.getUTCSeconds()/60;const ha=((mins+eot+4*lon)/4-180)*Math.PI/180;const la=lat*Math.PI/180;
+ return Math.asin(Math.sin(la)*Math.sin(dec)+Math.cos(la)*Math.cos(dec)*Math.cos(ha))*180/Math.PI};
+// 掩膜网格（世界坐标），每次时间变化重算
+const X0=M.minx-6000,Y0=M.miny-6000,X1=M.minx+COLS*HW+6000,Y1=M.miny+ROWS*VH+6000;const GW=220,GH=Math.max(40,Math.round(GW*(Y1-Y0)/(X1-X0)));
+const LLG=[];for(let j=0;j<GH;j++)for(let i=0;i<GW;i++)LLG.push(ll(X0+(i+0.5)/GW*(X1-X0),Y0+(j+0.5)/GH*(Y1-Y0)));
+const mk=document.createElement('canvas');mk.width=GW;mk.height=GH;const mx=mk.getContext('2d');const id=mx.createImageData(GW,GH);
+let NIGHT=0;const nightAt=el=>Math.max(0,Math.min(1,(3-el)/15));
+function mask(){const t=Date.now()+off*36e5;let s=0;for(let q=0;q<LLG.length;q++){const[lo,la]=LLG[q];const el=sunEl(lo,la,t);const n=nightAt(el);const tw=Math.max(0,1-Math.abs(el+1.5)/5.5);
+  const r=Math.round(10*n+255*tw*(1-n)),g=Math.round(18*n+140*tw*(1-n)),b=Math.round(48*n+60*tw*(1-n));const a=Math.round(255*Math.min(0.66,0.62*n+0.13*tw));
+  id.data[q*4]=r;id.data[q*4+1]=g;id.data[q*4+2]=b;id.data[q*4+3]=a;s+=n}mx.putImageData(id,0,0);NIGHT=s/LLG.length}
+// 灯光：本国城区格（按城区等级），夜深程度按所在位置
+const LT=[];for(let k=0;k<N;k++)if(URB[k]&&OWN(TER[k])){const[x,y]=hc(k);LT.push([x,y,UT[k]+(URB[k]===2?2:0),ll(x,y)])}
+const glow=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,236,170,1)');r.addColorStop(0.18,'rgba(255,200,95,.85)');r.addColorStop(0.5,'rgba(255,150,40,.28)');r.addColorStop(1,'rgba(255,120,20,0)');g.fillStyle=r;g.fillRect(0,0,64,64);return c})();
+let LN=new Float32Array(LT.length);function lights(){const t=Date.now()+off*36e5;LT.forEach((l,i)=>{LN[i]=nightAt(sunEl(l[3][0],l[3][1],t))})}
+function recalc(){mask();lights();chip();draw()}
+const f0=window.__fog;window.__fog=()=>{if(f0)f0();if(!on||(typeof GAME!=='undefined'&&GAME&&GAME.hide))return;const s=view.s;
+ ctx.save();ctx.imageSmoothingEnabled=true;ctx.drawImage(mk,sx(X0),sy(Y0),(X1-X0)*s,(Y1-Y0)*s);
+ ctx.globalCompositeOperation='lighter';const base=Math.max(5,Math.min(60,R*s*0.9));
+ for(let i=0;i<LT.length;i++){const n=LN[i];if(n<0.15)continue;const[x,y,tier]=LT[i];const X=sx(x),Y=sy(y);const r=base*(0.55+tier*0.28);if(X<-r||X>W+r||Y<-r||Y>H+r)continue;ctx.globalAlpha=Math.min(1,(n-0.1)*1.15)*(0.45+tier*0.1);ctx.drawImage(glow,X-r,Y-r,2*r,2*r)}
+ ctx.restore()};
+// 时钟条
+const st=document.createElement('style');st.textContent=`#dnChip{position:fixed;left:50%;transform:translateX(-50%);bottom:64px;z-index:6;padding:5px 14px;border-radius:16px;border:1px solid rgba(212,168,76,.7);background:rgba(16,20,30,.86);color:#f3e3bb;font:600 12.5px/1.3 sans-serif;cursor:pointer;white-space:nowrap;box-shadow:0 3px 12px rgba(0,0,0,.45)}
+#dnPop{position:fixed;left:50%;transform:translateX(-50%);bottom:100px;z-index:7;display:none;width:min(420px,92vw);padding:12px 14px;border-radius:12px;border:1.5px solid rgba(212,168,76,.6);background:rgba(16,20,30,.95);color:#e8eef5;font:13px sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.55)}
+#dnPop.on{display:block}#dnPop input{width:100%;accent-color:#d4a84c}#dnPop .b{display:flex;gap:8px;margin-top:8px}#dnPop button{flex:1;padding:6px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#f3e3bb;cursor:pointer}
+@media (max-width:760px){#dnChip{bottom:58px;font-size:11.5px}}`;document.head.appendChild(st);
+const chipE=document.createElement('div');chipE.id='dnChip';document.body.appendChild(chipE);
+const pop=document.createElement('div');pop.id='dnPop';pop.innerHTML=`<div style="display:flex;justify-content:space-between;margin-bottom:6px"><b>🌗 ${S.live}</b><span id="dnT"></span></div><input id="dnR" type="range" min="-12" max="12" step="0.25" value="0"><div class="b"><button id="dnP">${S.play}</button><button id="dnN">⟲ ${S.now}</button><button id="dnO">${S.off}</button></div>`;document.body.appendChild(pop);
+const fmt=t=>{try{return new Intl.DateTimeFormat(S.loc,{timeZone:S.tz,hour:'2-digit',minute:'2-digit',weekday:'short',timeZoneName:S.tzn?undefined:'short'}).format(new Date(t))+(S.tzn?' '+S.tzn:'')}catch(e){return new Date(t).toUTCString().slice(17,22)+' UTC'}};
+function chip(){const t=Date.now()+off*36e5;const ic=NIGHT>0.6?'🌙':NIGHT>0.25?'🌗':'☀️';chipE.textContent=on?`${ic} ${fmt(t)}${off?' · '+(off>0?'+':'')+off+'h':''}`:`🌗 ${S.live}`;const e=document.getElementById('dnT');if(e)e.textContent=fmt(t)}
+chipE.onclick=()=>{if(!on){on=true;recalc()}pop.classList.toggle('on')};
+const rg=pop.querySelector('#dnR');rg.oninput=()=>{off=+rg.value;recalc()};
+pop.querySelector('#dnN').onclick=()=>{off=0;rg.value=0;stop();recalc()};
+pop.querySelector('#dnO').onclick=()=>{on=false;stop();pop.classList.remove('on');chip();draw()};
+const stop=()=>{if(playing){clearInterval(playing);playing=null}};
+pop.querySelector('#dnP').onclick=()=>{if(playing){stop();return}off=-12;playing=setInterval(()=>{off+=0.25;if(off>12){off=12;stop()}rg.value=off;recalc()},70)};
+if(/[#&]night=1/.test(location.hash)){const h=+new Intl.DateTimeFormat('en-GB',{timeZone:S.tz,hour:'numeric',hour12:false}).format(new Date());off=((22-h)%24+24)%24;if(off>12)off-=24}
+setInterval(()=>{if(on&&!playing)recalc()},60000);recalc();
+}catch(e){console.warn('daynight',e)}})();
+
+;(()=>{try{
 const LMS=[["landmarks", 0, 116.41, 39.9, 0.45], ["landmarks", 1, 121.47, 31.23, 0.45], ["landmarks", 2, 113.26, 23.13, 0.45], ["landmarks", 3, 114.06, 22.54, 0.45], ["landmarks", 4, 106.55, 29.56, 0.45], ["landmarks", 5, 104.07, 30.57, 0.45], ["landmarks", 6, 114.31, 30.59, 0.45], ["landmarks", 7, 108.94, 34.34, 0.45], ["landmarks", 8, 120.16, 30.27, 0.45], ["landmarks", 9, 118.8, 32.06, 0.45], ["landmarks", 10, 117.2, 39.08, 0.45], ["landmarks", 11, 120.59, 31.3, 0.45], ["landmarks", 12, 114.17, 22.32, 0.45], ["landmarks", 13, 121.51, 25.04, 0.45], ["landmarks", 14, 113.63, 34.75, 0.45], ["landmarks", 15, 112.94, 28.23, 0.45], ["lm_eu", 0, 2.35, 48.86, 0.8], ["lm_eu", 1, -0.12, 51.5, 0.8], ["lm_eu", 2, 13.4, 52.52, 0.8], ["lm_eu", 3, 12.49, 41.89, 0.8], ["lm_eu", 4, -3.7, 40.42, 0.8], ["lm_eu", 5, 2.17, 41.39, 0.8], ["lm_eu", 6, 4.9, 52.37, 0.8], ["lm_eu", 7, 16.37, 48.21, 0.8], ["lm_eu", 8, 14.42, 50.09, 0.8], ["lm_eu", 9, 21.01, 52.23, 0.8], ["lm_eu", 10, 23.73, 37.98, 0.8], ["lm_eu", 11, -9.14, 38.72, 0.8], ["lm_eu", 12, 19.04, 47.5, 0.8], ["lm_eu", 13, 11.58, 48.14, 0.8], ["lm_eu", 14, 9.19, 45.46, 0.8], ["lm_eu", 15, 18.07, 59.33, 0.8], ["lm_am", 0, -74.0, 40.71, 0.8], ["lm_am", 1, -77.04, 38.9, 0.8], ["lm_am", 2, -122.42, 37.77, 0.8], ["lm_am", 3, -122.33, 47.61, 0.8], ["lm_am", 4, -87.63, 41.88, 0.8], ["lm_am", 5, -118.24, 34.05, 0.8], ["lm_am", 6, -75.16, 39.95, 0.8], ["lm_am", 7, -90.2, 38.63, 0.8], ["lm_am", 8, 139.69, 35.69, 1.0], ["lm_am", 9, 135.5, 34.69, 1.0], ["lm_am", 10, 135.76, 35.01, 1.0], ["lm_am", 11, 132.46, 34.4, 1.0], ["lm_am", 12, 136.91, 35.18, 1.0], ["lm_am", 13, 126.98, 37.57, 1.0], ["lm_am", 14, 129.08, 35.18, 1.0], ["lm_am", 15, 128.73, 36.57, 1.0], ["lm_cn2", 0, 121.549792, 29.868388, 0.3], ["lm_cn2", 1, 120.355173, 36.082982, 0.3], ["lm_cn2", 3, 113.122717, 23.028762, 0.3], ["lm_cn2", 5, 117.283042, 31.86119, 0.3], ["lm_cn2", 7, 117.000923, 36.675807, 0.3], ["lm_cn2", 8, 118.589421, 24.908853, 0.3], ["lm_cn2", 11, 123.429096, 41.796767, 0.3], ["lm_cn2", 12, 126.642464, 45.756967, 0.3], ["lm_cn2", 13, 102.712251, 25.040609, 0.3], ["lm_cn2", 14, 115.892151, 28.676493, 0.3], ["lm_cn2", 15, 114.502461, 38.045474, 0.3], ["lm_cn3", 2, 112.549248, 37.857014, 0.3], ["lm_cn3", 4, 87.617733, 43.792818, 0.3], ["lm_cn3", 5, 111.670801, 40.818311, 0.3], ["lm_cn3", 7, 101.778916, 36.623178, 0.3], ["lm_cn3", 8, 106.713478, 26.578343, 0.3], ["lm_cn3", 9, 112.434468, 34.663041, 0.3], ["lm_cn3", 10, 114.341447, 34.797049, 0.3], ["lm_cn3", 11, 119.421003, 32.393159, 0.3], ["lm_cn3", 15, 116.587245, 35.415393, 0.3], ["lm_cn4", 0, 120.301663, 31.574729, 0.3], ["lm_cn4", 1, 113.746262, 23.046237, 0.3], ["lm_cn4", 2, 121.618622, 38.91459, 0.3], ["lm_cn4", 3, 91.132212, 29.660361, 0.3], ["lm_cn4", 4, 110.299121, 25.274215, 0.3], ["lm_cn4", 5, 103.823557, 36.058039, 0.3], ["lm_cn4", 6, 106.278179, 38.46637, 0.3], ["lm_cn4", 7, 103.761263, 29.582024, 0.3], ["lm_cn4", 8, 110.479921, 29.127401, 0.3], ["lm_cn4", 9, 98.510795, 39.744023, 0.3], ["lm_cn4", 10, 119.306239, 26.075302, 0.3], ["lm_cn4", 11, 118.11022, 24.490474, 0.3], ["lm_cn4", 14, 118.317325, 29.709239, 0.3], ["lm_cn4", 15, 119.586579, 39.942531, 0.3]],SZ={"lm_eu": [[104, 124], [119, 124], [124, 105], [124, 108], [124, 98], [124, 122], [124, 111], [124, 124], [122, 124], [124, 124], [124, 103], [124, 120], [124, 112], [124, 124], [124, 124], [124, 118]], "lm_am": [[86, 124], [124, 103], [124, 123], [101, 124], [91, 124], [124, 99], [124, 120], [124, 118], [108, 124], [124, 118], [124, 106], [124, 124], [124, 120], [115, 124], [124, 104], [124, 112]], "landmarks": [[115, 124], [73, 124], [36, 124], [74, 124], [119, 124], [124, 101], [110, 124], [72, 124], [124, 124], [93, 124], [116, 124], [69, 124], [107, 124], [33, 124], [41, 124], [124, 97]], "lm_cn2": [[124, 124], [124, 122], [124, 124], [124, 124], [124, 124], [124, 124], [124, 124], [124, 124], [124, 124], [124, 124], [124, 117], [124, 123], [124, 124], [124, 124], [123, 124], [124, 113]], "lm_cn3": [[124, 111], [124, 124], [124, 120], [124, 116], [124, 123], [124, 121], [124, 124], [124, 124], [124, 123], [124, 110], [38, 124], [124, 103], [124, 124], [124, 124], [124, 124], [124, 122]], "lm_cn4": [[124, 118], [124, 107], [124, 114], [124, 112], [123, 124], [124, 106], [124, 99], [118, 124], [108, 124], [124, 119], [124, 117], [124, 123], [124, 107], [124, 123], [115, 124], [124, 122]]},CELL=128;
 const h=location.hash.match(/art=([01])/);if(h){try{localStorage.setItem('civ_art',h[1])}catch(e){}}
 let on=true;try{on=localStorage.getItem('civ_art')!=='0'}catch(e){}
