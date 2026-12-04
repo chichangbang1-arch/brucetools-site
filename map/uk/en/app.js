@@ -3502,6 +3502,67 @@ setInterval(()=>{if(on&&!playing)recalc()},60000);recalc();
 }catch(e){console.warn('daynight',e)}})();
 
 ;(()=>{try{
+if(typeof cv==='undefined'||typeof D==='undefined'||/[#&]live=0/.test(location.hash))return;
+const S={"train": false, "lbl": "Simulated traffic", "note": "Lines, airports and ports are real; vehicles are simulated at design speed ×60", "rec": true};let on=true;const TRAIN=S.train;const SPD=60;   // 倍速
+const lc=document.createElement('canvas');lc.id='liveC';lc.style.cssText='position:fixed;pointer-events:none;z-index:2';cv.parentNode.insertBefore(lc,cv.nextSibling);const g=lc.getContext('2d');
+// ---- 线路车辆 ----
+const poly=pts=>{const c=[0];for(let i=1;i<pts.length;i++)c.push(c[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));return c};
+const at=(pts,cum,d)=>{let lo=0,hi=cum.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(cum[m]<=d)lo=m;else hi=m}const L=cum[hi]-cum[lo]||1,t=(d-cum[lo])/L;const a=pts[lo],b=pts[hi];return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,Math.atan2(b[1]-a[1],b[0]-a[0])]};
+const V=[];(D.rail||[]).forEach((r,ri)=>{if(!r.pts||r.pts.length<2)return;const cum=poly(r.pts),L=cum[cum.length-1];if(L<15)return;const hs=r.k===1;
+ const sp=(TRAIN?(hs?300:160):(hs?110:90))/3600*SPD;const gap=TRAIN?(hs?140:260):45;const n=Math.max(1,Math.round(L/gap));
+ for(let i=0;i<n;i++)for(const dir of[1,-1])V.push({pts:r.pts,cum,L,sp,ph:(i+(dir>0?0:0.5)+((ri*7919)%97)/97)/n*L,dir,hs})});
+// ---- 航线 ----
+const AP=(D.airports||[]).filter(a=>a.k===1);const FL=[];
+if(AP.length>=2){const cap=cities.find(c=>c.national);let hub=null;if(cap){let bd=1e18;AP.forEach(a=>{const d=(a.x-cap.x)**2+(a.y-cap.y)**2;if(d<bd){bd=d;hub=a}})}
+ const seen=new Set();const add=(a,b)=>{const k=a.i<b.i?a.i+b.i:b.i+a.i;if(seen.has(k)||a===b)return;seen.add(k);const L=Math.hypot(a.x-b.x,a.y-b.y);if(L<120)return;FL.push({a,b,L})};
+ AP.forEach(a=>{AP.filter(b=>b!==a).sort((p,q)=>((p.x-a.x)**2+(p.y-a.y)**2)-((q.x-a.x)**2+(q.y-a.y)**2)).slice(0,3).forEach(b=>add(a,b));if(hub)add(a,hub)})}
+const FSP=800/3600*SPD;
+// ---- 船 ----
+let SH=[];const WAT=t=>t===0||t===1;
+function ships(){const I=window.__INF;if(!I||SH.length)return;const ports=I.filter(o=>o.t==='port');if(!ports.length)return;
+ ports.slice(0,80).forEach((p,pi)=>{let k=hexAt(p.x,p.y);if(k<0)return;if(!WAT(TER[k])){const w=nbrs(k).find(n=>WAT(TER[n]));if(w==null)return;k=w}
+  // BFS 出海：找离岸 ≥10 格的水域格
+  const prev=new Map([[k,-1]]),q=[k];let goal=-1;for(let h=0;h<q.length&&h<6000;h++){const u=q[h];let d=0,x=u;while(prev.get(x)>=0&&d<40){x=prev.get(x);d++}if(d>=12&&TER[u]===0){goal=u;if(((u*31+pi)%3)===0)break}for(const n of nbrs(u))if(!prev.has(n)&&WAT(TER[n])){prev.set(n,u);q.push(n)}}
+  if(goal<0)return;const path=[];for(let x=goal;x>=0;x=prev.get(x))path.unshift(hc(x));path.unshift([p.x,p.y]);
+  // 平滑一下
+  const sm=path.map((v,i)=>i===0||i===path.length-1?v:[(path[i-1][0]+2*v[0]+path[i+1][0])/4,(path[i-1][1]+2*v[1]+path[i+1][1])/4]);const cum=poly(sm);
+  for(let j=0;j<2;j++)SH.push({pts:sm,cum,L:cum[cum.length-1],sp:30/3600*SPD,ph:(pi*0.37+j*0.5)%1*cum[cum.length-1]*2})})}
+window.addEventListener('inf-ready',ships);setTimeout(ships,4000);
+// ---- 绘制 ----
+const T0=performance.now();let last=0;
+function frame(now){requestAnimationFrame(frame);if(now-last<33)return;last=now;
+ const r=cv.getBoundingClientRect();if(lc.width!==cv.width||lc.height!==cv.height){lc.width=cv.width;lc.height=cv.height}lc.style.left=r.left+'px';lc.style.top=r.top+'px';lc.style.width=r.width+'px';lc.style.height=r.height+'px';
+ g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,lc.width,lc.height);
+ if(!on||document.hidden||(typeof GAME!=='undefined'&&GAME)||(typeof REC!=='undefined'&&REC&&!S.rec))return;
+ g.setTransform(lc.width/W,0,0,lc.height/H,0,0);const s=view.s,t=(now-T0)/1000;const inV=(X,Y,m)=>X>-m&&X<W+m&&Y>-m&&Y<H+m;
+ // 线路车辆（线路显示时）
+ const railOn=(typeof showHSR!=='undefined'&&showHSR)||(typeof lens!=='undefined'&&lens==='hsr');
+ if(railOn&&s>0.18){const len=Math.max(5,Math.min(26,(TRAIN?14:6)*s+3)),wd=Math.max(2.2,Math.min(7,len*0.28));
+  for(const v of V){let d=(v.ph+t*v.sp)%(2*v.L);if(v.dir<0)d=2*v.L-d;const back=d>v.L;const dd=back?2*v.L-d:d;const[x,y,a]=at(v.pts,v.cum,Math.min(v.L,Math.max(0,dd)));const X=sx(x),Y=sy(y);if(!inV(X,Y,30))continue;
+   g.save();g.translate(X,Y);g.rotate(a+(back?Math.PI:0));
+   if(TRAIN){g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.roundRect(-len/2+1,-wd/2+1.5,len,wd,wd/2);g.fill();g.fillStyle=v.hs?'#f4f7fb':'#2f8f5a';g.beginPath();g.roundRect(-len/2,-wd/2,len,wd,[wd/2,wd*0.9,wd*0.9,wd/2]);g.fill();g.fillStyle=v.hs?'#2b6fd6':'#e8d36a';g.fillRect(-len/2+wd*0.4,-wd*0.12,len-wd*0.8,wd*0.24);g.fillStyle='#1b2a3a';g.fillRect(len/2-wd*0.75,-wd*0.32,wd*0.32,wd*0.64)}
+   else{const r2=Math.max(1.4,Math.min(3.2,s*1.6));g.fillStyle=back?'rgba(255,90,70,.95)':'rgba(255,246,210,.95)';g.beginPath();g.arc(0,0,r2,0,7);g.fill()}
+   g.restore()}}
+ // 飞机
+ if(s>0.12){const pl=Math.max(7,Math.min(20,5+s*7));for(let i=0;i<FL.length;i++){const f=FL[i];for(const dir of[0,1]){const T=f.L/FSP*2+40;let u=((t+i*17.3+dir*T/2)%T)/(f.L/FSP);if(u>1)continue;const a=dir?f.b:f.a,b=dir?f.a:f.b;
+   const nx=-(b.y-a.y)/f.L,ny=(b.x-a.x)/f.L,bow=f.L*0.08;const P=u=>[a.x+(b.x-a.x)*u+nx*bow*4*u*(1-u),a.y+(b.y-a.y)*u+ny*bow*4*u*(1-u)];
+   const[x,y]=P(u);const X=sx(x),Y=sy(y);if(!inV(X,Y,40))continue;const[x2,y2]=P(Math.min(1,u+0.002));const ang=Math.atan2(sy(y2)-Y,sx(x2)-X);
+   g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=1.4;g.beginPath();for(let k=0;k<=12;k++){const q=P(Math.max(0,u-0.06*k/12));k?g.lineTo(sx(q[0]),sy(q[1])):g.moveTo(sx(q[0]),sy(q[1]))}g.stroke();
+   g.save();g.translate(X,Y);g.rotate(ang);g.fillStyle='rgba(0,0,0,.3)';g.translate(3,5);plane(pl);g.translate(-3,-5);g.fillStyle='#fdfdfd';plane(pl);g.restore()}}}
+ // 船
+ if(s>0.3){const sl=Math.max(6,Math.min(18,5+s*5));for(const v of SH){const d=(v.ph+t*v.sp)%(2*v.L);const back=d>v.L;const[x,y,a]=at(v.pts,v.cum,back?2*v.L-d:d);const X=sx(x),Y=sy(y);if(!inV(X,Y,30))continue;
+   g.save();g.translate(X,Y);g.rotate(a+(back?Math.PI:0));g.strokeStyle='rgba(255,255,255,.5)';g.lineWidth=1;g.beginPath();g.moveTo(-sl*0.5,0);g.lineTo(-sl*1.6,-sl*0.35);g.moveTo(-sl*0.5,0);g.lineTo(-sl*1.6,sl*0.35);g.stroke();
+   g.fillStyle='#7a3b2a';g.beginPath();g.moveTo(sl/2,0);g.lineTo(sl*0.2,-sl*0.26);g.lineTo(-sl/2,-sl*0.26);g.lineTo(-sl/2,sl*0.26);g.lineTo(sl*0.2,sl*0.26);g.closePath();g.fill();
+   g.fillStyle='#e9e2d0';g.fillRect(-sl*0.35,-sl*0.15,sl*0.4,sl*0.3);g.restore()}}}
+function plane(z){g.beginPath();g.moveTo(z*0.55,0);g.lineTo(z*0.1,-z*0.08);g.lineTo(-z*0.05,-z*0.5);g.lineTo(-z*0.16,-z*0.5);g.lineTo(-z*0.08,-z*0.09);g.lineTo(-z*0.38,-z*0.08);g.lineTo(-z*0.48,-z*0.24);g.lineTo(-z*0.54,-z*0.24);g.lineTo(-z*0.48,0);g.lineTo(-z*0.54,z*0.24);g.lineTo(-z*0.48,z*0.24);g.lineTo(-z*0.38,z*0.08);g.lineTo(-z*0.08,z*0.09);g.lineTo(-z*0.16,z*0.5);g.lineTo(-z*0.05,z*0.5);g.lineTo(z*0.1,z*0.08);g.closePath();g.fill()}
+window.__liveDbg=()=>({V:V.length,FL:FL.length,SH:SH.length,AP:AP.length});requestAnimationFrame(frame);
+// 开关（挂在时钟条左边）
+const b=document.createElement('div');b.id='liveBtn';b.textContent=(TRAIN?'🚄':'🚗')+' ×'+SPD;b.title=S.lbl+' ×'+SPD+' — '+S.note;b.style.cssText='position:fixed;bottom:64px;z-index:6;left:calc(50% - 190px);height:30px;padding:0 9px;border-radius:15px;border:1px solid rgba(212,168,76,.7);background:rgba(16,20,30,.86);color:#f3e3bb;font:600 12px/30px sans-serif;text-align:center;cursor:pointer;white-space:nowrap';
+document.body.appendChild(b);b.onclick=()=>{const railOn=(typeof showHSR!=='undefined'&&showHSR)||(typeof lens!=='undefined'&&lens==='hsr');const hb=document.getElementById('hsrBtn');if(!railOn&&hb){on=true;hb.click()}else on=!on;b.style.opacity=on?1:.45;if(typeof T==='function')T((on?'':'✕ ')+S.lbl+' ×'+SPD)};
+const pos=()=>{const c=document.getElementById('dnChip');if(c){const r=c.getBoundingClientRect();b.style.left=(r.left-b.offsetWidth-6)+'px';b.style.bottom=(innerHeight-r.bottom)+'px'}};setInterval(pos,1500);setTimeout(pos,300);
+}catch(e){console.warn('live',e)}})();
+
+;(()=>{try{
 const LMS=[["landmarks", 0, 116.41, 39.9, 0.45], ["landmarks", 1, 121.47, 31.23, 0.45], ["landmarks", 2, 113.26, 23.13, 0.45], ["landmarks", 3, 114.06, 22.54, 0.45], ["landmarks", 4, 106.55, 29.56, 0.45], ["landmarks", 5, 104.07, 30.57, 0.45], ["landmarks", 6, 114.31, 30.59, 0.45], ["landmarks", 7, 108.94, 34.34, 0.45], ["landmarks", 8, 120.16, 30.27, 0.45], ["landmarks", 9, 118.8, 32.06, 0.45], ["landmarks", 10, 117.2, 39.08, 0.45], ["landmarks", 11, 120.59, 31.3, 0.45], ["landmarks", 12, 114.17, 22.32, 0.45], ["landmarks", 13, 121.51, 25.04, 0.45], ["landmarks", 14, 113.63, 34.75, 0.45], ["landmarks", 15, 112.94, 28.23, 0.45], ["lm_eu", 0, 2.35, 48.86, 0.8], ["lm_eu", 1, -0.12, 51.5, 0.8], ["lm_eu", 2, 13.4, 52.52, 0.8], ["lm_eu", 3, 12.49, 41.89, 0.8], ["lm_eu", 4, -3.7, 40.42, 0.8], ["lm_eu", 5, 2.17, 41.39, 0.8], ["lm_eu", 6, 4.9, 52.37, 0.8], ["lm_eu", 7, 16.37, 48.21, 0.8], ["lm_eu", 8, 14.42, 50.09, 0.8], ["lm_eu", 9, 21.01, 52.23, 0.8], ["lm_eu", 10, 23.73, 37.98, 0.8], ["lm_eu", 11, -9.14, 38.72, 0.8], ["lm_eu", 12, 19.04, 47.5, 0.8], ["lm_eu", 13, 11.58, 48.14, 0.8], ["lm_eu", 14, 9.19, 45.46, 0.8], ["lm_eu", 15, 18.07, 59.33, 0.8], ["lm_am", 0, -74.0, 40.71, 0.8], ["lm_am", 1, -77.04, 38.9, 0.8], ["lm_am", 2, -122.42, 37.77, 0.8], ["lm_am", 3, -122.33, 47.61, 0.8], ["lm_am", 4, -87.63, 41.88, 0.8], ["lm_am", 5, -118.24, 34.05, 0.8], ["lm_am", 6, -75.16, 39.95, 0.8], ["lm_am", 7, -90.2, 38.63, 0.8], ["lm_am", 8, 139.69, 35.69, 1.0], ["lm_am", 9, 135.5, 34.69, 1.0], ["lm_am", 10, 135.76, 35.01, 1.0], ["lm_am", 11, 132.46, 34.4, 1.0], ["lm_am", 12, 136.91, 35.18, 1.0], ["lm_am", 13, 126.98, 37.57, 1.0], ["lm_am", 14, 129.08, 35.18, 1.0], ["lm_am", 15, 128.73, 36.57, 1.0], ["lm_cn2", 0, 121.549792, 29.868388, 0.3], ["lm_cn2", 1, 120.355173, 36.082982, 0.3], ["lm_cn2", 3, 113.122717, 23.028762, 0.3], ["lm_cn2", 5, 117.283042, 31.86119, 0.3], ["lm_cn2", 7, 117.000923, 36.675807, 0.3], ["lm_cn2", 8, 118.589421, 24.908853, 0.3], ["lm_cn2", 11, 123.429096, 41.796767, 0.3], ["lm_cn2", 12, 126.642464, 45.756967, 0.3], ["lm_cn2", 13, 102.712251, 25.040609, 0.3], ["lm_cn2", 14, 115.892151, 28.676493, 0.3], ["lm_cn2", 15, 114.502461, 38.045474, 0.3], ["lm_cn3", 2, 112.549248, 37.857014, 0.3], ["lm_cn3", 4, 87.617733, 43.792818, 0.3], ["lm_cn3", 5, 111.670801, 40.818311, 0.3], ["lm_cn3", 7, 101.778916, 36.623178, 0.3], ["lm_cn3", 8, 106.713478, 26.578343, 0.3], ["lm_cn3", 9, 112.434468, 34.663041, 0.3], ["lm_cn3", 10, 114.341447, 34.797049, 0.3], ["lm_cn3", 11, 119.421003, 32.393159, 0.3], ["lm_cn3", 15, 116.587245, 35.415393, 0.3], ["lm_cn4", 0, 120.301663, 31.574729, 0.3], ["lm_cn4", 1, 113.746262, 23.046237, 0.3], ["lm_cn4", 2, 121.618622, 38.91459, 0.3], ["lm_cn4", 3, 91.132212, 29.660361, 0.3], ["lm_cn4", 4, 110.299121, 25.274215, 0.3], ["lm_cn4", 5, 103.823557, 36.058039, 0.3], ["lm_cn4", 6, 106.278179, 38.46637, 0.3], ["lm_cn4", 7, 103.761263, 29.582024, 0.3], ["lm_cn4", 8, 110.479921, 29.127401, 0.3], ["lm_cn4", 9, 98.510795, 39.744023, 0.3], ["lm_cn4", 10, 119.306239, 26.075302, 0.3], ["lm_cn4", 11, 118.11022, 24.490474, 0.3], ["lm_cn4", 14, 118.317325, 29.709239, 0.3], ["lm_cn4", 15, 119.586579, 39.942531, 0.3]],SZ={"lm_eu": [[104, 124], [119, 124], [124, 105], [124, 108], [124, 98], [124, 122], [124, 111], [124, 124], [122, 124], [124, 124], [124, 103], [124, 120], [124, 112], [124, 124], [124, 124], [124, 118]], "lm_am": [[86, 124], [124, 103], [124, 123], [101, 124], [91, 124], [124, 99], [124, 120], [124, 118], [108, 124], [124, 118], [124, 106], [124, 124], [124, 120], [115, 124], [124, 104], [124, 112]], "landmarks": [[115, 124], [73, 124], [36, 124], [74, 124], [119, 124], [124, 101], [110, 124], [72, 124], [124, 124], [93, 124], [116, 124], [69, 124], [107, 124], [33, 124], [41, 124], [124, 97]], "lm_cn2": [[124, 124], [124, 122], [124, 124], [124, 124], [124, 124], [124, 124], [124, 124], [124, 124], [124, 124], [124, 124], [124, 117], [124, 123], [124, 124], [124, 124], [123, 124], [124, 113]], "lm_cn3": [[124, 111], [124, 124], [124, 120], [124, 116], [124, 123], [124, 121], [124, 124], [124, 124], [124, 123], [124, 110], [38, 124], [124, 103], [124, 124], [124, 124], [124, 124], [124, 122]], "lm_cn4": [[124, 118], [124, 107], [124, 114], [124, 112], [123, 124], [124, 106], [124, 99], [118, 124], [108, 124], [124, 119], [124, 117], [124, 123], [124, 107], [124, 123], [115, 124], [124, 122]]},CELL=128;
 const h=location.hash.match(/art=([01])/);if(h){try{localStorage.setItem('civ_art',h[1])}catch(e){}}
 let on=true;try{on=localStorage.getItem('civ_art')!=='0'}catch(e){}
