@@ -17,7 +17,8 @@ export async function onRequestGet({ request, waitUntil }) {
       const ch = pts.slice(i, i + 100);
       const api = 'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=' + ch.map(p => p[0]).join(',') + '&longitude=' + ch.map(p => p[1]).join(',') +
         '&current=us_aqi,pm2_5,pm10,ozone,nitrogen_dioxide&timezone=GMT';
-      const r = await fetch(api, { cf: { cacheTtl: 900 } });
+      let r = await fetch(api, { cf: { cacheTtl: 900 } });
+      if (!r.ok) { await new Promise(z => setTimeout(z, 1200)); r = await fetch(api, { cf: { cacheTtl: 900 } }); }
       if (!r.ok) throw new Error('upstream ' + r.status);
       let d = await r.json(); if (!Array.isArray(d)) d = [d];
       for (const x of d) { const c = x.current || {}; out.push([c.us_aqi ?? null, c.pm2_5 ?? null, c.pm10 ?? null, c.ozone ?? null, c.nitrogen_dioxide ?? null]); }

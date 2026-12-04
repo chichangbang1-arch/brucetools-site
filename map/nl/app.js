@@ -3699,16 +3699,19 @@ if(AQON){let on=true,AQ=null;
   // 雾霾晕：AQI>50 的城市，半径随人口和污染程度增加
   ctx.globalCompositeOperation='source-over';P.forEach((c,i)=>{const a=AQ.d[i]&&AQ.d[i][0];if(a==null||a<=50)return;const X=sx(c.x),Y=sy(c.y);const r=Math.max(18,Math.min(260,(26+Math.sqrt(c.pop||50)*2.2)*s*(0.8+Math.min(2,(a-50)/100))));if(X<-r||X>W+r||Y<-r||Y>H+r)return;
    const L=lvl(a),al=Math.min(0.42,0.1+(a-50)/400);const col=L>=3?'120,90,110':L===2?'170,140,100':'190,180,150';const g=ctx.createRadialGradient(X,Y,0,X,Y,r);g.addColorStop(0,'rgba('+col+','+al+')');g.addColorStop(1,'rgba('+col+',0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(X,Y,r,0,7);ctx.fill()});
-  // AQI 小牌（放大后）
-  if(s>0.9){ctx.font='700 10px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';P.forEach((c,i)=>{const a=AQ.d[i]&&AQ.d[i][0];if(a==null)return;const X=sx(c.x)+R*s*0.55,Y=sy(c.y)+R*s*0.35;if(X<0||X>W||Y<0||Y>H)return;const t=String(Math.round(a));const w=ctx.measureText(t).width+8;ctx.fillStyle=COL[lvl(a)];ctx.beginPath();ctx.roundRect(X-w/2,Y-7,w,14,7);ctx.fill();ctx.fillStyle=lvl(a)===1?'#2a2a10':'#fff';ctx.fillText(t,X,Y+0.5)})}
   ctx.restore()};
+const PI=new Map(P.map((c,i)=>[c,i]));const badges=()=>{if(!on||!AQ||GH()||typeof flagRects==='undefined')return;const s=view.s;if(s<0.75)return;ctx.save();ctx.font='700 10px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+ for(const r of flagRects){const c=r[4];const i=PI.get(c);if(i==null)continue;const a=AQ.d[i]&&AQ.d[i][0];if(a==null)continue;const t=String(Math.round(a)),w=ctx.measureText(t).width+8,X=r[2]+w/2+1,Y=(r[1]+r[3])/2;
+  ctx.fillStyle='rgba(0,0,0,.45)';ctx.beginPath();ctx.roundRect(X-w/2,Y-7,w,14,7);ctx.fill();ctx.fillStyle=COL[lvl(a)];ctx.beginPath();ctx.roundRect(X-w/2+1,Y-6,w-2,12,6);ctx.fill();ctx.fillStyle=lvl(a)===1?'#2a2a10':'#fff';ctx.fillText(t,X,Y+0.5)}
+ ctx.restore()};
+ setTimeout(()=>{const p0=window.__postFlags;window.__postFlags=function(){const r=p0?p0.apply(this,arguments):undefined;try{badges()}catch(e){}return r};draw()},0);
  const near=c=>{let b=-1,bd=1e18;P.forEach((p,i)=>{const d=(p.x-c.x)**2+(p.y-c.y)**2;if(d<bd){bd=d;b=i}});return b};
  const chip=()=>{if(!AQ||typeof sel==='undefined'||!sel||sel.isProv)return;const hd=document.querySelector('#panel .hd');if(!hd||hd.querySelector('.aqc'))return;const r=AQ.d[near(sel)];if(!r||r[0]==null)return;const L=lvl(r[0]);
   const d=document.createElement('span');d.className='aqc';d.style.cssText='display:inline-block;margin:4px 0 0 6px;padding:2px 8px;border-radius:10px;background:'+COL[L]+'33;border:1px solid '+COL[L]+';color:#f2f2f2;font:600 12px sans-serif';
   d.textContent='🌫 AQI '+Math.round(r[0])+' '+S.lv[L]+(r[1]!=null?' · PM2.5 '+Math.round(r[1]):'');d.title=S.aqsrc;hd.appendChild(d)};
  new MutationObserver(chip).observe(document.getElementById('panel'),{childList:true});
  const b=btn('aqBtn','🌫',S.aq+' — '+S.aqsrc);b.onclick=()=>{on=!on;b.style.opacity=on?.95:.45;draw();if(typeof T==='function')T((on?'':'✕ ')+S.aq)};place(b,'wxBtn|dnChip|liveBtn');
- const load=()=>fetch('/api/air?p='+q).then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>{if(!j.d||j.d.length!==P.length)return;AQ=j;draw();chip()}).catch(e=>console.warn('air',e));
+ const load=()=>fetch('/api/air?p='+q).then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>{if(!j.d||j.d.length!==P.length)return;AQ=j;draw();chip()}).catch(e=>{console.warn('air',e);setTimeout(load,120000)});
  load();setInterval(load,30*60000);window.__aq=()=>AQ}
 // ---------- 地震 ----------
 if(EQON){let on=true,EQ=[];
