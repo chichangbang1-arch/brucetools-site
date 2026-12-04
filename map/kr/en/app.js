@@ -3237,7 +3237,9 @@ function draw(c,s,ox,oy,pat,vis,landTiles){const px=1/s;const CP=coast(vis[0],vi
 function region(pred,it){const sg=new Map();for(let k=0;k<N;k++){if(!pred(k))continue;const[x,y]=hc(k);for(let a=0;a<6;a++){const n=NBA[k*6+a];if(n>=0&&pred(n))continue;const b=(a+1)%6;const p0=[x+HX[a],y+HY[a]],p1=[x+HX[b],y+HY[b]];const k0=key(p0[0],p0[1]);(sg.get(k0)||sg.set(k0,[]).get(k0)).push([p0,p1])}}
  const P=new Path2D();for(const[k0,arr]of sg){while(arr.length){const[s0,s1]=arr.pop();const r=[s0,s1];let cur=s1,g=0;while(g++<400000){const kk=key(cur[0],cur[1]);const nx=sg.get(kk);if(!nx||!nx.length)break;const[,q1]=nx.pop();r.push(q1);cur=q1;if(kk===k0)break}const p=chaikin(r,it||3);if(p.length<3)continue;P.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length;i++)P.lineTo(p[i][0],p[i][1]);P.closePath()}}return P}
 const NBA=new Int32Array(N*6);for(let k=0;k<N;k++)for(let a=0;a<6;a++)NBA[k*6+a]=nbAcross(k,a);
-window.__W={LAND,WATER,coast,draw,SM,region};
+// 河流只画在陆地上（河口不再伸到海面上）
+if(typeof drawRivers==='function'&&!/[#&]rclip=0/.test(location.hash)){const _dr=drawRivers;drawRivers=function(){const s=view.s;ctx.save();const T0=ctx.getTransform();ctx.transform(s,0,0,s,sx(0),sy(0));ctx.clip(LAND,'evenodd');ctx.setTransform(T0);try{return _dr.apply(this,arguments)}finally{ctx.restore()}}}
+window.__W={LAND,WATER,coast,draw,SM,region,dbg:{TER,hexAt,hc,nbrs,URB,cities,PREF,COLS}};
 }catch(e){console.warn('water',e)}})();
 
 ;(()=>{try{
