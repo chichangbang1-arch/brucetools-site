@@ -3770,6 +3770,23 @@ if(/#tm=1/.test(location.hash))setTimeout(()=>{document.getElementById('tlBtn').
 }catch(e){console.warn('tm',e)}})();
 
 ;(()=>{try{
+if(typeof __PTM==='undefined'||typeof URB==='undefined'||typeof setYear!=='function'||typeof cache==='undefined')return;
+const URB0=URB.slice(),UT0=UT.slice();const OWN=new Int32Array(N).fill(-1),DST=new Int8Array(N).fill(-1);
+const CS=cities.filter(c=>c.hex!=null&&c.hex>=0&&!c.isProv);const RAD=new Map();
+{const q=[];CS.forEach((c,i)=>{if(OWN[c.hex]<0){OWN[c.hex]=i;DST[c.hex]=0;q.push(c.hex)}});
+ for(let h=0;h<q.length;h++){const k=q[h];for(const n of nbrs(k))if(URB0[n]&&OWN[n]<0){OWN[n]=OWN[k];DST[n]=DST[k]+1;q.push(n)}}
+ for(let k=0;k<N;k++)if(OWN[k]>=0){const i=OWN[k];RAD.set(i,Math.max(RAD.get(i)||0,DST[k]))}}
+const pv=c=>{const q=PROV[c.hex];return q>=0&&PV[q]?PV[q].short:null};
+let shown=2025;
+function grow(Y){if(Y===shown)return;shown=Y;const G=CS.map(c=>{const p=pv(c),a=p&&__PTM[p];if(Y>=2025||!a)return 1;const v=a[Y-2000],z=a[25];return v>0&&z>0?Math.min(1,Math.pow(v/z,0.35)):1});
+ for(let k=0;k<N;k++){if(!URB0[k])continue;const i=OWN[k];if(i<0){URB[k]=URB0[k];UT[k]=UT0[k];continue}const g=G[i];const R=Math.round((RAD.get(i)||0)*Math.pow(g,0.6));
+  if(DST[k]>R){URB[k]=0;UT[k]=0}else{URB[k]=URB0[k];UT[k]=Math.max(0,Math.round(UT0[k]-(1-g)*3.5))}}
+ for(const key in cache)if(key.startsWith('terrain'))delete cache[key];note(Y<2025)}
+const _sy=setYear;setYear=function(y){const r=_sy.apply(this,arguments);try{grow(+yr)}catch(e){}return r};
+let ne=null;function note(on){if(!ne){const tl=document.getElementById('tl');if(!tl)return;ne=document.createElement('div');ne.id='growNote';ne.style.cssText='font-size:10.5px;opacity:.65;margin-top:3px;text-align:center';ne.textContent='🏙 Urban growth is illustrative, estimated from provincial GDP growth';tl.appendChild(ne)}ne.style.display=on?'':'none'}
+}catch(e){console.warn('citygrow',e)}})();
+
+;(()=>{try{
 if(typeof PREF==='undefined'||typeof nbrs!=='function')return;
 const cacheE={};
 const edges=p=>{if(cacheE[p])return cacheE[p];const ks=[];for(let k=0;k<N;k++)if(PREF[k]===p)ks.push(k);const set=new Set(ks);const E=[];
