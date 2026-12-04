@@ -3333,8 +3333,10 @@ const _bc=buildCache;buildCache=function(L){const c=_bc(L);if(L==='terrain'&&ok(
 window.__liveS=0.8;
 // 地形融合：羽化的地面纹理块（比格子大 12%、边缘渐隐），每帧在第一次 deco 时一次画完所有可见陆地格，消除马赛克接缝
 const FT={};const FTS=64,FTW=Math.ceil(FTS*2.5);
-const ftile=(gg,v)=>{const key=gg*8+v;if(FT[key])return FT[key];const c=document.createElement('canvas');c.width=c.height=FTW;const g=c.getContext('2d');const GS=288,win=GS*0.72;
- const gx=(gg%3)*GS+((v*0.37)%1)*(GS-win),gy=Math.floor(gg/3)*GS+((v*0.61)%1)*(GS-win);g.save();if(v&1){g.translate(FTW,0);g.scale(-1,1)}g.drawImage(gi,gx,gy,win,win,0,0,FTW,FTW);g.restore();
+const PN=(x,y)=>{const cx=Math.floor(x/(HW*2.6)+Math.sin(y*0.013)*0.6),cy=Math.floor(y/(VH*2.6)+Math.sin(x*0.011)*0.6);const h=((cx*73856093)^(cy*19349663))>>>0;const r=h%100;return r<40?0:r<62?1:r<84?2:3};
+const TF=['','saturate(1.3) hue-rotate(-10deg) brightness(1.06)','saturate(1.2) hue-rotate(14deg) brightness(.93)','saturate(.75) sepia(.3) brightness(1.03)'];
+const ftile=(gg,v,tn)=>{tn=tn||0;const key=(gg*8+v)*4+tn;if(FT[key])return FT[key];const c=document.createElement('canvas');c.width=c.height=FTW;const g=c.getContext('2d');const GS=288,win=GS*0.72;
+ const gx=(gg%3)*GS+((v*0.37)%1)*(GS-win),gy=Math.floor(gg/3)*GS+((v*0.61)%1)*(GS-win);g.save();if(v&1){g.translate(FTW,0);g.scale(-1,1)}if(tn&&'filter' in g)g.filter=TF[tn];g.drawImage(gi,gx,gy,win,win,0,0,FTW,FTW);g.filter='none';g.restore();
  const m=document.createElement('canvas');m.width=m.height=FTW;const mg=m.getContext('2d');mg.filter='blur('+(FTS*0.09)+'px)';mg.fillStyle='#fff';mg.beginPath();hexPath(mg,FTW/2,FTW/2,FTS/R,1.08);mg.fill();
  g.globalCompositeOperation='destination-in';g.drawImage(m,0,0);return FT[key]=c};
 let __gd=false;
@@ -3343,7 +3345,7 @@ let _wpw=null;const wpatW=()=>{if(_wpw)return _wpw;if(!ok(wi))return null;const 
 const shadow=(x,y,w,a)=>{const g=ctx.createRadialGradient(x+w*0.16,y-w*0.04,0,x+w*0.16,y-w*0.04,w*0.5);g.addColorStop(0,'rgba(10,16,8,'+a+')');g.addColorStop(1,'rgba(10,16,8,0)');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(x+w*0.16,y-w*0.04,w*0.5,w*0.2,0,0,7);ctx.fill()};
 const groundPass=(s)=>{const hs=R*s,x0=wx(-HW*s),x1=wx(W+HW*s),y0=wy(-R*s*2),y1=wy(H+R*s*2);const j0=Math.max(0,Math.floor((y0-M.miny)/VH)),j1=Math.min(ROWS-1,Math.ceil((y1-M.miny)/VH)),i0=Math.max(0,Math.floor((x0-M.minx)/HW)-1),i1=Math.min(COLS-1,Math.ceil((x1-M.minx)/HW));
  ctx.save();ctx.imageSmoothingEnabled=true;const sz=FTW*hs/FTS;
- const LT=c=>{for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*COLS+i,t=TER[k];if(t===0||t===1||t===11||t===12||URB[k])continue;const[gg,ga]=GOF(k,t,latOf(k));if(gg<0)continue;const[x,y]=hc(k);ctx.globalAlpha=Math.max(0.94,Math.min(1,ga*1.08));ctx.drawImage(ftile(gg,Math.floor(rnd(k,14)*8)),sx(x)-sz/2,sy(y)-sz/2,sz,sz)}ctx.globalAlpha=1};
+ const LT=c=>{for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*COLS+i,t=TER[k];const wt=t===0||t===1||t===11;if(t===12||(wt&&!URB[k])||(URB[k]&&!wt))continue;let[gg,ga]=GOF(k,t,latOf(k));if(URB[k]&&gg<0){gg=2;ga=0.9}if(gg<0)continue;const[x,y]=hc(k);ctx.globalAlpha=Math.max(0.94,Math.min(1,ga*1.08));ctx.drawImage(ftile(gg,Math.floor(rnd(k,14)*8),gg<=3?PN(x,y):0),sx(x)-sz/2,sy(y)-sz/2,sz,sz)}ctx.globalAlpha=1};
  if(window.__W&&ok(wi)){window.__W.draw(ctx,s,sx(0),sy(0),wpatW(),[wx(0),wy(0),wx(W),wy(H)],LT)}else{
  if(ok(wi)){const PW={};for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*COLS+i,t=TER[k];if(t!==0&&t!==1&&t!==11)continue;const[x,y]=hc(k);(PW[t]||(PW[t]=new Path2D()));hexPath(PW[t],sx(x),sy(y),s,1.02)}
   for(const t in PW){const p=wpat(+t);if(!p)continue;p.setTransform(new DOMMatrix().translate(sx(0),sy(0)).scale(s*0.55));ctx.globalAlpha=WOF(+t)[1];ctx.fillStyle=p;ctx.fill(PW[t])}ctx.globalAlpha=1}
@@ -3447,8 +3449,11 @@ window.__civ=function(L){pats();const s=view.s;ctx.save();ctx.transform(s,0,0,s,
    if(WAT(TER[k])&&DIST[k]>=4&&rnd2(k,1)<0.09){const ox=x+(rnd2(k,2)-0.5)*R*0.6,oy=y+(rnd2(k,3)-0.5)*R*0.6,w=R*0.32;for(let q=0;q<2;q++){const bx=ox+(q-0.5)*w*1.05;wv.moveTo(bx-w/2,oy);wv.quadraticCurveTo(bx-w/4,oy-w*0.45,bx,oy);wv.quadraticCurveTo(bx+w/4,oy-w*0.45,bx+w/2,oy)}}}
   ctx.strokeStyle='rgba(92,66,36,.12)';ctx.lineWidth=px;ctx.stroke();ctx.strokeStyle='rgba(66,92,100,.5)';ctx.lineWidth=Math.max(0.6,1.3*px);ctx.stroke(wv)}
  // 已探索边缘的焦边
- ctx.lineJoin='round';[[16,.07],[9,.10],[4,.16],[1.6,.30]].forEach(([w,a])=>{ctx.strokeStyle=`rgba(70,44,18,${a})`;ctx.lineWidth=w*px;ctx.stroke(P_EXPEDGE)});
- ctx.restore();ctx.restore()};
+ ctx.lineJoin='round';if(SMW){[[22,.05],[12,.07],[5,.09]].forEach(([w,a])=>{ctx.strokeStyle=`rgba(70,44,18,${a})`;ctx.lineWidth=w*px;ctx.stroke(P_EXPEDGE)})}else[[16,.07],[9,.10],[4,.16],[1.6,.30]].forEach(([w,a])=>{ctx.strokeStyle=`rgba(70,44,18,${a})`;ctx.lineWidth=w*px;ctx.stroke(P_EXPEDGE)});
+ ctx.restore();
+ // 迷雾软边：纸面向已探索一侧渐隐（文明7 的云雾边，而不是一刀切）
+ if(SMW&&patS){ctx.save();ctx.clip(P_EXPEDGE);ctx.lineJoin='round';ctx.strokeStyle=patS;[[2.6,.10],[1.9,.12],[1.3,.15],[0.8,.18],[0.4,.22]].forEach(([w,a])=>{ctx.globalAlpha=a;ctx.lineWidth=R*w;ctx.stroke(P_EXPEDGE)});ctx.globalAlpha=1;ctx.restore()}
+ ctx.restore()};
 // ---------- 文明疆界：每个省（地区）一种颜色，沿边界实线 + 向内发光带 ----------
 if(typeof PROV!=='undefined'&&typeof PV!=='undefined'){
  const NP=PV.length,seg=Array.from({length:NP},()=>new Map()),key=(x,y)=>Math.round(x*4)+','+Math.round(y*4),adj=Array.from({length:NP},()=>new Set());
@@ -3689,9 +3694,9 @@ function frame(now){requestAnimationFrame(frame);if(now-last<33)return;last=now;
  if(!on||document.hidden||(typeof GAME!=='undefined'&&GAME)||(typeof REC!=='undefined'&&REC&&!S.rec))return;
  g.setTransform(lc.width/W,0,0,lc.height/H,0,0);const s=view.s,t=(now-T0)/1000;const inV=(X,Y,m)=>X>-m&&X<W+m&&Y>-m&&Y<H+m;
  // 平滑海岸的浪花：两道浪沿整条海岸线向岸推进（描边宽度变化 + 擦除内圈 = 与海岸平行的浪线），断续虚线更像碎浪
- if(window.__W&&s>0.7&&!/[#&]surf=0/.test(location.hash)){const Wt=window.__W,CP=Wt.coast(wx(0),wy(0),wx(W),wy(H));g.save();g.transform(s,0,0,s,sx(0),sy(0));g.clip(Wt.WATER,'evenodd');g.lineCap='round';g.lineJoin='round';const px=1/s;
-  for(let w=0;w<2;w++){const ph=(t*0.3+w*0.5)%1;const off=(0.08+(1-ph)*0.5)*R;const a=(ph<0.2?ph/0.2:ph>0.8?(1-ph)/0.2:1);const lw=Math.max(R*(0.025+0.035*ph),1.2*px);
-   g.globalCompositeOperation='source-over';g.setLineDash([R*0.55,R*0.22,R*0.2,R*0.3]);g.lineDashOffset=-t*R*0.12-w*R*0.4;g.strokeStyle='rgba(255,255,255,'+(0.75*a).toFixed(3)+')';g.lineWidth=2*off+lw;g.stroke(CP);
+ if(window.__W&&s>0.7&&!/[#&]surf=0/.test(location.hash)){const Wt=window.__W,CP=Wt.coast(wx(0),wy(0),wx(W),wy(H));g.save();g.transform(s,0,0,s,sx(0),sy(0));g.clip(Wt.WATER,'evenodd');{const ex=new Path2D();let any=false;if(sel&&!sel2&&s>=1.5&&window.__dR){window.__dR.forEach(r=>{ex.rect(wx(r[0]),wy(r[1]),r[2]/s,r[3]/s);any=true})}const A=window.__lmAll;if(A&&s>1.2)A.forEach(k=>{const[x,y]=hc(k);ex.moveTo(x+R*1.6,y);ex.arc(x,y,R*1.6,0,7);any=true});if(any){const P=new Path2D();P.rect(wx(-50),wy(-50),(W+100)/s,(H+100)/s);P.addPath(ex);g.clip(P,'evenodd')}}g.lineCap='round';g.lineJoin='round';const px=1/s;
+  for(let w=0;w<2;w++){const ph=(t*0.3+w*0.5)%1;const off=(0.06+(1-ph)*0.26)*R;const a=(ph<0.2?ph/0.2:ph>0.8?(1-ph)/0.2:1);const lw=Math.max(R*(0.035+0.05*ph),1.6*px);
+   g.globalCompositeOperation='source-over';g.setLineDash([R*0.55,R*0.22,R*0.2,R*0.3]);g.lineDashOffset=-t*R*0.12-w*R*0.4;g.strokeStyle='rgba(255,255,255,'+(0.42*a).toFixed(3)+')';g.lineWidth=2*off+lw;g.stroke(CP);g.strokeStyle='rgba(255,255,255,'+(0.35*a).toFixed(3)+')';g.lineWidth=2*off+lw*0.45;g.stroke(CP);
    g.setLineDash([]);g.globalCompositeOperation='destination-out';g.strokeStyle='#000';g.lineWidth=Math.max(0,2*off-lw);g.stroke(CP)}
   g.globalCompositeOperation='source-over';const fa=0.35+0.25*Math.sin(t*1.6);g.strokeStyle='rgba(255,255,255,'+fa.toFixed(3)+')';g.lineWidth=Math.max(R*0.07,2*px);g.setLineDash([R*0.3,R*0.12]);g.lineDashOffset=t*R*0.05;g.stroke(CP);g.setLineDash([]);g.restore()}
  // 水面波光：已探索水域随机闪烁的细碎反光
@@ -3708,14 +3713,21 @@ function frame(now){requestAnimationFrame(frame);if(now-last<33)return;last=now;
      {const fa=0.32+0.18*Math.sin(t*1.7+h0*20);g.strokeStyle='rgba(240,252,255,'+fa.toFixed(3)+')';g.lineWidth=Math.max(1.5,Math.min(4,hs*0.05));g.setLineDash([Math.max(3,hs*0.12),Math.max(2,hs*0.05)]);g.lineDashOffset=-t*hs*0.05;g.beginPath();g.moveTo(MX-dx*hs*0.05+px*half*0.95,MY-dy*hs*0.05+py*half*0.95);g.lineTo(MX-dx*hs*0.05-px*half*0.95,MY-dy*hs*0.05-py*half*0.95);g.stroke();g.setLineDash([])}for(let w=0;w<2;w++){const ph=((t*(lake?0.22:0.32)+h0+w*0.5)%1);const off=(1-ph)*hs*(lake?0.22:0.42);const a=(ph<0.15?ph/0.15:ph>0.85?(1-ph)/0.15:1)*(lake?0.35:0.6);
       const ax=MX-dx*off,ay=MY-dy*off,bow=hs*0.07*(1-ph);g.strokeStyle='rgba(255,255,255,'+Math.min(0.95,a*1.35).toFixed(3)+')';g.lineWidth=Math.max(1.3,Math.min(3.2,hs*(0.018+0.022*ph)));g.beginPath();for(let q=0;q<=14;q++){const u=q/14*2-1;if(((u+1)*3.3+h0*5+w)%1>0.78){g.stroke();g.beginPath();continue}const bx=ax+px*half*0.95*u+dx*bow*(1-u*u)+dx*Math.sin(u*9+t*2+h0*30)*hs*0.012,by=ay+py*half*0.95*u+dy*bow*(1-u*u)+dy*Math.sin(u*9+t*2+h0*30)*hs*0.012;q?g.lineTo(bx,by):g.moveTo(bx,by)}g.stroke();
       if(ph>0.78&&!lake){const sp=(ph-0.78)/0.22;g.fillStyle='rgba(255,255,255,'+(0.55*(1-sp)).toFixed(3)+')';for(let d=0;d<5;d++){const u=((h0*9.7+d*0.211)%1)-0.5;const r2=Math.max(0.8,hs*0.03*(1-sp*0.5));g.beginPath();g.arc(MX+px*half*u*1.8-dx*hs*0.04+dx*sp*hs*0.03,MY+py*half*u*1.8-dy*hs*0.04+dy*sp*hs*0.03-sp*hs*0.06*((d%2)+0.4),r2,0,7);g.fill()}}}}
-    // 鱼群：近岸格/湖泊里约 1/3 的格子
-    if(s>1.4&&(tt===1||tt===11)&&inW(x,y)){const hh=((k*2654435761)>>>0)%997/997;if(hh<0.38){const nF=3+Math.floor(hh*10)%3,fl=Math.max(4,hs*0.1),rr=hs*0.32;
-     for(let f=0;f<nF;f++){const sp=0.35+hh*0.3,ang=t*sp+f*0.55+hh*20,cx=CX+(((hh*31)%1)-0.5)*hs*0.4,cy=CY+(((hh*57)%1)-0.5)*hs*0.35;const X=cx+Math.cos(ang)*rr,Y=cy+Math.sin(ang)*rr*0.55;const wig=Math.sin(t*8+f)*0.25;
-      g.save();g.translate(X,Y);g.rotate(Math.atan2(Math.cos(ang)*0.55,-Math.sin(ang)));g.fillStyle='rgba(18,52,62,.42)';g.beginPath();g.ellipse(0,0,fl*0.5,fl*0.18,0,0,7);g.fill();g.beginPath();g.moveTo(-fl*0.42,0);g.lineTo(-fl*0.75,-fl*0.2+wig*fl*0.2);g.lineTo(-fl*0.75,fl*0.2+wig*fl*0.2);g.closePath();g.fill();g.restore()}
-     // 跃出水面：每条鱼群约 9 秒一次
-     const jp=((t/9+hh*7)%1);if(jp<0.09){const u=jp/0.09,jx=CX+(((hh*91)%1)-0.5)*hs*0.5,jy=CY+(((hh*17)%1)-0.5)*hs*0.3;const X=jx+(u-0.5)*fl*2.2,Y=jy-Math.sin(u*Math.PI)*fl*1.3;
-      g.save();g.translate(X,Y);g.rotate((u-0.5)*2.2);g.fillStyle='rgba(205,222,228,.9)';g.beginPath();g.ellipse(0,0,fl*0.5,fl*0.17,0,0,7);g.fill();g.restore()}
-     if(jp>=0.09&&jp<0.2){const u=(jp-0.09)/0.11,jx=CX+(((hh*91)%1)-0.5)*hs*0.5+fl*1.1,jy=CY+(((hh*17)%1)-0.5)*hs*0.3;g.strokeStyle='rgba(255,255,255,'+(0.7*(1-u)).toFixed(3)+')';g.lineWidth=1.2;g.beginPath();g.ellipse(jx,jy,fl*(0.3+u*1.2),fl*(0.12+u*0.45),0,0,7);g.stroke()}}}}}}
+    // 鱼群（绘画感）：8–12 条小鱼成群沿一条流动的曲线游，鱼身深青带浅色腹、转身时闪一下银光；群体偶尔有一条跃出水面
+    if(s>1.0&&(tt===1||tt===11)&&inW(x,y)){const hh=((k*2654435761)>>>0)%997/997;if(hh<0.33){const nF=8+Math.floor(hh*100)%5,fl=Math.max(4,hs*0.09),rr=hs*0.3;const sp=0.18+hh*0.2;
+     const cx0=CX+(((hh*31)%1)-0.5)*hs*0.35,cy0=CY+(((hh*57)%1)-0.5)*hs*0.3;const lead=t*sp+hh*20;
+     g.save();g.globalAlpha=0.9;for(let f=0;f<nF;f++){const lag=f*0.07+((f*0.37)%1)*0.05;const ang=lead-lag;const jx=Math.sin(f*12.9898)*hs*0.05,jy=Math.cos(f*78.233)*hs*0.04;
+      const X=cx0+Math.cos(ang)*rr+Math.sin(ang*2.1)*rr*0.25+jx,Y=cy0+Math.sin(ang)*rr*0.5+jy;const vx=-Math.sin(ang)*rr-Math.cos(ang*2.1)*rr*0.5,vy=Math.cos(ang)*rr*0.5;const hd=Math.atan2(vy,vx);const wig=Math.sin(t*9+f*1.7)*0.3;
+      const flash=Math.max(0,Math.sin(t*1.3+f*2.4+hh*9)-0.93)/0.07;
+      g.save();g.translate(X,Y);g.rotate(hd);const gr=g.createLinearGradient(0,-fl*0.2,0,fl*0.2);gr.addColorStop(0,'rgba(20,60,74,.55)');gr.addColorStop(1,'rgba(120,180,190,.45)');g.fillStyle=gr;
+      g.beginPath();g.moveTo(fl*0.55,0);g.quadraticCurveTo(fl*0.2,-fl*0.2,-fl*0.35,-fl*0.05);g.lineTo(-fl*0.62,-fl*0.2+wig*fl*0.1);g.lineTo(-fl*0.55,0);g.lineTo(-fl*0.62,fl*0.2+wig*fl*0.1);g.lineTo(-fl*0.35,fl*0.05);g.quadraticCurveTo(fl*0.2,fl*0.2,fl*0.55,0);g.fill();
+      if(flash>0){g.fillStyle='rgba(235,250,255,'+(0.8*flash).toFixed(3)+')';g.beginPath();g.ellipse(fl*0.05,0,fl*0.32,fl*0.1,0,0,7);g.fill()}g.restore()}
+     g.restore();
+     // 跃出水面：约 11 秒一次，银色鱼身划弧 + 水花 + 两圈涟漪
+     const jp=((t/11+hh*7)%1),jx=cx0+Math.cos(lead)*rr,jy=cy0+Math.sin(lead)*rr*0.5,L2=fl*1.6;
+     if(jp<0.07){const u=jp/0.07,X=jx+(u-0.5)*L2*2,Y=jy-Math.sin(u*Math.PI)*L2*1.1;g.save();g.translate(X,Y);g.rotate((u-0.5)*2.4);const gr=g.createLinearGradient(0,-L2*0.2,0,L2*0.2);gr.addColorStop(0,'#5f8796');gr.addColorStop(1,'#e8f2f4');g.fillStyle=gr;g.beginPath();g.ellipse(0,0,L2*0.5,L2*0.16,0,0,7);g.fill();g.beginPath();g.moveTo(-L2*0.45,0);g.lineTo(-L2*0.7,-L2*0.18);g.lineTo(-L2*0.7,L2*0.18);g.closePath();g.fill();g.restore();
+      if(u<0.25||u>0.75){const sx2=u<0.5?jx-L2:jx+L2;g.fillStyle='rgba(255,255,255,.75)';for(let d=0;d<5;d++){const a=-Math.PI/2+(d-2)*0.45;g.beginPath();g.arc(sx2+Math.cos(a)*L2*0.3,jy+Math.sin(a)*L2*0.35,Math.max(0.8,fl*0.08),0,7);g.fill()}}}
+     if(jp>=0.07&&jp<0.2){const u=(jp-0.07)/0.13,X=jx+L2;for(let r2=0;r2<2;r2++){const uu=Math.max(0,u-r2*0.3);if(uu<=0)continue;g.strokeStyle='rgba(255,255,255,'+(0.6*(1-uu)).toFixed(3)+')';g.lineWidth=1;g.beginPath();g.ellipse(X,jy,fl*(0.3+uu*1.6),fl*(0.1+uu*0.55),0,0,7);g.stroke()}}}}}}}
  // 线路车辆（线路显示时）
  const railOn=(typeof showHSR!=='undefined'&&showHSR)||(typeof lens!=='undefined'&&lens==='hsr');
  if(railOn&&s>0.18){const len=Math.max(5,Math.min(26,(TRAIN?14:6)*s+3)),wd=Math.max(2.2,Math.min(7,len*0.28));
@@ -3770,13 +3782,13 @@ const MAPE={"💻": [1, 0], "🌐": [1, 1], "🔬": [1, 2], "🔌": [1, 3], "�
 const ok=n=>IM[n].complete&&IM[n].naturalWidth>0;
 const key=e=>(e||'').replace(/️/g,'');
 const _dd=drawDistricts;
-drawDistricts=function(c){const ds=districts(c);if(!ds.length||c.hex<0)return;const s=view.s;const[x0,y0]=hc(c.hex);const hs=R*s;
+drawDistricts=function(c){window.__dR=[];const ds=districts(c);if(!ds.length||c.hex<0)return;const s=view.s;const[x0,y0]=hc(c.hex);const hs=R*s;
  const kk=Math.max(1,Math.ceil(125/(HW*s)));ctx.save();ds.forEach((d,i)=>{const[dx,dy]=DDIR[i];let x=x0+dx*HW*kk,y=y0+dy*VH*kk;try{if(window.__lmHex&&window.__lmHex.has(hexAt(x,y))){x=x0+dx*HW*(kk+1);y=y0+dy*VH*(kk+1)}}catch(e){}const X=sx(x),Y=sy(y);
   ctx.setLineDash([4,3]);ctx.strokeStyle='rgba(255,226,140,.85)';ctx.lineWidth=1.6;ctx.beginPath();hexPath(ctx,X,Y,s,1);ctx.stroke();ctx.setLineDash([]);
   const m=MAPE[key(d.e)];const b=Math.max(24,Math.min(60,hs*0.9));let ty=Y+b/2;
   if(m&&ok(m[0])){const[sw,sh]=SZ[m[0]][m[1]];const w=Math.max(40,Math.min(130,hs*1.75)),h=w*sh/sw,by=Y+w*0.36;
    ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(X,by-h*0.05,w*0.44,w*0.12,0,0,Math.PI*2);ctx.fill();
-   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';const NC=m[0]===3?2:4;ctx.drawImage(IM[m[0]],(m[1]%NC)*CELL+(CELL-sw)/2,Math.floor(m[1]/NC)*CELL+CELL-sh,sw,sh,X-w/2,by-h,w,h);ty=by+2}
+   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';const NC=m[0]===3?2:4;ctx.drawImage(IM[m[0]],(m[1]%NC)*CELL+(CELL-sw)/2,Math.floor(m[1]/NC)*CELL+CELL-sh,sw,sh,X-w/2,by-h,w,h);window.__dR.push([X-w/2,by-h,w,h]);ty=by+2}
   else{ctx.fillStyle='rgba(18,40,46,.92)';rr(X-b/2,Y-b/2-4,b,b,b*0.22);ctx.fill();ctx.strokeStyle='#e9c46a';ctx.lineWidth=1.6;rr(X-b/2,Y-b/2-4,b,b,b*0.22);ctx.stroke();
    ctx.font=`${Math.round(b*0.6)}px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(d.e,X,Y-3)}
   const t=d.n+(d.x?` ×${d.x.toFixed(1)}`:'');const fs=Math.max(11,Math.min(14,hs*0.24));ctx.font=`700 ${fs}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';const tw=ctx.measureText(t).width+12;
