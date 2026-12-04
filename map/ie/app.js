@@ -264,7 +264,7 @@ function render(){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#1d3f5e';ctx.
  if(showHSR||lens==='hsr')drawRail();
  // labels: provinces at low zoom
  if(s<0.9&&!(level==='prov'&&s<0.75)){ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=`600 ${Math.max(11,Math.min(18,s*40))}px "Noto Serif SC","Songti SC",serif`;D.provLines.forEach(p=>{const c=provCenter[p.name];if(!c)return;const X=sx(c[0]),Y=sy(c[1]);ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.55)';ctx.strokeText(p.name.replace(/(省|市|自治区|维吾尔|壮族|回族|特别行政区)/g,''),X,Y+22);ctx.fillStyle='rgba(255,244,214,.85)';ctx.fillText(p.name.replace(/(省|市|自治区|维吾尔|壮族|回族|特别行政区)/g,''),X,Y+22)})}
- if(sel){const c=sel;const[x,y]=hc(c.hex);ctx.strokeStyle=sel2?'#f2c94c':'#fff3c4';ctx.lineWidth=3;ctx.beginPath();hexPath(ctx,sx(x),sy(y),s,1.3);ctx.stroke()}
+ if(sel&&!window.__W){const c=sel;const[x,y]=hc(c.hex);ctx.strokeStyle=sel2?'#f2c94c':'#fff3c4';ctx.lineWidth=3;ctx.beginPath();hexPath(ctx,sx(x),sy(y),s,1.3);ctx.stroke()}
  if(selP){const pl=D.provLines.find(p=>p.name===selP.name);if(pl){ctx.save();ctx.lineJoin='round';ctx.strokeStyle='rgba(0,0,0,.6)';ctx.lineWidth=7;ctx.beginPath();poly(pl.rings,true);ctx.stroke();ctx.strokeStyle='#ffe28a';ctx.lineWidth=3;ctx.beginPath();poly(pl.rings,true);ctx.stroke();ctx.restore()}}
  if(sel2){const[x,y]=hc(sel2.hex);ctx.strokeStyle='#5ec8f5';ctx.lineWidth=3;ctx.beginPath();hexPath(ctx,sx(x),sy(y),s,1.3);ctx.stroke()}
  if(window.__fog)window.__fog();if(GAME&&GAME.hide){flagRects=[];drawGameDots()}else if(level==='prov'&&view.s<0.75&&!sel)drawProvFlags();else drawFlags();if(window.__postFlags)window.__postFlags();if(sel&&!sel2&&!GAME&&s>=1.5)drawDistricts(sel);
@@ -285,7 +285,7 @@ function drawRail(){const s=view.s;ctx.save();ctx.lineCap='round';ctx.lineJoin='
 function drawRivers(L){const s=view.s;const maxR=s<0.35?6:s<0.9?8:9;const dim=L!=='terrain'&&L!=='elev';ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
  const groups=[];for(let r=1;r<=maxR;r++)groups.push(D.rivers.filter(x=>x.r===r));
  const wOf=r=>Math.min(10,(10.5-r)/9*(2.0+s*2.8));
- [['rgba(18,45,72,'+(dim?.35:.55)+')',1.0,1.9],[dim?'rgba(80,150,210,.6)':'#4b97d3',0,1],[dim?'rgba(170,215,245,.35)':'rgba(170,215,245,.75)',0,0.35]].forEach(([col,add,mul])=>{ctx.strokeStyle=col;groups.forEach((g,i)=>{if(!g.length)return;const w=wOf(i+1)*mul+add;if(w<0.4)return;ctx.lineWidth=w;ctx.beginPath();g.forEach(r=>{ctx.moveTo(sx(r.pts[0][0]),sy(r.pts[0][1]));for(let k=1;k<r.pts.length;k++)ctx.lineTo(sx(r.pts[k][0]),sy(r.pts[k][1]))});ctx.stroke()})});
+ (window.__W&&!dim?[['rgba(60,70,40,.35)',1.2,1.7],['#2f6f9e',0,1],['rgba(120,190,215,.55)',0,0.3]]:[['rgba(18,45,72,'+(dim?.35:.55)+')',1.0,1.9],[dim?'rgba(80,150,210,.6)':'#4b97d3',0,1],[dim?'rgba(170,215,245,.35)':'rgba(170,215,245,.75)',0,0.35]]).forEach(([col,add,mul])=>{ctx.strokeStyle=col;groups.forEach((g,i)=>{if(!g.length)return;const w=wOf(i+1)*mul+add;if(w<0.4)return;ctx.lineWidth=w;ctx.beginPath();g.forEach(r=>{ctx.moveTo(sx(r.pts[0][0]),sy(r.pts[0][1]));for(let k=1;k<r.pts.length;k++)ctx.lineTo(sx(r.pts[k][0]),sy(r.pts[k][1]))});ctx.stroke()})});
  if(s>0.17){ctx.textAlign='center';ctx.textBaseline='middle';const placed=[];const lim=s<0.35?3:s<0.7?4:s<1.2?6:9;const sp=s<0.7?200:300;const fs=Math.round(Math.max(12,Math.min(17,11+s*2)));ctx.font=`italic 600 ${fs}px "Noto Serif SC","Songti SC",serif`;
   const accN={};D.rivers.forEach(r=>{if(!r.n||r.r>lim)return;let acc=accN[r.n]??sp*0.6;for(let k=1;k<r.pts.length;k++){const x0=sx(r.pts[k-1][0]),y0=sy(r.pts[k-1][1]),x1=sx(r.pts[k][0]),y1=sy(r.pts[k][1]);const d=Math.hypot(x1-x0,y1-y0);acc+=d;if(acc<sp)continue;acc=0;const X=(x0+x1)/2,Y=(y0+y1)/2;if(X<20||X>W-20||Y<60||Y>H-60)continue;if(placed.some(p=>Math.hypot(p[0]-X,p[1]-Y)<(p[2]===r.n?sp*0.8:60)))continue;placed.push([X,Y,r.n]);let ang=Math.atan2(y1-y0,x1-x0);if(ang>Math.PI/2)ang-=Math.PI;if(ang<-Math.PI/2)ang+=Math.PI;ctx.save();ctx.translate(X,Y);ctx.rotate(ang);const off=-wOf(r.r)-7;ctx.lineWidth=3;ctx.strokeStyle='rgba(10,30,50,.75)';ctx.strokeText(r.n,0,off);ctx.fillStyle='#c6e6ff';ctx.fillText(r.n,0,off);ctx.restore()}accN[r.n]=acc})}
  ctx.restore()}
@@ -3309,6 +3309,8 @@ function draw(c,s,ox,oy,pat,vis,landTiles){const px=1/s;const CP=coast(vis[0],vi
 function region(pred,it){const sg=new Map();for(let k=0;k<N;k++){if(!pred(k))continue;const[x,y]=hc(k);for(let a=0;a<6;a++){const n=NBA[k*6+a];if(n>=0&&pred(n))continue;const b=(a+1)%6;const p0=[x+HX[a],y+HY[a]],p1=[x+HX[b],y+HY[b]];const k0=key(p0[0],p0[1]);(sg.get(k0)||sg.set(k0,[]).get(k0)).push([p0,p1])}}
  const P=new Path2D();for(const[k0,arr]of sg){while(arr.length){const[s0,s1]=arr.pop();const r=[s0,s1];let cur=s1,g=0;while(g++<400000){const kk=key(cur[0],cur[1]);const nx=sg.get(kk);if(!nx||!nx.length)break;const[,q1]=nx.pop();r.push(q1);cur=q1;if(kk===k0)break}const p=chaikin(r,it||3);if(p.length<3)continue;P.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length;i++)P.lineTo(p[i][0],p[i][1]);P.closePath()}}return P}
 const NBA=new Int32Array(N*6);for(let k=0;k<N;k++)for(let a=0;a<6;a++)NBA[k*6+a]=nbAcross(k,a);
+// 河流平滑：折线做 2 次 Chaikin，去掉生硬的折角
+if(typeof D!=='undefined'&&D.rivers&&!/[#&]rsm=0/.test(location.hash)){const ch=p=>{if(p.length<3)return p;const q=[p[0]];for(let j=0;j<p.length-1;j++){const A=p[j],B=p[j+1];q.push([A[0]*0.75+B[0]*0.25,A[1]*0.75+B[1]*0.25],[A[0]*0.25+B[0]*0.75,A[1]*0.25+B[1]*0.75])}q.push(p[p.length-1]);return q};D.rivers.forEach(r=>{if(r.pts&&r.pts.length>2&&Array.isArray(r.pts[0]))r.pts=ch(ch(r.pts))})}
 // 河流只画在陆地上（河口不再伸到海面上）
 if(typeof drawRivers==='function'&&!/[#&]rclip=0/.test(location.hash)){const _dr=drawRivers;drawRivers=function(){const s=view.s;ctx.save();const T0=ctx.getTransform();ctx.transform(s,0,0,s,sx(0),sy(0));ctx.clip(LAND,'evenodd');ctx.setTransform(T0);try{return _dr.apply(this,arguments)}finally{ctx.restore()}}}
 window.__W={LAND,WATER,coast,draw,SM,region,dbg:{TER,hexAt,hc,nbrs,URB,cities,PREF,COLS}};
@@ -3340,7 +3342,7 @@ const _bc=buildCache;buildCache=function(L){const c=_bc(L);if(L==='terrain'&&ok(
   if(ok(ti)&&!/[#&]ovp=0/.test(location.hash)){g2.save();g2.imageSmoothingEnabled=true;g2.imageSmoothingQuality='high';const hs=R*BS;
    for(let k=0;k<N;k++){const t=TER[k];if(URB[k]||PREF[k]<0)continue;if(t!==9&&t!==10&&t!==5&&t!==6&&t!==4)continue;const r=rnd(k,11),lat=latOf(k);let i=-1,w=0;
     if(t===9){i=r<0.5?0:1;w=hs*2.05}else if(t===10){i=(r<0.35||lat>40)?2:3;w=hs*2.05}else if(t===5){i=lat>CON?(r<0.7?4:5):(r<0.75?5:4);w=hs*1.75}else if(t===6){i=r<0.7?6:7;w=hs*1.75}else if(t===4){if(r<0.5){i=8;w=hs*1.45}}
-    if(i<0)continue;const[x,y]=hc(k);const X=(x-M.minx+HW/2)*BS+(rnd(k,21)-0.5)*hs*0.3,Y=(y-M.miny+R)*BS+hs*0.62;const[sw,sh]=TS[i];const h=w*sh/sw;g2.drawImage(ti,(i%4)*CELL+(CELL-sw)/2,Math.floor(i/4)*CELL+CELL-sh,sw,sh,X-w/2,Y-h,w,h)}
+    if(i<0)continue;g2.globalAlpha=(t===5||t===6)&&window.__W?0.8:1;const[x,y]=hc(k);const X=(x-M.minx+HW/2)*BS+(rnd(k,21)-0.5)*hs*0.3,Y=(y-M.miny+R)*BS+hs*0.62;const[sw,sh]=TS[i];const h=w*sh/sw;g2.drawImage(ti,(i%4)*CELL+(CELL-sw)/2,Math.floor(i/4)*CELL+CELL-sh,sw,sh,X-w/2,Y-h,w,h)}
    g2.restore()}}return c};
 window.__liveS=0.8;
 // 地形融合：羽化的地面纹理块（比格子大 12%、边缘渐隐），每帧在第一次 deco 时一次画完所有可见陆地格，消除马赛克接缝
@@ -3446,7 +3448,7 @@ const imL=new Image(),imS=new Image();imL.src='/map/parch_land.webp?v=1';imS.src
 const ok=i=>i.complete&&i.naturalWidth>0;[imL,imS].forEach(i=>i.onload=()=>draw());
 const WAT=t=>t===0||t===1||t===11, FOR=t=>t===12, OWN=t=>!WAT(t)&&!FOR(t);
 // 到本国陆地的格距（BFS）
-const DIST=new Int16Array(N).fill(999);{const q=[];for(let k=0;k<N;k++)if(OWN(TER[k])){DIST[k]=0;q.push(k)}for(let h=0;h<q.length;h++){const k=q[h],d=DIST[k];if(d>=8)continue;for(const n of nbrs(k))if(DIST[n]>d+1){DIST[n]=d+1;q.push(n)}}}
+const DIST=new Int16Array(N).fill(999);{const q=[];for(let k=0;k<N;k++)if(OWN(TER[k])){DIST[k]=0;q.push(k)}for(let h=0;h<q.length;h++){const k=q[h],d=DIST[k];if(d>=12)continue;for(const n of nbrs(k))if(DIST[n]>d+1){DIST[n]=d+1;q.push(n)}}}
 const EXP=new Uint8Array(N);for(let k=0;k<N;k++){const t=TER[k];EXP[k]=OWN(t)||(WAT(t)&&DIST[k]<=4)?1:0}window.__EXP=EXP;
 // 每条边的邻居（-1 = 出界）
 const cen=k=>hc(k);
@@ -3463,8 +3465,8 @@ const chC=(r,it)=>{let p=r.slice(0,-1);for(let i=0;i<it;i++){const q=[],n=p.leng
 const chO=(p,it)=>{for(let i=0;i<it;i++){if(p.length<3)return p;const q=[p[0]];for(let j=0;j<p.length-1;j++){const A=p[j],B=p[j+1];q.push([A[0]*0.75+B[0]*0.25,A[1]*0.75+B[1]*0.25],[A[0]*0.25+B[0]*0.75,A[1]*0.25+B[1]*0.75])}q.push(p[p.length-1]);p=q}return p};
 const SMW=!!window.__W;const smr=rs=>SMW?rs.map(r=>r.length>3?chC(r,3):r):rs;
 // 圆形（欧氏距离）的已探索近海，不再是六角形一块块
-if(SMW){const SRC=new Int32Array(N).fill(-1),Q=[];for(let k=0;k<N;k++)if(OWN(TER[k])){SRC[k]=k;Q.push(k)}for(let h=0;h<Q.length;h++){const k=Q[h];if(DIST[k]>=6)continue;for(const n of nbrs(k))if(SRC[n]<0){SRC[n]=SRC[k];Q.push(n)}}
- const lim=(4.2*HW)**2;for(let k=0;k<N;k++){if(!WAT(TER[k])||SRC[k]<0){continue}const[x,y]=hc(k),[a,b]=hc(SRC[k]);EXP[k]=((x-a)**2+(y-b)**2)<=lim?1:0}}
+if(SMW){const SRC=new Int32Array(N).fill(-1),Q=[];for(let k=0;k<N;k++)if(OWN(TER[k])){SRC[k]=k;Q.push(k)}for(let h=0;h<Q.length;h++){const k=Q[h];if(DIST[k]>=10)continue;for(const n of nbrs(k))if(SRC[n]<0){SRC[n]=SRC[k];Q.push(n)}}
+ const lim=(7.5*HW)**2;for(let k=0;k<N;k++){if(!WAT(TER[k])||SRC[k]<0){continue}const[x,y]=hc(k),[a,b]=hc(SRC[k]);EXP[k]=((x-a)**2+(y-b)**2)<=lim?1:0}}
 // 国界/市界的真实海岸线和平滑海岸对不上 → 只保留陆上段
 if(SMW&&typeof D!=='undefined'&&!D.enc&&typeof hexAt==='function'){const cst=p=>{const k=hexAt(p[0],p[1]);if(k<0)return true;if(WAT(TER[k]))return true;for(const n of nbrs(k))if(WAT(TER[n]))return true;return false};
  const cut=rs=>{const out=[];rs.forEach(r=>{let run=[];const n=r.length;for(let i=0;i<=n;i++){const p=r[i%n];if(!cst(p))run.push(p);else{if(run.length>1)out.push(run);run=[]}}if(run.length>1)out.push(run)});return out};
@@ -3511,7 +3513,7 @@ window.__civ=function(L){pats();const s=view.s;ctx.save();ctx.transform(s,0,0,s,
  if(s>1.1){const x0=wx(0),x1=wx(W),y0=wy(0),y1=wy(H);const j0=Math.max(0,Math.floor((y0-M.miny)/VH)-1),j1=Math.min(ROWS-1,Math.ceil((y1-M.miny)/VH)+1),i0=Math.max(0,Math.floor((x0-M.minx)/HW)-1),i1=Math.min(COLS-1,Math.ceil((x1-M.minx)/HW)+1);
   ctx.beginPath();const wv=new Path2D();for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*COLS+i;if(EXP[k])continue;const[x,y]=cen(k);hexPath(ctx,x,y,1,1);
    if(WAT(TER[k])&&DIST[k]>=4&&rnd2(k,1)<0.09){const ox=x+(rnd2(k,2)-0.5)*R*0.6,oy=y+(rnd2(k,3)-0.5)*R*0.6,w=R*0.32;for(let q=0;q<2;q++){const bx=ox+(q-0.5)*w*1.05;wv.moveTo(bx-w/2,oy);wv.quadraticCurveTo(bx-w/4,oy-w*0.45,bx,oy);wv.quadraticCurveTo(bx+w/4,oy-w*0.45,bx+w/2,oy)}}}
-  ctx.strokeStyle='rgba(92,66,36,.12)';ctx.lineWidth=px;ctx.stroke();ctx.strokeStyle='rgba(66,92,100,.5)';ctx.lineWidth=Math.max(0.6,1.3*px);ctx.stroke(wv)}
+  if(!SMW){ctx.strokeStyle='rgba(92,66,36,.12)';ctx.lineWidth=px;ctx.stroke()}ctx.strokeStyle='rgba(66,92,100,.5)';ctx.lineWidth=Math.max(0.6,1.3*px);ctx.stroke(wv)}
  // 已探索边缘的焦边
  ctx.lineJoin='round';if(SMW){[[22,.05],[12,.07],[5,.09]].forEach(([w,a])=>{ctx.strokeStyle=`rgba(70,44,18,${a})`;ctx.lineWidth=w*px;ctx.stroke(P_EXPEDGE)})}else[[16,.07],[9,.10],[4,.16],[1.6,.30]].forEach(([w,a])=>{ctx.strokeStyle=`rgba(70,44,18,${a})`;ctx.lineWidth=w*px;ctx.stroke(P_EXPEDGE)});
  ctx.restore();
@@ -3877,7 +3879,14 @@ const edges=p=>{if(cacheE[p])return cacheE[p];const ks=[];for(let k=0;k<N;k++)if
   if(nbrs(k).length<6){for(let i=0;i<6;i++){const a=Math.PI/6+i*Math.PI/3;const nx=x+HW*Math.cos(a),ny=y+HW*Math.sin(a);if(typeof hexAt==='function'&&hexAt(nx,ny)>=0)continue;E.push([x+R*Math.cos(a-Math.PI/6),y+R*Math.sin(a-Math.PI/6),x+R*Math.cos(a+Math.PI/6),y+R*Math.sin(a+Math.PI/6)])}}});
  return cacheE[p]={ks,E}};
 const pOf=c=>{if(!c||c.isProv)return -1;if(c.prefIdx!=null)return c.prefIdx;if(c.hex!=null&&c.hex>=0)return PREF[c.hex];return -1};
-const paint=(c,col,fill,dim)=>{const p=pOf(c);if(p<0)return;const{ks,E}=edges(p);const s=view.s;
+const SP={};const paint=(c,col,fill,dim)=>{const p=pOf(c);if(p<0)return;if(window.__W&&!/[#&]hlsm=0/.test(location.hash)){const P=SP[p]||(SP[p]=window.__W.region(k=>PREF[k]===p,3));const s=view.s;ctx.save();
+  ctx.transform(s,0,0,s,sx(0),sy(0));ctx.lineJoin='round';ctx.lineCap='round';const px=1/s;
+  if(dim){const DP=new Path2D();DP.rect(wx(-20),wy(-20),(W+40)/s,(H+40)/s);DP.addPath(P);ctx.fillStyle='rgba(6,10,16,.38)';ctx.fill(DP,'evenodd')}
+  ctx.fillStyle=fill;ctx.fill(P,'evenodd');
+  ctx.strokeStyle='rgba(0,0,0,.45)';ctx.lineWidth=Math.max(4,Math.min(8,s*5))*px;ctx.stroke(P);
+  ctx.strokeStyle=col;ctx.shadowColor=col;ctx.shadowBlur=14;ctx.lineWidth=Math.max(2,Math.min(4,s*2.6))*px;ctx.stroke(P);
+  ctx.shadowBlur=0;ctx.globalAlpha=0.35;ctx.lineWidth=Math.max(8,Math.min(22,s*12))*px;ctx.save();ctx.clip(P,'evenodd');ctx.stroke(P);ctx.restore();ctx.restore();return}
+ const{ks,E}=edges(p);const s=view.s;
  ctx.save();if(dim){ctx.fillStyle='rgba(6,10,16,.42)';ctx.beginPath();ctx.rect(-10,-10,W+20,H+20);ks.forEach(k=>{const[x,y]=hc(k);hexPath(ctx,sx(x),sy(y),s,1)});ctx.fill('evenodd')}
  ctx.fillStyle=fill;ctx.beginPath();let n=0;ks.forEach(k=>{const[x,y]=hc(k);hexPath(ctx,sx(x),sy(y),s,1.02);if(++n%400===0){ctx.fill();ctx.beginPath()}});ctx.fill();
  ctx.lineCap='round';ctx.beginPath();E.forEach(e=>{ctx.moveTo(sx(e[0]),sy(e[1]));ctx.lineTo(sx(e[2]),sy(e[3]))});
