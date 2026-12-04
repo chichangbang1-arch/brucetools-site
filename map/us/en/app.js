@@ -229,7 +229,7 @@ const fscore=c=>(c.national?1e9:0)+(c.gdp||0)*(c.capital?2.2:1)*(c.kind==='sar'?
 let flagRects=[];
 function drawFlags(){const s=view.s;flagRects=[];const occ=[];const lim=(s<0.32?40:s<0.6?90:s<1.1?180:400)*(showWD?1.6:1);let n=0;
  const fs=Math.round(Math.max(11,Math.min(15,9+s*3)));ctx.textBaseline='middle';
- const _ord=(showWD?wdOrder:flagOrder);const _pri=[sel,sel2].filter(Boolean);for(const c of _pri.concat(_ord.filter(x=>!_pri.includes(x)))){if(n>=lim)break;const X=sx(c.x),Y=sy(c.y);if(X<-120||X>W+120||Y<-40||Y>H+40)continue;
+ const _ord=(showWD?wdOrder:flagOrder);const _pri=[sel,sel2].filter(Boolean);for(const c of _pri.concat(_ord.filter(x=>!_pri.includes(x)))){if(n>=lim)break;const X=sx(c.x),Y=sy(c.y)+(R*s>30&&!(typeof GAME!=='undefined'&&GAME&&GAME.hide)?Math.min(R*s*0.85,R*s-20):0);if(X<-120||X>W+120||Y<-40||Y>H+40)continue;
   const name=c.short;ctx.font=`700 ${fs}px "Noto Serif SC","Songti SC",serif`;const nw=ctx.measureText(name).width;
   const badge=c.pop?(NUM(c.pop*1e4)):'—';ctx.font=`600 ${fs-3}px sans-serif`;const bw=ctx.measureText(badge).width+12;
   const h=fs+9,hasW=c.wd&&c.wd.length>0,mw=hasW?h-1:0,w=bw+nw+16+(c.capital?12:0)+mw;const x0=X-w/2,y0=Y-h-6;const tagOn=hasW&&(showWD||c===sel||s>4.5);let tagT='',tagW=0;if(tagOn){tagT=c.wd.slice(0,s>1.6?2:1).map(t=>t[0]+' '+t[1]).join('  ');ctx.font=`600 ${fs-2}px sans-serif`;tagW=ctx.measureText(tagT).width+14}const extra=(tagOn?17:0)+((c===sel||s>5)&&c.gdp?16:0);
@@ -3220,6 +3220,12 @@ const BB=SM.map(p=>{let a=1e18,b=1e18,c=-1e18,d=-1e18;p.forEach(q=>{if(q[0]<a)a=
 let vk='',VP=null;
 function coast(x0,y0,x1,y1){const k=[x0,y0,x1,y1].map(v=>Math.round(v/(R*4))).join(',');if(k===vk&&VP)return VP;vk=k;const P=new Path2D();const m=R*6;x0-=m;y0-=m;x1+=m;y1+=m;
  SM.forEach((p,i)=>{const b=BB[i];if(b[2]<x0||b[0]>x1||b[3]<y0||b[1]>y1)return;let pen=false;for(let j=0;j<=p.length;j++){const q=p[j%p.length];const inn=q[0]>x0&&q[0]<x1&&q[1]>y0&&q[1]<y1;if(inn){pen?P.lineTo(q[0],q[1]):P.moveTo(q[0],q[1]);pen=true}else pen=false}});return VP=P}
+// 深海层次：低频明暗（洋流/云影感）+ 少量高光，无缝贴图，世界坐标锚定
+let DN=null;try{const S=256,cv=document.createElement('canvas');cv.width=cv.height=S;const g=cv.getContext('2d'),im=g.createImageData(S,S);
+ const H=(i,j,o)=>{let h=((i&255)*374761393+(j&255)*668265263+o*1442695041)>>>0;h=Math.imul(h^(h>>>13),1274126177)>>>0;return(h&0xffff)/65536};
+ const vn=(x,y,f,o)=>{const X=x*f/S,Y=y*f/S,i=Math.floor(X),j=Math.floor(Y),u=X-i,v=Y-j,su=u*u*(3-2*u),sv=v*v*(3-2*v);const w=q=>((q%f)+f)%f;const a=H(w(i),w(j),o),b=H(w(i+1),w(j),o),c2=H(w(i),w(j+1),o),d=H(w(i+1),w(j+1),o);return a+(b-a)*su+(c2-a)*sv+(a-b-c2+d)*su*sv};
+ for(let y=0;y<S;y++)for(let x=0;x<S;x++){const n=vn(x,y,4,1)*0.55+vn(x,y,8,2)*0.3+vn(x,y,16,3)*0.15;const v=Math.max(0,Math.min(255,128+(n-0.5)*150));const o=(y*S+x)*4;im.data[o]=v*0.9;im.data[o+1]=v;im.data[o+2]=Math.min(255,v*1.08);im.data[o+3]=255}
+ g.putImageData(im,0,0);DN=ctx.createPattern(cv,'repeat')}catch(e){}
 const WC={deep:'#1d5f8c',mid:'rgba(40,128,170,',sh:'rgba(78,190,196,',lt:'rgba(150,226,214,'};
 // c: 画布上下文；s: 世界→屏幕缩放；ox,oy: 世界原点的屏幕位置；pat: 水纹贴图（可空）；vis: 世界坐标可见范围
 function draw(c,s,ox,oy,pat,vis,landTiles){const px=1/s;const CP=coast(vis[0],vis[1],vis[2],vis[3]);const T0=c.getTransform();
@@ -3231,6 +3237,7 @@ function draw(c,s,ox,oy,pat,vis,landTiles){const px=1/s;const CP=coast(vis[0],vi
  // 水：深蓝底 + 水纹 + 沿岸渐变浅水 + 浪沫
  c.save();c.transform(s,0,0,s,ox,oy);c.clip(WATER,'evenodd');c.lineJoin='round';c.lineCap='round';c.fillStyle=WC.deep;FR();
  if(pat){c.globalAlpha=0.38;c.fillStyle=pat;FR();c.globalAlpha=1}
+ if(DN){DN.setTransform(new DOMMatrix().scale(R*0.16));c.save();c.globalCompositeOperation='soft-light';c.globalAlpha=0.9;c.fillStyle=DN;FR();c.restore()}
  for(let i=0;i<16;i++){const u=i/15,w=4.6-4.35*Math.pow(u,0.8);const r=Math.round(36+(150-36)*u*u),g=Math.round(118+(228-118)*u),b=Math.round(168+(214-168)*u);c.strokeStyle='rgba('+r+','+g+','+b+','+(0.075+0.05*u).toFixed(3)+')';c.lineWidth=R*w;c.stroke(CP)}
  c.strokeStyle='rgba(255,255,255,.28)';c.lineWidth=Math.max(R*0.16,3*px);c.stroke(CP);c.strokeStyle='rgba(250,255,255,.8)';c.lineWidth=Math.max(R*0.035,1.1*px);c.stroke(CP);c.restore()}
 // 通用：任意格子集合 → 平滑区域 Path2D（城区底图等用）
@@ -3797,6 +3804,12 @@ const st=document.createElement('style');st.textContent="\n:root{--gold:#d4a84c;
 const wrap=()=>{document.querySelectorAll('#lens button').forEach(b=>{if(b.querySelector('.md'))return;const t=b.textContent.trim();const m=t.match(/^(\p{Extended_Pictographic}️?|\S)\s*(.*)$/u);if(!m)return;b.innerHTML=`<span class="md">${m[1]}</span><span>${m[2]}</span>`})};
 wrap();setTimeout(wrap,1200);const L=document.getElementById('lens');if(L)new MutationObserver(()=>{if([...L.querySelectorAll('button')].some(b=>!b.querySelector('.md')))wrap()}).observe(L,{childList:true,subtree:true,characterData:true});
 }catch(e){console.warn('uistyle',e)}})();
+
+;(()=>{try{if(typeof view==='undefined'||/[#&]grade=0/.test(location.hash))return;
+const f0=window.__fog;window.__fog=()=>{if(f0)f0();if(typeof GAME!=='undefined'&&GAME&&GAME.hide)return;if(typeof lens!=='undefined'&&lens!=='terrain')return;
+ ctx.save();ctx.globalCompositeOperation='soft-light';const g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,'rgba(255,214,150,.55)');g.addColorStop(0.5,'rgba(128,128,128,0)');g.addColorStop(1,'rgba(40,70,120,.5)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ ctx.globalCompositeOperation='multiply';const v=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*0.45,W/2,H/2,Math.hypot(W,H)*0.62);v.addColorStop(0,'rgba(255,255,255,1)');v.addColorStop(1,'rgba(150,140,130,1)');ctx.fillStyle=v;ctx.fillRect(0,0,W,H);ctx.restore()};
+}catch(e){console.warn('grade',e)}})();
 
 ;(()=>{try{
 if(typeof PREF==='undefined'||typeof nbrs!=='function')return;
