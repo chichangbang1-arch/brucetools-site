@@ -3447,7 +3447,7 @@ function build(){const d=WX.d;const n=P.length;const V=k=>d.map(r=>r[k]);const c
  for(let y=0;y<RH;y++)for(let x=0;x<RW;x++){const o=(y*RW+x)*4;const c=smp(0,x,y)/100,p=smp(1,x,y),sn=smp(2,x,y),dep=smp(3,x,y);
   const nz=NZ[((Math.floor(y*sc)%NS+NS)%NS)*NS+((Math.floor(x*sc)%NS+NS)%NS)]+NZ[((Math.floor(y*sc*2.3)%NS+NS)%NS)*NS+((Math.floor(x*sc*2.3)%NS+NS)%NS)]*0.25;const eg=Math.min(1,Math.min(x,y,RW-x,RH-y)/(RW*0.06));
   const th=1.12-c*0.9;const al=Math.max(0,Math.min(1,(nz-th)/0.3))*Math.min(1,c*1.6)*eg;const gr=p>0.3?Math.max(0.55,1-p*0.08):1;
-  ci.data[o]=238*gr;ci.data[o+1]=242*gr;ci.data[o+2]=248*gr;ci.data[o+3]=255*al*0.78;
+  ci.data[o]=238*gr;ci.data[o+1]=242*gr;ci.data[o+2]=248*gr;ci.data[o+3]=255*al*0.6;
   if(p>0.05){const ra=Math.min(1,p/1.5)*Math.min(1,al*1.6+0.2);if(sn>0.5){si.data[o+3]=255*ra}else ri.data[o+3]=255*ra}
   // 地面积雪（只在本国陆地）
   if(dep>0.005||sn>0.6){const k=hexAt(X0+x*KM,Y0+y*KM);if(k>=0&&OWN(TER[k]))GS[y*RW+x]=Math.round(255*Math.min(0.62,dep>0.005?0.25+dep*3:0.18))}}
