@@ -306,10 +306,10 @@ function drawFlags(){const s=view.s;flagRects=[];const occ=[];const lim=(s<0.32?
   ctx.fillStyle='rgba(0,0,0,.5)';ctx.beginPath();ctx.arc(X,Y,3.5,0,7);ctx.fill();ctx.fillStyle=c.capital?'#ffe08a':'#e9dcc0';ctx.beginPath();ctx.arc(X,Y,2.4,0,7);ctx.fill();
   ctx.strokeStyle='rgba(0,0,0,.6)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(X,Y-2);ctx.lineTo(X,y0+h);ctx.stroke();
   // body
-  const g=ctx.createLinearGradient(0,y0,0,y0+h);const cap=c.national?['#7a1d1d','#4a0f0f']:c.capital?['#3f3216','#261d0b']:c.kind==='sar'?['#20323f','#142430']:['#1f2c38','#131c25'];g.addColorStop(0,cap[0]);g.addColorStop(1,cap[1]);
+  const g=ctx.createLinearGradient(0,y0,0,y0+h);const cap=c.national?['#7a1d1d','#4a0f0f']:(window.__banC&&window.__banC(c))||(c.capital?['#3f3216','#261d0b']:c.kind==='sar'?['#20323f','#142430']:['#1f2c38','#131c25']);g.addColorStop(0,cap[0]);g.addColorStop(1,cap[1]);
   ctx.fillStyle=g;rr(x0,y0,w,h,h/2);ctx.fill();ctx.strokeStyle=c.capital||c.national?'#e9c46a':'rgba(217,178,95,.7)';ctx.lineWidth=1.2;rr(x0,y0,w,h,h/2);ctx.stroke();
   // badge
-  ctx.fillStyle=c.national?'#e9c46a':'#3d6a86';rr(x0+3,y0+3,bw,h-6,(h-6)/2);ctx.fill();ctx.fillStyle=c.national?'#3a0d0d':'#e8f4fb';ctx.font=`600 ${fs-3}px sans-serif`;ctx.textAlign='center';ctx.fillText(badge,x0+3+bw/2,y0+h/2+0.5);
+  ctx.fillStyle=c.national?'#e9c46a':((window.__banB&&window.__banB(c))||'#3d6a86');rr(x0+3,y0+3,bw,h-6,(h-6)/2);ctx.fill();ctx.fillStyle=c.national?'#3a0d0d':'#e8f4fb';ctx.font=`600 ${fs-3}px sans-serif`;ctx.textAlign='center';ctx.fillText(badge,x0+3+bw/2,y0+h/2+0.5);
   ctx.fillStyle='#f6ecd3';ctx.font=`700 ${fs}px "Noto Serif SC","Songti SC",serif`;ctx.textAlign='left';ctx.fillText(name,x0+bw+10,y0+h/2+0.5);
   if(c.capital){ctx.fillStyle='#ffd866';ctx.font=`${fs-2}px sans-serif`;ctx.fillText('★',x0+bw+12+nw,y0+h/2)}
   if(hasW){const cx=x0+w-mw/2-2,cy=y0+h/2,rad=mw/2+1;ctx.fillStyle='#2a1a06';ctx.beginPath();ctx.arc(cx,cy,rad,0,7);ctx.fill();ctx.strokeStyle='#f2c94c';ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(cx,cy,rad,0,7);ctx.stroke();ctx.font=`${Math.round(mw*0.72)}px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif`;ctx.textAlign='center';ctx.fillText(c.wd[0][0],cx,cy+1)}
@@ -3384,6 +3384,11 @@ if(typeof PROV!=='undefined'&&typeof PV!=='undefined'){
    ctx.strokeStyle=rgba(c,terr?0.20:0.14);ctx.lineWidth=band*2;ctx.stroke(P);ctx.strokeStyle=rgba(c,terr?0.30:0.2);ctx.lineWidth=band*0.9;ctx.stroke(P);
    ctx.strokeStyle='rgba(15,10,5,.55)';ctx.lineWidth=lw*2+2.2*px;ctx.stroke(P);ctx.strokeStyle=c;ctx.lineWidth=lw*2;ctx.stroke(P);ctx.restore()}
   ctx.restore();return true};
+ // 城市旗帜用所在省的疆界色（文明6：旗帜 = 本文明颜色）
+ const mix=(h,t)=>{const v=[1,3,5].map(i=>Math.round(parseInt(h.slice(i,i+2),16)*(1-t)));return`rgb(${v.join(',')})`};
+ const ci=c=>{const q=c&&c.hex!=null?PROV[c.hex]:-1;return q>=0&&COL[q]>=0?PAL[COL[q]]:null};
+ window.__banC=c=>{if(c.kind==='sar')return null;const h=ci(c);return h?[mix(h,c.capital?0.28:0.42),mix(h,c.capital?0.55:0.66)]:null};
+ window.__banB=c=>{const h=ci(c);return h?mix(h,0.72):null};
 }
 draw();
 }catch(e){console.warn('civlook',e)}})();
