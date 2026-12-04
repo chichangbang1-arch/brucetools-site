@@ -3200,7 +3200,7 @@ function open(){const D=calc();let ov=document.getElementById('pnOv');if(!ov){ov
 const btn=document.createElement('button');btn.id='pnBtn';btn.textContent=f(E.btn);btn.onclick=open;document.body.appendChild(btn);
 if(/[#&]patch=1/.test(location.hash))setTimeout(open,900);
 })();
-
+;(()=>{try{if(typeof TER==='undefined'||/[#&]geofix=0/.test(location.hash))return;for(const k of [27914, 28095, 28644, 28809, 28810, 29171, 29350, 29717, 29894, 30074, 30077, 30618, 30986, 31165, 31347, 31359, 33708, 34064]){if(k>=0&&k<TER.length&&!(typeof URB!=='undefined'&&URB[k]))TER[k]=1}}catch(e){console.warn('geofix',e)}})();
 ;(()=>{try{
 if(typeof TER==='undefined'||typeof HX==='undefined'||typeof nbrs!=='function'||/[#&]water=0/.test(location.hash))return;
 const WAT=t=>t===0||t===1||t===11;

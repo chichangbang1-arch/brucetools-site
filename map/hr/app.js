@@ -3272,7 +3272,7 @@ function open(){const D=calc();let ov=document.getElementById('pnOv');if(!ov){ov
 const btn=document.createElement('button');btn.id='pnBtn';btn.textContent=f(E.btn);btn.onclick=open;document.body.appendChild(btn);
 if(/[#&]patch=1/.test(location.hash))setTimeout(open,900);
 })();
-
+;(()=>{try{if(typeof TER==='undefined'||/[#&]geofix=0/.test(location.hash))return;for(const k of [6476, 7345, 7719, 7966, 7968, 8091, 8715, 8836, 9089, 9335, 9336, 9957, 10205, 10331, 10456, 13451, 13458, 13459]){if(k>=0&&k<TER.length&&!(typeof URB!=='undefined'&&URB[k]))TER[k]=1}}catch(e){console.warn('geofix',e)}})();
 ;(()=>{try{
 if(typeof TER==='undefined'||typeof HX==='undefined'||typeof nbrs!=='function'||/[#&]water=0/.test(location.hash))return;
 const WAT=t=>t===0||t===1||t===11;
