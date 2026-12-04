@@ -178,20 +178,20 @@ function render(){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#1d3f5e';ctx.
   for(const col in groups){ctx.fillStyle=col;ctx.beginPath();let n=0;for(const k of groups[col]){const[x,y]=hc(k);hexPath(ctx,sx(x),sy(y),s,1.01);if(++n%400===0){ctx.fill();ctx.beginPath()}}ctx.fill()}
   {const vis=[];for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*COLS+i,t=TER[k];if(t!==0&&t!==1&&t!==11&&t!==12)vis.push(k)}const pos=k=>{const[x,y]=hc(k);return[sx(x),sy(y)]};if(L==='terrain'||L==='elev')shadeHexes(ctx,vis,pos,s,1);if(R*s>7)bevelHexes(ctx,vis,pos,s)}
   ctx.strokeStyle='rgba(0,0,0,0.16)';ctx.lineWidth=1;ctx.beginPath();{let n=0;for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*COLS+i;if(PREF[k]<0)continue;const[x,y]=hc(k);hexPath(ctx,sx(x),sy(y),s,1);if(++n%400===0){ctx.stroke();ctx.beginPath()}}}ctx.stroke();
-  if(L==='terrain'&&R*s>9){for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*COLS+i;if(TER[k]===12)continue;const[x,y]=hc(k);deco(k,sx(x),sy(y),s)}}
+  if(L==='terrain'&&R*s<=9&&window.__gp)window.__gp(s);if(L==='terrain'&&R*s>9){for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*COLS+i;if(TER[k]===12)continue;const[x,y]=hc(k);deco(k,sx(x),sy(y),s)}}
   else if(R*s>9){for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*COLS+i;if(URB[k]){const[x,y]=hc(k);drawCity(k,sx(x),sy(y),R*s)}}}
  }
  if(window.__civ)window.__civ(L);if(window.__cfill)window.__cfill(L);drawRivers(L);
  // prefecture borders
- if(s>0.9){ctx.strokeStyle='rgba(255,245,220,.22)';ctx.lineWidth=0.8;ctx.setLineDash([3,3]);ctx.beginPath();D.prefLines.forEach(r=>poly(r,true));ctx.stroke();ctx.setLineDash([])}
+ if(s>0.9){ctx.strokeStyle='rgba(255,245,220,.22)';ctx.lineWidth=0.8;ctx.setLineDash([3,3]);ctx.beginPath();D.prefLines.forEach(r=>poly(r,!window.__natOpen));ctx.stroke();ctx.setLineDash([])}
  if(s>1.25){if(!CTY)loadCounties();else drawCounties(s)}
  if(showAP||lens==='ap')drawAirports(s);
  // province borders
  if(!(window.__provB&&window.__provB(s))){ctx.strokeStyle='rgba(20,15,8,.55)';ctx.lineWidth=Math.min(5,Math.max(2,s*3.2));ctx.beginPath();D.provLines.forEach(p=>poly(p.rings,true));ctx.stroke();
  ctx.strokeStyle='rgba(245,230,190,.75)';ctx.lineWidth=Math.min(2,Math.max(1,s*1.4));ctx.beginPath();D.provLines.forEach(p=>poly(p.rings,true));ctx.stroke();}
  // national border
- ctx.strokeStyle='rgba(120,20,20,.55)';ctx.lineWidth=Math.min(12,Math.max(5,s*10));ctx.beginPath();poly(D.nationLines,true);ctx.stroke();
- ctx.strokeStyle='#e0b85a';ctx.lineWidth=Math.min(4,Math.max(2,s*3));ctx.beginPath();poly(D.nationLines,true);ctx.stroke();
+ ctx.strokeStyle='rgba(120,20,20,.55)';ctx.lineWidth=Math.min(12,Math.max(5,s*10));ctx.beginPath();poly(D.nationLines,!window.__natOpen);ctx.stroke();
+ ctx.strokeStyle='#e0b85a';ctx.lineWidth=Math.min(4,Math.max(2,s*3));ctx.beginPath();poly(D.nationLines,!window.__natOpen);ctx.stroke();
  {const T=D.jdLines.filter(o=>o.t===1).map(o=>o.p),O=D.jdLines.filter(o=>o.t!==1).map(o=>o.p);ctx.lineCap='round';ctx.strokeStyle='rgba(120,20,20,.7)';ctx.lineWidth=Math.min(7,Math.max(3.2,s*6));ctx.beginPath();poly(T,false);ctx.stroke();ctx.strokeStyle='#e0b85a';ctx.lineWidth=Math.min(4,Math.max(1.8,s*3));ctx.beginPath();poly(T,false);ctx.stroke();
   ctx.setLineDash([Math.max(4,s*8),Math.max(3,s*5)]);ctx.strokeStyle='#e0b85a';ctx.lineWidth=Math.min(2.5,Math.max(1.2,s*2));ctx.beginPath();poly(O,false);ctx.stroke();ctx.setLineDash([])}
  // HSR
@@ -3202,6 +3202,41 @@ if(/[#&]patch=1/.test(location.hash))setTimeout(open,900);
 })();
 
 ;(()=>{try{
+if(typeof TER==='undefined'||typeof HX==='undefined'||typeof nbrs!=='function'||/[#&]water=0/.test(location.hash))return;
+const WAT=t=>t===0||t===1||t===11;
+function nbAcross(k,a){const[x,y]=hc(k);const b=(a+1)%6;const mx=x+(HX[a]+HX[b])/2,my=y+(HY[a]+HY[b])/2;const px=2*mx-x,py=2*my-y;let best=-1,bd=R*R*0.3;for(const n of nbrs(k)){const[nx,ny]=hc(n);const d=(nx-px)**2+(ny-py)**2;if(d<bd){bd=d;best=n}}return best}
+// 陆地边界环（只取和水相邻的边；出界的边不算海岸，用于填充时补齐）
+const seg=new Map(),key=(x,y)=>Math.round(x*4)+','+Math.round(y*4);
+const IW=k=>WAT(TER[k])&&!(typeof URB!=='undefined'&&URB[k]);
+for(let k=0;k<N;k++){if(IW(k))continue;const[x,y]=hc(k);for(let a=0;a<6;a++){const n=nbAcross(k,a);if(n>=0&&!IW(n))continue;const b=(a+1)%6;const p0=[x+HX[a],y+HY[a]],p1=[x+HX[b],y+HY[b],n<0?1:0];const k0=key(p0[0],p0[1]);(seg.get(k0)||seg.set(k0,[]).get(k0)).push([p0,p1])}}
+const RINGS=[];for(const[k0,arr]of seg){while(arr.length){const[s0,s1]=arr.pop();const r=[s0,s1];let cur=s1,g=0;while(g++<400000){const kk=key(cur[0],cur[1]);const nx=seg.get(kk);if(!nx||!nx.length)break;const[,q1]=nx.pop();r.push(q1);cur=q1;if(kk===k0)break}RINGS.push(r)}}
+// Chaikin 平滑（闭合环，3 次）；出界边保持原样
+const chaikin=(r,it)=>{let p=r.slice(0,-1);for(let i=0;i<it;i++){const q=[];const n=p.length;for(let j=0;j<n;j++){const a=p[j],b=p[(j+1)%n];q.push([a[0]*0.75+b[0]*0.25,a[1]*0.75+b[1]*0.25]);q.push([a[0]*0.25+b[0]*0.75,a[1]*0.25+b[1]*0.75])}p=q}return p};
+const SM=RINGS.map(r=>chaikin(r,3));
+const LAND=new Path2D();SM.forEach(p=>{if(p.length<3)return;LAND.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length;i++)LAND.lineTo(p[i][0],p[i][1]);LAND.closePath()});
+const BIG=1e6,WATER=new Path2D();WATER.rect(M.minx-BIG,M.miny-BIG,3*BIG,3*BIG);WATER.addPath(LAND);
+// 可见范围内的海岸折线（描边用；按视口缓存，平移/缩放时重建）
+const BB=SM.map(p=>{let a=1e18,b=1e18,c=-1e18,d=-1e18;p.forEach(q=>{if(q[0]<a)a=q[0];if(q[1]<b)b=q[1];if(q[0]>c)c=q[0];if(q[1]>d)d=q[1]});return[a,b,c,d]});
+let vk='',VP=null;
+function coast(x0,y0,x1,y1){const k=[x0,y0,x1,y1].map(v=>Math.round(v/(R*4))).join(',');if(k===vk&&VP)return VP;vk=k;const P=new Path2D();const m=R*6;x0-=m;y0-=m;x1+=m;y1+=m;
+ SM.forEach((p,i)=>{const b=BB[i];if(b[2]<x0||b[0]>x1||b[3]<y0||b[1]>y1)return;let pen=false;for(let j=0;j<=p.length;j++){const q=p[j%p.length];const inn=q[0]>x0&&q[0]<x1&&q[1]>y0&&q[1]<y1;if(inn){pen?P.lineTo(q[0],q[1]):P.moveTo(q[0],q[1]);pen=true}else pen=false}});return VP=P}
+const WC={deep:'#1d5f8c',mid:'rgba(40,128,170,',sh:'rgba(78,190,196,',lt:'rgba(150,226,214,'};
+// c: 画布上下文；s: 世界→屏幕缩放；ox,oy: 世界原点的屏幕位置；pat: 水纹贴图（可空）；vis: 世界坐标可见范围
+function draw(c,s,ox,oy,pat,vis,landTiles){const px=1/s;const CP=coast(vis[0],vis[1],vis[2],vis[3]);const T0=c.getTransform();
+ const FR=()=>c.fillRect(vis[0]-R*4,vis[1]-R*4,vis[2]-vis[0]+R*8,vis[3]-vis[1]+R*8);
+ // 陆地：沙滩底 + 地面贴图（裁剪在平滑陆地内，海岸不再是六角台阶）
+ c.save();c.transform(s,0,0,s,ox,oy);const TW=c.getTransform();c.clip(LAND,'evenodd');c.lineJoin='round';c.strokeStyle='#c9b585';c.lineWidth=R*0.8;c.stroke(CP);
+ if(landTiles){c.setTransform(T0);landTiles(c);c.setTransform(TW)}
+ c.lineJoin='round';c.lineCap='round';c.strokeStyle='rgba(224,206,152,.92)';c.lineWidth=R*0.13;c.stroke(CP);c.strokeStyle='rgba(110,88,50,.3)';c.lineWidth=Math.max(R*0.02,0.8*px);c.stroke(CP);c.restore();
+ // 水：深蓝底 + 水纹 + 沿岸渐变浅水 + 浪沫
+ c.save();c.transform(s,0,0,s,ox,oy);c.clip(WATER,'evenodd');c.lineJoin='round';c.lineCap='round';c.fillStyle=WC.deep;FR();
+ if(pat){c.globalAlpha=0.38;c.fillStyle=pat;FR();c.globalAlpha=1}
+ [[4.2,WC.mid+'.30)'],[2.9,WC.mid+'.32)'],[2.0,WC.sh+'.30)'],[1.25,WC.sh+'.38)'],[0.7,WC.lt+'.40)'],[0.32,WC.lt+'.50)']].forEach(([w,col])=>{c.strokeStyle=col;c.lineWidth=R*w;c.stroke(CP)});
+ c.strokeStyle='rgba(255,255,255,.28)';c.lineWidth=Math.max(R*0.16,3*px);c.stroke(CP);c.strokeStyle='rgba(250,255,255,.8)';c.lineWidth=Math.max(R*0.035,1.1*px);c.stroke(CP);c.restore()}
+window.__W={LAND,WATER,coast,draw,SM};
+}catch(e){console.warn('water',e)}})();
+
+;(()=>{try{
 let on=true;try{const h=location.hash.match(/art=([01])/);if(h)localStorage.setItem('civ_art',h[1]);on=localStorage.getItem('civ_art')!=='0'}catch(e){}
 if(!on)return;
 const TS=[[124, 111], [123, 124], [124, 109], [124, 116], [123, 124], [124, 115], [124, 124], [123, 124], [124, 100], [124, 89], [124, 101], [124, 86], [124, 92], [124, 104], [124, 97], [124, 99]],CS=[[188, 155], [188, 160], [188, 154], [188, 153], [188, 161], [188, 161], [188, 163], [188, 162], [188, 172], [188, 172], [188, 172], [188, 171], [188, 174], [188, 174], [188, 174], [188, 174]],CELL=128,MID="kr",CON=38,ASIA=MID==='cn'||MID==='jp'||MID==='kr';const GH=()=>typeof GAME!=='undefined'&&GAME&&GAME.hide;
@@ -3218,6 +3253,7 @@ const GDRAW=(g2,k,x,y,s,gg,ga,scl,IMG,NC)=>{IMG=IMG||gi;NC=NC||3;const GS=288,wi
  g2.save();g2.beginPath();hexPath(g2,x,y,s,scl);g2.clip();g2.globalAlpha=ga;g2.imageSmoothingEnabled=true;if(rnd(k,13)<0.5){g2.translate(x,y);g2.scale(-1,1);g2.translate(-x,-y)}g2.drawImage(IMG,gx,gy,win,win,x-win*sc/2,y-win*sc/2,win*sc,win*sc);g2.restore()};
 const WOF=t=>t===11?[0,0.85]:t===1?[1,0.7]:t===0?[2,0.65]:[-1,0];
 const _bc=buildCache;buildCache=function(L){const c=_bc(L);if(L==='terrain'&&ok(gi)){const g2=c.getContext('2d');for(let k=0;k<N;k++){const t=TER[k];if(ok(wi)&&(t===0||t===1||t===11)){const[wg,wa]=WOF(t);const[x,y]=hc(k);GDRAW(g2,k,(x-M.minx+HW/2)*BS,(y-M.miny+R)*BS,BS,wg,wa*0.8,1.04,wi,2);continue}if(URB[k]||PREF[k]<0)continue;const[gg,ga]=GOF(k,t,latOf(k));if(gg<0)continue;const[x,y]=hc(k);GDRAW(g2,k,(x-M.minx+HW/2)*BS,(y-M.miny+R)*BS,BS,gg,ga*0.8,1.04)}
+  if(window.__W){const sX=(-M.minx+HW/2)*BS,sY=(-M.miny+R)*BS;window.__W.draw(g2,BS,sX,sY,wpatW(),[M.minx-HW,M.miny-R,M.minx+COLS*HW,M.miny+ROWS*VH+R],null)}
   // 全国视角：山峰/树林/丘陵画进底图，画得比格子大、按行从后往前叠，缩小时连成山脊和林海（文明6 战略视图的手绘感）
   if(ok(ti)&&!/[#&]ovp=0/.test(location.hash)){g2.save();g2.imageSmoothingEnabled=true;g2.imageSmoothingQuality='high';const hs=R*BS;
    for(let k=0;k<N;k++){const t=TER[k];if(URB[k]||PREF[k]<0)continue;if(t!==9&&t!==10&&t!==5&&t!==6&&t!==4)continue;const r=rnd(k,11),lat=latOf(k);let i=-1,w=0;
@@ -3233,14 +3269,17 @@ const ftile=(gg,v)=>{const key=gg*8+v;if(FT[key])return FT[key];const c=document
  g.globalCompositeOperation='destination-in';g.drawImage(m,0,0);return FT[key]=c};
 let __gd=false;
 const WP={};const wpat=(t)=>{const[wg]=WOF(t);if(WP[wg])return WP[wg];const GS=288,c=document.createElement('canvas');c.width=c.height=256;c.getContext('2d').drawImage(wi,(wg%2)*GS+16,Math.floor(wg/2)*GS+16,GS-32,GS-32,0,0,256,256);return WP[wg]=ctx.createPattern(c,'repeat')};
+let _wpw=null;const wpatW=()=>{if(_wpw)return _wpw;if(!ok(wi))return null;const GS=288,c=document.createElement('canvas');c.width=c.height=256;c.getContext('2d').drawImage(wi,16,GS+16,GS-32,GS-32,0,0,256,256);_wpw=ctx.createPattern(c,'repeat');_wpw.setTransform(new DOMMatrix().scale(0.55));return _wpw};
 const shadow=(x,y,w,a)=>{const g=ctx.createRadialGradient(x+w*0.16,y-w*0.04,0,x+w*0.16,y-w*0.04,w*0.5);g.addColorStop(0,'rgba(10,16,8,'+a+')');g.addColorStop(1,'rgba(10,16,8,0)');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(x+w*0.16,y-w*0.04,w*0.5,w*0.2,0,0,7);ctx.fill()};
 const groundPass=(s)=>{const hs=R*s,x0=wx(-HW*s),x1=wx(W+HW*s),y0=wy(-R*s*2),y1=wy(H+R*s*2);const j0=Math.max(0,Math.floor((y0-M.miny)/VH)),j1=Math.min(ROWS-1,Math.ceil((y1-M.miny)/VH)),i0=Math.max(0,Math.floor((x0-M.minx)/HW)-1),i1=Math.min(COLS-1,Math.ceil((x1-M.minx)/HW));
  ctx.save();ctx.imageSmoothingEnabled=true;const sz=FTW*hs/FTS;
+ const LT=c=>{for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*COLS+i,t=TER[k];if(t===0||t===1||t===11||t===12||URB[k])continue;const[gg,ga]=GOF(k,t,latOf(k));if(gg<0)continue;const[x,y]=hc(k);ctx.globalAlpha=Math.max(0.94,Math.min(1,ga*1.08));ctx.drawImage(ftile(gg,Math.floor(rnd(k,14)*8)),sx(x)-sz/2,sy(y)-sz/2,sz,sz)}ctx.globalAlpha=1};
+ if(window.__W&&ok(wi)){window.__W.draw(ctx,s,sx(0),sy(0),wpatW(),[wx(0),wy(0),wx(W),wy(H)],LT)}else{
  if(ok(wi)){const PW={};for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*COLS+i,t=TER[k];if(t!==0&&t!==1&&t!==11)continue;const[x,y]=hc(k);(PW[t]||(PW[t]=new Path2D()));hexPath(PW[t],sx(x),sy(y),s,1.02)}
   for(const t in PW){const p=wpat(+t);if(!p)continue;p.setTransform(new DOMMatrix().translate(sx(0),sy(0)).scale(s*0.55));ctx.globalAlpha=WOF(+t)[1];ctx.fillStyle=p;ctx.fill(PW[t])}ctx.globalAlpha=1}
- for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*COLS+i,t=TER[k];if(t===0||t===1||t===11||t===12||URB[k])continue;const[gg,ga]=GOF(k,t,latOf(k));if(gg<0)continue;const[x,y]=hc(k);ctx.globalAlpha=Math.max(0.94,Math.min(1,ga*1.08));ctx.drawImage(ftile(gg,Math.floor(rnd(k,14)*8)),sx(x)-sz/2,sy(y)-sz/2,sz,sz)}
+ LT(ctx)}
  ctx.globalAlpha=1;ctx.strokeStyle='rgba(20,30,20,.07)';ctx.lineWidth=1;ctx.beginPath();let n=0;for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*COLS+i;if(PREF[k]<0)continue;const[x,y]=hc(k);hexPath(ctx,sx(x),sy(y),s,1);if(++n%400===0){ctx.stroke();ctx.beginPath()}}ctx.stroke();ctx.restore()};
-const BLEND=!/[#&]blend=0/.test(location.hash);
+const BLEND=!/[#&]blend=0/.test(location.hash);if(BLEND)window.__gp=s=>{if(ok(gi))groundPass(s)};
 deco=function(k,x,y,s){const t=TER[k],hs=R*s;if(BLEND&&ok(gi)&&!__gd){__gd=true;groundPass(s);queueMicrotask(()=>{__gd=false})}if((t===0||t===1||t===11)&&BLEND&&ok(wi))return _deco(k,x,y,s);if((t===0||t===1||t===11)&&ok(wi)){const[wg,wa]=WOF(t);GDRAW(ctx,k,x,y,s,wg,wa,0.985,wi,2);return _deco(k,x,y,s)}if(URB[k]||!ok(ti))return _deco(k,x,y,s);
  const r=rnd(k,11),lat=latOf(k);let i=-1,w=0,base=y+hs*0.55;const[g,ga]=GOF(k,t,lat);
  if(t===9){i=r<0.5?0:1;w=hs*1.75}
@@ -3284,10 +3323,21 @@ function rings(pred){const seg=new Map();const key=(x,y)=>Math.round(x*4)+','+Ma
 function edges(f){const P=new Path2D();for(let k=0;k<N;k++){const[x,y]=cen(k);for(let a=0;a<3;a++){}for(let a=0;a<6;a++){const n=NB[k*6+a];if(n<0||n<k)continue;if(!f(k,n))continue;const b=(a+1)%6;P.moveTo(x+HX[a],y+HY[a]);P.lineTo(x+HX[b],y+HY[b])}}return P}
 const toPath=(rs,P)=>{P=P||new Path2D();for(const r of rs){P.moveTo(r[0][0],r[0][1]);for(let i=1;i<r.length;i++)P.lineTo(r[i][0],r[i][1]);P.closePath()}return P};
 const BIG=1e6;
-const RE=rings(k=>EXP[k]);
+const chC=(r,it)=>{let p=r.slice(0,-1);for(let i=0;i<it;i++){const q=[],n=p.length;for(let j=0;j<n;j++){const A=p[j],B=p[(j+1)%n];q.push([A[0]*0.75+B[0]*0.25,A[1]*0.75+B[1]*0.25],[A[0]*0.25+B[0]*0.75,A[1]*0.25+B[1]*0.75])}p=q}p.push(p[0]);return p};
+const chO=(p,it)=>{for(let i=0;i<it;i++){if(p.length<3)return p;const q=[p[0]];for(let j=0;j<p.length-1;j++){const A=p[j],B=p[j+1];q.push([A[0]*0.75+B[0]*0.25,A[1]*0.75+B[1]*0.25],[A[0]*0.25+B[0]*0.75,A[1]*0.25+B[1]*0.75])}q.push(p[p.length-1]);p=q}return p};
+const SMW=!!window.__W;const smr=rs=>SMW?rs.map(r=>r.length>3?chC(r,3):r):rs;
+// 圆形（欧氏距离）的已探索近海，不再是六角形一块块
+if(SMW){const SRC=new Int32Array(N).fill(-1),Q=[];for(let k=0;k<N;k++)if(OWN(TER[k])){SRC[k]=k;Q.push(k)}for(let h=0;h<Q.length;h++){const k=Q[h];if(DIST[k]>=6)continue;for(const n of nbrs(k))if(SRC[n]<0){SRC[n]=SRC[k];Q.push(n)}}
+ const lim=(4.2*HW)**2;for(let k=0;k<N;k++){if(!WAT(TER[k])||SRC[k]<0){continue}const[x,y]=hc(k),[a,b]=hc(SRC[k]);EXP[k]=((x-a)**2+(y-b)**2)<=lim?1:0}}
+// 国界/市界的真实海岸线和平滑海岸对不上 → 只保留陆上段
+if(SMW&&typeof D!=='undefined'&&!D.enc&&typeof hexAt==='function'){const cst=p=>{const k=hexAt(p[0],p[1]);if(k<0)return true;if(WAT(TER[k]))return true;for(const n of nbrs(k))if(WAT(TER[n]))return true;return false};
+ const cut=rs=>{const out=[];rs.forEach(r=>{let run=[];const n=r.length;for(let i=0;i<=n;i++){const p=r[i%n];if(!cst(p))run.push(p);else{if(run.length>1)out.push(run);run=[]}}if(run.length>1)out.push(run)});return out};
+ try{if(D.nationLines)D.nationLines=cut(D.nationLines);if(D.prefLines)D.prefLines=D.prefLines.map(rs=>cut(rs));window.__natOpen=true}catch(e){}}
+const lap=(r,it)=>{let p=chC(r,1).slice(0,-1);const n=p.length;if(n<8)return chC(r,3);for(let i=0;i<it;i++){p=p.map((q,j)=>{const a=p[(j-1+n)%n],b=p[(j+1)%n];return[(a[0]+2*q[0]+b[0])/4,(a[1]+2*q[1]+b[1])/4]})}p.push(p[0]);return p};
+const RE=SMW?rings(k=>EXP[k]).map(r=>r.length>3?lap(r,10):r):rings(k=>EXP[k]);
 const P_UNEXP=toPath(RE,(()=>{const p=new Path2D();p.rect(M.minx-BIG,M.miny-BIG,3*BIG,3*BIG);return p})());   // evenodd：大矩形 − 已探索
 const P_EXPEDGE=toPath(RE);
-const P_LANDP=toPath(rings(k=>FOR(TER[k])));
+const P_LANDR=toPath(smr(rings(k=>FOR(TER[k]))));const P_LANDP=toPath(smr(rings(k=>FOR(TER[k]))));
 // 网格之外：把贴边的境外陆地向外延伸，避免网格矩形的直线截断
 {const ext=(x,y,w,h)=>{P_LANDP.rect(x,y,w,h)};const X0=M.minx-HW/2,X1=M.minx+(COLS-0.5)*HW+HW/2,Y0=M.miny-R,Y1=M.miny+(ROWS-1)*VH+R;
  const solid=(f)=>{const a=[];for(let q=0;q<f.n;q++){let ok=1;for(let d=0;d<3;d++)if(!FOR(TER[f.k(q,d)]))ok=0;a.push(ok)}
@@ -3298,7 +3348,7 @@ const P_LANDP=toPath(rings(k=>FOR(TER[k])));
  for(let i=0;i<COLS;i++){const x=M.minx+i*HW;if(T[i]){const l=len(T[i]);ext(x-HW/2-0.5,Y0-l,HW+1,l+R)}if(B[i]){const l=len(B[i]);ext(x-HW/2-0.5,Y1-R,HW+1,l+R)}}
  const c=(a,b,x,y)=>{if(a>=8&&b>=8)ext(x,y,BIG,BIG)};c(L[0],T[0],X0-BIG,Y0-BIG);c(Rr[0],T[COLS-1],X1,Y0-BIG);c(L[ROWS-1],B[0],X0-BIG,Y1);c(Rr[ROWS-1],B[COLS-1],X1,Y1)}
 const P_EXPW=toPath(rings(k=>WAT(TER[k])&&EXP[k]&&TER[k]!==11));
-const P_COAST=edges((a,b)=>(FOR(TER[a])&&WAT(TER[b])&&!EXP[b])||(FOR(TER[b])&&WAT(TER[a])&&!EXP[a]));
+const P_COAST=SMW?P_LANDR:edges((a,b)=>(FOR(TER[a])&&WAT(TER[b])&&!EXP[b])||(FOR(TER[b])&&WAT(TER[a])&&!EXP[a]));
 const P_SHAL=toPath(rings(k=>WAT(TER[k])&&EXP[k]&&DIST[k]<=1&&TER[k]!==11));
 const P_FOAM=edges((a,b)=>(OWN(TER[a])&&WAT(TER[b])&&TER[b]!==11)||(OWN(TER[b])&&WAT(TER[a])&&TER[a]!==11));
 const P_LAKE=edges((a,b)=>(OWN(TER[a])&&TER[b]===11)||(OWN(TER[b])&&TER[a]===11));
@@ -3307,8 +3357,8 @@ function pats(){if(!patL&&ok(imL)){patL=ctx.createPattern(imL,'repeat');patL.set
 const rnd2=(k,i)=>{let h=(k*2654435761+i*40503)>>>0;h^=h>>>13;h=Math.imul(h,1274126177)>>>0;return(h&0xffff)/65536};
 window.__civ=function(L){pats();const s=view.s;ctx.save();ctx.transform(s,0,0,s,sx(0),sy(0));const px=1/s;
  // 已探索的海：近岸浅水青绿 + 浪花
- ctx.fillStyle='rgba(44,128,188,.62)';ctx.fill(P_EXPW);ctx.fillStyle='rgba(92,212,214,.48)';ctx.fill(P_SHAL);
- if(s>0.45){ctx.lineCap='round';ctx.strokeStyle='rgba(235,250,255,.55)';ctx.lineWidth=Math.max(px*1.6,0.9);ctx.stroke(P_FOAM);
+ const NW=!window.__W;if(NW){ctx.fillStyle='rgba(44,128,188,.62)';ctx.fill(P_EXPW);ctx.fillStyle='rgba(92,212,214,.48)';ctx.fill(P_SHAL)}
+ if(NW&&s>0.45){ctx.lineCap='round';ctx.strokeStyle='rgba(235,250,255,.55)';ctx.lineWidth=Math.max(px*1.6,0.9);ctx.stroke(P_FOAM);
   if(s>1){ctx.strokeStyle='rgba(235,250,255,.22)';ctx.lineWidth=px*5;ctx.stroke(P_FOAM)}
   ctx.strokeStyle='rgba(225,245,250,.45)';ctx.lineWidth=Math.max(px*1.2,0.7);ctx.stroke(P_LAKE)}
  // 羊皮纸：海纸铺满未探索区
@@ -3332,15 +3382,20 @@ window.__civ=function(L){pats();const s=view.s;ctx.save();ctx.transform(s,0,0,s,
 // ---------- 文明疆界：每个省（地区）一种颜色，沿边界实线 + 向内发光带 ----------
 if(typeof PROV!=='undefined'&&typeof PV!=='undefined'){
  const NP=PV.length,seg=Array.from({length:NP},()=>new Map()),key=(x,y)=>Math.round(x*4)+','+Math.round(y*4),adj=Array.from({length:NP},()=>new Set());
- for(let k=0;k<N;k++){const q=PROV[k];if(q==null||q<0)continue;const[x,y]=cen(k);for(let a=0;a<6;a++){const n=NB[k*6+a];const qn=n>=0?PROV[n]:-1;if(qn===q)continue;if(qn>=0)adj[q].add(qn);const b=(a+1)%6;const p0=[x+HX[a],y+HY[a]],p1=[x+HX[b],y+HY[b]];const m=seg[q],k0=key(p0[0],p0[1]);(m.get(k0)||m.set(k0,[]).get(k0)).push([p0,p1])}}
- const PP=seg.map(m=>{const out=[];for(const [k0,arr] of m){while(arr.length){const[s0,s1]=arr.pop();const r=[s0,s1];let cur=s1,g=0;while(g++<100000){const kk=key(cur[0],cur[1]);const nx=m.get(kk);if(!nx||!nx.length)break;const[,q1]=nx.pop();r.push(q1);cur=q1;if(kk===k0)break}out.push(r)}}return out.length?toPath(out):null});
+ for(let k=0;k<N;k++){const q=PROV[k];if(q==null||q<0)continue;const[x,y]=cen(k);for(let a=0;a<6;a++){const n=NB[k*6+a];const qn=n>=0?PROV[n]:-1;if(qn===q)continue;if(qn>=0)adj[q].add(qn);const b=(a+1)%6;const p0=[x+HX[a],y+HY[a]],p1=[x+HX[b],y+HY[b]];const wf=(n<0||WAT(TER[n]))?1:0;const m=seg[q],k0=key(p0[0],p0[1]);(m.get(k0)||m.set(k0,[]).get(k0)).push([p0,p1,wf])}}
+ const PS=[];const PP=seg.map((m,qi)=>{const out=[],SP=new Path2D();for(const [k0,arr] of m){while(arr.length){const[s0,s1,f0]=arr.pop();const r=[s0,s1],fl=[f0];let cur=s1,g=0;while(g++<100000){const kk=key(cur[0],cur[1]);const nx=m.get(kk);if(!nx||!nx.length)break;const[,q1,f1]=nx.pop();r.push(q1);fl.push(f1);cur=q1;if(kk===k0)break}
+   out.push(SMW&&r.length>3?chC(r,3):r);
+   if(SMW){// 只描陆上边界（海岸线就是天然边界，不在海里画锯齿线）
+    const n=fl.length;let st=fl.findIndex(f=>f===1);if(st<0){const p=chC(r,3);SP.moveTo(p[0][0],p[0][1]);p.forEach(q=>SP.lineTo(q[0],q[1]));SP.closePath()}else{let run=null;for(let t=1;t<=n;t++){const i=(st+t)%n;if(fl[i]===0){if(!run)run=[r[i]];run.push(r[i+1]||r[0])}else if(run){const p=chO(run,3);SP.moveTo(p[0][0],p[0][1]);p.forEach(q=>SP.lineTo(q[0],q[1]));run=null}}if(run){const p=chO(run,3);SP.moveTo(p[0][0],p[0][1]);p.forEach(q=>SP.lineTo(q[0],q[1]))}}}}}
+  PS[qi]=SMW?SP:null;return out.length?toPath(out):null});
  const PAL=['#d6453d','#2f6fd6','#e3b23c','#2fa36b','#8e4fc9','#e07a2e','#1fa2a8','#c9478f','#7fb83a','#4fa3e0','#a8743f','#e46f8f','#5c6bc0','#b5b52a'];
  const COL=new Array(NP).fill(-1);[...Array(NP).keys()].sort((a,b)=>adj[b].size-adj[a].size).forEach(i=>{const used=new Set([...adj[i]].map(j=>COL[j]));let c=(i*5)%PAL.length,t=0;while(used.has(c)&&t++<PAL.length)c=(c+1)%PAL.length;COL[i]=c});
  const rgba=(h,a)=>`rgba(${parseInt(h.slice(1,3),16)},${parseInt(h.slice(3,5),16)},${parseInt(h.slice(5,7),16)},${a})`;
  window.__provB=function(s){ctx.save();ctx.transform(s,0,0,s,sx(0),sy(0));ctx.lineJoin='round';const px=1/s;const band=Math.max(3,Math.min(18,R*0.55*s))*px,lw=Math.max(1.6,Math.min(3.2,s*2.2))*px;const terr=lens==='terrain'||lens==='hsr';
   for(let i=0;i<NP;i++){const P=PP[i];if(!P)continue;const c=PAL[COL[i]];ctx.save();ctx.clip(P);
-   ctx.strokeStyle=rgba(c,terr?0.20:0.14);ctx.lineWidth=band*2;ctx.stroke(P);ctx.strokeStyle=rgba(c,terr?0.30:0.2);ctx.lineWidth=band*0.9;ctx.stroke(P);
-   ctx.strokeStyle='rgba(15,10,5,.55)';ctx.lineWidth=lw*2+2.2*px;ctx.stroke(P);ctx.strokeStyle=c;ctx.lineWidth=lw*2;ctx.stroke(P);ctx.restore()}
+   const SB=PS[i]||P;ctx.lineCap='round';
+   ctx.strokeStyle=rgba(c,terr?0.20:0.14);ctx.lineWidth=band*2;ctx.stroke(SB);ctx.strokeStyle=rgba(c,terr?0.30:0.2);ctx.lineWidth=band*0.9;ctx.stroke(SB);
+   ctx.strokeStyle='rgba(15,10,5,.45)';ctx.lineWidth=lw*2+1.6*px;ctx.stroke(SB);ctx.strokeStyle=c;ctx.lineWidth=lw*2;ctx.stroke(SB);ctx.restore()}
   ctx.restore();return true};
  // 城市旗帜用所在省的疆界色（文明6：旗帜 = 本文明颜色）
  const mix=(h,t)=>{const v=[1,3,5].map(i=>Math.round(parseInt(h.slice(i,i+2),16)*(1-t)));return`rgb(${v.join(',')})`};
@@ -3554,6 +3609,7 @@ function ships(){const I=window.__INF;if(!I||SH.length)return;const ports=I.filt
   const sm=path.map((v,i)=>i===0||i===path.length-1?v:[(path[i-1][0]+2*v[0]+path[i+1][0])/4,(path[i-1][1]+2*v[1]+path[i+1][1])/4]);const cum=poly(sm);
   for(let j=0;j<2;j++)SH.push({pts:sm,cum,L:cum[cum.length-1],sp:30/3600*SPD,ph:(pi*0.37+j*0.5)%1*cum[cum.length-1]*2})})}
 window.addEventListener('inf-ready',ships);setTimeout(ships,4000);
+const _ic=document.createElement('canvas').getContext('2d');const _iw=new Map();const inW=(x,y)=>{if(!window.__W)return true;const k=Math.round(x*7)+','+Math.round(y*7);let v=_iw.get(k);if(v==null){v=_ic.isPointInPath(window.__W.WATER,x,y,'evenodd');_iw.set(k,v)}return v};
 let _lmn=null,_lmnSz=-1;const lmNear=()=>{const A=window.__lmAll;if(!A)return null;if(_lmnSz!==A.size){_lmn=new Set();A.forEach(k=>{_lmn.add(k);nbrs(k).forEach(n=>_lmn.add(n))});_lmnSz=A.size}return _lmn};
 // ---- 绘制 ----
 const T0=performance.now();let last=0;
@@ -3562,6 +3618,12 @@ function frame(now){requestAnimationFrame(frame);if(now-last<33)return;last=now;
  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,lc.width,lc.height);
  if(!on||document.hidden||(typeof GAME!=='undefined'&&GAME)||(typeof REC!=='undefined'&&REC&&!S.rec))return;
  g.setTransform(lc.width/W,0,0,lc.height/H,0,0);const s=view.s,t=(now-T0)/1000;const inV=(X,Y,m)=>X>-m&&X<W+m&&Y>-m&&Y<H+m;
+ // 平滑海岸的浪花：两道浪沿整条海岸线向岸推进（描边宽度变化 + 擦除内圈 = 与海岸平行的浪线），断续虚线更像碎浪
+ if(window.__W&&s>0.7&&!/[#&]surf=0/.test(location.hash)){const Wt=window.__W,CP=Wt.coast(wx(0),wy(0),wx(W),wy(H));g.save();g.transform(s,0,0,s,sx(0),sy(0));g.clip(Wt.WATER,'evenodd');g.lineCap='round';g.lineJoin='round';const px=1/s;
+  for(let w=0;w<2;w++){const ph=(t*0.3+w*0.5)%1;const off=(0.08+(1-ph)*0.5)*R;const a=(ph<0.2?ph/0.2:ph>0.8?(1-ph)/0.2:1);const lw=Math.max(R*(0.025+0.035*ph),1.2*px);
+   g.globalCompositeOperation='source-over';g.setLineDash([R*0.55,R*0.22,R*0.2,R*0.3]);g.lineDashOffset=-t*R*0.12-w*R*0.4;g.strokeStyle='rgba(255,255,255,'+(0.75*a).toFixed(3)+')';g.lineWidth=2*off+lw;g.stroke(CP);
+   g.setLineDash([]);g.globalCompositeOperation='destination-out';g.strokeStyle='#000';g.lineWidth=Math.max(0,2*off-lw);g.stroke(CP)}
+  g.globalCompositeOperation='source-over';const fa=0.35+0.25*Math.sin(t*1.6);g.strokeStyle='rgba(255,255,255,'+fa.toFixed(3)+')';g.lineWidth=Math.max(R*0.07,2*px);g.setLineDash([R*0.3,R*0.12]);g.lineDashOffset=t*R*0.05;g.stroke(CP);g.setLineDash([]);g.restore()}
  // 水面波光：已探索水域随机闪烁的细碎反光
  if(s>0.55&&window.__EXP&&!/[#&]glint=0/.test(location.hash)){const E=window.__EXP;const x0=wx(0),x1=wx(W),y0=wy(0),y1=wy(H);const j0=Math.max(0,Math.floor((y0-M.miny)/VH)),j1=Math.min(ROWS-1,Math.ceil((y1-M.miny)/VH)),i0=Math.max(0,Math.floor((x0-M.minx)/HW)),i1=Math.min(COLS-1,Math.ceil((x1-M.minx)/HW));
   if((j1-j0)*(i1-i0)<9000){const hs=R*s;g.lineCap='round';for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*COLS+i,tt=TER[k];if((tt!==0&&tt!==1&&tt!==11)||!E[k])continue;const[x,y]=hc(k);
@@ -3571,13 +3633,13 @@ function frame(now){requestAnimationFrame(frame);if(now-last<33)return;last=now;
  if(s>0.9&&window.__EXP&&!/[#&]surf=0/.test(location.hash)){const E=window.__EXP;const x0=wx(-40),x1=wx(W+40),y0=wy(-40),y1=wy(H+40);const j0=Math.max(0,Math.floor((y0-M.miny)/VH)),j1=Math.min(ROWS-1,Math.ceil((y1-M.miny)/VH)),i0=Math.max(0,Math.floor((x0-M.minx)/HW)),i1=Math.min(COLS-1,Math.ceil((x1-M.minx)/HW));
   if((j1-j0)*(i1-i0)<5000){const hs=R*s;const LMN=lmNear();const WT=q=>q===0||q===1||q===11;g.lineCap='round';
    for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*COLS+i,tt=TER[k];if(!WT(tt)||!E[k])continue;if(LMN&&LMN.has(k))continue;const[x,y]=hc(k);const CX=sx(x),CY=sy(y);const lake=tt===11;
-    for(const n of nbrs(k)){if(n<0||WT(TER[n])||TER[n]===12)continue;const[nx,ny]=hc(n);let dx=(nx-x),dy=(ny-y);const dl=Math.hypot(dx,dy)||1;dx/=dl;dy/=dl;const px=-dy,py=dx;
+    if(!window.__W)for(const n of nbrs(k)){if(n<0||WT(TER[n])||TER[n]===12)continue;const[nx,ny]=hc(n);let dx=(nx-x),dy=(ny-y);const dl=Math.hypot(dx,dy)||1;dx/=dl;dy/=dl;const px=-dy,py=dx;
      const MX=CX+dx*hs*0.86,MY=CY+dy*hs*0.86,half=hs*0.5;const h0=((k*73856093^n*19349663)>>>0)%1000/1000;
      {const fa=0.32+0.18*Math.sin(t*1.7+h0*20);g.strokeStyle='rgba(240,252,255,'+fa.toFixed(3)+')';g.lineWidth=Math.max(1.5,Math.min(4,hs*0.05));g.setLineDash([Math.max(3,hs*0.12),Math.max(2,hs*0.05)]);g.lineDashOffset=-t*hs*0.05;g.beginPath();g.moveTo(MX-dx*hs*0.05+px*half*0.95,MY-dy*hs*0.05+py*half*0.95);g.lineTo(MX-dx*hs*0.05-px*half*0.95,MY-dy*hs*0.05-py*half*0.95);g.stroke();g.setLineDash([])}for(let w=0;w<2;w++){const ph=((t*(lake?0.22:0.32)+h0+w*0.5)%1);const off=(1-ph)*hs*(lake?0.22:0.42);const a=(ph<0.15?ph/0.15:ph>0.85?(1-ph)/0.15:1)*(lake?0.35:0.6);
       const ax=MX-dx*off,ay=MY-dy*off,bow=hs*0.07*(1-ph);g.strokeStyle='rgba(255,255,255,'+Math.min(0.95,a*1.35).toFixed(3)+')';g.lineWidth=Math.max(1.3,Math.min(3.2,hs*(0.018+0.022*ph)));g.beginPath();for(let q=0;q<=14;q++){const u=q/14*2-1;if(((u+1)*3.3+h0*5+w)%1>0.78){g.stroke();g.beginPath();continue}const bx=ax+px*half*0.95*u+dx*bow*(1-u*u)+dx*Math.sin(u*9+t*2+h0*30)*hs*0.012,by=ay+py*half*0.95*u+dy*bow*(1-u*u)+dy*Math.sin(u*9+t*2+h0*30)*hs*0.012;q?g.lineTo(bx,by):g.moveTo(bx,by)}g.stroke();
       if(ph>0.78&&!lake){const sp=(ph-0.78)/0.22;g.fillStyle='rgba(255,255,255,'+(0.55*(1-sp)).toFixed(3)+')';for(let d=0;d<5;d++){const u=((h0*9.7+d*0.211)%1)-0.5;const r2=Math.max(0.8,hs*0.03*(1-sp*0.5));g.beginPath();g.arc(MX+px*half*u*1.8-dx*hs*0.04+dx*sp*hs*0.03,MY+py*half*u*1.8-dy*hs*0.04+dy*sp*hs*0.03-sp*hs*0.06*((d%2)+0.4),r2,0,7);g.fill()}}}}
     // 鱼群：近岸格/湖泊里约 1/3 的格子
-    if(s>1.4&&(tt===1||tt===11)){const hh=((k*2654435761)>>>0)%997/997;if(hh<0.38){const nF=3+Math.floor(hh*10)%3,fl=Math.max(4,hs*0.1),rr=hs*0.32;
+    if(s>1.4&&(tt===1||tt===11)&&inW(x,y)){const hh=((k*2654435761)>>>0)%997/997;if(hh<0.38){const nF=3+Math.floor(hh*10)%3,fl=Math.max(4,hs*0.1),rr=hs*0.32;
      for(let f=0;f<nF;f++){const sp=0.35+hh*0.3,ang=t*sp+f*0.55+hh*20,cx=CX+(((hh*31)%1)-0.5)*hs*0.4,cy=CY+(((hh*57)%1)-0.5)*hs*0.35;const X=cx+Math.cos(ang)*rr,Y=cy+Math.sin(ang)*rr*0.55;const wig=Math.sin(t*8+f)*0.25;
       g.save();g.translate(X,Y);g.rotate(Math.atan2(Math.cos(ang)*0.55,-Math.sin(ang)));g.fillStyle='rgba(18,52,62,.42)';g.beginPath();g.ellipse(0,0,fl*0.5,fl*0.18,0,0,7);g.fill();g.beginPath();g.moveTo(-fl*0.42,0);g.lineTo(-fl*0.75,-fl*0.2+wig*fl*0.2);g.lineTo(-fl*0.75,fl*0.2+wig*fl*0.2);g.closePath();g.fill();g.restore()}
      // 跃出水面：每条鱼群约 9 秒一次
