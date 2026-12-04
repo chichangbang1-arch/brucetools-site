@@ -3556,6 +3556,7 @@ function ships(){const I=window.__INF;if(!I||SH.length)return;const ports=I.filt
   const sm=path.map((v,i)=>i===0||i===path.length-1?v:[(path[i-1][0]+2*v[0]+path[i+1][0])/4,(path[i-1][1]+2*v[1]+path[i+1][1])/4]);const cum=poly(sm);
   for(let j=0;j<2;j++)SH.push({pts:sm,cum,L:cum[cum.length-1],sp:30/3600*SPD,ph:(pi*0.37+j*0.5)%1*cum[cum.length-1]*2})})}
 window.addEventListener('inf-ready',ships);setTimeout(ships,4000);
+let _lmn=null,_lmnSz=-1;const lmNear=()=>{const A=window.__lmAll;if(!A)return null;if(_lmnSz!==A.size){_lmn=new Set();A.forEach(k=>{_lmn.add(k);nbrs(k).forEach(n=>_lmn.add(n))});_lmnSz=A.size}return _lmn};
 // ---- 绘制 ----
 const T0=performance.now();let last=0;
 function frame(now){requestAnimationFrame(frame);if(now-last<33)return;last=now;
@@ -3568,6 +3569,23 @@ function frame(now){requestAnimationFrame(frame);if(now-last<33)return;last=now;
   if((j1-j0)*(i1-i0)<9000){const hs=R*s;g.lineCap='round';for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*COLS+i,tt=TER[k];if((tt!==0&&tt!==1&&tt!==11)||!E[k])continue;const[x,y]=hc(k);
    for(let q=0;q<3;q++){const h=((k*2654435761+q*97)>>>0)%10007/10007;const ph=Math.sin(t*(0.7+h*0.9)+h*40);if(ph<0.86)continue;const a=(ph-0.86)/0.14;const X=sx(x)+(((h*7.3)%1)-0.5)*hs*1.3,Y=sy(y)+(((h*13.7)%1)-0.5)*hs*1.1,L=hs*(0.12+h*0.12);
     g.strokeStyle='rgba(255,255,255,'+(0.75*a)+')';g.lineWidth=Math.max(1,hs*0.03);g.beginPath();g.moveTo(X-L/2,Y);g.lineTo(X+L/2,Y);g.stroke()}}}}
+ // 海岸浪花 + 鱼群（文明7 式）：已探索水域格中与陆地相邻的边，一道道浪向岸推进、在岸边碎成白沫；近岸格有鱼群游动、偶尔跃出水面
+ if(s>0.9&&window.__EXP&&!/[#&]surf=0/.test(location.hash)){const E=window.__EXP;const x0=wx(-40),x1=wx(W+40),y0=wy(-40),y1=wy(H+40);const j0=Math.max(0,Math.floor((y0-M.miny)/VH)),j1=Math.min(ROWS-1,Math.ceil((y1-M.miny)/VH)),i0=Math.max(0,Math.floor((x0-M.minx)/HW)),i1=Math.min(COLS-1,Math.ceil((x1-M.minx)/HW));
+  if((j1-j0)*(i1-i0)<5000){const hs=R*s;const LMN=lmNear();const WT=q=>q===0||q===1||q===11;g.lineCap='round';
+   for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*COLS+i,tt=TER[k];if(!WT(tt)||!E[k])continue;if(LMN&&LMN.has(k))continue;const[x,y]=hc(k);const CX=sx(x),CY=sy(y);const lake=tt===11;
+    for(const n of nbrs(k)){if(n<0||WT(TER[n])||TER[n]===12)continue;const[nx,ny]=hc(n);let dx=(nx-x),dy=(ny-y);const dl=Math.hypot(dx,dy)||1;dx/=dl;dy/=dl;const px=-dy,py=dx;
+     const MX=CX+dx*hs*0.86,MY=CY+dy*hs*0.86,half=hs*0.5;const h0=((k*73856093^n*19349663)>>>0)%1000/1000;
+     {const fa=0.32+0.18*Math.sin(t*1.7+h0*20);g.strokeStyle='rgba(240,252,255,'+fa.toFixed(3)+')';g.lineWidth=Math.max(1.5,Math.min(4,hs*0.05));g.setLineDash([Math.max(3,hs*0.12),Math.max(2,hs*0.05)]);g.lineDashOffset=-t*hs*0.05;g.beginPath();g.moveTo(MX-dx*hs*0.05+px*half*0.95,MY-dy*hs*0.05+py*half*0.95);g.lineTo(MX-dx*hs*0.05-px*half*0.95,MY-dy*hs*0.05-py*half*0.95);g.stroke();g.setLineDash([])}for(let w=0;w<2;w++){const ph=((t*(lake?0.22:0.32)+h0+w*0.5)%1);const off=(1-ph)*hs*(lake?0.22:0.42);const a=(ph<0.15?ph/0.15:ph>0.85?(1-ph)/0.15:1)*(lake?0.35:0.6);
+      const ax=MX-dx*off,ay=MY-dy*off,bow=hs*0.07*(1-ph);g.strokeStyle='rgba(255,255,255,'+Math.min(0.95,a*1.35).toFixed(3)+')';g.lineWidth=Math.max(1.3,Math.min(3.2,hs*(0.018+0.022*ph)));g.beginPath();for(let q=0;q<=14;q++){const u=q/14*2-1;if(((u+1)*3.3+h0*5+w)%1>0.78){g.stroke();g.beginPath();continue}const bx=ax+px*half*0.95*u+dx*bow*(1-u*u)+dx*Math.sin(u*9+t*2+h0*30)*hs*0.012,by=ay+py*half*0.95*u+dy*bow*(1-u*u)+dy*Math.sin(u*9+t*2+h0*30)*hs*0.012;q?g.lineTo(bx,by):g.moveTo(bx,by)}g.stroke();
+      if(ph>0.78&&!lake){const sp=(ph-0.78)/0.22;g.fillStyle='rgba(255,255,255,'+(0.55*(1-sp)).toFixed(3)+')';for(let d=0;d<5;d++){const u=((h0*9.7+d*0.211)%1)-0.5;const r2=Math.max(0.8,hs*0.03*(1-sp*0.5));g.beginPath();g.arc(MX+px*half*u*1.8-dx*hs*0.04+dx*sp*hs*0.03,MY+py*half*u*1.8-dy*hs*0.04+dy*sp*hs*0.03-sp*hs*0.06*((d%2)+0.4),r2,0,7);g.fill()}}}}
+    // 鱼群：近岸格/湖泊里约 1/3 的格子
+    if(s>1.4&&(tt===1||tt===11)){const hh=((k*2654435761)>>>0)%997/997;if(hh<0.38){const nF=3+Math.floor(hh*10)%3,fl=Math.max(4,hs*0.1),rr=hs*0.32;
+     for(let f=0;f<nF;f++){const sp=0.35+hh*0.3,ang=t*sp+f*0.55+hh*20,cx=CX+(((hh*31)%1)-0.5)*hs*0.4,cy=CY+(((hh*57)%1)-0.5)*hs*0.35;const X=cx+Math.cos(ang)*rr,Y=cy+Math.sin(ang)*rr*0.55;const wig=Math.sin(t*8+f)*0.25;
+      g.save();g.translate(X,Y);g.rotate(Math.atan2(Math.cos(ang)*0.55,-Math.sin(ang)));g.fillStyle='rgba(18,52,62,.42)';g.beginPath();g.ellipse(0,0,fl*0.5,fl*0.18,0,0,7);g.fill();g.beginPath();g.moveTo(-fl*0.42,0);g.lineTo(-fl*0.75,-fl*0.2+wig*fl*0.2);g.lineTo(-fl*0.75,fl*0.2+wig*fl*0.2);g.closePath();g.fill();g.restore()}
+     // 跃出水面：每条鱼群约 9 秒一次
+     const jp=((t/9+hh*7)%1);if(jp<0.09){const u=jp/0.09,jx=CX+(((hh*91)%1)-0.5)*hs*0.5,jy=CY+(((hh*17)%1)-0.5)*hs*0.3;const X=jx+(u-0.5)*fl*2.2,Y=jy-Math.sin(u*Math.PI)*fl*1.3;
+      g.save();g.translate(X,Y);g.rotate((u-0.5)*2.2);g.fillStyle='rgba(205,222,228,.9)';g.beginPath();g.ellipse(0,0,fl*0.5,fl*0.17,0,0,7);g.fill();g.restore()}
+     if(jp>=0.09&&jp<0.2){const u=(jp-0.09)/0.11,jx=CX+(((hh*91)%1)-0.5)*hs*0.5+fl*1.1,jy=CY+(((hh*17)%1)-0.5)*hs*0.3;g.strokeStyle='rgba(255,255,255,'+(0.7*(1-u)).toFixed(3)+')';g.lineWidth=1.2;g.beginPath();g.ellipse(jx,jy,fl*(0.3+u*1.2),fl*(0.12+u*0.45),0,0,7);g.stroke()}}}}}}
  // 线路车辆（线路显示时）
  const railOn=(typeof showHSR!=='undefined'&&showHSR)||(typeof lens!=='undefined'&&lens==='hsr');
  if(railOn&&s>0.18){const len=Math.max(5,Math.min(26,(TRAIN?14:6)*s+3)),wd=Math.max(2.2,Math.min(7,len*0.28));
@@ -3602,7 +3620,7 @@ let on=true;try{on=localStorage.getItem('civ_art')!=='0'}catch(e){}
 if(!on)return;
 const byHex={},list=[],IM={};
 LMS.forEach(([sh,i,lon,lat,rad])=>{let best=null,bd=rad;cities.forEach(c=>{if(c.hex==null||c.hex<0||c.lon==null)return;const d=Math.hypot((c.lon-lon)*Math.cos(lat*Math.PI/180),c.lat-lat);if(d<bd){bd=d;best=c}});if(best&&byHex[best.hex]==null){byHex[best.hex]=1;list.push([best,sh,i]);if(!IM[sh]){const im=new Image();im.src='/map/'+sh+'.webp?v=2';im.onload=()=>draw();IM[sh]=im}}});
-if(!list.length)return;
+window.__lmAll=new Set([...(window.__lmAll||[]),...list.map(l=>l[0].hex)]);if(!list.length)return;
 const ready=sh=>IM[sh]&&IM[sh].complete&&IM[sh].naturalWidth>0;
 const GH=()=>typeof GAME!=='undefined'&&GAME&&GAME.hide;
 const _dc=drawCity;drawCity=function(k,x,y,hs){if(URB[k]===2&&byHex[k]&&!GH()){const e=list.find(l=>l[0].hex===k);}_dc(k,x,y,hs)};
