@@ -3330,6 +3330,7 @@ const GDRAW=(g2,k,x,y,s,gg,ga,scl,IMG,NC)=>{IMG=IMG||gi;NC=NC||3;const GS=288,wi
 const WOF=t=>t===11?[0,0.85]:t===1?[1,0.7]:t===0?[2,0.65]:[-1,0];
 const _bc=buildCache;buildCache=function(L){const c=_bc(L);if(L==='terrain'&&ok(gi)){const g2=c.getContext('2d');for(let k=0;k<N;k++){const t=TER[k];if(ok(wi)&&(t===0||t===1||t===11)){const[wg,wa]=WOF(t);const[x,y]=hc(k);GDRAW(g2,k,(x-M.minx+HW/2)*BS,(y-M.miny+R)*BS,BS,wg,wa*0.8,1.04,wi,2);continue}if(window.__W)continue;if(URB[k]||PREF[k]<0)continue;const[gg,ga]=GOF(k,t,latOf(k));if(gg<0)continue;const[x,y]=hc(k);GDRAW(g2,k,(x-M.minx+HW/2)*BS,(y-M.miny+R)*BS,BS,gg,ga*0.8,1.04)}
   if(window.__W){g2.save();g2.globalAlpha=0.6;groundRegions(BS,g2,(-M.minx+HW/2)*BS,(-M.miny+R)*BS,true);g2.restore()}
+  if(window.__W)reliefDraw(g2,BS,(-M.minx+HW/2)*BS,(-M.miny+R)*BS);
   if(window.__W){const sX=(-M.minx+HW/2)*BS,sY=(-M.miny+R)*BS;window.__W.draw(g2,BS,sX,sY,wpatW(),[M.minx-HW,M.miny-R,M.minx+COLS*HW,M.miny+ROWS*VH+R],null)}
   // 全国视角：山峰/树林/丘陵画进底图，画得比格子大、按行从后往前叠，缩小时连成山脊和林海（文明6 战略视图的手绘感）
   if(ok(ti)&&!/[#&]ovp=0/.test(location.hash)){g2.save();g2.imageSmoothingEnabled=true;g2.imageSmoothingQuality='high';const hs=R*BS;
@@ -3353,7 +3354,7 @@ const shadow=(x,y,w,a)=>{const g=ctx.createRadialGradient(x+w*0.16,y-w*0.04,0,x+
 const groundPass=(s)=>{const hs=R*s,x0=wx(-HW*s),x1=wx(W+HW*s),y0=wy(-R*s*2),y1=wy(H+R*s*2);const j0=Math.max(0,Math.floor((y0-M.miny)/VH)),j1=Math.min(ROWS-1,Math.ceil((y1-M.miny)/VH)),i0=Math.max(0,Math.floor((x0-M.minx)/HW)-1),i1=Math.min(COLS-1,Math.ceil((x1-M.minx)/HW));
  ctx.save();ctx.imageSmoothingEnabled=true;const sz=FTW*hs/FTS;
  const LT=c=>{if(window.__W&&!/[#&]gpat=0/.test(location.hash)){groundRegions(s);return}for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*COLS+i,t=TER[k];const wt=t===0||t===1||t===11;if(t===12||(wt&&!URB[k])||(URB[k]&&!wt))continue;let[gg,ga]=GOF(k,t,latOf(k));if(URB[k]&&gg<0){gg=2;ga=0.9}if(gg<0)continue;const[x,y]=hc(k);ctx.globalAlpha=Math.max(0.94,Math.min(1,ga*1.08));ctx.drawImage(ftile(gg,Math.floor(rnd(k,14)*8),gg<=3?PN(x,y):0),sx(x)-sz/2,sy(y)-sz/2,sz,sz)}ctx.globalAlpha=1};
- if(window.__W&&ok(wi)){window.__W.draw(ctx,s,sx(0),sy(0),wpatW(),[wx(0),wy(0),wx(W),wy(H)],LT);urbanUnder(s)}else{
+ if(window.__W&&ok(wi)){window.__W.draw(ctx,s,sx(0),sy(0),wpatW(),[wx(0),wy(0),wx(W),wy(H)],LT);reliefDraw(ctx,s,sx(0),sy(0));urbanUnder(s)}else{
  if(ok(wi)){const PW={};for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*COLS+i,t=TER[k];if(t!==0&&t!==1&&t!==11)continue;const[x,y]=hc(k);(PW[t]||(PW[t]=new Path2D()));hexPath(PW[t],sx(x),sy(y),s,1.02)}
   for(const t in PW){const p=wpat(+t);if(!p)continue;p.setTransform(new DOMMatrix().translate(sx(0),sy(0)).scale(s*0.55));ctx.globalAlpha=WOF(+t)[1];ctx.fillStyle=p;ctx.fill(PW[t])}ctx.globalAlpha=1}
  LT(ctx)}
@@ -3389,6 +3390,20 @@ function groundRegions(s,C,OX,OY,ALL){const c2=C||ctx;OX=OX==null?sx(0):OX;OY=OY
  if(!TREG){TREG=[1,2,3].map(c=>window.__W.region(k=>GG[k]>=0&&GG[k]<=3&&(()=>{const[x,y]=hc(k);return PN(x,y)===c})(),4))}
  [['rgba(236,196,92,.16)'],['rgba(86,140,62,.16)'],['rgba(150,118,84,.18)']].forEach(([col],i)=>{c2.fillStyle=col;c2.fill(TREG[i],'evenodd')});
  c2.restore()}
+
+// 平滑地形晕渲：按格高程生成低分辨率高程栅格 → 模糊 → 西北光照晕渲，用 overlay 叠在地面上（取代按格的明暗块）
+let RLF=null;const NORIDGE=/[#&]ridge=0/.test(location.hash),NORELIEF=/[#&]relief=0/.test(location.hash);
+function relief(){if(RLF!==null)return RLF;RLF=false;try{if(typeof ELV==='undefined')return false;const ext=[M.minx-HW,M.miny-R,M.minx+COLS*HW,M.miny+ROWS*VH+R];const KM=Math.max((ext[2]-ext[0])/1400,(ext[3]-ext[1])/1400,R/3);const RW=Math.ceil((ext[2]-ext[0])/KM),RH=Math.ceil((ext[3]-ext[1])/KM);
+ const E=new Float32Array(RW*RH),L=new Uint8Array(RW*RH);for(let y=0;y<RH;y++)for(let x=0;x<RW;x++){const k=hexAt(ext[0]+(x+0.5)*KM,ext[1]+(y+0.5)*KM);if(k<0)continue;const tt=TER[k];if(tt===0||tt===1||tt===11)continue;E[y*RW+x]=ELV[k]*10;L[y*RW+x]=1}
+ const blur=(A,r)=>{const B=new Float32Array(A.length);for(let y=0;y<RH;y++){let s=0;for(let x=-r;x<RW+r;x++){const xa=Math.min(RW-1,Math.max(0,x+r)),xb=Math.min(RW-1,Math.max(0,x-r-1));s+=A[y*RW+xa]-(x-r-1>=0?A[y*RW+xb]:A[y*RW]);if(x>=0&&x<RW)B[y*RW+x]=s/(2*r+1)}}
+  for(let x=0;x<RW;x++){let s=0;for(let y=-r;y<RH+r;y++){const ya=Math.min(RH-1,Math.max(0,y+r)),yb=Math.min(RH-1,Math.max(0,y-r-1));s+=B[ya*RW+x]-(y-r-1>=0?B[yb*RW+x]:B[x]);if(y>=0&&y<RH)A[y*RW+x]=s/(2*r+1)}}};
+ const r=Math.max(1,Math.round(R/KM*0.6));blur(E,r);blur(E,r);
+ const c=document.createElement('canvas');c.width=RW;c.height=RH;const g=c.getContext('2d'),im=g.createImageData(RW,RH);const zf=6/(KM*1000);
+ for(let y=1;y<RH-1;y++)for(let x=1;x<RW-1;x++){const q=y*RW+x;if(!L[q])continue;const dx=(E[q+1]-E[q-1])*zf,dy=(E[q+RW]-E[q-RW])*zf;const nx=-dx,ny=-dy,nz=1,ln=Math.hypot(nx,ny,nz);const sh=(nx*-0.5+ny*-0.5+nz*0.7071)/ln;
+  const v=Math.max(0,Math.min(255,128+(sh-0.7071)*420));const o=q*4;im.data[o]=im.data[o+1]=im.data[o+2]=v;im.data[o+3]=Math.min(255,Math.abs(v-128)*2.2)}
+ g.putImageData(im,0,0);RLF={c,ext,KM}}catch(e){console.warn('relief',e)}return RLF}
+window.__relief=()=>relief();
+function reliefDraw(c2,s,ox,oy){if(NORELIEF)return;const R2=relief();if(!R2)return;c2.save();c2.globalCompositeOperation='overlay';c2.globalAlpha=0.85;c2.imageSmoothingEnabled=true;c2.drawImage(R2.c,ox+R2.ext[0]*s,oy+R2.ext[1]*s,R2.c.width*R2.KM*s,R2.c.height*R2.KM*s);c2.restore()}
 const BLEND=!/[#&]blend=0/.test(location.hash);if(BLEND)window.__gp=s=>{if(ok(gi))groundPass(s)};
 deco=function(k,x,y,s){const t=TER[k],hs=R*s;if(BLEND&&ok(gi)&&!__gd){__gd=true;groundPass(s);queueMicrotask(()=>{__gd=false})}if((t===0||t===1||t===11)&&BLEND&&ok(wi))return _deco(k,x,y,s);if((t===0||t===1||t===11)&&ok(wi)){const[wg,wa]=WOF(t);GDRAW(ctx,k,x,y,s,wg,wa,0.985,wi,2);return _deco(k,x,y,s)}if(URB[k]||!ok(ti))return _deco(k,x,y,s);
  const r=rnd(k,11),lat=latOf(k);let i=-1,w=0,base=y+hs*0.55;const[g,ga]=GOF(k,t,lat);
@@ -3404,12 +3419,19 @@ deco=function(k,x,y,s){const t=TER[k],hs=R*s;if(BLEND&&ok(gi)&&!__gd){__gd=true;
  ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
  if(BLEND&&(t===5||t===6)){const n=rnd(k,31)<0.5?2:3;const P=[];for(let q=0;q<n;q++){const ang=rnd(k,40+q)*6.283,rr=hs*(0.18+rnd(k,50+q)*0.3);P.push([x+Math.cos(ang)*rr,base-hs*0.32+Math.sin(ang)*rr*0.7,w*(0.56+rnd(k,60+q)*0.14),rnd(k,70+q)])}
   P.forEach(([px,py,ww])=>shadow(px,py,ww*0.8,0.22));P.sort((a,b)=>a[1]-b[1]).forEach(([px,py,ww,rr])=>{const ii=t===6?(rr<0.7?6:7):(latOf(k)>CON?(rr<0.7?4:5):(rr<0.75?5:4));spr(ti,TS,ii,px,py,ww)})}
+ else if(BLEND&&(t===9||t===10)&&!NORIDGE){// 连绵山脊：在本格中心和朝向相邻山格的方向各放山峰，相邻格的山峰首尾相接；越高越大，高海拔用雪峰
+  const em=ELV[k]*10,P=[];const[cx,cy]=hc(k);const big=Math.max(0.75,Math.min(1.25,0.75+em/6000));
+  const snow=q=>t===10||em+q*300>(latOf(k)>40?2600:4200);
+  P.push([x+(rnd(k,32)-0.5)*hs*0.2,base-hs*0.05,hs*1.45*big,snow(1)?(rnd(k,35)<0.5?2:3):(r<0.5?0:1)]);
+  nbrs(k).forEach((n,qi)=>{if(TER[n]!==9&&TER[n]!==10)return;const[nx,ny]=hc(n);if(ny<cy-1||(Math.abs(ny-cy)<1&&nx<cx))return;const dx=(nx-cx)*s*0.5,dy=(ny-cy)*s*0.5;const e2=(ELV[n]*10+em)/2;
+   P.push([x+dx+(rnd(k,80+qi)-0.5)*hs*0.15,base-hs*0.05+dy,hs*1.15*Math.max(0.7,Math.min(1.2,0.7+e2/6000)),(t===10||e2>(latOf(k)>40?2600:4200))?(rnd(k,90+qi)<0.5?2:3):(rnd(k,95+qi)<0.5?0:1)])});
+  P.sort((a,b)=>a[1]-b[1]).forEach(([px,py,ww,ii])=>{shadow(px,py,ww*0.95,0.3);spr(ti,TS,ii,px,py,ww)})}
  else if(BLEND&&(t===9||t===10||t===4)){shadow(x+(rnd(k,32)-0.5)*hs*0.3,base,w*(t===4?0.85:1.05),t===4?0.2:0.32);spr(ti,TS,i,x+(rnd(k,32)-0.5)*hs*0.3,base+(rnd(k,33)-0.5)*hs*0.12,w*(0.85+rnd(k,34)*0.2))}
  else spr(ti,TS,i,x,base,w);ctx.restore()};
 const _dc=drawCity;
 drawCity=function(k,x,y,hs){if(!ok(ci)||GH())return _dc(k,x,y,hs);
  const t=UT[k],ctr=URB[k]===2;const row=ctr?[1,1,2,3,3][t]:[0,0,1,2,2][t];const i=row*4+((k*7)%4);
- ctx.save();ctx.fillStyle='rgba(60,45,25,.28)';ctx.beginPath();hexPath(ctx,x,y,hs/R,0.82);ctx.fill();
+ ctx.save();if(!window.__W){ctx.fillStyle='rgba(60,45,25,.28)';ctx.beginPath();hexPath(ctx,x,y,hs/R,0.82);ctx.fill()}
  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';spr(ci,CS,i,x,y+hs*0.62,hs*(ctr?1.85:1.6));ctx.restore()};
 }catch(e){console.warn('tiles',e)}})();
 
