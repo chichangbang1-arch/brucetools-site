@@ -3736,6 +3736,16 @@ if(EQON){let on=true,EQ=[];
  load();setInterval(load,10*60000);window.__eq=()=>EQ}
 }catch(e){console.warn('livedata',e)}})();
 
+;(()=>{try{if(typeof LENS==='undefined'||!LENS.hp||!LENS.inc)return;const S={"t": "买房力（城镇人均年收入能买几平方米二手房）", "b": "🏡 买房力", "u": "㎡"};
+const L={t:S.t,log:false,ramp:[[150,40,40],[215,110,60],[235,190,90],[150,200,110],[60,170,120]],val:c=>c.isProv?null:(c.hp&&c.inc?c.inc/c.hp:null),unit:v=>v.toFixed(1)+S.u};
+const vs=cities.map(L.val).filter(v=>v!=null&&v>0).sort((a,b)=>a-b);if(vs.length<10)return;L.min=vs[Math.floor(vs.length*0.03)];L.max=vs[Math.floor(vs.length*0.97)];
+L.norm=v=>(v-L.min)/(L.max-L.min);L.pmin=L.min;L.pmax=L.max;L.pnorm=L.norm;
+L.col=k=>{const t=TER[k];if(t<=1||t===12)return TCOL[t];if(level==='prov')return'#3a3f47';const p=PREF[k];const c=p>=0?prefCity[p]:null;const v=c?L.val(c):null;if(v==null)return'#3a3f47';return ramp(L.ramp,Math.max(0,Math.min(1,L.norm(v))))};
+LENS.afford=L;
+const hb=document.querySelector('#lens button[data-l="hp"]');if(!hb)return;const b=document.createElement('button');b.dataset.l='afford';b.textContent=S.b;hb.after(b);
+b.onclick=()=>{document.querySelectorAll('#lens button[data-l]:not(#hsrBtn):not(#wdBtn)').forEach(x=>x.classList.remove('on'));b.classList.add('on');lens='afford';try{for(const k in cache)if(k.indexOf('afford')===0)delete cache[k]}catch(e){}legend();draw()};
+}catch(e){console.warn('afford',e)}})();
+
 ;(()=>{try{
 if(typeof cities==='undefined'||typeof TER==='undefined')return;
 if(/[#&]dn=0/.test(location.hash))return;
