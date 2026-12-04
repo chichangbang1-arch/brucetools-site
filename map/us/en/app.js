@@ -3322,6 +3322,24 @@ if(typeof PROV!=='undefined'&&typeof PV!=='undefined'){
  window.__banC=c=>{if(c.kind==='sar')return null;const h=ci(c);return h?[mix(h,c.capital?0.28:0.42),mix(h,c.capital?0.55:0.66)]:null};
  window.__banB=c=>{const h=ci(c);return h?mix(h,0.72):null};
 }
+// ---------- 城池：城市中心格画立体城墙 + 六角塔楼 + 城门（省会/首都金顶） ----------
+{const CS=cities.filter(c=>c.hex!=null&&c.hex>=0&&!c.isProv);
+ const wall=(c,X,Y,s,back)=>{const sc=0.9,K=R*s,wt=K*0.13,h=K*0.13,P=[],Q=[];for(let a=0;a<6;a++){P.push([X+HX[a]*s*sc,Y+HY[a]*s*sc]);Q.push([X+HX[a]*s*(sc-0.15),Y+HY[a]*s*(sc-0.15)])}
+  const up=p=>[p[0],p[1]-h];const gold=c.national||c.capital;
+  ctx.save();ctx.lineJoin='round';ctx.lineWidth=Math.max(1,K*0.018);ctx.strokeStyle='#3b3022';
+  const band=a=>{const b=(a+1)%6,p=up(P[a]),q=up(P[b]),r=up(Q[b]),t=up(Q[a]);ctx.fillStyle='#cdb991';ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0],q[1]);ctx.lineTo(r[0],r[1]);ctx.lineTo(t[0],t[1]);ctx.closePath();ctx.fill();ctx.stroke();
+   if(K>22){ctx.fillStyle='#b9a47c';const n=Math.max(2,Math.round(Math.hypot(q[0]-p[0],q[1]-p[1])/(wt*0.9)));for(let i=1;i<n;i+=2){const t0=i/n,t1=(i+0.55)/n;const x0=p[0]+(q[0]-p[0])*t0,y0=p[1]+(q[1]-p[1])*t0,x1=p[0]+(q[0]-p[0])*t1,y1=p[1]+(q[1]-p[1])*t1;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.lineTo(x1,y1-wt*0.45);ctx.lineTo(x0,y0-wt*0.45);ctx.closePath();ctx.fill();ctx.stroke()}}};
+  const tr=wt*0.95,th=h*1.7;const tower=a=>{const[x,y]=P[a];ctx.fillStyle='#8a775a';ctx.beginPath();ctx.moveTo(x-tr,y);ctx.lineTo(x-tr,y-th);ctx.lineTo(x+tr,y-th);ctx.lineTo(x+tr,y);ctx.ellipse(x,y,tr,tr*0.45,0,0,Math.PI);ctx.closePath();ctx.fill();ctx.stroke();
+   ctx.fillStyle='#d6c39b';ctx.beginPath();ctx.ellipse(x,y-th,tr,tr*0.45,0,0,7);ctx.fill();ctx.stroke();
+   ctx.fillStyle=gold?'#e2b53e':'#9c3b2e';ctx.beginPath();ctx.moveTo(x-tr*1.12,y-th);ctx.lineTo(x,y-th-tr*1.9);ctx.lineTo(x+tr*1.12,y-th);ctx.ellipse(x,y-th,tr*1.12,tr*0.5,0,0,Math.PI);ctx.closePath();ctx.fill();ctx.stroke()};
+  if(back){band(4);band(5);tower(5);ctx.restore();return}
+  for(const a of [0,1,2,3]){const b=(a+1)%6;const p=P[a],q=P[b];ctx.fillStyle=a===1||a===2?'#7d6b52':'#8f7c60';ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0],q[1]);ctx.lineTo(q[0],q[1]-h);ctx.lineTo(p[0],p[1]-h);ctx.closePath();ctx.fill();ctx.stroke()}
+  {const p=P[1],q=P[2],m=[(p[0]+q[0])/2,(p[1]+q[1])/2],gw=K*0.16;ctx.fillStyle='#2a1f14';ctx.beginPath();ctx.moveTo(m[0]-gw/2,m[1]+gw*0.12);ctx.lineTo(m[0]-gw/2,m[1]-h*0.45);ctx.arc(m[0],m[1]-h*0.45,gw/2,Math.PI,0);ctx.lineTo(m[0]+gw/2,m[1]-gw*0.12);ctx.closePath();ctx.fill()}
+  band(0);band(3);band(1);band(2);[4,0,3,1,2].forEach(tower);ctx.restore()};
+ const AT=new Map();CS.forEach(c=>{if(!AT.has(c.hex))AT.set(c.hex,c)});
+ const wallOn=()=>!/[#&]wall=0/.test(location.hash)&&!(typeof GAME!=='undefined'&&GAME&&GAME.hide);
+ if(typeof drawCity==='function'){const _dc=drawCity;drawCity=function(k,x,y,hs){const c=AT.get(k);const on=c&&hs>=15&&wallOn();if(on)wall(c,x,y,hs/R,true);const r=_dc.apply(this,arguments);if(on)wall(c,x,y,hs/R,false);return r}}
+}
 draw();
 }catch(e){console.warn('civlook',e)}})();
 
