@@ -3231,7 +3231,7 @@ function draw(c,s,ox,oy,pat,vis,landTiles){const px=1/s;const CP=coast(vis[0],vi
  // 水：深蓝底 + 水纹 + 沿岸渐变浅水 + 浪沫
  c.save();c.transform(s,0,0,s,ox,oy);c.clip(WATER,'evenodd');c.lineJoin='round';c.lineCap='round';c.fillStyle=WC.deep;FR();
  if(pat){c.globalAlpha=0.38;c.fillStyle=pat;FR();c.globalAlpha=1}
- [[4.2,WC.mid+'.30)'],[2.9,WC.mid+'.32)'],[2.0,WC.sh+'.30)'],[1.25,WC.sh+'.38)'],[0.7,WC.lt+'.40)'],[0.32,WC.lt+'.50)']].forEach(([w,col])=>{c.strokeStyle=col;c.lineWidth=R*w;c.stroke(CP)});
+ for(let i=0;i<16;i++){const u=i/15,w=4.6-4.35*Math.pow(u,0.8);const r=Math.round(36+(150-36)*u*u),g=Math.round(118+(228-118)*u),b=Math.round(168+(214-168)*u);c.strokeStyle='rgba('+r+','+g+','+b+','+(0.075+0.05*u).toFixed(3)+')';c.lineWidth=R*w;c.stroke(CP)}
  c.strokeStyle='rgba(255,255,255,.28)';c.lineWidth=Math.max(R*0.16,3*px);c.stroke(CP);c.strokeStyle='rgba(250,255,255,.8)';c.lineWidth=Math.max(R*0.035,1.1*px);c.stroke(CP);c.restore()}
 window.__W={LAND,WATER,coast,draw,SM};
 }catch(e){console.warn('water',e)}})();
