@@ -3293,7 +3293,19 @@ const _bc=buildCache;buildCache=function(L){const c=_bc(L);if(L==='terrain'&&ok(
     if(i<0)continue;const[x,y]=hc(k);const X=(x-M.minx+HW/2)*BS+(rnd(k,21)-0.5)*hs*0.3,Y=(y-M.miny+R)*BS+hs*0.62;const[sw,sh]=TS[i];const h=w*sh/sw;g2.drawImage(ti,(i%4)*CELL+(CELL-sw)/2,Math.floor(i/4)*CELL+CELL-sh,sw,sh,X-w/2,Y-h,w,h)}
    g2.restore()}}return c};
 window.__liveS=0.8;
-deco=function(k,x,y,s){const t=TER[k],hs=R*s;if((t===0||t===1||t===11)&&ok(wi)){const[wg,wa]=WOF(t);GDRAW(ctx,k,x,y,s,wg,wa,0.985,wi,2);return _deco(k,x,y,s)}if(URB[k]||!ok(ti))return _deco(k,x,y,s);
+// 地形融合：羽化的地面纹理块（比格子大 12%、边缘渐隐），每帧在第一次 deco 时一次画完所有可见陆地格，消除马赛克接缝
+const FT={};const FTS=64,FTW=Math.ceil(FTS*2.5);
+const ftile=(gg,v)=>{const key=gg*8+v;if(FT[key])return FT[key];const c=document.createElement('canvas');c.width=c.height=FTW;const g=c.getContext('2d');const GS=288,win=GS*0.72;
+ const gx=(gg%3)*GS+((v*0.37)%1)*(GS-win),gy=Math.floor(gg/3)*GS+((v*0.61)%1)*(GS-win);g.save();if(v&1){g.translate(FTW,0);g.scale(-1,1)}g.drawImage(gi,gx,gy,win,win,0,0,FTW,FTW);g.restore();
+ const m=document.createElement('canvas');m.width=m.height=FTW;const mg=m.getContext('2d');mg.filter='blur('+(FTS*0.09)+'px)';mg.fillStyle='#fff';mg.beginPath();hexPath(mg,FTW/2,FTW/2,FTS/R,1.08);mg.fill();
+ g.globalCompositeOperation='destination-in';g.drawImage(m,0,0);return FT[key]=c};
+let __gd=false;
+const groundPass=(s)=>{const hs=R*s,x0=wx(-HW*s),x1=wx(W+HW*s),y0=wy(-R*s*2),y1=wy(H+R*s*2);const j0=Math.max(0,Math.floor((y0-M.miny)/VH)),j1=Math.min(ROWS-1,Math.ceil((y1-M.miny)/VH)),i0=Math.max(0,Math.floor((x0-M.minx)/HW)-1),i1=Math.min(COLS-1,Math.ceil((x1-M.minx)/HW));
+ ctx.save();ctx.imageSmoothingEnabled=true;const sz=FTW*hs/FTS;
+ for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*COLS+i,t=TER[k];if(t===0||t===1||t===11||t===12||URB[k])continue;const[gg,ga]=GOF(k,t,latOf(k));if(gg<0)continue;const[x,y]=hc(k);ctx.globalAlpha=Math.max(0.94,Math.min(1,ga*1.08));ctx.drawImage(ftile(gg,Math.floor(rnd(k,14)*8)),sx(x)-sz/2,sy(y)-sz/2,sz,sz)}
+ ctx.globalAlpha=1;ctx.strokeStyle='rgba(20,30,20,.07)';ctx.lineWidth=1;ctx.beginPath();let n=0;for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*COLS+i;if(PREF[k]<0)continue;const[x,y]=hc(k);hexPath(ctx,sx(x),sy(y),s,1);if(++n%400===0){ctx.stroke();ctx.beginPath()}}ctx.stroke();ctx.restore()};
+const BLEND=!/[#&]blend=0/.test(location.hash);
+deco=function(k,x,y,s){const t=TER[k],hs=R*s;if(BLEND&&ok(gi)&&!__gd){__gd=true;groundPass(s);queueMicrotask(()=>{__gd=false})}if((t===0||t===1||t===11)&&ok(wi)){const[wg,wa]=WOF(t);GDRAW(ctx,k,x,y,s,wg,wa,0.985,wi,2);return _deco(k,x,y,s)}if(URB[k]||!ok(ti))return _deco(k,x,y,s);
  const r=rnd(k,11),lat=latOf(k);let i=-1,w=0,base=y+hs*0.55;const[g,ga]=GOF(k,t,lat);
  if(t===9){i=r<0.5?0:1;w=hs*1.75}
  else if(t===10){i=(r<0.35||lat>40)?2:3;w=hs*1.75}
@@ -3302,9 +3314,13 @@ deco=function(k,x,y,s){const t=TER[k],hs=R*s;if((t===0||t===1||t===11)&&ok(wi)){
  else if(t===4){if(r<0.55){i=8;w=hs*1.35}}
  else if(t===8){if(MID==='cn'&&r<0.12){i=10;w=hs*1.15}}
  else if(t===3){if(MID==='cn'&&r<0.1&&lat>38){i=11;w=hs*1.1}}
- if(g>=0&&ok(gi))GDRAW(ctx,k,x,y,s,g,ga,0.985);
+ if(g>=0&&ok(gi)&&!BLEND)GDRAW(ctx,k,x,y,s,g,ga,0.985);
  if(i<0){if(g<0)return _deco(k,x,y,s);return}
- ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';spr(ti,TS,i,x,base,w);ctx.restore()};
+ ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+ if(BLEND&&(t===5||t===6)){const n=rnd(k,31)<0.5?2:3;const P=[];for(let q=0;q<n;q++){const ang=rnd(k,40+q)*6.283,rr=hs*(0.18+rnd(k,50+q)*0.3);P.push([x+Math.cos(ang)*rr,base-hs*0.32+Math.sin(ang)*rr*0.7,w*(0.56+rnd(k,60+q)*0.14),rnd(k,70+q)])}
+  P.sort((a,b)=>a[1]-b[1]).forEach(([px,py,ww,rr])=>{const ii=t===6?(rr<0.7?6:7):(latOf(k)>CON?(rr<0.7?4:5):(rr<0.75?5:4));spr(ti,TS,ii,px,py,ww)})}
+ else if(BLEND&&(t===9||t===10||t===4)){spr(ti,TS,i,x+(rnd(k,32)-0.5)*hs*0.3,base+(rnd(k,33)-0.5)*hs*0.12,w*(0.85+rnd(k,34)*0.2))}
+ else spr(ti,TS,i,x,base,w);ctx.restore()};
 const _dc=drawCity;
 drawCity=function(k,x,y,hs){if(!ok(ci)||GH())return _dc(k,x,y,hs);
  const t=UT[k],ctr=URB[k]===2;const row=ctr?[1,1,2,3,3][t]:[0,0,1,2,2][t];const i=row*4+((k*7)%4);
