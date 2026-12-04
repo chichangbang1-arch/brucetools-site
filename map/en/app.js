@@ -3412,6 +3412,51 @@ draw();
 }catch(e){console.warn('civlook',e)}})();
 
 ;(()=>{try{
+if(typeof TER==='undefined'||typeof PREF==='undefined'||typeof prefCity==='undefined'||typeof ELV==='undefined')return;
+if(/[#&]season=0/.test(location.hash))return;
+const OWN=t=>!(t===0||t===1||t===11||t===12);
+const hm=location.hash.match(/[#&]doy=(\d+)/);let DOY=hm?+hm[1]:Math.floor((Date.now()-Date.UTC(new Date().getUTCFullYear(),0,0))/864e5);
+// 每格的气候参数：所在地级单位城市的 1/7 月均温，海拔修正
+const KS=[],JAN=[],JUL=[],CLS=[];
+for(let k=0;k<N;k++){const t=TER[k];if(!OWN(t)||URB[k]||t===7||t===9||t===10||t===6)continue;const p=PREF[k];const c=p>=0?prefCity[p]:null;if(!c||!c.clim)continue;
+ const ce=c.hex!=null&&c.hex>=0?ELV[c.hex]:ELV[k];const dz=(ELV[k]-ce)*10*0.0065;KS.push(k);JAN.push(c.clim[2]-dz);JUL.push(c.clim[3]-dz);CLS.push(t)}
+if(!KS.length)return;
+// 世界栅格：每像素 → 格
+let bx=[1e9,1e9,-1e9,-1e9];KS.forEach(k=>{const[x,y]=hc(k);if(x<bx[0])bx[0]=x;if(y<bx[1])bx[1]=y;if(x>bx[2])bx[2]=x;if(y>bx[3])bx[3]=y});
+const X0=bx[0]-R*2,Y0=bx[1]-R*2,X1=bx[2]+R*2,Y1=bx[3]+R*2;const KM=Math.max((X1-X0)/1100,(Y1-Y0)/1100,R/5);const RW=Math.ceil((X1-X0)/KM),RH=Math.ceil((Y1-Y0)/KM);
+const IDX=new Int32Array(RW*RH).fill(-1);{const pos=new Map();KS.forEach((k,i)=>pos.set(k,i));for(let y=0;y<RH;y++)for(let x=0;x<RW;x++){const k=hexAt(X0+(x+0.5)*KM,Y0+(y+0.5)*KM);const i=k>=0?pos.get(k):undefined;if(i!==undefined)IDX[y*RW+x]=i}}
+const CA=document.createElement('canvas'),CB=document.createElement('canvas');CA.width=CB.width=RW;CA.height=CB.height=RH;
+const sm=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
+const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+const C={tan:hex('#b8995a'),brown:hex('#a27b4c'),bare:hex('#8b7a67'),red:hex('#d4552a'),gold:hex('#e2b13e'),yel:hex('#d9b24c'),spr:hex('#8ef04a'),reed:hex('#b39a68')};
+function build(){const n=KS.length;const ST=new Float32Array(n*4);   // [冬眠, 秋, 春, 落叶比例]
+ for(let i=0;i<n;i++){const mid=(JAN[i]+JUL[i])/2,amp=(JUL[i]-JAN[i])/2,ph=2*Math.PI*(DOY-20)/365;const T=mid-amp*Math.cos(ph),rising=Math.sin(ph)>0;
+  const ever=JAN[i]>=12;const dec=ever?0:1-sm(1,10,JAN[i]);
+  const dorm=ever?0:sm(7,0,T);const aut=ever||rising?0:(1-dorm)*Math.max(0,1-Math.abs(T-10.5)/7.5);const spr=ever||!rising?0:(1-dorm)*Math.max(0,1-Math.abs(T-12)/6.5);
+  ST[i*4]=dorm;ST[i*4+1]=aut;ST[i*4+2]=spr;ST[i*4+3]=dec}
+ const a=CA.getContext('2d').createImageData(RW,RH),b=CB.getContext('2d').createImageData(RW,RH);
+ for(let q=0;q<RW*RH;q++){const i=IDX[q];if(i<0)continue;const t=CLS[i],dorm=ST[i*4],aut=ST[i*4+1],spr=ST[i*4+2],dec=ST[i*4+3];let col=null,al=0,de=0;
+  if(t===2){if(dorm>0.05){col=C.brown;al=dorm*0.5;de=dorm*0.45}if(aut>al){col=C.gold;al=aut*0.55}}
+  else if(t===5){const d=dorm*dec;if(d>0.05){col=C.bare;al=d*0.5;de=d*0.55}if(aut*dec>al){col=C.red;al=aut*dec*0.6}}
+  else if(t===13){if(dorm>0.05){col=C.reed;al=dorm*0.5;de=dorm*0.4}if(aut>al){col=C.yel;al=aut*0.4}}
+  else{if(dorm>0.05){col=C.tan;al=dorm*(t===8?0.6:0.52);de=dorm*0.5}if(aut>al){col=C.yel;al=aut*0.45}}
+  if(spr>al*0.8&&spr>0.05){col=C.spr;al=spr*0.5;de=0}
+  const o=q*4;if(col&&al>0.02){b.data[o]=col[0];b.data[o+1]=col[1];b.data[o+2]=col[2];b.data[o+3]=255*Math.min(0.7,al)}if(de>0.02){a.data[o]=a.data[o+1]=a.data[o+2]=128;a.data[o+3]=255*Math.min(0.6,de)}}
+ CA.getContext('2d').putImageData(a,0,0);CB.getContext('2d').putImageData(b,0,0)}
+build();
+const c0=window.__civ;window.__civ=function(L){if(L==='terrain'){const s=view.s,X=sx(X0),Y=sy(Y0),w=RW*KM*s,h=RH*KM*s;ctx.save();ctx.imageSmoothingEnabled=s<2;
+  ctx.globalCompositeOperation='saturation';ctx.drawImage(CA,X,Y,w,h);ctx.globalCompositeOperation='color';ctx.drawImage(CB,X,Y,w,h);ctx.restore()}
+ if(c0)return c0.apply(this,arguments)};
+window.__seasonSet=d=>{DOY=((Math.round(d)-1)%365+365)%365+1;build();draw()};window.__seasonDoy=()=>DOY;
+// 时钟弹窗里加「播放四季」
+const addBtn=()=>{const b=document.querySelector('#dnPop .b');if(!b||document.getElementById('ssP'))return;const x=document.createElement('button');x.id='ssP';x.textContent='🍂 ▶';let tm=null;
+ x.onclick=()=>{if(tm){clearInterval(tm);tm=null;x.textContent='🍂 ▶';return}let d=1;x.textContent='🍂 ⏸';tm=setInterval(()=>{d+=4;if(d>365){clearInterval(tm);tm=null;x.textContent='🍂 ▶';window.__seasonSet(Math.floor((Date.now()-Date.UTC(new Date().getUTCFullYear(),0,0))/864e5));return}window.__seasonSet(d);
+  const e=document.getElementById('dnT');if(e){const dt=new Date(Date.UTC(2026,0,d));e.textContent=(dt.getUTCMonth()+1)+'/'+dt.getUTCDate()}},130)};b.appendChild(x)};
+setTimeout(addBtn,800);setTimeout(addBtn,3000);
+draw();
+}catch(e){console.warn('seasons',e)}})();
+
+;(()=>{try{
 if(typeof cities==='undefined'||typeof TER==='undefined'||/[#&]wx=0/.test(location.hash))return;
 const S={"src": "Live weather: Open-Meteo.com"};let on=true,WX=null;
 const OWN=t=>!(t===0||t===1||t===11||t===12);
