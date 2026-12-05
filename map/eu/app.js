@@ -3204,6 +3204,15 @@ if(/[#&]patch=1/.test(location.hash))setTimeout(open,900);
 })();
 ;(()=>{try{if(typeof TER==='undefined'||/[#&]geofix=0/.test(location.hash))return;for(const k of [18957, 24290, 24291, 24534, 24779, 24780, 48253, 48988, 48989, 49233]){if(k>=0&&k<TER.length&&!(typeof URB!=='undefined'&&URB[k]))TER[k]=1}}catch(e){console.warn('geofix',e)}})();
 ;(()=>{try{
+if(/[#&]urb2=0/.test(location.hash)||typeof URB==='undefined'||typeof cities==='undefined')return;
+const DEN=2600,hexA=2.598*R*R;
+[...cities].filter(c=>c.hex!=null&&c.hex>=0&&c.pop).sort((a,b)=>b.pop-a.pop).forEach(c=>{
+ let A=c.pop*1e4*0.8/DEN;if(c.area)A=Math.min(A,c.area*0.7);const n=A/hexA;if(n<1.5)return;
+ const rad=Math.min(4,Math.ceil((-3+Math.sqrt(9+12*(n-1)))/6));const t=UT[c.hex];let ring=[c.hex];const seen=new Set(ring);
+ for(let r=0;r<rad;r++){const nx=[];ring.forEach(h=>nbrs(h).forEach(m=>{if(seen.has(m))return;seen.add(m);if(TER[m]===0||TER[m]===1||TER[m]===12||TER[m]===11)return;if(!URB[m]){URB[m]=1;UT[m]=Math.max(0,t-1-Math.floor(r*2/Math.max(1,rad-1)))}nx.push(m)}));ring=nx}});
+}catch(e){console.warn('urbfoot',e)}})();
+
+;(()=>{try{
 if(typeof TER==='undefined'||typeof HX==='undefined'||typeof nbrs!=='function'||/[#&]water=0/.test(location.hash))return;
 const WAT=t=>t===0||t===1||t===11;
 function nbAcross(k,a){const[x,y]=hc(k);const b=(a+1)%6;const mx=x+(HX[a]+HX[b])/2,my=y+(HY[a]+HY[b])/2;const px=2*mx-x,py=2*my-y;let best=-1,bd=R*R*0.3;for(const n of nbrs(k)){const[nx,ny]=hc(n);const d=(nx-px)**2+(ny-py)**2;if(d<bd){bd=d;best=n}}return best}

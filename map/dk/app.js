@@ -3274,6 +3274,15 @@ if(/[#&]patch=1/.test(location.hash))setTimeout(open,900);
 })();
 ;(()=>{try{if(typeof TER==='undefined'||/[#&]geofix=0/.test(location.hash))return;for(const k of [7514, 7657, 7801, 10128, 10129, 10273, 10417, 12998, 12999, 13141, 13142, 13143, 13266, 13287, 13410, 13431, 13555, 14276, 14309, 14420, 14563, 14585, 14708, 14732, 14761, 14876, 14904, 15014, 15024, 15025, 15026, 15027, 15049, 15158, 15170, 15312, 15313, 15314, 15315, 15341, 15343, 15446, 15468, 15590, 15609, 15625, 15626, 15736, 15758, 15768, 15905, 15906, 15907, 15913, 16040, 16051, 16056, 16196, 16199, 16200, 16340, 16341, 16342, 16343, 16484, 16486, 16487, 16627, 16628, 16629, 16630, 16768, 16774, 16918]){if(k>=0&&k<TER.length&&!(typeof URB!=='undefined'&&URB[k]))TER[k]=1}}catch(e){console.warn('geofix',e)}})();
 ;(()=>{try{
+if(/[#&]urb2=0/.test(location.hash)||typeof URB==='undefined'||typeof cities==='undefined')return;
+const DEN=2600,hexA=2.598*R*R;
+[...cities].filter(c=>c.hex!=null&&c.hex>=0&&c.pop).sort((a,b)=>b.pop-a.pop).forEach(c=>{
+ let A=c.pop*1e4*0.8/DEN;if(c.area)A=Math.min(A,c.area*0.7);const n=A/hexA;if(n<1.5)return;
+ const rad=Math.min(4,Math.ceil((-3+Math.sqrt(9+12*(n-1)))/6));const t=UT[c.hex];let ring=[c.hex];const seen=new Set(ring);
+ for(let r=0;r<rad;r++){const nx=[];ring.forEach(h=>nbrs(h).forEach(m=>{if(seen.has(m))return;seen.add(m);if(TER[m]===0||TER[m]===1||TER[m]===12||TER[m]===11)return;if(!URB[m]){URB[m]=1;UT[m]=Math.max(0,t-1-Math.floor(r*2/Math.max(1,rad-1)))}nx.push(m)}));ring=nx}});
+}catch(e){console.warn('urbfoot',e)}})();
+
+;(()=>{try{
 if(typeof TER==='undefined'||typeof HX==='undefined'||typeof nbrs!=='function'||/[#&]water=0/.test(location.hash))return;
 const WAT=t=>t===0||t===1||t===11;
 function nbAcross(k,a){const[x,y]=hc(k);const b=(a+1)%6;const mx=x+(HX[a]+HX[b])/2,my=y+(HY[a]+HY[b])/2;const px=2*mx-x,py=2*my-y;let best=-1,bd=R*R*0.3;for(const n of nbrs(k)){const[nx,ny]=hc(n);const d=(nx-px)**2+(ny-py)**2;if(d<bd){bd=d;best=n}}return best}
