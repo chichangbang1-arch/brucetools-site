@@ -747,3 +747,75 @@
 
 /map/ru/ru/app.js
   Cache-Control: public, max-age=31536000, immutable
+
+/map/me/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/me/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/me/en/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/me/en/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/me/cnr/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/me/cnr/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/md/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/md/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/md/en/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/md/en/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/md/ro/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/md/ro/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/ba/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/ba/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/ba/en/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/ba/en/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/ba/bs/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/ba/bs/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/is/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/is/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/is/en/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/is/en/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/is/is/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/is/is/app.js
+  Cache-Control: public, max-age=31536000, immutable
