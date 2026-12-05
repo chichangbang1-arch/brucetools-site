@@ -174,10 +174,11 @@ function render(){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#05080d';ctx.
  for(let k=0;k<N;k++){if(!cellVisible(k))continue;const t=TER[k];if(CC[k]===OCEAN&&t===0)continue;vis.push(k);const c=cellCol(k);let a=groups.get(c);if(!a)groups.set(c,a=[]);a.push(k)}
  const poly=k=>{const L=G.corn[k];ctx.moveTo(TX[L[0]],TY[L[0]]);for(let i=1;i<L.length;i++)ctx.lineTo(TX[L[i]],TY[L[i]]);ctx.closePath()};
  for(const [c,a] of groups){ctx.fillStyle=c;for(let s=0;s<a.length;s+=500){ctx.beginPath();for(let j=s;j<Math.min(a.length,s+500);j++)poly(a[j]);ctx.fill()}}
+ if(window.__gFill)try{window.__gFill(vis,cellPx,poly)}catch(e){}
  // hex outlines when zoomed
  if(cellPx>9){ctx.strokeStyle='rgba(0,0,0,.13)';ctx.lineWidth=0.6;ctx.beginPath();for(const k of vis)if(CC[k]!==OCEAN)poly(k);ctx.stroke()}
  // decorations
- if(cellPx>16&&lens==='terrain'){const hs=cellPx*0.55;for(const k of vis){if(CC[k]===OCEAN||PZ[k]<0.25)continue;deco(k,PX[k],PY[k],hs)}}
+ if(cellPx>(window.__gDecoPx||16)&&lens==='terrain'){const hs=cellPx*0.55;for(const k of (window.__gDecoSort?vis.slice().sort((a,b)=>PY[a]-PY[b]):vis)){if(CC[k]===OCEAN||PZ[k]<0.25)continue;deco(k,PX[k],PY[k],hs)}}
  // borders
  const edge=(k,i)=>{const L=G.corn[k];const a=L[i],b=L[(i+1)%L.length];ctx.moveTo(TX[a],TY[a]);ctx.lineTo(TX[b],TY[b])};
  ctx.beginPath();for(const k of vis){const c=CC[k];if(c===OCEAN)continue;const nb=G.nb[k];for(let i=0;i<nb.length;i++){const n=nb[i];if(CC[n]!==c&&CC[n]!==OCEAN&&n>k)edge(k,i)}}
@@ -190,6 +191,7 @@ function render(){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#05080d';ctx.
  if(hov>=0&&hov!==sel)outline(hov,'rgba(255,255,255,.7)',1.6);
  if(GAME&&GAME.marks)for(const m of GAME.marks){outline(m,'rgba(10,10,10,.8)',4);outline(m,'#ff8a7a',2)}
  if(sel>=0){outline(sel,'rgba(10,10,10,.85)',5);outline(sel,'#ffe08a',2.4)}
+ if(window.__gSky)try{window.__gSky(cellPx,vis)}catch(e){}
  // limb shading
  g=ctx.createRadialGradient(cx-R*0.25,cy-R*0.3,R*0.2,cx,cy,R*1.01);g.addColorStop(0,'rgba(255,255,255,.06)');g.addColorStop(0.65,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,5,15,.55)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,R*1.005,0,7);ctx.fill();
  drawLabels(cellPx);
@@ -430,6 +432,137 @@ $('sG').textContent=fmtMoney(D.world.gdp[1]);$('sP').textContent=fmtPop(D.world.
 $('tlR').max=Math.max(0,TLY.length-1);$('tlPlay').textContent=TLS.play;$('tlPlay').onclick=()=>{if(tlPlay){tlStop();return}if(tlT>=TLY.length-1)tlSet(0);tlPlay=true;tlLast=0;$('tlPlay').textContent=TLS.pause;requestAnimationFrame(tlTick)};$('tlR').oninput=e=>{tlStop();tlSet(+e.target.value)};
 readHash();recolor();setLens(lens);resize();loop();
 setTimeout(()=>{$('hint').style.opacity=0},7000);
+
+// ===== 地球仪 Plus：文明7 美术 + 地球质感 + 打通国家地图 + 实时图层 =====
+;(()=>{try{
+const LG=/\/world\/es\//.test(location.pathname)?'es':/\/world\/en\//.test(location.pathname)?'en':'zh';
+const TX3={
+ zh:{enter:n=>`进入 ${n} 文明地图 →`,enterS:n=>`🔍 ${n} 文明地图`,sky:'昼夜与云层',quake:'近 7 天地震',air:'实时空气质量',qn:n=>`🌋 ${n}`,mag:'震级',ago:h=>h<1?'刚刚':h<24?`${Math.round(h)} 小时前`:`${Math.round(h/24)} 天前`,src:'USGS 地震数据',asrc:'Open-Meteo / CAMS 空气质量',aqi:'AQI'},
+ es:{enter:n=>`Abrir el mapa Civ de ${n} →`,enterS:n=>`🔍 Mapa Civ de ${n}`,sky:'Día/noche y nubes',quake:'Sismos (7 días)',air:'Calidad del aire',qn:n=>`🌋 ${n}`,mag:'Magnitud',ago:h=>h<1?'ahora':h<24?`hace ${Math.round(h)} h`:`hace ${Math.round(h/24)} d`,src:'Datos sísmicos USGS',asrc:'Calidad del aire Open-Meteo / CAMS',aqi:'AQI'},
+ en:{enter:n=>`Open the ${n} Civ map →`,enterS:n=>`🔍 ${n} Civ map`,sky:'Day/night & clouds',quake:'Quakes (7 days)',air:'Live air quality',qn:n=>`🌋 ${n}`,mag:'Magnitude',ago:h=>h<1?'just now':h<24?`${Math.round(h)} h ago`:`${Math.round(h/24)} d ago`,src:'USGS earthquake data',asrc:'Open-Meteo / CAMS air quality',aqi:'AQI'}}[LG];
+const HS=/[#&]plus=0/.test(location.hash);if(HS)return;
+// ---------- ① 打通国家地图 ----------
+const MAPS={CHN:['',['en']],USA:['us',['en']],AUT:['at',['de','en']],BEL:['be',['en','fr','nl']],BGR:['bg',['bg','en']],CZE:['cz',['cs','en']],DEU:['de',['de','en']],DNK:['dk',['da','en']],EST:['ee',['en','et']],GRC:['el',['el','en']],ESP:['es',['en','es']],FIN:['fi',['en','fi','sv']],FRA:['fr',['en','fr']],HRV:['hr',['en','hr']],HUN:['hu',['en','hu']],IRL:['ie',['en']],ITA:['it',['en','it']],JPN:['jp',['en','ja']],KOR:['kr',['en','ko']],LTU:['lt',['en','lt']],LVA:['lv',['en','lv']],NLD:['nl',['en','nl']],POL:['pl',['en','pl']],PRT:['pt',['en','pt']],ROU:['ro',['en','ro']],SWE:['se',['en','sv']],SVN:['si',['en','sl']],SVK:['sk',['en','sk']],GBR:['uk',['en']],CYP:['eu',['en']],LUX:['eu',['en']],MLT:['eu',['en']]};
+const mapUrl=a3=>{const m=MAPS[a3];if(!m)return null;const base='/map/'+(m[0]?m[0]+'/':'');if(LG==='zh')return base;if(LG==='es'&&m[1].includes('es'))return base+'es/';return m[1].includes('en')?base+'en/':base};
+const st=document.createElement('style');st.textContent=`
+.enterMap{display:block;margin:10px 0 4px;padding:9px 12px;border-radius:10px;background:linear-gradient(180deg,#6b5524,#46361a);border:1px solid #e3b85a;color:#ffe7a8!important;text-decoration:none!important;font-weight:700;text-align:center;font-size:14px}
+.enterMap:hover{filter:brightness(1.15)}
+#enterPill{position:fixed;left:50%;transform:translateX(-50%);bottom:86px;z-index:12;display:none;padding:9px 18px;border-radius:22px;background:linear-gradient(180deg,#6b5524,#46361a);border:1.5px solid #e3b85a;color:#ffe7a8;font:700 14px/1.2 "PingFang SC","Microsoft YaHei",sans-serif;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.5);white-space:nowrap}
+#enterPill:hover{filter:brightness(1.15)}
+#plusBar{position:fixed;right:12px;top:58px;z-index:11;display:flex;flex-direction:column;gap:6px}
+#plusBar button{width:38px;height:38px;border-radius:50%;border:1.5px solid rgba(212,168,76,.7);background:rgba(16,24,34,.9);color:#f3e3b8;font-size:17px;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.4)}
+#plusBar button{position:relative}#plusBar .bd{position:absolute;right:-4px;top:-4px;min-width:16px;height:16px;border-radius:8px;background:#e8503f;color:#fff;font:700 10px/16px sans-serif;font-style:normal;padding:0 3px}
+#plusBar button.on{background:linear-gradient(180deg,#6b5524,#46361a);border-color:#e3b85a}
+#qList{position:fixed;right:58px;top:58px;z-index:12;display:none;width:280px;max-height:60vh;overflow:auto;background:rgba(14,20,28,.96);border:1px solid rgba(212,168,76,.6);border-radius:10px;padding:8px;font-size:12.5px;color:#e9e2cf}
+#qList .q{display:flex;gap:8px;padding:5px 6px;border-radius:6px;cursor:pointer}#qList .q:hover{background:rgba(217,178,95,.15)}#qList .m{font-weight:700;min-width:34px;text-align:center;border-radius:5px;color:#1a1408}
+#qList .s{opacity:.55;font-size:11px;margin-top:6px}
+body.game #plusBar,body.game #enterPill,body.game #qList{display:none!important}
+@media (max-width:700px){#plusBar{top:auto;bottom:118px;right:auto!important;left:8px;flex-direction:row}body.pOpen #plusBar,body.pOpen #enterPill{display:none!important}#qList{right:8px!important;left:8px;top:104px;bottom:auto;width:auto}#enterPill{bottom:120px;font-size:13px}}`;
+document.head.appendChild(st);
+const _op=openPanel;openPanel=function(ci){_op(ci);try{const c=C[ci];const u=mapUrl(c.a3);const p=$('panel');if(!u||!p||p.querySelector('.enterMap'))return;const a=document.createElement('a');a.className='enterMap';a.href=u;a.textContent=TX3.enter(c.zh);const sub=p.querySelector('.sub');(sub||p.querySelector('h2')).insertAdjacentElement('afterend',a)}catch(e){}};
+const pill=document.createElement('a');pill.id='enterPill';document.body.appendChild(pill);
+// ---------- ② 美术：地形精灵 + 城市图块 + 地面纹理 + 海岸浪花 ----------
+const TS=[[124, 111], [123, 124], [124, 109], [124, 116], [123, 124], [124, 115], [124, 124], [123, 124], [124, 100], [124, 89], [124, 101], [124, 86], [124, 92], [124, 104], [124, 97], [124, 99]],CSM={"cn": [[124, 104], [124, 103], [124, 106], [124, 102], [124, 119], [124, 120], [124, 120], [124, 121], [118, 124], [120, 124], [119, 124], [118, 124], [121, 124], [116, 124], [121, 124], [116, 124]], "eu": [[188, 153], [188, 153], [188, 154], [188, 153], [188, 154], [188, 154], [188, 169], [188, 162], [188, 159], [188, 165], [188, 166], [188, 166], [188, 172], [188, 171], [188, 170], [188, 168]], "us": [[188, 149], [188, 133], [188, 147], [188, 139], [188, 154], [188, 158], [188, 159], [188, 156], [188, 172], [188, 156], [188, 165], [188, 165], [188, 180], [188, 181], [188, 175], [188, 180]], "jk": [[188, 143], [188, 148], [188, 141], [188, 140], [188, 148], [188, 149], [188, 151], [188, 150], [188, 160], [188, 160], [188, 160], [188, 159], [188, 162], [188, 162], [188, 161], [188, 161]]};
+const ld=src=>{const im=new Image();im.src=src;im.onload=()=>draw();return im};const ok=im=>im.complete&&im.naturalWidth>0;
+const ti=ld('/map/terrain.webp?v=1'),gi=ld('/map/ground.webp?v=1');
+const CI={cn:ld('/map/cities.webp?v=1'),eu:ld('/map/cities_eu.webp?v=3'),us:ld('/map/cities_us.webp?v=3'),jk:ld('/map/cities_jk.webp?v=3')};
+const sheetOf=a3=>a3==='CHN'||a3==='TWN'||a3==='HKG'||a3==='MAC'?'cn':a3==='JPN'||a3==='KOR'?'jk':['USA','CAN','AUS','NZL','MEX','BRA','ARG','CHL','COL','PER','ZAF','SGP','ARE','QAT','SAU'].includes(a3)?'us':'eu';
+const spr=(im,S,C0,i,x,y,w,a)=>{const[sw,sh]=S[i];const h=w*sh/sw;if(a!=null)ctx.globalAlpha=a;ctx.drawImage(im,(i%4)*C0+(C0-sw)/2,Math.floor(i/4)*C0+C0-sh,sw,sh,x-w/2,y-h,w,h);ctx.globalAlpha=1};
+const EA=a3=>['CHN','JPN','KOR','VNM','THA','LAO','MMR','KHM','IDN','PHL','MYS','NPL','BTN','TWN'].includes(a3);
+window.__gDecoPx=11;window.__gDecoSort=true;
+const _deco=deco;deco=function(k,x,y,hs){if(!ok(ti))return _deco(k,x,y,hs);const t=TER[k],la=LAT[k],z=PZ[k];const sc=0.55+0.45*Math.min(1,z*1.4);const cp=hs/0.55;
+ ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+ const city=CITY.get(k);
+ if(city){const sh=sheetOf(city.a3||(C[CC[k]]&&C[CC[k]].a3));const im=CI[sh];if(ok(im)){const S=CSM[sh],C0=sh==='cn'?128:192;const row=city.p>1e7?3:city.p>3e6?2:city.p>8e5?1:0;const i=row*4+(k%4);
+   ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(x,y+cp*0.22,cp*0.5*sc,cp*0.16*sc,0,0,7);ctx.fill();spr(im,S,C0,i,x,y+cp*0.42,cp*1.25*sc);ctx.restore();return}}
+ let i=-1,w=cp*1.05,yo=cp*0.4;const r=rnd(k,11);
+ if(t===9){i=Math.abs(la)>55?2:(r<0.5?0:1);w=cp*1.2}else if(t===10){i=Math.abs(la)>60?3:2;w=cp*1.2}
+ else if(t===5){i=Math.abs(la)>46?4:(r<0.25?4:5)}else if(t===6){i=EA(C[CC[k]]&&C[CC[k]].a3)&&r<0.25?7:6}
+ else if(t===4){if(r<0.6){i=8;w=cp*0.95}}else if(t===7){if(r<0.45){i=9;w=cp*0.95}}else if(t===8){if(r<0.35){i=10;w=cp*0.9}}
+ else if(t===3){if(r<0.12&&la>35&&la<55){i=11;w=cp*0.7}}else if(t===2){if(r<0.45){i=EA(C[CC[k]]&&C[CC[k]].a3)&&la<32&&r<0.25?13:12;w=cp*0.9}}else if(t===13){if(r<0.6){i=14;w=cp*0.9}}
+ if(i>=0){ctx.fillStyle='rgba(0,0,0,.16)';ctx.beginPath();ctx.ellipse(x,y+yo*0.6,w*0.4*sc,w*0.12*sc,0,0,7);ctx.fill();spr(ti,TS,128,i,x+(rnd(k,21)-0.5)*cp*0.15,y+yo,w*sc)}
+ ctx.restore()};
+// 地面纹理（图集 3x3、288px）：按格子地形分组，用图案填充
+const GOF=(k,t,la)=>t===9?6:t===10?8:(t===5||t===6)?2:t===4?2:t===7?(rnd(k,16)<0.55?5:6):t===8?4:t===3?3:t===2?0:t===13?7:-1;
+const PAT={};const pat=g=>{if(PAT[g])return PAT[g];if(!ok(gi))return null;const c=document.createElement('canvas');c.width=c.height=288;const x=c.getContext('2d');x.drawImage(gi,(g%3)*288,Math.floor(g/3)*288,288,288,0,0,288,288);return PAT[g]=ctx.createPattern(c,'repeat')};
+// 海岸边：陆地格与海洋格的公共边
+const CE=[];for(let k=0;k<N;k++){if(CC[k]===OCEAN)continue;const nb=G.nb[k];for(let i=0;i<nb.length;i++){const n=nb[i];if(n>=0&&CC[n]===OCEAN&&TER[n]!==11)CE.push(k,i)}}
+const CL=new Set();for(let j=0;j<CE.length;j+=2)CL.add(CE[j]);
+window.__gFill=(vis,cellPx,poly)=>{if(lens!=='terrain'&&lens!=='cities')return;
+ const edge=(k,i)=>{const L=G.corn[k];const a=L[i],b=L[(i+1)%L.length];if(TZ[a]<-0.02||TZ[b]<-0.02)return;ctx.moveTo(TX[a],TY[a]);ctx.lineTo(TX[b],TY[b])};
+ const vs=new Set(vis);
+ // 浅海光带
+ ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();for(let j=0;j<CE.length;j+=2){if(vs.has(CE[j]))edge(CE[j],CE[j+1])}
+ ctx.strokeStyle='rgba(70,165,190,.28)';ctx.lineWidth=Math.max(3,Math.min(cellPx*0.75,cellPx*0.4+8));ctx.stroke();ctx.strokeStyle='rgba(120,205,215,.32)';ctx.lineWidth=Math.max(2,Math.min(cellPx*0.36,cellPx*0.2+4));ctx.stroke();
+ // 盖回沿海陆地格
+ const by=new Map();for(const k of vis)if(CL.has(k)){const c=cellCol(k);let a=by.get(c);if(!a)by.set(c,a=[]);a.push(k)}
+ for(const[c,a]of by){ctx.fillStyle=c;ctx.beginPath();for(const k of a)poly(k);ctx.fill()}
+ // 地面纹理（放大后）
+ if(lens==='terrain'&&cellPx>7&&ok(gi)){const a0=Math.min(1,(cellPx-7)/8)*0.5;const grp=new Map();for(const k of vis){if(CC[k]===OCEAN||CITY.has(k))continue;const g=GOF(k,TER[k],LAT[k]);if(g<0)continue;let a=grp.get(g);if(!a)grp.set(g,a=[]);a.push(k)}
+  const ref=geoProj(Math.round(view.lon/20)*20,Math.round(view.lat/20)*20);const s=cellPx*2.2/288;const m=new DOMMatrix([s,0,0,s,ref[0],ref[1]]);
+  ctx.globalAlpha=a0;for(const[g,a]of grp){const p=pat(g);if(!p)continue;p.setTransform(m);ctx.fillStyle=p;ctx.beginPath();for(const k of a)poly(k);ctx.fill()}ctx.globalAlpha=1}
+ // 浪花线
+ ctx.beginPath();for(let j=0;j<CE.length;j+=2){if(vs.has(CE[j]))edge(CE[j],CE[j+1])}
+ const tt=performance.now()/1000;ctx.strokeStyle='rgba(235,248,255,.55)';ctx.lineWidth=Math.max(0.8,cellPx*0.07);ctx.stroke();
+ if(cellPx>10){ctx.setLineDash([cellPx*0.35,cellPx*0.5]);ctx.lineDashOffset=-tt*cellPx*0.4;ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=Math.max(1,cellPx*0.12);ctx.stroke();ctx.setLineDash([])}
+ ctx.restore()};
+// ---------- ③ 地球质感：昼夜线、城市灯光、云层、太阳反光、大气 ----------
+let SKY=true;try{SKY=localStorage.getItem('globe_sky')!=='0'}catch(e){}
+const sunVec=()=>{const d=new Date();const doy=(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())-Date.UTC(d.getUTCFullYear(),0,0))/864e5;const dec=23.44*Math.sin(2*Math.PI*(284+doy)/365)*Math.PI/180;const hrs=d.getUTCHours()+d.getUTCMinutes()/60;const lon=(-15*(hrs-12))*Math.PI/180;return[Math.cos(dec)*Math.cos(lon),Math.cos(dec)*Math.sin(lon),Math.sin(dec)]};
+// 3D 值噪声
+const hh=(x,y,z)=>{let h=(x*374761393+y*668265263+z*1440662683)|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296};
+const vn=(x,y,z)=>{const i=Math.floor(x),j=Math.floor(y),k=Math.floor(z),fx=x-i,fy=y-j,fz=z-k;const u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy),w=fz*fz*(3-2*fz);
+ const l=(a,b,t)=>a+(b-a)*t;return l(l(l(hh(i,j,k),hh(i+1,j,k),u),l(hh(i,j+1,k),hh(i+1,j+1,k),u),v),l(l(hh(i,j,k+1),hh(i+1,j,k+1),u),l(hh(i,j+1,k+1),hh(i+1,j+1,k+1),u),v),w)};
+const fbm=(x,y,z)=>vn(x,y,z)*0.55+vn(x*2.1,y*2.1,z*2.1)*0.3+vn(x*4.3,y*4.3,z*4.3)*0.15;
+const oc=document.createElement('canvas'),ox=oc.getContext('2d');let oimg=null;
+const LIGHTS=(D.gc||[]).map(r=>({lon:r[5],lat:r[4],p:r[6]}));
+let skyKey='';
+window.__gSky=(cellPx,vis)=>{if(!SKY||(typeof GAME!=='undefined'&&GAME))return;const S=sunVec();
+ const x0=Math.max(0,Math.floor(cx-R)),x1=Math.min(W,Math.ceil(cx+R)),y0=Math.max(0,Math.floor(cy-R)),y1=Math.min(H,Math.ceil(cy+R));if(x1<=x0||y1<=y0)return;
+ const bw=x1-x0,bh=y1-y0,step=Math.max(2,Math.sqrt(bw*bh/22000));const key=[view.lon.toFixed(2),view.lat.toFixed(2),view.z.toFixed(3),W,H,Math.floor(performance.now()/1500)].join();const fresh=key!==skyKey;skyKey=key;const gw=Math.ceil(bw/step),gh=Math.ceil(bh/step);if(oc.width!==gw||oc.height!==gh){oc.width=gw;oc.height=gh;oimg=null}if(!oimg)oimg=ox.createImageData(gw,gh);const A=oimg.data;
+ const l=view.lon*Math.PI/180,p=view.lat*Math.PI/180;const cl=Math.cos(l),sl=Math.sin(l),cp=Math.cos(p),sp=Math.sin(p);
+ const cf=Math.max(0,1-Math.max(0,cellPx-5)/9);const t=performance.now()/1000/240;const nf=Math.max(0.35,1-Math.max(0,cellPx-8)/30);
+ if(fresh){for(let j=0;j<gh;j++){const Y=y0+(j+0.5)*step;const z2=-(Y-cy)/R;for(let i=0;i<gw;i++){const o=(j*gw+i)*4;const X=x0+(i+0.5)*step;const y1_=(X-cx)/R,d=y1_*y1_+z2*z2;if(d>1){A[o+3]=0;continue}
+   const x2=Math.sqrt(1-d);const x1_=x2*cp-z2*sp,zz=x2*sp+z2*cp;const vx=x1_*cl-y1_*sl,vy=x1_*sl+y1_*cl;
+   const dd=vx*S[0]+vy*S[1]+zz*S[2];let na=dd>0.12?0:dd<-0.18?1:(0.12-dd)/0.3;na=na*na*(3-2*na)*0.62*nf;
+   let ca=0;if(cf>0){const n=fbm(vx*2.6+t,vy*2.6,zz*2.6+t*0.6);ca=Math.max(0,Math.min(1,(n-0.52)/0.2))*0.82*cf}
+   // 云的亮度跟着昼夜走
+   const lit=0.35+0.65*Math.max(0,Math.min(1,(dd+0.2)/0.4));const cr=Math.round(255*lit),cg=Math.round(255*lit),cb=Math.round(255*(0.9+0.1*lit)*lit);
+   const a=ca+na*(1-ca);if(a<=0.003){A[o+3]=0;continue}
+   A[o]=Math.round((cr*ca+4*na*(1-ca))/a);A[o+1]=Math.round((cg*ca+10*na*(1-ca))/a);A[o+2]=Math.round((cb*ca+28*na*(1-ca))/a);A[o+3]=Math.round(a*255)}}
+ ox.putImageData(oimg,0,0)}ctx.save();ctx.imageSmoothingEnabled=true;ctx.drawImage(oc,0,0,gw,gh,x0,y0,gw*step,gh*step);ctx.restore();
+ // 夜晚城市灯光
+ ctx.save();ctx.globalCompositeOperation='lighter';for(const c of LIGHTS){const q=geoProj(c.lon,c.lat);if(q[2]<0.05||q[0]<-20||q[0]>W+20||q[1]<-20||q[1]>H+20)continue;const la=c.lat*Math.PI/180,lo=c.lon*Math.PI/180;const dd=Math.cos(la)*Math.cos(lo)*S[0]+Math.cos(la)*Math.sin(lo)*S[1]+Math.sin(la)*S[2];if(dd>0.05)continue;
+  const a=Math.min(1,(0.05-dd)/0.2)*nf;const r=Math.max(2,Math.min(R*0.03,1.5+Math.sqrt(c.p/1e6)*Math.max(1.2,cellPx*0.35)));const g=ctx.createRadialGradient(q[0],q[1],0,q[0],q[1],r);g.addColorStop(0,`rgba(255,214,140,${0.85*a})`);g.addColorStop(0.35,`rgba(255,170,80,${0.35*a})`);g.addColorStop(1,'rgba(255,150,60,0)');ctx.fillStyle=g;ctx.fillRect(q[0]-r,q[1]-r,r*2,r*2)}ctx.restore();
+ // 太阳在海面的反光
+ const sx=S[0],sy=S[1],sz=S[2];const x1s=sx*cl+sy*sl,y1s=-sx*sl+sy*cl;const x2s=x1s*cp+sz*sp,z2s=-x1s*sp+sz*cp;if(x2s>0){const hx=cx+R*y1s*0.92,hy=cy-R*z2s*0.92;const g=ctx.createRadialGradient(hx,hy,0,hx,hy,R*0.35);g.addColorStop(0,'rgba(255,245,215,.16)');g.addColorStop(1,'rgba(255,245,215,0)');ctx.save();ctx.globalCompositeOperation='screen';ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,R,0,7);ctx.fill();ctx.restore()}};
+// 云层慢慢飘：地球静止时也每 1.5 秒重画一次
+setInterval(()=>{if(SKY&&!document.hidden)draw()},1500);
+// ---------- ④ 实时图层：地震、空气质量 ----------
+const bar=document.createElement('div');bar.id='plusBar';document.body.appendChild(bar);
+const mkB=(ic,ti,on,f)=>{const b=document.createElement('button');b.textContent=ic;b.title=ti;b.classList.toggle('on',on);b.onclick=()=>f(b);bar.appendChild(b);return b};
+mkB('🌗',TX3.sky,SKY,b=>{SKY=!SKY;b.classList.toggle('on',SKY);try{localStorage.setItem('globe_sky',SKY?'1':'0')}catch(e){}draw()});
+let Q=null,qOn=false,qT=0;const qList=document.createElement('div');qList.id='qList';document.body.appendChild(qList);
+const qCol=m=>m>=6?'#ff5a4a':m>=5?'#ff9a3c':m>=4?'#ffd24a':'#9fe07a';
+const loadQ=()=>fetch('/api/quakes').then(r=>r.json()).then(j=>{if(!j.q)throw 0;Q=j;qT=Date.now();qBtn.innerHTML=`🌋<i class="bd">${j.q.filter(q=>q[2]>=4.5).length}</i>`;renderQ();draw()}).catch(()=>{setTimeout(loadQ,120000)});
+const renderQ=()=>{if(!Q)return;const L=[...Q.q].sort((a,b)=>b[2]-a[2]).slice(0,40);qList.innerHTML=L.map((q,i)=>`<div class="q" data-i="${i}"><span class="m" style="background:${qCol(q[2])}">${q[2].toFixed(1)}</span><span>${q[5]}<br><small style="opacity:.6">${TX3.ago((Date.now()-q[3])/36e5)} · ${q[4]} km</small></span></div>`).join('')+`<div class="s">${TX3.src}</div>`;
+ qList.querySelectorAll('.q').forEach(el=>el.onclick=()=>{const q=L[+el.dataset.i];let dl=q[0]-view.lon;dl=((dl+540)%360)-180;fly={t0:performance.now(),l0:view.lon,dl,a0:view.lat,a1:Math.max(-70,Math.min(70,q[1])),z0:view.z,z1:Math.max(view.z,3)};spin=false;loop()})};
+const qBtn=mkB('🌋',TX3.quake,false,b=>{qOn=!qOn;b.classList.toggle('on',qOn);qList.style.display=qOn?'block':'none';if(qOn&&(!Q||Date.now()-qT>6e5))loadQ();draw()});
+let AQ=null,aOn=false;const AC=(D.gc||[]).slice(0,200);
+const aqCol=a=>a<=50?'#5cc96b':a<=100?'#e8d64a':a<=150?'#f29a3a':a<=200?'#e8503f':a<=300?'#9b4ec0':'#7d2233';
+const loadA=()=>fetch('/api/air?p='+AC.map(r=>r[4].toFixed(2)+','+r[5].toFixed(2)).join(';')).then(r=>r.json()).then(j=>{if(!j.d)throw 0;AQ=j.d;draw()}).catch(()=>setTimeout(loadA,120000));
+mkB('🌫',TX3.air,false,b=>{aOn=!aOn;b.classList.toggle('on',aOn);if(aOn&&!AQ)loadA();draw()});
+const _sky=window.__gSky;window.__gSky=(cellPx,vis)=>{_sky(cellPx,vis);const now=performance.now();
+ if(qOn&&Q){ctx.save();for(const q of Q.q){const p=geoProj(q[0],q[1]);if(p[2]<0.02)continue;const age=(Date.now()-q[3])/36e5;const r=Math.max(3,Math.min(26,(q[2]-2)*Math.max(2.4,Math.min(6,cellPx*0.28))));const col=qCol(q[2]);
+   ctx.globalAlpha=Math.max(0.35,1-age/168);ctx.fillStyle=col;ctx.beginPath();ctx.arc(p[0],p[1],r*0.45,0,7);ctx.fill();ctx.strokeStyle='rgba(0,0,0,.5)';ctx.lineWidth=1;ctx.stroke();
+   if(age<24){const ph=((now/1600)+q[3]%1000/1000)%1;ctx.globalAlpha=(1-ph)*0.9;ctx.strokeStyle=col;ctx.lineWidth=2;ctx.beginPath();ctx.arc(p[0],p[1],r*0.45+ph*r*1.6,0,7);ctx.stroke()}}ctx.restore()}
+ if(aOn&&AQ){ctx.save();ctx.font='700 10px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';AC.forEach((c,i)=>{const a=AQ[i]&&AQ[i][0];if(a==null)return;if(i>=60&&cellPx<9)return;const p=geoProj(c[5],c[4]);if(p[2]<0.1)return;const t=String(Math.round(a)),w=ctx.measureText(t).width+8;
+   ctx.fillStyle=aqCol(a);ctx.beginPath();ctx.roundRect?ctx.roundRect(p[0]-w/2,p[1]-17,w,14,7):ctx.rect(p[0]-w/2,p[1]-17,w,14);ctx.fill();ctx.fillStyle=a>150?'#fff':'#1a1408';ctx.fillText(t,p[0],p[1]-10)});ctx.restore()}
+ try{document.body.classList.toggle('pOpen',panelOpen());if(W>700)bar.style.right=panelOpen()?'372px':'12px';qList.style.right=(panelOpen()&&W>700)?'418px':''}catch(e){}
+ // 进入国家地图的浮动按钮
+ try{let show=false;if(cellPx>=7&&!(typeof GAME!=='undefined'&&GAME)){const v=unproject(cx,cy);const k=v?nearestCell(v):-1;const ci=k>=0&&CC[k]!==OCEAN?CC[k]:sel;if(ci>=0){const c=C[ci];const u=mapUrl(c.a3);if(u){show=true;if(pill.dataset.a3!==c.a3){pill.dataset.a3=c.a3;pill.href=u;pill.textContent=TX3.enterS(c.zh)}}}}pill.style.display=show?'block':'none'}catch(e){}};
+setInterval(()=>{if((qOn||aOn)&&!document.hidden)draw()},120);
+}catch(e){console.warn('globe+',e)}})();
 
 ;(()=>{try{const top=document.getElementById('top');const L=[...top.querySelectorAll('a.sw[href^="/map/"]')];if(L.length<4)return;const b=document.createElement('button');b.className='sw';b.id='ctyMenuBtn';b.textContent='🗺 ▾';b.title=L.map(a=>a.title).slice(0,3).join(' · ')+' …';const p=document.createElement('div');p.id='ctyMenu';L.forEach(a=>p.appendChild(a));top.appendChild(b);document.body.appendChild(p);b.onclick=e=>{e.stopPropagation();p.classList.toggle('on')};document.addEventListener('click',e=>{if(!p.contains(e.target))p.classList.remove('on')})}catch(e){console.warn('ctyMenu',e)}})();
 const __CL={"btn": "Result card", "right": "correct", "streak": "streak", "ans": "Answer", "scan": "Scan to play", "save": "Long-press to save, or download and share", "dl": "⬇ Download", "share": "📤 Share", "close": "Close", "played": "Played", "win": "Win rate", "cur": "Streak", "of": "rounds", "guess": "Score", "endless": "Correct", "duel": "Best streak"},__MAPNAME="Civ Globe";
