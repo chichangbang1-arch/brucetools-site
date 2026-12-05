@@ -1,4 +1,5 @@
 const D=window.WORLDDATA;
+window.__H0=location.hash;
 // Geodesic hex grid (Goldberg dual of a subdivided icosahedron). Shared by build (node) and the browser.
 function makeGrid(f){
   const t=(1+Math.sqrt(5))/2;
@@ -442,7 +443,7 @@ const TX3={
  en:{enter:n=>`Open the ${n} Civ map →`,enterS:n=>`🔍 ${n} Civ map`,sky:'Day/night & clouds',quake:'Quakes (7 days)',air:'Live air quality',qn:n=>`🌋 ${n}`,mag:'Magnitude',ago:h=>h<1?'just now':h<24?`${Math.round(h)} h ago`:`${Math.round(h/24)} d ago`,src:'USGS earthquake data',asrc:'Open-Meteo / CAMS air quality',aqi:'AQI'}}[LG];
 const HS=/[#&]plus=0/.test(location.hash);if(HS)return;
 // ---------- ① 打通国家地图 ----------
-const MAPS={CHN:['',['en']],USA:['us',['en']],AUT:['at',['de','en']],BEL:['be',['en','fr','nl']],BGR:['bg',['bg','en']],CZE:['cz',['cs','en']],DEU:['de',['de','en']],DNK:['dk',['da','en']],EST:['ee',['en','et']],GRC:['el',['el','en']],ESP:['es',['en','es']],FIN:['fi',['en','fi','sv']],FRA:['fr',['en','fr']],HRV:['hr',['en','hr']],HUN:['hu',['en','hu']],IRL:['ie',['en']],ITA:['it',['en','it']],JPN:['jp',['en','ja']],KOR:['kr',['en','ko']],LTU:['lt',['en','lt']],LVA:['lv',['en','lv']],NLD:['nl',['en','nl']],POL:['pl',['en','pl']],PRT:['pt',['en','pt']],ROU:['ro',['en','ro']],SWE:['se',['en','sv']],SVN:['si',['en','sl']],SVK:['sk',['en','sk']],GBR:['uk',['en']],CYP:['eu',['en']],LUX:['eu',['en']],MLT:['eu',['en']]};
+const MAPS={"CHN": ["", ["en"]], "AUT": ["at", ["de", "en"]], "BEL": ["be", ["en", "fr", "nl"]], "BGR": ["bg", ["bg", "en"]], "CZE": ["cz", ["cs", "en"]], "DEU": ["de", ["de", "en"]], "DNK": ["dk", ["da", "en"]], "EST": ["ee", ["en", "et"]], "GRC": ["el", ["el", "en"]], "ESP": ["es", ["en", "es"]], "FIN": ["fi", ["en", "fi", "sv"]], "FRA": ["fr", ["en", "fr"]], "HRV": ["hr", ["en", "hr"]], "HUN": ["hu", ["en", "hu"]], "IRL": ["ie", ["en"]], "ITA": ["it", ["en", "it"]], "JPN": ["jp", ["en", "ja"]], "KOR": ["kr", ["en", "ko"]], "LTU": ["lt", ["en", "lt"]], "LVA": ["lv", ["en", "lv"]], "NLD": ["nl", ["en", "nl"]], "POL": ["pl", ["en", "pl"]], "PRT": ["pt", ["en", "pt"]], "ROU": ["ro", ["en", "ro"]], "SWE": ["se", ["en", "sv"]], "SVN": ["si", ["en", "sl"]], "SVK": ["sk", ["en", "sk"]], "GBR": ["uk", ["en"]], "USA": ["us", ["en"]], "CYP": ["eu", ["en"]], "LUX": ["eu", ["en"]], "MLT": ["eu", ["en"]]};
 const mapUrl=a3=>{const m=MAPS[a3];if(!m)return null;const base='/map/'+(m[0]?m[0]+'/':'');if(LG==='zh')return base;if(LG==='es'&&m[1].includes('es'))return base+'es/';return m[1].includes('en')?base+'en/':base};
 const st=document.createElement('style');st.textContent=`
 .enterMap{display:block;margin:10px 0 4px;padding:9px 12px;border-radius:10px;background:linear-gradient(180deg,#6b5524,#46361a);border:1px solid #e3b85a;color:#ffe7a8!important;text-decoration:none!important;font-weight:700;text-align:center;font-size:14px}
@@ -461,6 +462,35 @@ body.game #plusBar,body.game #enterPill,body.game #qList{display:none!important}
 document.head.appendChild(st);
 const _op=openPanel;openPanel=function(ci){_op(ci);try{const c=C[ci];const u=mapUrl(c.a3);const p=$('panel');if(!u||!p||p.querySelector('.enterMap'))return;const a=document.createElement('a');a.className='enterMap';a.href=u;a.textContent=TX3.enter(c.zh);const sub=p.querySelector('.sub');(sub||p.querySelector('h2')).insertAdjacentElement('afterend',a)}catch(e){}};
 const pill=document.createElement('a');pill.id='enterPill';document.body.appendChild(pill);
+// ---------- 穿越：继续放大进入国家地图 / 从国家地图回来 ----------
+
+const PT=(()=>{const st=document.createElement('style');st.textContent=`
+#ptRing{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;pointer-events:none;display:none;text-align:center;color:#ffe7a8;font:700 14px/1.3 "PingFang SC","Microsoft YaHei",sans-serif;text-shadow:0 2px 6px rgba(0,0,0,.9)}
+#ptRing svg{display:block;margin:0 auto 8px;filter:drop-shadow(0 3px 10px rgba(0,0,0,.6))}
+#ptFog{position:fixed;inset:0;z-index:70;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 50%,rgba(255,255,255,.98) 0%,rgba(236,244,250,.96) 45%,rgba(200,220,235,.9) 100%);transition:opacity .55s ease}
+#ptFog.on{opacity:1}#ptFog .c{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.95),rgba(255,255,255,0) 70%);transition:transform 1.1s ease-out,opacity 1.1s ease-out}`;document.head.appendChild(st);
+ const ring=document.createElement('div');ring.id='ptRing';ring.innerHTML='<svg width="96" height="96" viewBox="0 0 96 96"><circle cx="48" cy="48" r="40" fill="rgba(10,16,24,.55)" stroke="rgba(255,231,168,.25)" stroke-width="7"/><circle id="ptArc" cx="48" cy="48" r="40" fill="none" stroke="#e9c46a" stroke-width="7" stroke-linecap="round" stroke-dasharray="251.3" stroke-dashoffset="251.3" transform="rotate(-90 48 48)"/><text id="ptIc" x="48" y="58" text-anchor="middle" font-size="30">🌍</text></svg><div id="ptTx"></div>';
+ const fog=document.createElement('div');fog.id='ptFog';for(let i=0;i<14;i++){const c=document.createElement('div');c.className='c';const s=30+Math.random()*50;c.style.cssText=`width:${s}vmax;height:${s}vmax;left:${Math.random()*100-s/2}vw;top:${Math.random()*100-s/2}vh`;fog.appendChild(c)}
+ const add=()=>{document.body.appendChild(ring);document.body.appendChild(fog)};if(document.body)add();else addEventListener('DOMContentLoaded',add);
+ let busy=false;
+ return{show(p,txt,ic){if(busy)return;if(p<=0.001){ring.style.display='none';return}ring.style.display='block';document.getElementById('ptArc').setAttribute('stroke-dashoffset',String(251.3*(1-Math.min(1,p))));document.getElementById('ptTx').textContent=txt;document.getElementById('ptIc').textContent=ic||'🌍'},
+  go(url){if(busy)return;busy=true;ring.style.display='none';fog.style.transition='opacity .45s ease';fog.classList.add('on');setTimeout(()=>{location.href=url},430)},
+  arrive(){fog.style.transition='none';fog.classList.add('on');[...fog.children].forEach(c=>{c.style.transform='scale(1)';c.style.opacity='1'});requestAnimationFrame(()=>requestAnimationFrame(()=>{fog.style.transition='opacity .9s ease .15s';fog.classList.remove('on');[...fog.children].forEach((c,i)=>{const a=Math.atan2(parseFloat(c.style.top)+20-50,parseFloat(c.style.left)+20-50);c.style.transform=`translate(${Math.cos(a)*60}vw,${Math.sin(a)*60}vh) scale(1.6)`;c.style.opacity='0'})}))}}})();
+
+const TXP={zh:n=>`继续放大，进入 ${n} 文明地图`,es:n=>`Sigue acercando para entrar al mapa Civ de ${n}`,en:n=>`Keep zooming in to enter the ${n} Civ map`}[LG];
+let myInt=0;['wheel','pointermove','touchmove'].forEach(ev=>cv.addEventListener(ev,()=>{myInt=performance.now()},{passive:true}));
+const pf=new Set();const prefetch=u=>{if(pf.has(u))return;pf.add(u);const l=document.createElement('link');l.rel='prefetch';l.href=u;document.head.appendChild(l)};
+let pAcc=0,pZ=0,pA3=null;
+cv.addEventListener('wheel',e=>{if(e.deltaY<0&&view.z>=13.8&&pA3)pAcc=Math.min(1,pAcc+0.2)},{passive:true});
+const portal=(cellPx)=>{let ok=false,c=null;try{if(!(typeof GAME!=='undefined'&&GAME)&&!fly){const v=unproject(cx,cy);const k=v?nearestCell(v):-1;if(k>=0&&CC[k]!==OCEAN){c=C[CC[k]];if(mapUrl(c.a3)){const f=Math.sqrt(Math.max(1,c.n))*cellPx/Math.min(W,H);ok=Math.max(f/1.1,cellPx/48)>=1}}}}catch(e){}
+ const dz=pZ?Math.log(view.z/pZ):0;pZ=view.z;
+ if(!ok||!c){pAcc=0;pA3=null;PT.show(0);return}
+ if(pA3!==c.a3){pA3=c.a3;pAcc=0}
+ const recent=performance.now()-myInt<1600;if(recent)pAcc=Math.max(0,Math.min(1,pAcc+dz/0.9));else pAcc=Math.max(0,pAcc-0.04);
+ prefetch(mapUrl(c.a3));PT.show(pAcc,TXP(c.zh),'🏛');
+ if(pAcc>=1){const v=unproject(cx,cy);const la=Math.asin(v[2])*180/Math.PI,lo=Math.atan2(v[1],v[0])*180/Math.PI;PT.go(mapUrl(c.a3)+`#ll=${la.toFixed(3)},${lo.toFixed(3)}`)}};
+// 从国家地图穿回来：#ll=纬度,经度&cc=ISO3
+{const H0=window.__H0||location.hash;const m=H0.match(/[#&]ll=(-?[\d.]+),(-?[\d.]+)/);if(m){PT.arrive();const cc=(H0.match(/[#&]cc=([A-Z]{3})/)||[])[1];setTimeout(()=>{try{spin=false;view.lon=+m[2];view.lat=Math.max(-70,Math.min(70,+m[1]));const c=cc&&byA3[cc];view.z=c?Math.max(1.05,Math.min(7,1.3*Math.sqrt(500/Math.max(4,c.n)))):2.2;history.replaceState(null,'',location.pathname);draw()}catch(e){}},60)}}
 // ---------- ② 美术：地形精灵 + 城市图块 + 地面纹理 + 海岸浪花 ----------
 const TS=[[124, 111], [123, 124], [124, 109], [124, 116], [123, 124], [124, 115], [124, 124], [123, 124], [124, 100], [124, 89], [124, 101], [124, 86], [124, 92], [124, 104], [124, 97], [124, 99]],CSM={"cn": [[124, 104], [124, 103], [124, 106], [124, 102], [124, 119], [124, 120], [124, 120], [124, 121], [118, 124], [120, 124], [119, 124], [118, 124], [121, 124], [116, 124], [121, 124], [116, 124]], "eu": [[188, 153], [188, 153], [188, 154], [188, 153], [188, 154], [188, 154], [188, 169], [188, 162], [188, 159], [188, 165], [188, 166], [188, 166], [188, 172], [188, 171], [188, 170], [188, 168]], "us": [[188, 149], [188, 133], [188, 147], [188, 139], [188, 154], [188, 158], [188, 159], [188, 156], [188, 172], [188, 156], [188, 165], [188, 165], [188, 180], [188, 181], [188, 175], [188, 180]], "jk": [[188, 143], [188, 148], [188, 141], [188, 140], [188, 148], [188, 149], [188, 151], [188, 150], [188, 160], [188, 160], [188, 160], [188, 159], [188, 162], [188, 162], [188, 161], [188, 161]]};
 const ld=src=>{const im=new Image();im.src=src;im.onload=()=>draw();return im};const ok=im=>im.complete&&im.naturalWidth>0;
@@ -559,6 +589,7 @@ const _sky=window.__gSky;window.__gSky=(cellPx,vis)=>{_sky(cellPx,vis);const now
  if(aOn&&AQ){ctx.save();ctx.font='700 10px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';AC.forEach((c,i)=>{const a=AQ[i]&&AQ[i][0];if(a==null)return;if(i>=60&&cellPx<9)return;const p=geoProj(c[5],c[4]);if(p[2]<0.1)return;const t=String(Math.round(a)),w=ctx.measureText(t).width+8;
    ctx.fillStyle=aqCol(a);ctx.beginPath();ctx.roundRect?ctx.roundRect(p[0]-w/2,p[1]-17,w,14,7):ctx.rect(p[0]-w/2,p[1]-17,w,14);ctx.fill();ctx.fillStyle=a>150?'#fff':'#1a1408';ctx.fillText(t,p[0],p[1]-10)});ctx.restore()}
  try{document.body.classList.toggle('pOpen',panelOpen());if(W>700)bar.style.right=panelOpen()?'372px':'12px';qList.style.right=(panelOpen()&&W>700)?'418px':''}catch(e){}
+ portal(cellPx);
  // 进入国家地图的浮动按钮
  try{let show=false;if(cellPx>=7&&!(typeof GAME!=='undefined'&&GAME)){const v=unproject(cx,cy);const k=v?nearestCell(v):-1;const ci=k>=0&&CC[k]!==OCEAN?CC[k]:sel;if(ci>=0){const c=C[ci];const u=mapUrl(c.a3);if(u){show=true;if(pill.dataset.a3!==c.a3){pill.dataset.a3=c.a3;pill.href=u;pill.textContent=TX3.enterS(c.zh)}}}}pill.style.display=show?'block':'none'}catch(e){}};
 setInterval(()=>{if((qOn||aOn)&&!document.hidden)draw()},120);
