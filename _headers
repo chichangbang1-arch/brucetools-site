@@ -729,3 +729,21 @@
 
 /map/ua/uk/app.js
   Cache-Control: public, max-age=31536000, immutable
+
+/map/ru/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/ru/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/ru/en/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/ru/en/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/ru/ru/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/ru/ru/app.js
+  Cache-Control: public, max-age=31536000, immutable
