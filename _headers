@@ -639,3 +639,39 @@
 
 /map/rs/sr/app.js
   Cache-Control: public, max-age=31536000, immutable
+
+/map/mk/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/mk/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/mk/en/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/mk/en/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/mk/mk/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/mk/mk/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/al/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/al/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/al/en/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/al/en/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/al/sq/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/al/sq/app.js
+  Cache-Control: public, max-age=31536000, immutable
