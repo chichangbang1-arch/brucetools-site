@@ -621,3 +621,21 @@
 
 /map/tr/tr/app.js
   Cache-Control: public, max-age=31536000, immutable
+
+/map/rs/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/rs/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/rs/en/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/rs/en/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/rs/sr/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/rs/sr/app.js
+  Cache-Control: public, max-age=31536000, immutable
