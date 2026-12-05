@@ -1329,3 +1329,87 @@
 
 /map/ve/es/app.js
   Cache-Control: public, max-age=31536000, immutable
+
+/map/au/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/au/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/au/en/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/au/en/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/fj/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/fj/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/fj/en/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/fj/en/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/nz/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/nz/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/nz/en/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/nz/en/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/pg/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/pg/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/pg/en/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/pg/en/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/sb/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/sb/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/sb/en/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/sb/en/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/vu/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/vu/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/vu/en/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/vu/en/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/ws/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/ws/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/ws/en/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/ws/en/app.js
+  Cache-Control: public, max-age=31536000, immutable
