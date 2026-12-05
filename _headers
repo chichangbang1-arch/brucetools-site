@@ -1413,3 +1413,6 @@
 
 /map/ws/en/app.js
   Cache-Control: public, max-age=31536000, immutable
+
+/_ras/*
+  Access-Control-Allow-Origin: *
