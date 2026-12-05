@@ -1414,5 +1414,315 @@
 /map/ws/en/app.js
   Cache-Control: public, max-age=31536000, immutable
 
-/_ras/*
-  Access-Control-Allow-Origin: *
+
+/map/af/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/af/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/af/en/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/af/en/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/am/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/am/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/am/en/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/am/en/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/az/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/az/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/az/en/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/az/en/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/bd/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/bd/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/bd/en/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/bd/en/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/bt/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/bt/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/bt/en/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/bt/en/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/ge/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/ge/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/ge/en/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/ge/en/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/in/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/in/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/in/en/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/in/en/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/kg/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/kg/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/kg/en/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/kg/en/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/kz/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/kz/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/kz/en/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/kz/en/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/lk/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/lk/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/lk/en/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/lk/en/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/mn/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/mn/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/mn/en/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/mn/en/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/np/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/np/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/np/en/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/np/en/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/pk/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/pk/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/pk/en/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/pk/en/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/tj/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/tj/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/tj/en/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/tj/en/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/tm/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/tm/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/tm/en/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/tm/en/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/uz/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/uz/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/uz/en/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/uz/en/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/bn/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/bn/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/bn/en/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/bn/en/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/id/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/id/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/id/en/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/id/en/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/kh/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/kh/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/kh/en/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/kh/en/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/la/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/la/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/la/en/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/la/en/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/mm/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/mm/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/mm/en/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/mm/en/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/my/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/my/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/my/en/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/my/en/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/ph/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/ph/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/ph/en/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/ph/en/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/th/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/th/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/th/en/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/th/en/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/tl/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/tl/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/tl/en/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/tl/en/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/vn/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/vn/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/vn/en/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/vn/en/app.js
+  Cache-Control: public, max-age=31536000, immutable
