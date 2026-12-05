@@ -693,3 +693,39 @@
 
 /map/no/nb/app.js
   Cache-Control: public, max-age=31536000, immutable
+
+/map/by/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/by/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/by/en/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/by/en/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/by/ru/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/by/ru/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/ua/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/ua/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/ua/en/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/ua/en/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/ua/uk/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/ua/uk/app.js
+  Cache-Control: public, max-age=31536000, immutable
