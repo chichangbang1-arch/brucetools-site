@@ -3272,7 +3272,7 @@ function open(){const D=calc();let ov=document.getElementById('pnOv');if(!ov){ov
 const btn=document.createElement('button');btn.id='pnBtn';btn.textContent=f(E.btn);btn.onclick=open;document.body.appendChild(btn);
 if(/[#&]patch=1/.test(location.hash))setTimeout(open,900);
 })();
-;(()=>{try{if(typeof TER==='undefined'||/[#&]geofix=0/.test(location.hash))return;for(const k of [7971, 10789, 10815, 11410, 11917, 12073, 13016, 13318, 13320, 13330, 13477, 13630, 13988, 14139]){if(k>=0&&k<TER.length&&!(typeof URB!=='undefined'&&URB[k]))TER[k]=1}}catch(e){console.warn('geofix',e)}})();
+;(()=>{try{if(typeof TER==='undefined'||/[#&]geofix=0/.test(location.hash))return;for(const [k,t,p] of [[11880, 4, 39]]){if(k>=0&&k<TER.length){TER[k]=t;if(typeof PREF!=='undefined'&&p>=0)PREF[k]=p}}}catch(e){console.warn('geofix+',e)}})();;(()=>{try{if(typeof TER==='undefined'||/[#&]geofix=0/.test(location.hash))return;for(const k of [7971, 10789, 10815, 11410, 11917, 12073, 13016, 13330, 13988, 14139]){if(k>=0&&k<TER.length&&!(typeof URB!=='undefined'&&URB[k]))TER[k]=1}}catch(e){console.warn('geofix',e)}})();
 ;(()=>{try{
 if(typeof TER==='undefined'||typeof HX==='undefined'||typeof nbrs!=='function'||/[#&]water=0/.test(location.hash))return;
 const WAT=t=>t===0||t===1||t===11;

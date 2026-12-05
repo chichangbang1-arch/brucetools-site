@@ -3272,7 +3272,7 @@ function open(){const D=calc();let ov=document.getElementById('pnOv');if(!ov){ov
 const btn=document.createElement('button');btn.id='pnBtn';btn.textContent=f(E.btn);btn.onclick=open;document.body.appendChild(btn);
 if(/[#&]patch=1/.test(location.hash))setTimeout(open,900);
 })();
-;(()=>{try{if(typeof TER==='undefined'||/[#&]geofix=0/.test(location.hash))return;for(const k of [12175, 12318, 12462, 12608, 12999, 13143, 13287, 13431, 14309, 14585, 14732, 14876, 15014, 15024, 15025, 15026, 15027, 15158, 15341, 15343, 15446, 15468, 15590, 15609, 15625, 15626, 15736, 15758, 15905, 15906, 15907, 16040, 16051, 16196, 16340, 16484, 16627, 16768]){if(k>=0&&k<TER.length&&!(typeof URB!=='undefined'&&URB[k]))TER[k]=1}}catch(e){console.warn('geofix',e)}})();
+;(()=>{try{if(typeof TER==='undefined'||/[#&]geofix=0/.test(location.hash))return;for(const k of [7514, 7657, 7801, 10128, 10129, 10273, 10417, 12998, 12999, 13141, 13142, 13143, 13266, 13287, 13410, 13431, 13555, 14276, 14309, 14420, 14563, 14585, 14708, 14732, 14761, 14876, 14904, 15014, 15024, 15025, 15026, 15027, 15049, 15158, 15170, 15312, 15313, 15314, 15315, 15341, 15343, 15446, 15468, 15590, 15609, 15625, 15626, 15736, 15758, 15768, 15905, 15906, 15907, 15913, 16040, 16051, 16056, 16196, 16199, 16200, 16340, 16341, 16342, 16343, 16484, 16486, 16487, 16627, 16628, 16629, 16630, 16768, 16774, 16918]){if(k>=0&&k<TER.length&&!(typeof URB!=='undefined'&&URB[k]))TER[k]=1}}catch(e){console.warn('geofix',e)}})();
 ;(()=>{try{
 if(typeof TER==='undefined'||typeof HX==='undefined'||typeof nbrs!=='function'||/[#&]water=0/.test(location.hash))return;
 const WAT=t=>t===0||t===1||t===11;

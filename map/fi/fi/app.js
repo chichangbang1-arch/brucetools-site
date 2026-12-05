@@ -3270,7 +3270,7 @@ function open(){const D=calc();let ov=document.getElementById('pnOv');if(!ov){ov
 const btn=document.createElement('button');btn.id='pnBtn';btn.textContent=f(E.btn);btn.onclick=open;document.body.appendChild(btn);
 if(/[#&]patch=1/.test(location.hash))setTimeout(open,900);
 })();
-;(()=>{try{if(typeof TER==='undefined'||/[#&]geofix=0/.test(location.hash))return;for(const k of [10886, 10984, 15061, 15159, 15255]){if(k>=0&&k<TER.length&&!(typeof URB!=='undefined'&&URB[k]))TER[k]=1}}catch(e){console.warn('geofix',e)}})();
+;(()=>{try{if(typeof TER==='undefined'||/[#&]geofix=0/.test(location.hash))return;for(const k of [10886, 10984, 14952, 15049, 15052, 15053, 15054, 15146, 15152, 15249, 15339, 15435, 15532, 15550, 15647, 15744]){if(k>=0&&k<TER.length&&!(typeof URB!=='undefined'&&URB[k]))TER[k]=1}}catch(e){console.warn('geofix',e)}})();
 ;(()=>{try{
 if(typeof TER==='undefined'||typeof HX==='undefined'||typeof nbrs!=='function'||/[#&]water=0/.test(location.hash))return;
 const WAT=t=>t===0||t===1||t===11;
