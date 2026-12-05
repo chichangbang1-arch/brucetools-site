@@ -551,7 +551,7 @@ window.__gSky=(cellPx,vis)=>{if(!SKY||(typeof GAME!=='undefined'&&GAME))return;c
  const x0=Math.max(0,Math.floor(cx-R)),x1=Math.min(W,Math.ceil(cx+R)),y0=Math.max(0,Math.floor(cy-R)),y1=Math.min(H,Math.ceil(cy+R));if(x1<=x0||y1<=y0)return;
  const bw=x1-x0,bh=y1-y0,step=Math.max(2,Math.sqrt(bw*bh/22000));const key=[view.lon.toFixed(2),view.lat.toFixed(2),view.z.toFixed(3),W,H,Math.floor(performance.now()/1500)].join();const fresh=key!==skyKey;skyKey=key;const gw=Math.ceil(bw/step),gh=Math.ceil(bh/step);if(oc.width!==gw||oc.height!==gh){oc.width=gw;oc.height=gh;oimg=null}if(!oimg)oimg=ox.createImageData(gw,gh);const A=oimg.data;
  const l=view.lon*Math.PI/180,p=view.lat*Math.PI/180;const cl=Math.cos(l),sl=Math.sin(l),cp=Math.cos(p),sp=Math.sin(p);
- const cf=Math.max(0,1-Math.max(0,cellPx-5)/9);const t=performance.now()/1000/240;const nf=Math.max(0.35,1-Math.max(0,cellPx-8)/30);
+ const cf=Math.max(0,1-Math.max(0,cellPx-5)/9);const t=performance.now()/1000/240;const nf=Math.max(0,Math.min(1,1-(cellPx-7)/9));
  if(fresh){for(let j=0;j<gh;j++){const Y=y0+(j+0.5)*step;const z2=-(Y-cy)/R;for(let i=0;i<gw;i++){const o=(j*gw+i)*4;const X=x0+(i+0.5)*step;const y1_=(X-cx)/R,d=y1_*y1_+z2*z2;if(d>1){A[o+3]=0;continue}
    const x2=Math.sqrt(1-d);const x1_=x2*cp-z2*sp,zz=x2*sp+z2*cp;const vx=x1_*cl-y1_*sl,vy=x1_*sl+y1_*cl;
    const dd=vx*S[0]+vy*S[1]+zz*S[2];let na=dd>0.12?0:dd<-0.18?1:(0.12-dd)/0.3;na=na*na*(3-2*na)*0.62*nf;

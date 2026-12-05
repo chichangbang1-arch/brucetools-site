@@ -3702,9 +3702,11 @@ const glow=(()=>{const c=document.createElement('canvas');c.width=c.height=64;co
 let LN=new Float32Array(LT.length);function lights(){const t=Date.now()+off*36e5;LT.forEach((l,i)=>{LN[i]=nightAt(sunEl(l[3][0],l[3][1],t))})}
 function recalc(){mask();lights();chip();draw()}
 const f0=window.__fog;window.__fog=()=>{if(f0)f0();if(!on||(typeof GAME!=='undefined'&&GAME&&GAME.hide))return;const s=view.s;
- ctx.save();ctx.imageSmoothingEnabled=true;ctx.drawImage(mk,sx(X0),sy(Y0),(X1-X0)*s,(Y1-Y0)*s);
+ // 放大看细节时昼夜遮罩逐渐淡出（格子 14px 起淡、30px 全清）；手动拖了时间或 #night=1 时保留
+ const zf=off!==0?1:Math.max(0,Math.min(1,1-(R*s-14)/16));if(zf<=0.01)return;
+ ctx.save();ctx.imageSmoothingEnabled=true;ctx.globalAlpha=zf;ctx.drawImage(mk,sx(X0),sy(Y0),(X1-X0)*s,(Y1-Y0)*s);
  ctx.globalCompositeOperation='lighter';const base=Math.max(5,Math.min(60,R*s*0.9));
- for(let i=0;i<LT.length;i++){const n=LN[i];if(n<0.15)continue;const[x,y,tier]=LT[i];const X=sx(x),Y=sy(y);const r=base*(0.55+tier*0.28);if(X<-r||X>W+r||Y<-r||Y>H+r)continue;ctx.globalAlpha=Math.min(1,(n-0.1)*1.15)*(0.45+tier*0.1);ctx.drawImage(glow,X-r,Y-r,2*r,2*r)}
+ for(let i=0;i<LT.length;i++){const n=LN[i];if(n<0.15)continue;const[x,y,tier]=LT[i];const X=sx(x),Y=sy(y);const r=base*(0.55+tier*0.28);if(X<-r||X>W+r||Y<-r||Y>H+r)continue;ctx.globalAlpha=zf*Math.min(1,(n-0.1)*1.15)*(0.45+tier*0.1);ctx.drawImage(glow,X-r,Y-r,2*r,2*r)}
  ctx.restore()};
 // 时钟条
 const st=document.createElement('style');st.textContent=`#dnChip{position:fixed;left:50%;transform:translateX(-50%);bottom:64px;z-index:6;padding:5px 14px;border-radius:16px;border:1px solid rgba(212,168,76,.7);background:rgba(16,20,30,.86);color:#f3e3bb;font:600 12.5px/1.3 sans-serif;cursor:pointer;white-space:nowrap;box-shadow:0 3px 12px rgba(0,0,0,.45)}
