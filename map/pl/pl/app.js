@@ -3558,7 +3558,7 @@ if(typeof PROV!=='undefined'&&typeof PV!=='undefined'){
  window.__banC=c=>{if(c.kind==='sar')return null;const h=ci(c);return h?[mix(h,c.capital?0.28:0.42),mix(h,c.capital?0.55:0.66)]:null};
  window.__banB=c=>{const h=ci(c);return h?mix(h,0.72):null};
 }
-// ---------- 城池：城市中心格画立体城墙 + 六角塔楼 + 城门（省会/首都金顶） ----------
+// ---------- 城池（默认关闭，2026-12-05 用户觉得城墙多余；#wall=1 可打开）：城市中心格画立体城墙 + 六角塔楼 + 城门（省会/首都金顶） ----------
 {const CS=cities.filter(c=>c.hex!=null&&c.hex>=0&&!c.isProv);
  const wall=(c,X,Y,s,back)=>{const sc=0.9,K=R*s,wt=K*0.13,h=K*0.13,P=[],Q=[];for(let a=0;a<6;a++){P.push([X+HX[a]*s*sc,Y+HY[a]*s*sc]);Q.push([X+HX[a]*s*(sc-0.15),Y+HY[a]*s*(sc-0.15)])}
   const up=p=>[p[0],p[1]-h];const gold=c.national||c.capital;
@@ -3573,7 +3573,7 @@ if(typeof PROV!=='undefined'&&typeof PV!=='undefined'){
   {const p=P[1],q=P[2],m=[(p[0]+q[0])/2,(p[1]+q[1])/2],gw=K*0.16;ctx.fillStyle='#2a1f14';ctx.beginPath();ctx.moveTo(m[0]-gw/2,m[1]+gw*0.12);ctx.lineTo(m[0]-gw/2,m[1]-h*0.45);ctx.arc(m[0],m[1]-h*0.45,gw/2,Math.PI,0);ctx.lineTo(m[0]+gw/2,m[1]-gw*0.12);ctx.closePath();ctx.fill()}
   band(0);band(3);band(1);band(2);[4,0,3,1,2].forEach(tower);ctx.restore()};
  const AT=new Map();CS.forEach(c=>{if(!AT.has(c.hex))AT.set(c.hex,c)});
- const wallOn=()=>!/[#&]wall=0/.test(location.hash)&&!(typeof GAME!=='undefined'&&GAME&&GAME.hide);
+ const wallOn=()=>/[#&]wall=1/.test(location.hash)&&!(typeof GAME!=='undefined'&&GAME&&GAME.hide);
  if(typeof drawCity==='function'){const _dc=drawCity;drawCity=function(k,x,y,hs){const c=AT.get(k);const on=c&&hs>=15&&wallOn();if(on)wall(c,x,y,hs/R,true);const r=_dc.apply(this,arguments);if(on)wall(c,x,y,hs/R,false);return r}}
 }
 draw();
