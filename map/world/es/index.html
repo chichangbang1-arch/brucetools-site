@@ -103,6 +103,7 @@ body.game #lens,body.game #legend,body.game #panel,body.game #rank,body.game #bR
 #gbox .gs{position:absolute;left:0;right:60px;top:38px;background:#101820;border:1px solid var(--line);border-radius:8px;z-index:3;text-align:left;max-height:180px;overflow:auto;display:none}#gbox .gs div{padding:6px 10px;font-size:13px;cursor:pointer}#gbox .gs div:hover{background:rgba(217,178,95,.15)}
 #gbox .gl{font-size:12px;text-align:left;margin-top:5px}#gbox .gl div{display:flex;justify-content:space-between;padding:2px 0;color:#f0a090}
 .card .big.hot{border-color:var(--gold);background:linear-gradient(#2c2412,#1a160c)}
+#ctyMenu{position:fixed;top:52px;right:8px;z-index:40;display:none;max-height:72vh;overflow:auto;background:#101822;border:1px solid rgba(212,168,76,.6);border-radius:10px;padding:8px;grid-template-columns:repeat(2,minmax(120px,1fr));gap:4px;box-shadow:0 8px 24px rgba(0,0,0,.5)}#ctyMenu.on{display:grid}#ctyMenu a.sw{display:block;white-space:nowrap;margin:0!important;color:#e9e2cf!important;text-decoration:none!important;padding:5px 9px;border-radius:7px;font-size:13px;background:transparent!important;border:0!important}#ctyMenu a.sw:hover{background:rgba(217,178,95,.2)!important;color:#ffe7a3!important}#ctyMenu .lg2{display:inline!important}#ctyMenuBtn{flex:none;cursor:pointer;font:inherit}
 #langSw{display:flex;flex:none;gap:2px;background:rgba(20,26,34,.92);border:1px solid rgba(217,178,95,.6);border-radius:14px;padding:3px;font-size:12px}#langSw a{color:#e9e2cf;text-decoration:none;padding:3px 8px;border-radius:10px}#langSw a.on{background:#d9b25f;color:#1a1408;font-weight:700}#langSw a:hover:not(.on){background:rgba(217,178,95,.2)}body.game #langSw{display:none}@media (max-width:760px){#langSw{position:fixed;top:52px;right:8px;z-index:6;font-size:11px}}@media (max-width:1500px){#top a.sw .lg2{display:none}}@media (max-width:1150px){#top .stat:nth-of-type(3){display:none}}</style>
 </head>
 <body>
@@ -122,7 +123,7 @@ body.game #lens,body.game #legend,body.game #panel,body.game #rank,body.game #bR
 <div id="hint">Arrastra para girar · rueda o pellizco para hacer zoom · toca un país para ver sus datos</div>
 <div id="src">Importes en euros al tipo medio de 2024 (1 € ≈ 1,082 $, Reserva Federal G.5A; la PPA en dólares internacionales) · Datos: Banco Mundial WDI (2024 o último año; CO₂ de EDGAR) · Región de Taiwán: FMI · Relieve: Esri/Impact Observatory Sentinel-2 + elevación Terrarium · Fronteras: Natural Earth (vista de China) + línea discontinua del mar de China Meridional de Tianditu, trazadas según la posición oficial de China; esquemático, no acredita soberanía</div>
 <script src="/map/world/es/data.js?v=c898f81c22"></script>
-<script src="/map/world/es/app.js?v=ca4fbfa37e"></script>
+<script src="/map/world/es/app.js?v=c8c70073e5"></script>
 <script src="/assets/la.js?v=2" defer></script>
 
 </body>

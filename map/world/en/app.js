@@ -430,6 +430,8 @@ $('sG').textContent=fmtMoney(D.world.gdp[1]);$('sP').textContent=fmtPop(D.world.
 $('tlR').max=Math.max(0,TLY.length-1);$('tlPlay').textContent=TLS.play;$('tlPlay').onclick=()=>{if(tlPlay){tlStop();return}if(tlT>=TLY.length-1)tlSet(0);tlPlay=true;tlLast=0;$('tlPlay').textContent=TLS.pause;requestAnimationFrame(tlTick)};$('tlR').oninput=e=>{tlStop();tlSet(+e.target.value)};
 readHash();recolor();setLens(lens);resize();loop();
 setTimeout(()=>{$('hint').style.opacity=0},7000);
+
+;(()=>{try{const top=document.getElementById('top');const L=[...top.querySelectorAll('a.sw[href^="/map/"]')];if(L.length<4)return;const b=document.createElement('button');b.className='sw';b.id='ctyMenuBtn';b.textContent='🗺 ▾';b.title=L.map(a=>a.title).slice(0,3).join(' · ')+' …';const p=document.createElement('div');p.id='ctyMenu';L.forEach(a=>p.appendChild(a));top.appendChild(b);document.body.appendChild(p);b.onclick=e=>{e.stopPropagation();p.classList.toggle('on')};document.addEventListener('click',e=>{if(!p.contains(e.target))p.classList.remove('on')})}catch(e){console.warn('ctyMenu',e)}})();
 const __CL={"btn": "Result card", "right": "correct", "streak": "streak", "ans": "Answer", "scan": "Scan to play", "save": "Long-press to save, or download and share", "dl": "⬇ Download", "share": "📤 Share", "close": "Close", "played": "Played", "win": "Win rate", "cur": "Streak", "of": "rounds", "guess": "Score", "endless": "Correct", "duel": "Best streak"},__MAPNAME="Civ Globe";
 document.addEventListener('click',e=>{if(e.target.closest('.gcard'))gameCard()});
 function gameCard(){const r=window.__res;if(!r)return;const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
