@@ -44,9 +44,9 @@ const TNAME={0:'海洋',1:'近海',2:'平原农田',3:'草原',4:'丘陵',5:'森
 // city cells
 const CITY=new Map();D.cities.forEach(c=>{if(CC[c.k]!==OCEAN||c.cap){const o=CITY.get(c.k);if(!o||o.p<c.p)CITY.set(c.k,c)}});
 // ---------- formatting ----------
-const fmtMoney=v=>{v=v*7.1957;return v>=1e12?(v/1e12).toFixed(2)+' 万亿元':v>=1e8?(v/1e8).toFixed(v>=1e10?0:1)+' 亿元':(v/1e4).toFixed(0)+' 万元'};
+const fmtMoney=v=>{v=v*7.1875;return v>=1e12?(v/1e12).toFixed(2)+' 万亿元':v>=1e8?(v/1e8).toFixed(v>=1e10?0:1)+' 亿元':(v/1e4).toFixed(0)+' 万元'};
 const fmtPop=v=>v>=1e8?(v/1e8).toFixed(2)+' 亿':v>=1e4?(v/1e4).toFixed(v>=1e6?0:1)+' 万':Math.round(v)+'';
-const fmtPPP=v=>v>=1e4?(v/1e4).toFixed(v>=1e5?0:1)+' 万国际元':Math.round(v).toLocaleString('en-US')+' 国际元';const fmtUSD=v=>{v=v*7.1957;return v>=1e4?(v/1e4).toFixed(v>=1e5?0:1)+' 万元':Math.round(v).toLocaleString('en-US')+' 元'};
+const fmtPPP=v=>v>=1e4?(v/1e4).toFixed(v>=1e5?0:1)+' 万国际元':Math.round(v).toLocaleString('en-US')+' 国际元';const fmtUSD=v=>{v=v*7.1875;return v>=1e4?(v/1e4).toFixed(v>=1e5?0:1)+' 万元':Math.round(v).toLocaleString('en-US')+' 元'};
 function ramp(stops,t){t=Math.max(0,Math.min(1,t));const n=stops.length-1,i=Math.min(n-1,Math.floor(t*n)),f=t*n-i;const a=stops[i],b=stops[i+1];return`rgb(${a[0]+(b[0]-a[0])*f|0},${a[1]+(b[1]-a[1])*f|0},${a[2]+(b[2]-a[2])*f|0})`}
 const R_GOLD=[[58,40,20],[120,80,25],[190,135,40],[240,195,80],[255,240,170]];
 const R_POP=[[30,40,70],[60,60,130],[140,70,150],[220,90,110],[255,170,90],[255,235,170]];
@@ -83,7 +83,7 @@ const LENS={
 for(const L of Object.values(LENS)){if(!L.k)continue;const arr=C.filter(c=>c[L.k]!=null&&c.n>0).sort((a,b)=>b[L.k]-a[L.k]);L.list=arr;arr.forEach((c,i)=>{(c.rk||(c.rk={}))[L.k]=i+1})}
 let lens='terrain';const ccol=new Array(NC);
 // ---------- GDP 时间轴 ----------
-const TLS={zh:{play:'▶ 播放',pause:'⏸ 暂停',top:'GDP 前十',note:'世界银行现价美元，按 2024 年汇率折合人民币'},en:{play:'▶ Play',pause:'⏸ Pause',top:'Top 10 GDP',note:'World Bank, current US$'},es:{play:'▶ Reproducir',pause:'⏸ Pausa',top:'10 mayores PIB',note:'Banco Mundial, en € al tipo de 2024'}}[(document.documentElement.lang||'zh').slice(0,2)]||{play:'▶',pause:'⏸',top:'Top 10',note:''};
+const TLS={zh:{play:'▶ 播放',pause:'⏸ 暂停',top:'GDP 前十',note:'世界银行现价美元，按 2025 年汇率折合人民币'},en:{play:'▶ Play',pause:'⏸ Pause',top:'Top 10 GDP',note:'World Bank, current US$'},es:{play:'▶ Reproducir',pause:'⏸ Pausa',top:'10 mayores PIB',note:'Banco Mundial, en € al tipo de 2025'}}[(document.documentElement.lang||'zh').slice(0,2)]||{play:'▶',pause:'⏸',top:'Top 10',note:''};
 const TLY=D.tlY||[];let tlT=TLY.length-1,tlPlay=false,tlLast=0;
 function tlSet(t){tlT=Math.max(0,Math.min(TLY.length-1,t));const i=Math.floor(tlT),f=tlT-i,j=Math.min(i+1,TLY.length-1);
  for(const c of C){const s=c.gS;if(!s){c.gT=null;continue}const a=s[i],b=s[j];c.gT=a==null?b:b==null?a:Math.exp(Math.log(a)*(1-f)+Math.log(b)*f)}
@@ -224,7 +224,7 @@ function legend(){if(lens==='cities'){$('legend').classList.remove('terr');$('le
  $('legend').innerHTML=`<div class="t">${L.t}</div><div class="bar" style="background:${bar}"></div><div class="row"><span>${L.leg[0]}</span><span>${L.leg[1]}</span><span>${L.leg[2]}</span></div><div style="margin-top:6px;color:var(--dim)">灰色 = 无数据 · 共 ${L.list.length} 个国家和地区</div>`}
 function spark(arr){const v=arr.map(x=>x==null?null:x);const ok=v.filter(x=>x!=null);if(ok.length<2)return'';const mn=Math.min(...ok)*0.95,mx=Math.max(...ok)*1.02;const w=290,h=60;
  const pts=v.map((x,i)=>x==null?null:[10+i*(w-20)/(v.length-1),h-8-(x-mn)/(mx-mn)*(h-20)]).filter(Boolean);
- return`<svg width="${w}" height="${h+14}" viewBox="0 0 ${w} ${h+14}"><polyline fill="none" stroke="#d9b25f" stroke-width="2" points="${pts.map(p=>p.join(',')).join(' ')}"/>${pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="2.6" fill="#f3d58c"/>`).join('')}${[2019,2020,2021,2022,2023,2024].map((y,i)=>`<text x="${10+i*(w-20)/5}" y="${h+11}" fill="#9aa3a8" font-size="10" text-anchor="middle">${y}</text>`).join('')}</svg>`}
+ return`<svg width="${w}" height="${h+14}" viewBox="0 0 ${w} ${h+14}"><polyline fill="none" stroke="#d9b25f" stroke-width="2" points="${pts.map(p=>p.join(',')).join(' ')}"/>${pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="2.6" fill="#f3d58c"/>`).join('')}${[2020,2021,2022,2023,2024,2025].map((y,i)=>`<text x="${10+i*(w-20)/5}" y="${h+11}" fill="#9aa3a8" font-size="10" text-anchor="middle">${y}</text>`).join('')}</svg>`}
 function kv(label,c,key,fmt){if(c[key]==null)return'';const rk=c.rk&&c.rk[key];const n=LENS[Object.keys(LENS).find(l=>LENS[l].k===key)].list.length;
  return`<div class="kv"><span>${label}</span><span>${fmt(c[key])}${rk?`<i>第${rk}/${n}</i>`:''}</span></div>`}
 function openPanel(ci){sel=ci;const c=C[ci];const p=$('panel');
