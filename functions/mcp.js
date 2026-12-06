@@ -138,7 +138,7 @@ function call(name, a = {}) {
   if (name === 'rank_countries') {
     const k = lensId(D, a.metric); if (!k || !D.metrics[k]) return err((zh ? '未知指标：' : 'Unknown metric: ') + a.metric);
     const cont = a.continent ? (CONT[a.continent] || a.continent) : null;
-    let L = D.countries.filter(c => c[k] && c.map && (!cont || nm(c.cont) === nm(cont)));
+    let L = D.countries.filter(c => c[k] && c.map && c.pop && c.pop[0] >= 10000 && (c[k][0] > 0 || k === 'gr') && !((k === 'co2' || k === 'co2t') && c[k][0] < 0.01) && (!cont || nm(c.cont) === nm(cont)));
     L.sort((p, q) => a.order === 'asc' ? p[k][0] - q[k][0] : q[k][0] - p[k][0]);
     const top = Math.max(1, Math.min(50, a.top || 10));
     const rows = L.slice(0, top).map((c, i) => ({ rank: i + 1, a3: c.a3, name: nameOf(c, lang), value: c[k][0], text: fmt(k, c[k][0], lang), year: c[k][1] }));
