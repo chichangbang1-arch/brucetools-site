@@ -1,5 +1,5 @@
 const D=window.WORLDDATA;
-window.__H0=location.hash;
+window.__H0=location.hash;window.__Q0=location.search;
 // Geodesic hex grid (Goldberg dual of a subdivided icosahedron). Shared by build (node) and the browser.
 function makeGrid(f){
   const t=(1+Math.sqrt(5))/2;
@@ -201,6 +201,7 @@ function render(){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#05080d';ctx.
  // limb shading
  g=ctx.createRadialGradient(cx-R*0.25,cy-R*0.3,R*0.2,cx,cy,R*1.01);g.addColorStop(0,'rgba(255,255,255,.06)');g.addColorStop(0.65,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,5,15,.55)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,R*1.005,0,7);ctx.fill();
  drawLabels(cellPx);
+ if(window.__pin)try{drawPin()}catch(e){}
 }
 function geoProj(lo,la){const v=[Math.cos(la*Math.PI/180)*Math.cos(lo*Math.PI/180),Math.cos(la*Math.PI/180)*Math.sin(lo*Math.PI/180),Math.sin(la*Math.PI/180)];
  const l=view.lon*Math.PI/180,p=view.lat*Math.PI/180;const x1=v[0]*Math.cos(l)+v[1]*Math.sin(l),y1=-v[0]*Math.sin(l)+v[1]*Math.cos(l);const x2=x1*Math.cos(p)+v[2]*Math.sin(p),z2=-x1*Math.sin(p)+v[2]*Math.cos(p);return[cx+R*y1,cy-R*z2,x2]}
@@ -408,7 +409,7 @@ function openPanel(ci){sel=ci;const c=C[ci];const p=$('panel');
  if(c.a3==='NLD')h+=`<a class="go" href="/map/nl/">进入荷兰地区地图 →</a>`;
  if(c.a3==='ITA')h+=`<a class="go" href="/map/it/">进入意大利省份地图 →</a>`;
  p.innerHTML=h;p.style.display='block';document.body.classList.add('po');$('pclose').onclick=closePanel;resize();syncHash();draw()}
-function closePanel(){$('panel').style.display='none';document.body.classList.remove('po');sel=-1;resize();syncHash();draw()}
+function closePanel(){window.__pin=null;$('panel').style.display='none';document.body.classList.remove('po');sel=-1;resize();syncHash();draw()}
 function showRank(){if(lens==='cities'){$('rank').innerHTML=`<div class="t"><span>🏆 ${GCS.rank}</span><button id="rclose">×</button></div>`+GC.slice(0,100).map((g,i)=>`<div class="r" data-g="${i}"><b>${i+1}</b><span>${g.n}</span><span>${fmtPop(g.p)}</span></div>`).join('');$('rank').style.display='block';$('rclose').onclick=()=>{$('rank').style.display='none'};$('rank').querySelectorAll('[data-g]').forEach(d=>d.onclick=()=>{const g=GC[+d.dataset.g];gcFly(g);openGC(g);if(W<700)$('rank').style.display='none'});return}const L=LENS[lens].k?LENS[lens]:LENS.gdp;$('rank').innerHTML=`<div class="t"><span>🏆 ${L.t}排行</span><button id="rclose">×</button></div>`+L.list.map((c,i)=>`<div class="r" data-i="${c.i}"><b>${i+1}</b><span>${c.zh}</span><span>${L.fmt(c[L.k])}</span></div>`).join('');$('rank').style.display='block';$('rclose').onclick=()=>{$('rank').style.display='none'}}
 $('rank').onclick=e=>{const r=e.target.closest('.r[data-i]');if(r){const i=+r.dataset.i;flyTo(i);openPanel(i);if(W<700)$('rank').style.display='none'}};
 $('bRank').onclick=()=>{if($('rank').style.display==='block')$('rank').style.display='none';else showRank()};
@@ -455,8 +456,18 @@ S.oninput=()=>{const q=S.value.trim().toLowerCase();if(!q){SG.style.display='non
 SG.onclick=e=>{const d=e.target.closest('[data-i]');if(!d)return;const i=+d.dataset.i;SG.style.display='none';S.value='';S.blur();flyTo(i);openPanel(i)};
 S.onkeydown=e=>{if(e.key==='Enter'){const d=SG.querySelector('[data-i]');if(d)d.click()}};
 // hash
-function syncHash(){const h=[];if(typeof GAME!=='undefined'&&GAME){history.replaceState(null,'','#game='+GAME.mode);return}if(lens!=='terrain')h.push('l='+lens);if(sel>=0)h.push('c='+C[sel].a3);history.replaceState(null,'',h.length?'#'+h.join('&'):location.pathname)}
-function readHash(){const p=new URLSearchParams(location.hash.slice(1));const gm=p.get('game');if(gm==='quiz'||gm==='find'||gm==='daily'){setTimeout(()=>startGame(gm),400);return}const l=p.get('l');if(l&&LENS[l])lens=l;const c=p.get('c');if(c&&byA3[c]){const i=byA3[c].i;setTimeout(()=>{flyTo(i);openPanel(i)},300)}}
+function syncHash(){const h=[];if(typeof GAME!=='undefined'&&GAME){history.replaceState(null,'','#game='+GAME.mode);return}if(lens!=='terrain')h.push('l='+lens);if(sel>=0)h.push('c='+C[sel].a3);if(window.__pin)h.push('place='+encodeURIComponent(window.__pin.name));history.replaceState(null,'',location.pathname+(h.length?'#'+h.join('&'):''))}
+function readHash(){const qs=new URLSearchParams(location.search),p=new URLSearchParams(location.hash.slice(1));const g=k=>p.get(k)||qs.get(k);const gm=g('game');if(gm==='quiz'||gm==='find'||gm==='daily'){setTimeout(()=>startGame(gm),400);return}
+ const nm=s=>String(s||'').trim().toLowerCase().replace(/[\s'’\-·.,()（）]/g,'');
+ const l=g('l')||g('lens');if(l){const n=nm(l);const k=LENS[l]?l:Object.keys(LENS).find(k=>nm(k)===n||nm(LENS[k].t)===n);if(k)lens=k}
+ let ci=-1;const c=g('c')||g('country');if(c){const u=c.trim().toUpperCase();if(byA3[u])ci=C.indexOf(byA3[u]);else{const n=nm(c);const m=C.find(x=>x.lk>=0&&(nm(x.zh)===n||nm(x.en)===n))||C.find(x=>x.lk>=0&&n.length>=2&&(nm(x.zh).includes(n)||nm(x.en).includes(n)));if(m)ci=C.indexOf(m)}}
+ const pl=g('place');let ct=null;if(pl){const n=nm(pl);ct=GC.find(x=>nm(x.n)===n||nm(x.alt)===n)||GC.find(x=>n.length>=2&&(nm(x.n).includes(n)||nm(x.alt).includes(n)))}
+ const z=parseFloat(g('zoom')||g('z'));const card=g('card')!=='0';
+ if(ct){window.__pin={lat:ct.lat,lon:ct.lon,name:ct.n};const cj=byA3[ct.a3];setTimeout(()=>{if(cj&&card)openPanel(C.indexOf(cj));flyLL(ct.lat,ct.lon,z>0?z:4.5)},300);return}
+ if(ci>=0)setTimeout(()=>{if(card)openPanel(ci);flyTo(ci,z>0?z/2.2:1)},300);else if(z>0){view.z=Math.max(.6,Math.min(9,z));spin=false}}
+function flyLL(la,lo,tz){let dl=lo-view.lon;dl=((dl+540)%360)-180;fly={t0:performance.now(),l0:view.lon,dl,a0:view.lat,a1:Math.max(-70,Math.min(70,la)),z0:view.z,z1:Math.max(1.05,Math.min(9,tz))};spin=false;loop()}
+function drawPin(){const P=window.__pin;const q=geoProj(P.lon,P.lat);if(q[2]<0.05)return;const x=q[0],y=q[1];ctx.save();ctx.fillStyle='#e0483e';ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y-18,8,Math.PI*0.8,Math.PI*0.2);ctx.lineTo(x,y);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y-18,3,0,7);ctx.fill();
+ ctx.font='bold 15px serif';ctx.textAlign='left';ctx.textBaseline='middle';ctx.lineWidth=4;ctx.lineJoin='round';ctx.strokeStyle='rgba(0,0,0,.8)';ctx.strokeText(P.name,x+12,y-18);ctx.fillStyle='#fff3d6';ctx.fillText(P.name,x+12,y-18);ctx.restore()}
 
 // ---------- mini games ----------
 let GAME=null;const T=(n,o)=>{try{window.LA&&LA.track&&LA.track(n,o)}catch(e){}};
@@ -744,7 +755,7 @@ const T={zh:{b:'实景地球：卫星图 + 实时昼夜',ld:'正在加载卫星�
  en:{b:'Real Earth: satellite imagery + live day/night',ld:'Loading satellite imagery…',no:'Your browser does not support WebGL',src:'Real Earth: NASA Blue Marble (same month) + NASA Black Marble 2016 night lights · live day/night line'},
  es:{b:'Tierra real: imagen satelital + día/noche en vivo',ld:'Cargando imagen satelital…',no:'Tu navegador no admite WebGL',src:'Tierra real: NASA Blue Marble (mismo mes) + NASA Black Marble 2016 · línea día/noche en vivo'}}[LG];
 let MODE=0;try{MODE=+(localStorage.getItem('globe_real_mode')||0)||0}catch(e){}
-let ON=false;try{ON=localStorage.getItem('globe_real')==='1'}catch(e){}if(/[#&]real=1/.test(window.__H0||location.hash))ON=true;
+let ON=false;try{ON=localStorage.getItem('globe_real')==='1'}catch(e){}if(/[#&?]real=1/.test((window.__H0||location.hash)+(window.__Q0||'')))ON=true;
 const gc=document.createElement('canvas');let gl=null,G2=false,P=null,U={},tD=null,tN=null,nOK=0,failed=false;
 const sunVec=()=>{const d=new Date();const doy=(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())-Date.UTC(d.getUTCFullYear(),0,0))/864e5;const dec=23.44*Math.sin(2*Math.PI*(284+doy)/365)*Math.PI/180;const g=2*Math.PI*(doy-1)/365;const eot=229.18*(0.000075+0.001868*Math.cos(g)-0.032077*Math.sin(g)-0.014615*Math.cos(2*g)-0.040849*Math.sin(2*g));const hrs=d.getUTCHours()+d.getUTCMinutes()/60+d.getUTCSeconds()/3600+eot/60;const lon=(-15*(hrs-12))*Math.PI/180;return[Math.cos(dec)*Math.cos(lon),Math.cos(dec)*Math.sin(lon),Math.sin(dec)]};
 const VS2='#version 300 es\nin vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';

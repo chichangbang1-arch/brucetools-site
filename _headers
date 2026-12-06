@@ -2446,3 +2446,7 @@
 
 /map/zw/en/app.js
   Cache-Control: public, max-age=31536000, immutable
+
+/llms.txt
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=3600
