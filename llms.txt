@@ -57,13 +57,36 @@ https://brucetools.com/map/world/?place=<城市>
 
 `https://brucetools.com/map/world/en/?country=<name|ISO3>&lens=<lens>&place=<city>&real=1&zoom=<1-9>` — country/city names accepted in English or Chinese; lens codes as listed above. Spanish UI: `/map/world/es/`.
 
-## 3. 数据与立场说明
+## 3. 远程 MCP 服务器（AI 直接取数）
+
+- 地址 / Endpoint: `https://brucetools.com/mcp`（MCP Streamable HTTP，无需登录，只读）
+- 在 Claude（设置 → 连接器 → 添加自定义连接器）、Cursor、ChatGPT 开发者模式等 MCP 客户端里填这个地址即可。
+- 工具 / Tools：
+  - `country_stats({country, lang?})`：某国全部指标（GDP、人均、PPP、人口、面积、密度、增速、城镇化、寿命、出口、碳排放、互联网、军费、生育率、失业率）+ 世界排名 + 地球仪链接 + 该国分区文明地图链接。
+  - `rank_countries({metric, top?, order?, continent?, lang?})`：按指标排行，可限定大洲。
+  - `find_city({name, lang?})`：世界大城市（城市群人口、所属国、坐标、是否首都）+ 带图钉的地球仪链接。
+  - `globe_link({country?, place?, lens?, real?, zoom?, lang?})`：生成地球仪链接。
+- Claude Desktop / Cursor 本地配置示例：
+
+```json
+{ "mcpServers": { "brucetools-civ-globe": { "command": "npx", "args": ["-y", "mcp-remote", "https://brucetools.com/mcp"] } } }
+```
+
+## 4. 页面内 JavaScript API（浏览器自动化 / WebMCP）
+
+地球仪页面暴露 `window.globeAPI`，并在支持 WebMCP 的浏览器里通过 `navigator.modelContext` 注册 `globe_locate`、`globe_inspect` 两个工具：
+- `await globeAPI.locate({country, place, lens, real, zoom})`：转到目标、切图层、打开数据卡，返回当前视角链接。
+- `globeAPI.inspect(country)`：返回该国全部指标。
+- `globeAPI.search(text)`：搜国家和城市。
+- `globeAPI.lenses()` / `globeAPI.view()`：图层列表 / 当前视角。
+
+## 5. 数据与立场说明
 
 - 世界数据：世界银行 WDI（2025 或最近年份）；碳排放 EDGAR；城市人口为 Natural Earth 城市群估计值。
 - 各国分区数据：官方统计优先，否则为 Kummu 等网格数据估算并在页面标注。
 - 金额：中文界面按年平均汇率折合人民币，英文界面为美元，各国本地语言界面为本币。
 - 国界按中国官方立场绘制（含南海十段线）；台湾、香港、澳门是中国的一部分。
 
-## 4. 作者
+## 6. 作者
 
 Bruce AI —— 面向新手的 AI 工具与编程中文视频频道（视频号、B站、抖音、YouTube Shorts）。

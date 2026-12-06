@@ -457,14 +457,15 @@ SG.onclick=e=>{const d=e.target.closest('[data-i]');if(!d)return;const i=+d.data
 S.onkeydown=e=>{if(e.key==='Enter'){const d=SG.querySelector('[data-i]');if(d)d.click()}};
 // hash
 function syncHash(){const h=[];if(typeof GAME!=='undefined'&&GAME){history.replaceState(null,'','#game='+GAME.mode);return}if(lens!=='terrain')h.push('l='+lens);if(sel>=0)h.push('c='+C[sel].a3);if(window.__pin)h.push('place='+encodeURIComponent(window.__pin.name));history.replaceState(null,'',location.pathname+(h.length?'#'+h.join('&'):''))}
-function readHash(){const qs=new URLSearchParams(location.search),p=new URLSearchParams(location.hash.slice(1));const g=k=>p.get(k)||qs.get(k);const gm=g('game');if(gm==='quiz'||gm==='find'||gm==='daily'){setTimeout(()=>startGame(gm),400);return}
+function readHash(){const qs=new URLSearchParams(location.search),p=new URLSearchParams(location.hash.slice(1));applyLink(k=>p.get(k)||qs.get(k))}
+function applyLink(g,now){const gm=g('game');if(gm==='quiz'||gm==='find'||gm==='daily'){setTimeout(()=>startGame(gm),400);return}
  const nm=s=>String(s||'').trim().toLowerCase().replace(/[\s'’\-·.,()（）]/g,'');
  const l=g('l')||g('lens');if(l){const n=nm(l);const k=LENS[l]?l:Object.keys(LENS).find(k=>nm(k)===n||nm(LENS[k].t)===n);if(k)lens=k}
  let ci=-1;const c=g('c')||g('country');if(c){const u=c.trim().toUpperCase();if(byA3[u])ci=C.indexOf(byA3[u]);else{const n=nm(c);const m=C.find(x=>x.lk>=0&&(nm(x.zh)===n||nm(x.en)===n))||C.find(x=>x.lk>=0&&n.length>=2&&(nm(x.zh).includes(n)||nm(x.en).includes(n)));if(m)ci=C.indexOf(m)}}
  const pl=g('place');let ct=null;if(pl){const n=nm(pl);ct=GC.find(x=>nm(x.n)===n||nm(x.alt)===n)||GC.find(x=>n.length>=2&&(nm(x.n).includes(n)||nm(x.alt).includes(n)))}
  const z=parseFloat(g('zoom')||g('z'));const card=g('card')!=='0';
- if(ct){window.__pin={lat:ct.lat,lon:ct.lon,name:ct.n};const cj=byA3[ct.a3];setTimeout(()=>{if(cj&&card)openPanel(C.indexOf(cj));flyLL(ct.lat,ct.lon,z>0?z:4.5)},300);return}
- if(ci>=0)setTimeout(()=>{if(card)openPanel(ci);flyTo(ci,z>0?z/2.2:1)},300);else if(z>0){view.z=Math.max(.6,Math.min(9,z));spin=false}}
+ if(ct){window.__pin={lat:ct.lat,lon:ct.lon,name:ct.n};const cj=byA3[ct.a3];setTimeout(()=>{if(cj&&card)openPanel(C.indexOf(cj));flyLL(ct.lat,ct.lon,z>0?z:4.5)},now?0:300);return{place:ct.n,country:cj?cj.zh:null,a3:ct.a3,lat:ct.lat,lon:ct.lon,lens}}
+ if(ci>=0){if(now)window.__pin=null;setTimeout(()=>{if(card)openPanel(ci);else if(now&&sel>=0)closePanel();flyTo(ci,z>0?z/2.2:1)},now?0:300);return{country:C[ci].zh,en:C[ci].en,a3:C[ci].a3,lens}}else if(z>0){view.z=Math.max(.6,Math.min(9,z));spin=false}return{lens,country:null}}
 function flyLL(la,lo,tz){let dl=lo-view.lon;dl=((dl+540)%360)-180;fly={t0:performance.now(),l0:view.lon,dl,a0:view.lat,a1:Math.max(-70,Math.min(70,la)),z0:view.z,z1:Math.max(1.05,Math.min(9,tz))};spin=false;loop()}
 function drawPin(){const P=window.__pin;const q=geoProj(P.lon,P.lat);if(q[2]<0.05)return;const x=q[0],y=q[1];ctx.save();ctx.fillStyle='#e0483e';ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y-18,8,Math.PI*0.8,Math.PI*0.2);ctx.lineTo(x,y);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y-18,3,0,7);ctx.fill();
  ctx.font='bold 15px serif';ctx.textAlign='left';ctx.textBaseline='middle';ctx.lineWidth=4;ctx.lineJoin='round';ctx.strokeStyle='rgba(0,0,0,.8)';ctx.strokeText(P.name,x+12,y-18);ctx.fillStyle='#fff3d6';ctx.fillText(P.name,x+12,y-18);ctx.restore()}
@@ -586,6 +587,22 @@ function dailyEnd(){const g=GAME;const score=g.win?7-g.g.length:0;const squares=
 $('sG').textContent=fmtMoney(D.world.gdp[1]);$('sP').textContent=fmtPop(D.world.pop[1]);$('sN').textContent=C.filter(c=>c.lk>=0&&c.a3!=='ATA').length;
 $('tlR').max=Math.max(0,TLY.length-1);$('tlPlay').textContent=TLS.play;$('tlPlay').onclick=()=>{if(tlPlay){tlStop();return}if(tlT>=TLY.length-1)tlSet(0);tlPlay=true;tlLast=0;$('tlPlay').textContent=TLS.pause;requestAnimationFrame(tlTick)};$('tlR').oninput=e=>{tlStop();tlSet(+e.target.value)};
 readHash();recolor();setLens(lens);resize();loop();
+// ---------- public API for AI agents / automation (window.globeAPI, WebMCP) ----------
+(()=>{const mk=o=>k=>{const v=o&&o[k];return v==null||v===''?null:String(v)};
+ const stat=c=>{const r={a3:c.a3,name:c.zh,name_en:c.en,continent:c.cont};for(const k of Object.keys(LENS)){const L=LENS[k];if(L.k&&c[L.k]!=null)r[k]={label:L.t,value:c[L.k],text:L.fmt?L.fmt(c[L.k]):String(c[L.k]),year:c[L.k+'Y']||null}}return r};
+ const find=q=>{const n=String(q||'').trim().toLowerCase();if(!n)return null;return byA3[n.toUpperCase()]||C.find(c=>c.zh.toLowerCase()===n||c.en.toLowerCase()===n)||C.find(c=>n.length>=2&&(c.zh.toLowerCase().includes(n)||c.en.toLowerCase().includes(n)))};
+ const api={version:1,
+  lenses:()=>Object.keys(LENS).filter(k=>!['gdpT'].includes(k)).map(k=>({id:k,label:LENS[k].t})),
+  locate:async(o={})=>{if(o.real!=null&&window.__realSet)window.__realSet(!!o.real);const r=applyLink(mk(o),true);setLens(lens);await new Promise(f=>setTimeout(f,60));syncHash();return Object.assign(r,{url:location.href})},
+  inspect:q=>{const c=find(q);return c?stat(c):null},
+  search:q=>{const n=String(q||'').trim().toLowerCase();if(!n)return[];return C.filter(c=>c.lk>=0&&(c.zh.toLowerCase().includes(n)||c.en.toLowerCase().includes(n)||c.a3.toLowerCase()===n)).slice(0,10).map(c=>({type:'country',a3:c.a3,name:c.zh,name_en:c.en})).concat(GC.filter(x=>x.n.toLowerCase().includes(n)||String(x.alt).toLowerCase().includes(n)).slice(0,10).map(x=>({type:'city',name:x.n,alt:x.alt,a3:x.a3,lat:x.lat,lon:x.lon,population:x.p})))},
+  view:()=>({lon:view.lon,lat:view.lat,zoom:view.z,lens,selected:sel>=0?C[sel].a3:null,url:location.href})};
+ window.globeAPI=api;
+ try{const mc=navigator.modelContext;if(mc){const tools=[
+  {name:'globe_locate',description:'Rotate the Civ Globe to a country or city, switch the data layer (lens) and open the data card. Accepts Chinese or English names / ISO3 codes.',inputSchema:{type:'object',properties:{country:{type:'string'},place:{type:'string',description:'major world city'},lens:{type:'string',description:'gdp, pc, ppp, pop, dens, gr, urb, life, exp, co2t, co2, net, mil, fert, unemp, cities, terrain'},real:{type:'boolean',description:'NASA satellite imagery with live day/night'},zoom:{type:'number'}}},execute:async a=>({content:[{type:'text',text:JSON.stringify(api.locate(a))}]})},
+  {name:'globe_inspect',description:'Return all statistics (World Bank WDI etc.) the globe shows for one country.',inputSchema:{type:'object',properties:{country:{type:'string'}},required:['country']},execute:async a=>({content:[{type:'text',text:JSON.stringify(api.inspect(a.country))}]})}];
+  if(mc.provideContext)mc.provideContext({tools});else if(mc.registerTool)tools.forEach(t=>mc.registerTool(t))}}catch(e){}
+})();
 setTimeout(()=>{$('hint').style.opacity=0},7000);
 
 // ===== 地球仪 Plus：文明7 美术 + 地球质感 + 打通国家地图 + 实时图层 =====
@@ -799,6 +816,7 @@ const SKY0=()=>{try{return localStorage.getItem('globe_sky')!=='0'}catch(e){retu
 const bar=document.getElementById('plusBar');if(bar){const b=document.createElement('button');b.textContent='🛰';b.title=T.b;b.classList.toggle('on',ON);b.onclick=()=>{ON=!ON;failed=false;b.classList.toggle('on',ON);try{localStorage.setItem('globe_real',ON?'1':'0')}catch(e){}syncSky();legend();draw()};bar.insertBefore(b,bar.firstChild)}
 // 晨昏线随时间移动：每分钟重画一次
 setInterval(()=>{if(ON&&!document.hidden)draw()},60000);
+window.__realSet=v=>{if(ON===v)return;ON=v;failed=false;const b=[...document.querySelectorAll('#plusBar button')].find(x=>x.textContent==='🛰');if(b)b.classList.toggle('on',ON);try{localStorage.setItem('globe_real',ON?'1':'0')}catch(e){}syncSky();legend();draw()};
 if(ON){syncSky();legend();draw()}
 }catch(e){console.warn('globe real',e)}})();
 
