@@ -47,6 +47,7 @@ https://brucetools.com/map/world/?place=<城市>
 - `real=1`：打开实景地球（NASA 卫星图 + 实时昼夜）。
 - `zoom`：缩放倍数（约 1–9）。
 - `card=0`：只定位，不弹出数据卡。
+- `tour=<巡游>`（可加 `&stop=<第几站>`）：打开故事巡游，地球按站自动飞行、画出航线，每站附当地今天的 GDP / 人口 / 人均。历史航线：`zhenghe`（郑和第七次下西洋 1431–1433）、`magellan`（麦哲伦-埃尔卡诺环球航行 1519–1522）、`zhangqian`（张骞出使西域 前139–前126）；数据环游：`gdp10`（GDP 前十）、`fert10`（生育率最低十国）、`life10`（最长寿十国）。例：https://brucetools.com/map/world/?tour=zhenghe
 - `game=quiz` / `game=find` / `game=daily`：直接开始「认国家」「找国家」「每日一国」小游戏。
 
 示例：

@@ -201,6 +201,7 @@ function render(){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#05080d';ctx.
  // limb shading
  g=ctx.createRadialGradient(cx-R*0.25,cy-R*0.3,R*0.2,cx,cy,R*1.01);g.addColorStop(0,'rgba(255,255,255,.06)');g.addColorStop(0.65,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,5,15,.55)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,R*1.005,0,7);ctx.fill();
  drawLabels(cellPx);
+ if(window.__gPost)try{window.__gPost()}catch(e){}
  if(window.__pin)try{drawPin()}catch(e){}
 }
 function geoProj(lo,la){const v=[Math.cos(la*Math.PI/180)*Math.cos(lo*Math.PI/180),Math.cos(la*Math.PI/180)*Math.sin(lo*Math.PI/180),Math.sin(la*Math.PI/180)];
@@ -819,6 +820,84 @@ setInterval(()=>{if(ON&&!document.hidden)draw()},60000);
 window.__realSet=v=>{if(ON===v)return;ON=v;failed=false;const b=[...document.querySelectorAll('#plusBar button')].find(x=>x.textContent==='🛰');if(b)b.classList.toggle('on',ON);try{localStorage.setItem('globe_real',ON?'1':'0')}catch(e){}syncSky();legend();draw()};
 if(ON){syncSky();legend();draw()}
 }catch(e){console.warn('globe real',e)}})();
+// ===== 故事巡游：历史航线 + 数据环游（?tour=zhenghe） =====
+;(()=>{try{
+const LG=/\/world\/es\//.test(location.pathname)?'es':/\/world\/en\//.test(location.pathname)?'en':'zh';const ZH=LG==='zh';
+const UI={zh:{btn:'故事巡游',menu:'🧭 故事巡游',play:'▶ 自动播放',pause:'⏸ 暂停',today:'今天',close:'结束巡游',pop:'人口',gdp:'GDP',pc:'人均',share:'复制链接',copied:'已复制'},
+ en:{btn:'Story tours',menu:'🧭 Story tours',play:'▶ Play',pause:'⏸ Pause',today:'Today',close:'End tour',pop:'Pop.',gdp:'GDP',pc:'per capita',share:'Copy link',copied:'Copied'},
+ es:{btn:'Recorridos',menu:'🧭 Recorridos',play:'▶ Reproducir',pause:'⏸ Pausa',today:'Hoy',close:'Terminar',pop:'Pobl.',gdp:'PIB',pc:'per cápita',share:'Copiar enlace',copied:'Copiado'}}[LG];
+// 历史巡游：[lat,lon,a3,中文地名,英文地名,年份,中文说明,英文说明]
+const T={
+zhenghe:{zh:'郑和第七次下西洋（1431–1433）',en:"Zheng He's 7th voyage (1431–1433)",sub:{zh:'明宣宗时期，郑和最后一次远航：从南京出发，经东南亚、印度洋到波斯湾和东非。每一站都看看这些地方今天的样子。',en:'The last of the Ming treasure voyages, from Nanjing through Southeast Asia and the Indian Ocean to the Persian Gulf and East Africa — with each stop as it is today.'},s:[
+[32.06,118.79,'CHN','南京（龙江港）','Nanjing','1430','宣德五年，郑和奉命第七次出使西洋，船队从南京龙江出发，沿长江出海。','In 1430 the Xuande Emperor sent Zheng He on his seventh voyage; the fleet left Nanjing down the Yangtze.'],
+[25.96,119.52,'CHN','长乐太平港（福建）','Changle, Fujian','1431','船队在福建长乐等候季风，郑和在此立《天妃灵应之记》碑，记载了七次下西洋的经过。','The fleet waited for the monsoon at Changle, where Zheng He set up a stele recording all seven voyages.',[[31.4, 121.9], [28.5, 123.0]]],
+[13.77,109.22,'VNM','占城（今越南归仁一带）','Champa (Quy Nhon, Vietnam)','1432','占城是下西洋的第一站，船队在这里补给淡水和粮食。','Champa was the first port of call, for water and supplies.',[[22.0, 117.5], [17.0, 111.5]]],
+[-7.25,112.75,'IDN','爪哇（苏鲁马益，今泗水）','Java (Surabaya)','1432','爪哇是当时东南亚的贸易大国，船队在此停留交易。','Java was a major trading power; the fleet stopped to trade.',[[6.0, 108.5], [-4.0, 108.0], [-6.3, 111.0]]],
+[-2.99,104.76,'IDN','旧港（今巨港）','Palembang','1432','旧港曾设有明朝册封的宣慰司，是华人聚居的港口。','Palembang had a Ming-recognised Pacification Office and a large Chinese community.',[[-6.0, 109.0], [-3.0, 106.6], [-2.2, 105.2]]],
+[2.19,102.25,'MYS','满剌加（马六甲）','Malacca','1432','马六甲是船队的中转基地，修有仓库，分船队从这里驶往各地。','Malacca served as the fleet’s depot; squadrons fanned out from here.',[[-1.5, 105.0], [0.8, 104.5], [1.2, 103.7]]],
+[5.18,97.15,'IDN','苏门答剌（今苏门答腊北部）','Samudera (North Sumatra)','1432','苏门答剌位于马六甲海峡西口，是进入印度洋前的最后一站。','At the western mouth of the Strait of Malacca — the last stop before the Indian Ocean.'],
+[6.03,80.22,'LKA','锡兰山（今斯里兰卡）','Ceylon (Sri Lanka)','1432','郑和船队多次到访锡兰，在加勒留下过用中文、泰米尔文、波斯文三种文字刻写的布施碑。','The fleets visited Ceylon repeatedly; a trilingual stele (Chinese, Tamil, Persian) was found at Galle.',[[6.0, 94.5], [5.6, 82.0]]],
+[11.25,75.78,'IND','古里（今印度卡利卡特）','Calicut, India','1432','古里是印度洋贸易的枢纽，号称“西洋大国”。据记载，郑和在返航途中于古里一带去世。','Calicut was the hub of Indian Ocean trade; Zheng He is believed to have died near here on the return voyage.',[[5.8, 79.5], [7.3, 77.3], [8.6, 76.3]]],
+[27.10,56.45,'IRN','忽鲁谟斯（霍尔木兹）','Hormuz','1433','忽鲁谟斯扼守波斯湾口，是这次远航主船队到达的最远处。','Hormuz, guarding the Persian Gulf, was the farthest point of the main fleet.',[[17.0, 68.0], [22.5, 60.5], [26.3, 57.0]]],
+[2.05,45.32,'SOM','木骨都束（今摩加迪沙）','Mogadishu','1432','分船队远达东非，到过木骨都束、竹步、麻林等地。','A detached squadron reached East Africa — Mogadishu and further south.',[[26.3, 57.0], [22.5, 60.5], [14.0, 54.5], [11.0, 52.3], [5.0, 49.5]]],
+[32.06,118.79,'CHN','回到南京','Back to Nanjing','1433','宣德八年船队返回，此后明朝再未组织下西洋。','The fleet returned in 1433; the Ming never sent another voyage.',[[4.0, 55.0], [5.5, 80.6], [5.8, 95.0], [3.0, 100.7], [1.2, 103.8], [3.5, 105.5], [10.0, 110.0], [21.5, 117.0], [28.5, 123.0], [31.4, 121.9]]]]},
+magellan:{zh:'麦哲伦-埃尔卡诺环球航行（1519–1522）',en:'Magellan–Elcano circumnavigation (1519–1522)',sub:{zh:'人类第一次环绕地球一周：5 艘船、约 240 人从西班牙出发，三年后只有维多利亚号和 18 人回到起点。',en:'The first voyage around the world: five ships and about 240 men left Spain; three years later the Victoria returned with 18.'},s:[
+[36.78,-6.35,'ESP','桑卢卡尔-德巴拉梅达（西班牙）','Sanlúcar de Barrameda, Spain','1519','1519 年 9 月 20 日，麦哲伦率 5 艘船从瓜达尔基维尔河口出海，寻找通往香料群岛的西行航线。','On 20 September 1519 Magellan sailed with five ships to find a westward route to the Spice Islands.'],
+[28.47,-16.25,'ESP','特内里费（加那利群岛）','Tenerife, Canary Islands','1519','在加那利群岛补给后横渡大西洋。','A last resupply in the Canaries before crossing the Atlantic.'],
+[-22.91,-43.17,'BRA','瓜纳巴拉湾（今里约热内卢）','Guanabara Bay (Rio de Janeiro)','1519','12 月抵达南美洲，在今里约热内卢一带停泊补给。','In December the fleet reached South America and anchored at today’s Rio de Janeiro.'],
+[-34.9,-56.2,'URY','拉普拉塔河口','Río de la Plata','1520','船队一度以为这片宽阔的河口就是通往太平洋的海峡，探查后发现是河。','They hoped the vast estuary was the strait to the other ocean — it was a river.'],
+[-49.31,-67.73,'ARG','圣胡利安港（阿根廷）','Puerto San Julián, Argentina','1520','在这里过冬五个月，平定了一场哗变，圣地亚哥号触礁沉没。','They wintered here five months, put down a mutiny and lost the Santiago in a storm.'],
+[-53.16,-70.92,'CHL','麦哲伦海峡（智利）','Strait of Magellan, Chile','1520','用 38 天穿过这条曲折的海峡，进入一片平静的大洋，麦哲伦把它叫作“太平洋”。','After 38 days in the strait they entered a calm ocean that Magellan named the Pacific.'],
+[13.44,144.79,'GUM','关岛','Guam','1521','横渡太平洋用了三个多月，船员因缺粮和坏血病死了很多，1521 年 3 月到达关岛。','Crossing the Pacific took over three months; many died of hunger and scurvy before Guam in March 1521.'],
+[10.29,123.97,'PHL','宿务与麦克坦岛（菲律宾）','Cebu and Mactan, Philippines','1521','1521 年 4 月 27 日，麦哲伦在麦克坦岛与拉普拉普的战斗中阵亡。','On 27 April 1521 Magellan was killed at Mactan fighting Lapulapu.',[[12.5, 126.0], [10.0, 125.0]]],
+[0.68,127.40,'IDN','蒂多雷（摩鹿加群岛）','Tidore, Moluccas','1521','剩下的船员在埃尔卡诺等人带领下到达香料群岛，装满丁香。','Under Elcano and others the survivors reached the Spice Islands and loaded cloves.',[[8.5, 123.8], [5.5, 125.6], [2.5, 127.3]]],
+[-34.36,18.47,'ZAF','好望角','Cape of Good Hope','1522','维多利亚号向西横穿印度洋，绕过好望角，一路缺粮。','The Victoria crossed the Indian Ocean westward and rounded the Cape, short of food.',[[-9.5, 124.0], [-12.0, 115.0], [-30.0, 40.0], [-36.0, 22.0]]],
+[14.92,-23.51,'CPV','佛得角','Cape Verde','1522','在葡萄牙控制的佛得角补给时，有船员被扣留。','At Portuguese-held Cape Verde some of the crew were detained.'],
+[36.78,-6.35,'ESP','回到桑卢卡尔','Back to Sanlúcar','1522','1522 年 9 月 6 日，维多利亚号载着 18 人回到西班牙，完成第一次环球航行。','On 6 September 1522 the Victoria returned with 18 men — the first circumnavigation.',[[22.0, -21.0], [32.0, -12.0]]]]},
+zhangqian:{zh:'张骞出使西域（前 139–前 126）',en:"Zhang Qian's mission to the Western Regions (139–126 BCE)",sub:{zh:'汉武帝派张骞联络大月氏夹击匈奴。这趟出使用了十三年，打通了后来丝绸之路的方向。路线的具体位置史学界有不同说法，这里取通行的大致位置。',en:'Emperor Wu of Han sent Zhang Qian to seek an alliance with the Yuezhi against the Xiongnu. The 13-year journey opened the way for the Silk Road. Locations are approximate.'},s:[
+[34.27,108.94,'CHN','长安（今西安）','Chang’an (Xi’an)','前 139','张骞带一百多人从长安出发，向西寻找大月氏。','Zhang Qian left Chang’an with over a hundred men to find the Yuezhi.'],
+[38.93,100.45,'CHN','河西走廊','Hexi Corridor','前 139','途经河西时被匈奴扣留，一扣就是十多年，他始终保存着汉朝的符节。','Captured by the Xiongnu in the Hexi region, he was held for over ten years but kept the Han envoy’s staff.'],
+[40.53,70.94,'UZB','大宛（今费尔干纳盆地）','Dayuan (Fergana Valley)','约前 129','逃出后翻越葱岭到达大宛，大宛以出产良马（汗血马）闻名。','Escaping, he crossed the Pamirs to Dayuan, famous for its horses.'],
+[42.32,69.60,'KAZ','康居（今哈萨克斯坦南部一带）','Kangju (southern Kazakhstan)','约前 129','大宛派人护送他到康居，再转往大月氏。','Dayuan sent guides to take him to Kangju and on to the Yuezhi.'],
+[37.22,67.28,'UZB','大月氏（阿姆河北岸）','Greater Yuezhi (Amu Darya)','约前 128','大月氏已在阿姆河流域安居，不愿再东返与匈奴作战，联盟没有谈成。','The Yuezhi had settled by the Amu Darya and no longer wished to fight the Xiongnu.'],
+[36.76,66.90,'AFG','大夏（今阿富汗巴尔赫一带）','Daxia / Bactria (Balkh)','约前 128','在大夏看到了从身毒（印度）转运来的蜀布和邛竹杖，推断有一条经西南通往印度的路。','In Bactria he saw Sichuan cloth traded via India, deducing a southwestern route.'],
+[34.27,108.94,'CHN','回到长安','Back to Chang’an','前 126','归途又被匈奴扣留一年多，前 126 年回到长安，出发时的一百多人只剩两人。','Detained again on the way back, he reached Chang’an in 126 BCE with only one companion left.']]}};
+// 数据巡游（运行时按地球仪数据生成）
+const DT={gdp10:{zh:'环游世界 GDP 前十',en:'Around the world’s 10 largest economies',k:'gdp',n:10,asc:false},fert10:{zh:'生育率最低的十个国家和地区',en:'The 10 lowest fertility rates',k:'fert',n:10,asc:true},life10:{zh:'最长寿的十个国家和地区',en:'The 10 longest life expectancies',k:'life',n:10,asc:false}};
+const tx=o=>o?(ZH?o.zh:(o.en||o.zh)):'';
+function build(id){if(T[id]){const t=T[id];return{id,title:tx(t),sub:tx(t.sub),route:true,lens:null,stops:t.s.map(s=>({lat:s[0],lon:s[1],a3:s[2],name:ZH?s[3]:s[4],yr:s[5],text:ZH?s[6]:s[7],via:s[8]||[]}))}}
+ const d=DT[id];if(!d)return null;const L=LENS[d.k];const arr=C.filter(c=>c.lk>=0&&c[L.k]!=null&&c.pop>=1e4).sort((a,b)=>d.asc?a[L.k]-b[L.k]:b[L.k]-a[L.k]).slice(0,d.n);
+ return{id,title:tx(d),sub:'',route:false,lens:d.k,stops:arr.map((c,i)=>({ci:C.indexOf(c),a3:c.a3,name:(ZH?'第 '+(i+1)+' 名 · ':'#'+(i+1)+' · ')+c.zh,yr:c[L.k+'Y']||'',text:`${L.t}：${L.fmt(c[L.k])}`}))}}
+let TOUR=null,IX=0,PLAY=false,tm=null;
+const css=document.createElement('style');css.textContent=`#tourCard{position:fixed;left:50%;transform:translateX(-50%);bottom:72px;z-index:12;width:min(560px,calc(100% - 24px));background:rgba(12,18,26,.94);border:1px solid rgba(212,168,76,.55);border-radius:14px;padding:12px 14px 10px;color:#e9e2cf;font:14px/1.6 system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.45);display:none}
+#tourCard .tt{color:#d9b25f;font-size:12px;display:flex;justify-content:space-between;gap:8px}#tourCard h4{margin:4px 0 2px;font-size:17px;color:#fff3d6}#tourCard .yr{color:#d9b25f;font-weight:600;margin-left:6px;font-size:13px}#tourCard p{margin:4px 0;color:#d8d2c2}#tourCard .td{color:#9aa3a8;font-size:12.5px;border-top:1px solid rgba(255,255,255,.08);margin-top:6px;padding-top:6px}
+#tourCard .tb{display:flex;gap:6px;margin-top:8px;align-items:center}#tourCard button{background:#1c2733;color:#e9e2cf;border:1px solid rgba(212,168,76,.4);border-radius:8px;padding:5px 11px;cursor:pointer;font-size:13px}#tourCard button:hover{border-color:#d9b25f}#tourCard .sp{flex:1}
+#tourMenu{position:fixed;right:64px;top:58px;z-index:13;background:rgba(12,18,26,.96);border:1px solid rgba(212,168,76,.55);border-radius:12px;padding:8px;display:none;width:280px}#tourMenu b{display:block;color:#d9b25f;font-size:13px;margin:2px 6px 6px}#tourMenu a{display:block;color:#e9e2cf;text-decoration:none;padding:7px 8px;border-radius:8px;font-size:14px;cursor:pointer}#tourMenu a:hover{background:#1c2733}
+body.game #tourCard,body.game #tourMenu{display:none!important}@media(max-width:700px){#tourMenu{right:8px;left:8px;top:auto;bottom:170px;width:auto}#tourCard{bottom:64px}}`;document.head.appendChild(css);
+const card=document.createElement('div');card.id='tourCard';document.body.appendChild(card);
+const menu=document.createElement('div');menu.id='tourMenu';document.body.appendChild(menu);
+menu.innerHTML=`<b>${UI.menu}</b>`+Object.keys(T).map(k=>`<a data-t="${k}">${tx(T[k])}</a>`).join('')+'<div style="border-top:1px solid rgba(255,255,255,.08);margin:6px 0"></div>'+Object.keys(DT).map(k=>`<a data-t="${k}">📊 ${tx(DT[k])}</a>`).join('');
+menu.onclick=e=>{const a=e.target.closest('[data-t]');if(!a)return;menu.style.display='none';start(a.dataset.t,0)};
+const today=a3=>{const c=byA3[a3];if(!c)return'';const p=[];if(c.gdp!=null)p.push(`${UI.gdp} ${LENS.gdp.fmt(c.gdp)}`);if(c.pop!=null)p.push(`${UI.pop} ${LENS.pop.fmt(c.pop)}`);if(c.pc!=null)p.push(`${UI.pc} ${LENS.pc.fmt(c.pc)}`);return `${UI.today} · ${c.zh}：${p.join(' · ')}`};
+function show(){const t=TOUR,s=t.stops[IX];window.__pin={lat:s.lat!=null?s.lat:null,lon:s.lon,name:s.name.replace(/^第 \d+ 名 · |^#\d+ · /,'')};
+ if(s.ci!=null){window.__pin=null;flyTo(s.ci,1)}else flyLL(s.lat,s.lon,t.route?3.2:4);
+ card.innerHTML=`<div class="tt"><span>🧭 ${t.title}</span><span>${IX+1} / ${t.stops.length}</span></div><h4>${s.name}${s.yr?`<span class="yr">${s.yr}</span>`:''}</h4>${IX===0&&t.sub?`<p style="color:#bdb6a5;font-size:13px">${t.sub}</p>`:''}<p>${s.text}</p>${t.route?`<div class="td">${today(s.a3)}</div>`:''}
+ <div class="tb"><button data-a="prev">‹</button><button data-a="play">${PLAY?UI.pause:UI.play}</button><button data-a="next">›</button><span class="sp"></span><button data-a="share">${UI.share}</button><button data-a="close">✕</button></div>`;
+ card.style.display='block';try{history.replaceState(null,'',location.pathname+'?tour='+t.id+'&stop='+(IX+1))}catch(e){}draw()}
+function go(i){if(!TOUR)return;IX=Math.max(0,Math.min(TOUR.stops.length-1,i));show();if(PLAY){clearTimeout(tm);if(IX<TOUR.stops.length-1)tm=setTimeout(()=>go(IX+1),7500);else{PLAY=false;show()}}}
+function start(id,i){const t=build(id);if(!t)return;if(sel>=0)closePanel();if(window.__realOn===undefined){}TOUR=t;if(t.lens)setLens(t.lens);PLAY=false;go(i||0)}
+function stop(){TOUR=null;PLAY=false;clearTimeout(tm);card.style.display='none';window.__pin=null;try{history.replaceState(null,'',location.pathname)}catch(e){}draw()}
+card.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;if(a==='prev')go(IX-1);else if(a==='next')go(IX+1);else if(a==='close')stop();else if(a==='play'){PLAY=!PLAY;if(PLAY&&IX>=TOUR.stops.length-1)IX=-1;go(PLAY?IX+1:IX)}else if(a==='share'){try{navigator.clipboard.writeText(location.href);b.textContent=UI.copied}catch(e){}}};
+document.addEventListener('keydown',e=>{if(!TOUR||/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;if(e.key==='ArrowRight'){go(IX+1);e.preventDefault()}else if(e.key==='ArrowLeft'){go(IX-1);e.preventDefault()}else if(e.key==='Escape')stop()});
+// 航线：沿大圆弧画已走过的路线
+const gc=(a,b,n)=>{const r=Math.PI/180,v=(la,lo)=>[Math.cos(la*r)*Math.cos(lo*r),Math.cos(la*r)*Math.sin(lo*r),Math.sin(la*r)];const A=v(a[0],a[1]),B=v(b[0],b[1]);const d=Math.acos(Math.max(-1,Math.min(1,A[0]*B[0]+A[1]*B[1]+A[2]*B[2])));const out=[];for(let i=0;i<=n;i++){const t=i/n;const s1=d<1e-6?1-t:Math.sin((1-t)*d)/Math.sin(d),s2=d<1e-6?t:Math.sin(t*d)/Math.sin(d);const x=s1*A[0]+s2*B[0],y=s1*A[1]+s2*B[1],z=s1*A[2]+s2*B[2];out.push([Math.atan2(y,x)/r,Math.asin(Math.max(-1,Math.min(1,z/Math.hypot(x,y,z))))/r])}return out};
+window.__gPost=()=>{if(!TOUR||!TOUR.route)return;const S=TOUR.stops;ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+ for(let i=1;i<S.length;i++){const P=[[S[i-1].lat,S[i-1].lon]].concat(S[i].via,[[S[i].lat,S[i].lon]]);let seg=[];for(let j=1;j<P.length;j++)seg=seg.concat(gc(P[j-1],P[j],24));const done=i<=IX;ctx.strokeStyle=done?'rgba(224,72,62,.95)':'rgba(255,236,190,.35)';ctx.lineWidth=done?2.6:1.6;ctx.setLineDash(done?[]:[5,6]);ctx.beginPath();let first=true;for(const [lo,la] of seg){const q=geoProj(lo,la);if(q[2]<0){first=true;continue}if(first){ctx.moveTo(q[0],q[1]);first=false}else ctx.lineTo(q[0],q[1])}ctx.stroke()}
+ ctx.setLineDash([]);S.forEach((s,i)=>{const q=geoProj(s.lon,s.lat);if(q[2]<0.05||i===IX)return;ctx.fillStyle=i<IX?'#e0483e':'rgba(255,236,190,.8)';ctx.beginPath();ctx.arc(q[0],q[1],3.5,0,7);ctx.fill()});ctx.restore()};
+const bar=document.getElementById('plusBar');if(bar){const b=document.createElement('button');b.textContent='🧭';b.title=UI.btn;b.onclick=()=>{menu.style.display=menu.style.display==='block'?'none':'block'};bar.appendChild(b)}
+const q=new URLSearchParams((window.__Q0||'').slice(1));const tid=q.get('tour');if(tid&&(T[tid]||DT[tid]))setTimeout(()=>start(tid,(+q.get('stop')||1)-1),900);
+window.globeTours={list:()=>Object.keys(T).concat(Object.keys(DT)),start,stop,go:i=>go(i)};
+}catch(e){console.warn('tours',e)}})();
 
 ;(()=>{try{const top=document.getElementById('top');const L=[...top.querySelectorAll('a.sw[href^="/map/"]')];if(L.length<4)return;const b=document.createElement('button');b.className='sw';b.id='ctyMenuBtn';b.textContent='🗺 ▾';b.title=L.map(a=>a.title).slice(0,3).join(' · ')+' …';const p=document.createElement('div');p.id='ctyMenu';L.forEach(a=>p.appendChild(a));top.appendChild(b);document.body.appendChild(p);b.onclick=e=>{e.stopPropagation();p.classList.toggle('on')};document.addEventListener('click',e=>{if(!p.contains(e.target))p.classList.remove('on')})}catch(e){console.warn('ctyMenu',e)}})();
 const __CL={"btn": "Result card", "right": "correct", "streak": "streak", "ans": "Answer", "scan": "Scan to play", "save": "Long-press to save, or download and share", "dl": "⬇ Download", "share": "📤 Share", "close": "Close", "played": "Played", "win": "Win rate", "cur": "Streak", "of": "rounds", "guess": "Score", "endless": "Correct", "duel": "Best streak"},__MAPNAME="Civ Globe";
