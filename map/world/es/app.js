@@ -714,7 +714,7 @@ setInterval(()=>{if(SKY&&!document.hidden)draw()},1500);
 // ---------- ④ 实时图层：地震、空气质量 ----------
 const bar=document.createElement('div');bar.id='plusBar';document.body.appendChild(bar);
 const mkB=(ic,ti,on,f)=>{const b=document.createElement('button');b.textContent=ic;b.title=ti;b.classList.toggle('on',on);b.onclick=()=>f(b);bar.appendChild(b);return b};
-mkB('🌗',TX3.sky,SKY,b=>{SKY=!SKY;b.classList.toggle('on',SKY);try{localStorage.setItem('globe_sky',SKY?'1':'0')}catch(e){}draw()});
+mkB('🌗',TX3.sky,SKY,b=>{if(window.__realOn&&window.__realCycle){window.__realCycle(b);return}SKY=!SKY;b.classList.toggle('on',SKY);try{localStorage.setItem('globe_sky',SKY?'1':'0')}catch(e){}draw()});
 let Q=null,qOn=false,qT=0;const qList=document.createElement('div');qList.id='qList';document.body.appendChild(qList);
 const qCol=m=>m>=6?'#ff5a4a':m>=5?'#ff9a3c':m>=4?'#ffd24a':'#9fe07a';
 const loadQ=()=>fetch('/api/quakes').then(r=>r.json()).then(j=>{if(!j.q)throw 0;Q=j;qT=Date.now();qBtn.innerHTML=`🌋<i class="bd">${j.q.filter(q=>q[2]>=4.5).length}</i>`;renderQ();draw()}).catch(()=>{setTimeout(loadQ,120000)});
@@ -743,17 +743,18 @@ const LG=/\/world\/es\//.test(location.pathname)?'es':/\/world\/en\//.test(locat
 const T={zh:{b:'实景地球：卫星图 + 实时昼夜',ld:'正在加载卫星图…',no:'你的浏览器不支持 WebGL，无法显示实景地球',src:'实景：NASA Blue Marble 卫星图（同月份）+ NASA Black Marble 2016 夜间灯光 · 晨昏线按此刻实时计算'},
  en:{b:'Real Earth: satellite imagery + live day/night',ld:'Loading satellite imagery…',no:'Your browser does not support WebGL',src:'Real Earth: NASA Blue Marble (same month) + NASA Black Marble 2016 night lights · live day/night line'},
  es:{b:'Tierra real: imagen satelital + día/noche en vivo',ld:'Cargando imagen satelital…',no:'Tu navegador no admite WebGL',src:'Tierra real: NASA Blue Marble (mismo mes) + NASA Black Marble 2016 · línea día/noche en vivo'}}[LG];
+let MODE=0;try{MODE=+(localStorage.getItem('globe_real_mode')||0)||0}catch(e){}
 let ON=false;try{ON=localStorage.getItem('globe_real')==='1'}catch(e){}if(/[#&]real=1/.test(window.__H0||location.hash))ON=true;
 const gc=document.createElement('canvas');let gl=null,G2=false,P=null,U={},tD=null,tN=null,nOK=0,failed=false;
 const sunVec=()=>{const d=new Date();const doy=(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())-Date.UTC(d.getUTCFullYear(),0,0))/864e5;const dec=23.44*Math.sin(2*Math.PI*(284+doy)/365)*Math.PI/180;const g=2*Math.PI*(doy-1)/365;const eot=229.18*(0.000075+0.001868*Math.cos(g)-0.032077*Math.sin(g)-0.014615*Math.cos(2*g)-0.040849*Math.sin(2*g));const hrs=d.getUTCHours()+d.getUTCMinutes()/60+d.getUTCSeconds()/3600+eot/60;const lon=(-15*(hrs-12))*Math.PI/180;return[Math.cos(dec)*Math.cos(lon),Math.cos(dec)*Math.sin(lon),Math.sin(dec)]};
 const VS2='#version 300 es\nin vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
 const FS2=`#version 300 es
-precision highp float;uniform sampler2D D,N;uniform vec2 C,H;uniform float R,dpr;uniform vec3 S;uniform vec4 V;out vec4 o;
+precision highp float;uniform sampler2D D,N;uniform vec2 C,H;uniform float R,dpr;uniform vec3 S;uniform vec4 V;uniform float M;out vec4 o;
 void main(){vec2 p=vec2(gl_FragCoord.x,H.y-gl_FragCoord.y)/dpr;float y1=(p.x-C.x)/R,z2=-(p.y-C.y)/R,d=y1*y1+z2*z2;if(d>1.){o=vec4(0.);return;}
 float x2=sqrt(1.-d);float x1=x2*V.z-z2*V.w,z=x2*V.w+z2*V.z;vec3 v=vec3(x1*V.x-y1*V.y,x1*V.y+y1*V.x,z);
 float lat=asin(clamp(v.z,-1.,1.)),lon=atan(v.y,v.x);vec2 uv=vec2(lon/6.2831853+.5,.5-lat/3.1415927);vec2 u2=vec2(fract(uv.x+.5)-.5,uv.y);
 vec2 dx=dFdx(uv),dy=dFdy(uv),dx2=dFdx(u2),dy2=dFdy(u2);if(abs(dx2.x)+abs(dy2.x)<abs(dx.x)+abs(dy.x)){dx=dx2;dy=dy2;}
-vec3 day=textureGrad(D,uv,dx,dy).rgb,nit=textureGrad(N,uv,dx,dy).rgb;float s=dot(v,S);float t=smoothstep(-.1,.08,s);
+vec3 day=textureGrad(D,uv,dx,dy).rgb,nit=textureGrad(N,uv,dx,dy).rgb;float s=M>1.5?-1.:M>.5?1.:dot(v,S);float t=smoothstep(-.1,.08,s);
 vec3 dc=day*(.22+.86*clamp(s*1.5+.12,0.,1.));vec3 nc=nit*1.25+day*.035;vec3 c=mix(nc,dc,t)+vec3(.16,.07,0.)*exp(-s*s/.0015)*.25*(.3+2.*dot(day,vec3(.33)));o=vec4(c,1.);}`;
 const VS1='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
 const FS1=FS2.replace('#version 300 es\n','').replace('out vec4 o;','').replace(/\bo=/g,'gl_FragColor=').replace(/vec2 dx=[^\n]*\n/,'').replace('textureGrad(D,uv,dx,dy)','texture2D(D,uv)').replace('textureGrad(N,uv,dx,dy)','texture2D(N,uv)');
@@ -761,7 +762,7 @@ function sh(t,src){const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileS
 function init(){gl=gc.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:false});G2=!!gl;if(!gl)gl=gc.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false});if(!gl)return false;
  P=gl.createProgram();gl.attachShader(P,sh(gl.VERTEX_SHADER,G2?VS2:VS1));gl.attachShader(P,sh(gl.FRAGMENT_SHADER,G2?FS2:FS1));gl.linkProgram(P);if(!gl.getProgramParameter(P,gl.LINK_STATUS))throw gl.getProgramInfoLog(P);gl.useProgram(P);
  const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const al=gl.getAttribLocation(P,'a');gl.enableVertexAttribArray(al);gl.vertexAttribPointer(al,2,gl.FLOAT,false,0,0);
- ['D','N','C','H','R','dpr','S','V'].forEach(k=>U[k]=gl.getUniformLocation(P,k));gl.uniform1i(U.D,0);gl.uniform1i(U.N,1);
+ ['D','N','C','H','R','dpr','S','V','M'].forEach(k=>U[k]=gl.getUniformLocation(P,k));gl.uniform1i(U.D,0);gl.uniform1i(U.N,1);
  const mk=(unit,src)=>{const t=gl.createTexture();const im=new Image();im.onload=()=>{gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,im);gl.generateMipmap(gl.TEXTURE_2D);
    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,G2?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
    const ani=gl.getExtension('EXT_texture_filter_anisotropic');if(ani)gl.texParameterf(gl.TEXTURE_2D,ani.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(8,gl.getParameter(ani.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));nOK++;if(nOK===2){toast('');draw()}};im.onerror=()=>{failed=true;toast('')};im.src=src;return t};
@@ -774,15 +775,20 @@ window.__gReal=()=>{window.__realOn=ON&&!failed;srcEl.style.display=window.__rea
  if(!gl){try{if(!init()){failed=true;toast(T.no);setTimeout(()=>toast(''),4000);return false}toast(T.ld)}catch(e){console.warn('real',e);failed=true;return false}}
  if(nOK<2)return false;
  const w=Math.round(W*DPR),h=Math.round(H*DPR);if(gc.width!==w||gc.height!==h){gc.width=w;gc.height=h}gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
- const l=view.lon*Math.PI/180,p=view.lat*Math.PI/180;gl.uniform2f(U.C,cx,cy);gl.uniform2f(U.H,w,h);gl.uniform1f(U.R,R);gl.uniform1f(U.dpr,DPR);gl.uniform3fv(U.S,sunVec());gl.uniform4f(U.V,Math.cos(l),Math.sin(l),Math.cos(p),Math.sin(p));
+ const l=view.lon*Math.PI/180,p=view.lat*Math.PI/180;gl.uniform2f(U.C,cx,cy);gl.uniform2f(U.H,w,h);gl.uniform1f(U.R,R);gl.uniform1f(U.dpr,DPR);gl.uniform3fv(U.S,sunVec());gl.uniform1f(U.M,MODE);gl.uniform4f(U.V,Math.cos(l),Math.sin(l),Math.cos(p),Math.sin(p));
  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tD);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tN);gl.drawArrays(gl.TRIANGLES,0,3);
  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(gc,0,0);ctx.restore();lastSun=Date.now();return true};
 const LEG={zh:['实景地球','白天是 NASA 卫星图，夜里是城市灯光；明暗分界就是此刻的晨昏线','金线为国界'],en:['Real Earth','Daytime: NASA satellite imagery; night: city lights. The shading follows the live day/night line','Gold lines: borders'],es:['Tierra real','Día: imagen satelital de la NASA; noche: luces de las ciudades. La sombra sigue la línea día/noche actual','Líneas doradas: fronteras']}[LG];
 try{const _lg=legend;legend=function(){_lg();if(ON&&!failed&&lens==='terrain'){const e=$('legend');e.classList.remove('terr');e.innerHTML=`<div class="t">🛰 ${LEG[0]}</div><div style="margin:6px 0;max-width:240px;line-height:1.5">${LEG[1]}</div><div style="color:var(--dim)">${LEG[2]}</div>`}}}catch(e){}
-const bar=document.getElementById('plusBar');if(bar){const b=document.createElement('button');b.textContent='🛰';b.title=T.b;b.classList.toggle('on',ON);b.onclick=()=>{ON=!ON;failed=false;b.classList.toggle('on',ON);try{localStorage.setItem('globe_real',ON?'1':'0')}catch(e){}legend();draw()};bar.insertBefore(b,bar.firstChild)}
+const MN={zh:['实时昼夜','全白天','全夜景'],en:['Live day/night','All daytime','All night lights'],es:['Día/noche en vivo','Todo de día','Todo de noche']}[LG];
+window.__realCycle=bt=>{MODE=(MODE+1)%3;try{localStorage.setItem('globe_real_mode',MODE)}catch(e){}syncSky();toast('🛰 '+MN[MODE]);clearTimeout(window.__rtT);window.__rtT=setTimeout(()=>toast(''),1800);draw()};
+const skyBtn=()=>[...document.querySelectorAll('#plusBar button')].find(x=>['🌗','☀️','🌙'].includes(x.textContent));
+const syncSky=()=>{const b=skyBtn();if(!b)return;if(ON){b.textContent=['🌗','☀️','🌙'][MODE];b.classList.toggle('on',MODE===0);b.title=MN.join(' / ')}else{b.textContent='🌗';b.classList.toggle('on',SKY0())}};
+const SKY0=()=>{try{return localStorage.getItem('globe_sky')!=='0'}catch(e){return true}};
+const bar=document.getElementById('plusBar');if(bar){const b=document.createElement('button');b.textContent='🛰';b.title=T.b;b.classList.toggle('on',ON);b.onclick=()=>{ON=!ON;failed=false;b.classList.toggle('on',ON);try{localStorage.setItem('globe_real',ON?'1':'0')}catch(e){}syncSky();legend();draw()};bar.insertBefore(b,bar.firstChild)}
 // 晨昏线随时间移动：每分钟重画一次
 setInterval(()=>{if(ON&&!document.hidden)draw()},60000);
-if(ON){legend();draw()}
+if(ON){syncSky();legend();draw()}
 }catch(e){console.warn('globe real',e)}})();
 
 ;(()=>{try{const top=document.getElementById('top');const L=[...top.querySelectorAll('a.sw[href^="/map/"]')];if(L.length<4)return;const b=document.createElement('button');b.className='sw';b.id='ctyMenuBtn';b.textContent='🗺 ▾';b.title=L.map(a=>a.title).slice(0,3).join(' · ')+' …';const p=document.createElement('div');p.id='ctyMenu';L.forEach(a=>p.appendChild(a));top.appendChild(b);document.body.appendChild(p);b.onclick=e=>{e.stopPropagation();p.classList.toggle('on')};document.addEventListener('click',e=>{if(!p.contains(e.target))p.classList.remove('on')})}catch(e){console.warn('ctyMenu',e)}})();
