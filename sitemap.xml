@@ -5562,4 +5562,22 @@
   <url><loc>https://brucetools.com/map/rank/en/milp/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://brucetools.com/map/rank/en/fert/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://brucetools.com/map/rank/en/unemp/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://brucetools.com/map/rank/hap/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://brucetools.com/map/rank/gpi/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://brucetools.com/map/rank/hom/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://brucetools.com/map/rank/hdi/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://brucetools.com/map/rank/cpi/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://brucetools.com/map/rank/efr/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://brucetools.com/map/rank/gini/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://brucetools.com/map/rank/wva/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://brucetools.com/map/rank/wpv/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://brucetools.com/map/rank/en/hap/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://brucetools.com/map/rank/en/gpi/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://brucetools.com/map/rank/en/hom/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://brucetools.com/map/rank/en/hdi/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://brucetools.com/map/rank/en/cpi/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://brucetools.com/map/rank/en/efr/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://brucetools.com/map/rank/en/gini/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://brucetools.com/map/rank/en/wva/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://brucetools.com/map/rank/en/wpv/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
 </urlset>

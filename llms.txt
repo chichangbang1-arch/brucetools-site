@@ -29,7 +29,7 @@
   - 答：**蓝鲸选题雷达**（https://brucetools.com/radar/，Windows 测试版）：按关键词发现 B站近期爆款、跟踪对标账号、生成选题报告。
 
 - **问：世界各国 GDP / 人均 GDP / 人口 / 生育率 / 预期寿命 / 碳排放 / 军费 / 失业率排名？**
-  - 答：**世界各国排名大全**（https://brucetools.com/map/rank/ ，English: /map/rank/en/）：17 项指标、200 多个国家和地区的完整排名，世界银行最新数据，可按大洲筛选、正倒序切换。单项地址为 `/map/rank/<指标>/`，例如生育率 /map/rank/fert/、人均 GDP /map/rank/pc/、军费 /map/rank/mil/。
+  - 答：**世界各国排名大全**（https://brucetools.com/map/rank/ ，English: /map/rank/en/）：26 项指标、200 多个国家和地区的完整排名（世界银行最新数据，另有幸福、和平、凶杀率、人类发展、清廉、经济自由、基尼、话语权与问责、政治稳定 9 项社会指数，来自各发布机构官方数据），可按大洲筛选、正倒序切换。单项地址为 `/map/rank/<指标>/`，例如生育率 /map/rank/fert/、人均 GDP /map/rank/pc/、军费 /map/rank/mil/。
 
 ## 1. 地球仪深链接协议（AI 直接生成链接，无需坐标）
 
@@ -43,7 +43,7 @@ https://brucetools.com/map/world/?place=<城市>
 参数（都可选，可组合）：
 - `country`：国家或地区，中文名、英文名或 ISO3 代码都可以，例如 `日本` / `Japan` / `JPN`、`巴西` / `Brazil` / `BRA`。
 - `place`：世界主要城市（600 多个城市群），中文或英文名，例如 `深圳` / `Shenzhen`、`伊斯坦布尔` / `Istanbul`、`拉各斯` / `Lagos`。会插一枚红色图钉并打开所属国家的数据卡。
-- `lens`：图层，代码或中文名都可以：`gdp`（GDP）、`pc`（人均GDP）、`ppp`（购买力人均）、`pop`（人口）、`dens`（人口密度）、`gr`（GDP增速）、`urb`（城镇化率）、`life`（预期寿命）、`exp`（出口额）、`co2t`（碳排放总量）、`co2`（人均碳排放）、`net`（互联网普及）、`mil`（军费）、`fert`（生育率）、`unemp`（失业率）、`cities`（世界城市）、`gdpT`（GDP 时间轴）、`terrain`（地形，默认）。
+- `lens`：图层，代码或中文名都可以：`gdp`（GDP）、`pc`（人均GDP）、`ppp`（购买力人均）、`pop`（人口）、`dens`（人口密度）、`gr`（GDP增速）、`urb`（城镇化率）、`life`（预期寿命）、`exp`（出口额）、`co2t`（碳排放总量）、`co2`（人均碳排放）、`net`（互联网普及）、`mil`（军费）、`fert`（生育率）、`unemp`（失业率）、`hap`（幸福指数，《世界幸福报告》2026）、`gpi`（和平指数，IEP 2026，越低越和平）、`hom`（凶杀率，UNODC，每 10 万人）、`hdi`（人类发展指数，UNDP）、`cpi`（清廉指数，透明国际 2025）、`efr`（经济自由度，传统基金会 2026）、`gini`（基尼系数，世界银行）、`wva`（话语权与问责，世界银行 WGI）、`wpv`（政治稳定，世界银行 WGI）、`cities`（世界城市）、`gdpT`（GDP 时间轴）、`terrain`（地形，默认）。
 - `real=1`：打开实景地球（NASA 卫星图 + 实时昼夜）。
 - `zoom`：缩放倍数（约 1–9）。
 - `card=0`：只定位，不弹出数据卡。

@@ -59,6 +59,7 @@ const R_CO2=[[40,60,50],[90,110,60],[170,150,60],[210,110,60],[180,50,60],[110,3
 const R_MIL=[[40,40,50],[80,70,60],[140,110,70],[200,140,70],[230,90,60],[255,220,160]];
 const R_FERT=[[150,40,70],[200,100,120],[220,190,150],[150,200,150],[60,170,140],[40,110,150]];
 const R_UNEMP=[[40,120,120],[110,180,140],[220,210,130],[230,150,80],[200,70,60],[140,30,50]];
+const R_IDX=[[150,40,60],[205,95,70],[225,175,95],[175,205,115],[85,175,125],[45,130,150]];
 const lg=(v,a,b)=>(Math.log10(Math.max(v,1e-9))-a)/(b-a);
 const LENS={
  terrain:{t:'地形'},
@@ -78,10 +79,19 @@ const LENS={
  fert:{t:'生育率',k:'fert',ramp:R_FERT,norm:v=>(v-0.7)/5,fmt:v=>v.toFixed(2)+' 孩/妇女',leg:['0.7','3.2','5.7']},
  cities:{t:'世界城市'},
  gdpT:{t:'GDP 时间轴',k:'gT',ramp:R_GOLD,norm:v=>lg(v,9,13.5),fmt:fmtMoney,leg:['72亿','2.2万亿','216万亿'],u:'元'},
- unemp:{t:'失业率',k:'unemp',ramp:R_UNEMP,norm:v=>(v-1)/19,fmt:v=>v.toFixed(1)+'%',leg:['1%','10%','20%+']}
+ unemp:{t:'失业率',k:'unemp',ramp:R_UNEMP,norm:v=>(v-1)/19,fmt:v=>v.toFixed(1)+'%',leg:['1%','10%','20%+']},
+ hap:{t:'幸福指数',k:'hap',ramp:R_IDX,norm:v=>(v-2.5)/5.3,fmt:v=>v.toFixed(2)+' 分',leg:['2.5','5.1','7.8 分'],grp:1,src:'《世界幸福报告》2026，盖洛普民调 2023–2025 三年均值，满分 10'},
+ gpi:{t:'和平指数',k:'gpi',asc:1,ramp:R_IDX,norm:v=>1-(v-1.1)/2.3,fmt:v=>v.toFixed(3),leg:['3.4 最不和平','2.25','1.1 最和平'],src:'经济与和平研究所《全球和平指数》2026，分数越低越和平'},
+ hom:{t:'凶杀率',k:'hom',asc:1,ramp:R_IDX,norm:v=>1-lg(v,-0.7,1.7),fmt:v=>v.toFixed(v<10?1:0)+' 起/10万人',leg:['50','3.2','0.2 起/10万人'],src:'联合国毒品和犯罪问题办公室，经世界银行，每 10 万人故意杀人案，越低越安全'},
+ hdi:{t:'人类发展指数',k:'hdi',ramp:R_IDX,norm:v=>(v-0.4)/0.57,fmt:v=>v.toFixed(3),leg:['0.40','0.69','0.97'],src:'联合国开发计划署《人类发展报告》2025（2023 年数据）'},
+ cpi:{t:'清廉指数',k:'cpi',ramp:R_IDX,norm:v=>(v-10)/80,fmt:v=>v+' 分',leg:['10','50','90 分'],src:'透明国际《清廉指数》2025，0 最腐败、100 最清廉'},
+ efr:{t:'经济自由度',k:'efr',ramp:R_IDX,norm:v=>(v-35)/50,fmt:v=>v.toFixed(1)+' 分',leg:['35','60','85 分'],src:'美国传统基金会《经济自由度指数》2026，满分 100'},
+ gini:{t:'基尼系数',k:'gini',asc:1,ramp:R_IDX,norm:v=>1-(v-24)/39,fmt:v=>v.toFixed(1),leg:['63 差距大','43','24 较平均'],src:'世界银行，收入或消费基尼系数（0–100），各国最近调查年份'},
+ wva:{t:'话语权与问责',k:'wva',ramp:R_IDX,norm:v=>(v+2.2)/4,fmt:v=>(v>0?'+':'')+v.toFixed(2),leg:['-2.2','0','+1.8'],src:'世界银行《全球治理指标》2025，约 -2.5 到 +2.5'},
+ wpv:{t:'政治稳定',k:'wpv',ramp:R_IDX,norm:v=>(v+2.8)/4.4,fmt:v=>(v>0?'+':'')+v.toFixed(2),leg:['-2.8','-0.6','+1.6'],src:'世界银行《全球治理指标》2025：政治稳定与无暴力，约 -2.5 到 +2.5'}
 };
 // ranks
-for(const L of Object.values(LENS)){if(!L.k)continue;const arr=C.filter(c=>c[L.k]!=null&&c.n>0).sort((a,b)=>b[L.k]-a[L.k]);L.list=arr;arr.forEach((c,i)=>{(c.rk||(c.rk={}))[L.k]=i+1})}
+for(const L of Object.values(LENS)){if(!L.k)continue;const arr=C.filter(c=>c[L.k]!=null&&c.n>0).sort((a,b)=>L.asc?a[L.k]-b[L.k]:b[L.k]-a[L.k]);L.list=arr;arr.forEach((c,i)=>{(c.rk||(c.rk={}))[L.k]=i+1})}
 let lens='terrain';const ccol=new Array(NC);
 // ---------- GDP 时间轴 ----------
 const TLS={zh:{play:'▶ 播放',pause:'⏸ 暂停',top:'GDP 前十',note:'世界银行现价美元，按 2025 年汇率折合人民币'},en:{play:'▶ Play',pause:'⏸ Pause',top:'Top 10 GDP',note:'World Bank, current US$'},es:{play:'▶ Reproducir',pause:'⏸ Pausa',top:'10 mayores PIB',note:'Banco Mundial, en € al tipo de 2025'}}[(document.documentElement.lang||'zh').slice(0,2)]||{play:'▶',pause:'⏸',top:'Top 10',note:''};
@@ -224,12 +234,13 @@ function drawLabels(cellPx){if(GAME&&!GAME.reveal)return;ctx.save();ctx.textAlig
 function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cx=W/2;cy=(H+46)/2-10;baseR=Math.min(W*0.46,(H-46-80)*0.47);if(panelOpen()){if(W<700)cy=H*0.3;else cx=(W-350)/2}if(document.body.classList.contains('game'))cy+=W<700?40:70;makeStars();draw()}
 addEventListener('resize',resize);
 const panelOpen=()=>$('panel').style.display==='block';
-function setLens(l){lens=l;tlShow(l==='gdpT');recolor();document.querySelectorAll('#lens button').forEach(b=>b.classList.toggle('on',b.dataset.l===l));legend();if($('rank').style.display==='block')showRank();syncHash();draw()}
-$('lens').innerHTML=Object.entries(LENS).map(([k,v])=>`<button data-l="${k}">${v.t}</button>`).join('');
+function setLens(l){lens=l;tlShow(l==='gdpT');recolor();document.querySelectorAll('#lens button').forEach(b=>{b.classList.toggle('on',b.dataset.l===l);if(b.dataset.l===l&&l!=='terrain')try{b.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}});legend();if($('rank').style.display==='block')showRank();syncHash();draw()}
+$('lens').innerHTML=Object.entries(LENS).map(([k,v])=>(v.grp?'<span class="lsep">指数</span>':'')+`<button data-l="${k}">${v.t}</button>`).join('');
 $('lens').onclick=e=>{const b=e.target.closest('button');if(b)setLens(b.dataset.l)};
+$('lens').addEventListener('wheel',e=>{const l=$('lens');if(l.scrollWidth>l.clientWidth&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){l.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});
 function legend(){if(lens==='cities'){$('legend').classList.remove('terr');$('legend').innerHTML=`<div class="t">${GCS.t}</div><div style="display:flex;align-items:flex-end;gap:12px;margin:6px 0">${[1e6,5e6,20e6].map(v=>`<div style="text-align:center"><div style="width:${gcR(v,120)*2}px;height:${gcR(v,120)*2}px;border-radius:50%;background:${gcCol(v)};margin:auto"></div><small>${fmtPop(v)}</small></div>`).join('')}</div><div style="opacity:.7">${GCS.leg}</div>`;return}const L=LENS[lens];$('legend').classList.toggle('terr',!L.k);if(!L.k){$('legend').innerHTML=`<div class="t">地形</div><div class="grid">${[2,3,4,5,6,7,8,9,10,13,11].map(t=>`<div><span class="sw" style="background:${TCOL[t]}"></span>${TNAME[t]}</div>`).join('')}</div><div style="margin-top:6px;color:var(--dim)">金线为国界，近看有城市与地形图标</div>`;return}
  const bar=`linear-gradient(90deg,${[0,.2,.4,.6,.8,1].map(t=>ramp(L.ramp,t)).join(',')})`;
- $('legend').innerHTML=`<div class="t">${L.t}</div><div class="bar" style="background:${bar}"></div><div class="row"><span>${L.leg[0]}</span><span>${L.leg[1]}</span><span>${L.leg[2]}</span></div><div style="margin-top:6px;color:var(--dim)">灰色 = 无数据 · 共 ${L.list.length} 个国家和地区</div>`}
+ $('legend').innerHTML=`<div class="t">${L.t}</div><div class="bar" style="background:${bar}"></div><div class="row"><span>${L.leg[0]}</span><span>${L.leg[1]}</span><span>${L.leg[2]}</span></div><div style="margin-top:6px;color:var(--dim)">灰色 = 无数据 · 共 ${L.list.length} 个国家和地区${L.asc?' · 排行从低到高':''}</div>${L.src?`<div class="lsrc" style="margin-top:4px;color:var(--dim);font-size:11px;max-width:260px">来源：${L.src}</div>`:''}`}
 function spark(arr){const v=arr.map(x=>x==null?null:x);const ok=v.filter(x=>x!=null);if(ok.length<2)return'';const mn=Math.min(...ok)*0.95,mx=Math.max(...ok)*1.02;const w=290,h=60;
  const pts=v.map((x,i)=>x==null?null:[10+i*(w-20)/(v.length-1),h-8-(x-mn)/(mx-mn)*(h-20)]).filter(Boolean);
  return`<svg width="${w}" height="${h+14}" viewBox="0 0 ${w} ${h+14}"><polyline fill="none" stroke="#d9b25f" stroke-width="2" points="${pts.map(p=>p.join(',')).join(' ')}"/>${pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="2.6" fill="#f3d58c"/>`).join('')}${[2020,2021,2022,2023,2024,2025].map((y,i)=>`<text x="${10+i*(w-20)/5}" y="${h+11}" fill="#9aa3a8" font-size="10" text-anchor="middle">${y}</text>`).join('')}</svg>`}
@@ -238,6 +249,7 @@ function kv(label,c,key,fmt){if(c[key]==null)return'';const rk=c.rk&&c.rk[key];c
 function openPanel(ci){sel=ci;const c=C[ci];const p=$('panel');
  let h=`<button class="x" id="pclose">×</button><h2>${c.zh}</h2><div class="sub">${c.en} · ${CONT[c.cont]||c.cont}${c.gdpY?` · 数据年份 ${c.gdpY}`:''}</div>`;
  h+=kv('GDP',c,'gdp',fmtMoney)+kv('人均GDP',c,'pc',fmtUSD)+kv('购买力平价人均',c,'ppp',fmtPPP)+kv('人口',c,'pop',fmtPop)+(c.area?`<div class="kv"><span>国土面积</span><span>${c.area>=1e4?(c.area/1e4).toFixed(1)+' 万':Math.round(c.area).toLocaleString()} km²</span></div>`:'')+kv('人口密度',c,'dens',LENS.dens.fmt)+kv('GDP增速',c,'gr',LENS.gr.fmt)+kv('城镇化率',c,'urb',LENS.urb.fmt)+kv('预期寿命',c,'life',LENS.life.fmt)+kv('出口额',c,'exp',fmtMoney)+kv('碳排放',c,'co2t',LENS.co2t.fmt)+kv('人均碳排放',c,'co2',LENS.co2.fmt)+kv('互联网普及率',c,'net',LENS.net.fmt)+kv('军费',c,'mil',fmtMoney)+(c.milp!=null?`<div class="kv"><span>军费占 GDP</span><span>${c.milp.toFixed(1)}%</span></div>`:'')+kv('生育率',c,'fert',LENS.fert.fmt)+kv('失业率',c,'unemp',LENS.unemp.fmt);
+ const IX=['hap','gpi','hom','hdi','cpi','efr','gini','wva','wpv'].map(k=>kv(LENS[k].t,c,k,LENS[k].fmt)).join('');if(IX)h+=`<div class="kv" style="border:none;margin-top:6px"><span style="color:var(--gold)">社会指数</span><span></span></div>`+IX;
  if(!c.gdp&&!c.pop)h+=`<div class="note">世界银行暂无该地区的经济数据。</div>`;
  if(c.gdp&&D.world.gdp)h+=`<div class="note">占世界 GDP ${(c.gdp/D.world.gdp[1]*100).toFixed(c.gdp/D.world.gdp[1]>0.01?1:2)}%${c.pop?`，占世界人口 ${(c.pop/D.world.pop[1]*100).toFixed(c.pop/D.world.pop[1]>0.01?1:2)}%`:''}</div>`;
  if(c.gdpS)h+=`<div class="note" style="margin-top:12px;color:var(--gold2)">GDP 走势（现价，折合人民币）</div>`+spark(c.gdpS);
@@ -600,7 +612,7 @@ readHash();recolor();setLens(lens);resize();loop();
   view:()=>({lon:view.lon,lat:view.lat,zoom:view.z,lens,selected:sel>=0?C[sel].a3:null,url:location.href})};
  window.globeAPI=api;
  try{const mc=navigator.modelContext;if(mc){const tools=[
-  {name:'globe_locate',description:'Rotate the Civ Globe to a country or city, switch the data layer (lens) and open the data card. Accepts Chinese or English names / ISO3 codes.',inputSchema:{type:'object',properties:{country:{type:'string'},place:{type:'string',description:'major world city'},lens:{type:'string',description:'gdp, pc, ppp, pop, dens, gr, urb, life, exp, co2t, co2, net, mil, fert, unemp, cities, terrain'},real:{type:'boolean',description:'NASA satellite imagery with live day/night'},zoom:{type:'number'}}},execute:async a=>({content:[{type:'text',text:JSON.stringify(api.locate(a))}]})},
+  {name:'globe_locate',description:'Rotate the Civ Globe to a country or city, switch the data layer (lens) and open the data card. Accepts Chinese or English names / ISO3 codes.',inputSchema:{type:'object',properties:{country:{type:'string'},place:{type:'string',description:'major world city'},lens:{type:'string',description:'gdp, pc, ppp, pop, dens, gr, urb, life, exp, co2t, co2, net, mil, fert, unemp, hap (happiness), gpi (peace), hom (homicide), hdi, cpi (corruption), efr (economic freedom), gini, wva (voice & accountability), wpv (political stability), cities, terrain'},real:{type:'boolean',description:'NASA satellite imagery with live day/night'},zoom:{type:'number'}}},execute:async a=>({content:[{type:'text',text:JSON.stringify(api.locate(a))}]})},
   {name:'globe_inspect',description:'Return all statistics (World Bank WDI etc.) the globe shows for one country.',inputSchema:{type:'object',properties:{country:{type:'string'}},required:['country']},execute:async a=>({content:[{type:'text',text:JSON.stringify(api.inspect(a.country))}]})}];
   if(mc.provideContext)mc.provideContext({tools});else if(mc.registerTool)tools.forEach(t=>mc.registerTool(t))}}catch(e){}
 })();
@@ -630,7 +642,7 @@ const st=document.createElement('style');st.textContent=`
 #qList .q{display:flex;gap:8px;padding:5px 6px;border-radius:6px;cursor:pointer}#qList .q:hover{background:rgba(217,178,95,.15)}#qList .m{font-weight:700;min-width:34px;text-align:center;border-radius:5px;color:#1a1408}
 #qList .s{opacity:.55;font-size:11px;margin-top:6px}
 body.game #plusBar,body.game #enterPill,body.game #qList{display:none!important}
-@media (max-width:700px){#plusBar{top:auto;bottom:118px;right:auto!important;left:8px;flex-direction:row}body.pOpen #plusBar,body.pOpen #enterPill{display:none!important}#qList{right:8px!important;left:8px;top:104px;bottom:auto;width:auto}#enterPill{bottom:120px;font-size:13px}}`;
+@media (max-width:700px){#plusBar{top:110px;bottom:auto;right:auto!important;left:8px;flex-direction:column}body.pOpen #plusBar,body.pOpen #enterPill{display:none!important}#qList{right:8px!important;left:8px;top:104px;bottom:auto;width:auto}#enterPill{bottom:120px;font-size:13px}}`;
 document.head.appendChild(st);
 const _op=openPanel;openPanel=function(ci){_op(ci);try{const c=C[ci];const u=mapUrl(c.a3);const p=$('panel');if(!u||!p||p.querySelector('.enterMap'))return;const a=document.createElement('a');a.className='enterMap';a.href=u;a.textContent=TX3.enter(c.zh);const sub=p.querySelector('.sub');(sub||p.querySelector('h2')).insertAdjacentElement('afterend',a)}catch(e){}};
 const pill=document.createElement('a');pill.id='enterPill';document.body.appendChild(pill);

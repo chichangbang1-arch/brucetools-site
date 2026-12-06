@@ -32,7 +32,7 @@ function findCity(D, q) {
   return D.cities.find(c => nm(c.zh) === n || nm(c.en) === n || nm(c.es) === n)
     || (n.length >= 2 ? D.cities.find(c => nm(c.zh).includes(n) || nm(c.en).includes(n)) : null);
 }
-const LENS_ALIASES = { dens: 'dens', density: 'dens', gdppc: 'pc', percapita: 'pc', population: 'pop', growth: 'gr', urbanization: 'urb', life: 'life', exports: 'exp', co2: 'co2', co2t: 'co2t', emissions: 'co2t', internet: 'net', military: 'mil', fertility: 'fert', unemployment: 'unemp' };
+const LENS_ALIASES = { dens: 'dens', density: 'dens', gdppc: 'pc', percapita: 'pc', population: 'pop', growth: 'gr', urbanization: 'urb', life: 'life', exports: 'exp', co2: 'co2', co2t: 'co2t', emissions: 'co2t', internet: 'net', military: 'mil', fertility: 'fert', unemployment: 'unemp', happiness: 'hap', happy: 'hap', peace: 'gpi', gpi: 'gpi', safety: 'hom', homicide: 'hom', murder: 'hom', crime: 'hom', hdi: 'hdi', development: 'hdi', corruption: 'cpi', cpi: 'cpi', freedom: 'efr', economicfreedom: 'efr', gini: 'gini', inequality: 'gini', voice: 'wva', accountability: 'wva', stability: 'wpv', '幸福': 'hap', '幸福指数': 'hap', '和平': 'gpi', '和平指数': 'gpi', '安全': 'hom', '凶杀率': 'hom', '治安': 'hom', '人类发展指数': 'hdi', '清廉': 'cpi', '清廉指数': 'cpi', '腐败': 'cpi', '经济自由': 'efr', '经济自由度': 'efr', '自由指数': 'efr', '基尼': 'gini', '基尼系数': 'gini', '贫富差距': 'gini', '话语权': 'wva', '政治稳定': 'wpv' };
 function lensId(D, q) {
   if (!q) return null; const n = nm(q);
   if (D.metrics[q]) return q;
@@ -56,6 +56,8 @@ function fmt(k, v, lang) {
   }
   if (k === 'pop') return zh ? (v >= 1e8 ? (v / 1e8).toFixed(2) + ' 亿人' : (v / 1e4).toFixed(0) + ' 万人') : (v >= 1e9 ? (v / 1e9).toFixed(2) + ' billion' : (v / 1e6).toFixed(2) + ' million');
   if (k === 'pc' || k === 'ppp') return (zh ? '' : '$') + Math.round(v).toLocaleString('en-US') + (zh ? (k === 'ppp' ? ' 国际元' : ' 美元') : '');
+  if (k === 'hdi' || k === 'gpi') return v.toFixed(3);
+  if (k === 'wva' || k === 'wpv') return (v > 0 ? '+' : '') + v.toFixed(2);
   const m = DATA.metrics[k]; const u = zh ? m.unit_zh : m.unit_en;
   const d = Math.abs(v) >= 100 ? 0 : Math.abs(v) >= 10 ? 1 : 2;
   return v.toFixed(d) + (u === '%' ? '%' : ' ' + u);
@@ -70,7 +72,7 @@ const TOOLS = [
     inputSchema: { type: 'object', properties: {
       country: { type: 'string', description: 'Country/region name (Chinese or English) or ISO3 code, e.g. 日本 / Japan / JPN' },
       place: { type: 'string', description: 'Major world city (600+), Chinese or English, e.g. 深圳 / Shenzhen' },
-      lens: { type: 'string', description: 'Data layer: gdp, pc, ppp, pop, dens, gr, urb, life, exp, co2t, co2, net, mil, fert, unemp, cities, terrain' },
+      lens: { type: 'string', description: 'Data layer: gdp, pc, ppp, pop, dens, gr, urb, life, exp, co2t, co2, net, mil, fert, unemp, hap (happiness), gpi (Global Peace Index), hom (homicide rate), hdi, cpi (corruption), efr (economic freedom), gini, wva (voice & accountability), wpv (political stability), cities, terrain' },
       real: { type: 'boolean', description: 'NASA satellite imagery with live day/night' },
       zoom: { type: 'number', description: 'Zoom 1–9' },
       lang: { type: 'string', enum: ['zh', 'en', 'es'], description: 'UI language, default zh' },
@@ -79,7 +81,7 @@ const TOOLS = [
   {
     name: 'country_stats',
     title: 'Country statistics · 国家数据',
-    description: 'All indicators the Civ Globe shows for one country (World Bank WDI 2025 or latest; CO2 from EDGAR): GDP, GDP per capita, PPP, population, area, density, growth, urbanization, life expectancy, exports, CO2, internet, military spending, fertility, unemployment — with world ranks, plus links to the globe and to the country\'s own region-level Civ map if one exists. 查询某国全部指标、世界排名和地图链接。',
+    description: 'All indicators the Civ Globe shows for one country (World Bank WDI 2025 or latest; CO2 from EDGAR): GDP, GDP per capita, PPP, population, area, density, growth, urbanization, life expectancy, exports, CO2, internet, military spending, fertility, unemployment, plus social indices (World Happiness Report, Global Peace Index, UNODC homicide rate, UNDP HDI, Transparency International CPI, Heritage economic freedom, Gini, World Bank WGI voice & accountability and political stability) — with world ranks (for gpi/hom/gini rank 1 = lowest), plus links to the globe and to the country\'s own region-level Civ map if one exists. 查询某国全部指标、世界排名和地图链接。',
     inputSchema: { type: 'object', properties: {
       country: { type: 'string', description: 'Country name (Chinese or English) or ISO3' },
       lang: { type: 'string', enum: ['zh', 'en'], description: 'Output language, default zh' },
@@ -90,7 +92,7 @@ const TOOLS = [
     title: 'Rank countries · 国家排行',
     description: 'Rank countries by an indicator (top N, optionally within a continent) and return a globe link showing that layer. 按指标给国家排行（可限定大洲）。',
     inputSchema: { type: 'object', properties: {
-      metric: { type: 'string', description: 'gdp, pc, ppp, pop, area, dens, gr, urb, life, exp, co2t, co2, net, mil, milp, fert, unemp (Chinese names also accepted)' },
+      metric: { type: 'string', description: 'gdp, pc, ppp, pop, area, dens, gr, urb, life, exp, co2t, co2, net, mil, milp, fert, unemp, hap, gpi, hom, hdi, cpi, efr, gini, wva, wpv (Chinese names also accepted). For gpi, hom and gini lower is better — use order=asc for the best first.' },
       top: { type: 'integer', minimum: 1, maximum: 50, description: 'How many, default 10' },
       order: { type: 'string', enum: ['desc', 'asc'], description: 'desc = highest first (default)' },
       continent: { type: 'string', description: 'Asia, Europe, Africa, North America, South America, Oceania (or 亚洲/欧洲/非洲/北美洲/南美洲/大洋洲)' },
@@ -127,7 +129,7 @@ function call(name, a = {}) {
     const st = {};
     for (const k of Object.keys(D.metrics)) {
       if (!c[k]) continue; const [v, y] = c[k];
-      const all = D.countries.filter(x => x[k]).sort((p, q) => q[k][0] - p[k][0]);
+      const low = D.metrics[k].better === 'lower'; const all = D.countries.filter(x => x[k]).sort((p, q) => low ? p[k][0] - q[k][0] : q[k][0] - p[k][0]);
       st[k] = { label: zh ? D.metrics[k].zh : D.metrics[k].en, value: v, text: fmt(k, v, lang), year: y, rank: all.indexOf(c) + 1, of: all.length };
     }
     const out = { a3: c.a3, name: nameOf(c, lang), name_en: c.en, continent: c.cont, stats: st, globe: link(lang, { country: c.a3 }), civ_map: c.civ ? SITE + c.civ : null, source: D.source };
@@ -138,7 +140,7 @@ function call(name, a = {}) {
   if (name === 'rank_countries') {
     const k = lensId(D, a.metric); if (!k || !D.metrics[k]) return err((zh ? '未知指标：' : 'Unknown metric: ') + a.metric);
     const cont = a.continent ? (CONT[a.continent] || a.continent) : null;
-    let L = D.countries.filter(c => c[k] && c.map && c.pop && c.pop[0] >= 10000 && (c[k][0] > 0 || k === 'gr') && !((k === 'co2' || k === 'co2t') && c[k][0] < 0.01) && (!cont || nm(c.cont) === nm(cont)));
+    let L = D.countries.filter(c => c[k] && c.map && c.pop && c.pop[0] >= 10000 && (c[k][0] > 0 || ['gr', 'wva', 'wpv'].includes(k)) && !((k === 'co2' || k === 'co2t') && c[k][0] < 0.01) && (!cont || nm(c.cont) === nm(cont)));
     L.sort((p, q) => a.order === 'asc' ? p[k][0] - q[k][0] : q[k][0] - p[k][0]);
     const top = Math.max(1, Math.min(50, a.top || 10));
     const rows = L.slice(0, top).map((c, i) => ({ rank: i + 1, a3: c.a3, name: nameOf(c, lang), value: c[k][0], text: fmt(k, c[k][0], lang), year: c[k][1] }));

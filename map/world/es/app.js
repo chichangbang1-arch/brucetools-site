@@ -59,6 +59,7 @@ const R_CO2=[[40,60,50],[90,110,60],[170,150,60],[210,110,60],[180,50,60],[110,3
 const R_MIL=[[40,40,50],[80,70,60],[140,110,70],[200,140,70],[230,90,60],[255,220,160]];
 const R_FERT=[[150,40,70],[200,100,120],[220,190,150],[150,200,150],[60,170,140],[40,110,150]];
 const R_UNEMP=[[40,120,120],[110,180,140],[220,210,130],[230,150,80],[200,70,60],[140,30,50]];
+const R_IDX=[[150,40,60],[205,95,70],[225,175,95],[175,205,115],[85,175,125],[45,130,150]];
 const lg=(v,a,b)=>(Math.log10(Math.max(v,1e-9))-a)/(b-a);
 const LENS={
  terrain:{t:'Relieve'},
@@ -78,10 +79,19 @@ const LENS={
  fert:{t:'Fecundidad',k:'fert',ramp:R_FERT,norm:v=>(v-0.7)/5,fmt:v=>v.toFixed(2)+' hijos/mujer',leg:['0,7','3,2','5,7']},
  cities:{t:'Ciudades del mundo'},
  gdpT:{t:'PIB en el tiempo',k:'gT',ramp:R_GOLD,norm:v=>lg(v,9,13.5),fmt:fmtMoney,leg:['1 mil M€','280 mil M€','28 bill. €']},
- unemp:{t:'Desempleo',k:'unemp',ramp:R_UNEMP,norm:v=>(v-1)/19,fmt:v=>v.toFixed(1)+'%',leg:['1%','10%','20%+']}
+ unemp:{t:'Desempleo',k:'unemp',ramp:R_UNEMP,norm:v=>(v-1)/19,fmt:v=>v.toFixed(1)+'%',leg:['1%','10%','20%+']},
+ hap:{t:'Felicidad',k:'hap',ramp:R_IDX,norm:v=>(v-2.5)/5.3,fmt:v=>v.toFixed(2)+'  puntos',leg:['2.5','5.1','7.8  puntos'],grp:1,src:'Informe Mundial de la Felicidad 2026, Gallup 2023–2025, escala 0–10'},
+ gpi:{t:'Índice de paz',k:'gpi',asc:1,ramp:R_IDX,norm:v=>1-(v-1.1)/2.3,fmt:v=>v.toFixed(3),leg:['3.4 menos pacífico','2.25','1.1 más pacífico'],src:'Instituto para la Economía y la Paz, Índice de Paz Global 2026; menor = más pacífico'},
+ hom:{t:'Tasa de homicidios',k:'hom',asc:1,ramp:R_IDX,norm:v=>1-lg(v,-0.7,1.7),fmt:v=>v.toFixed(v<10?1:0)+' por 100.000 hab.',leg:['50','3.2','0.2 por 100.000 hab.'],src:'UNODC vía Banco Mundial: homicidios intencionales por 100.000 hab.; menor = más seguro'},
+ hdi:{t:'Desarrollo humano',k:'hdi',ramp:R_IDX,norm:v=>(v-0.4)/0.57,fmt:v=>v.toFixed(3),leg:['0.40','0.69','0.97'],src:'PNUD, Informe sobre Desarrollo Humano 2025 (datos de 2023)'},
+ cpi:{t:'Corrupción (IPC)',k:'cpi',ramp:R_IDX,norm:v=>(v-10)/80,fmt:v=>v+'  puntos',leg:['10','50','90  puntos'],src:'Transparencia Internacional, IPC 2025: 0 = muy corrupto, 100 = muy limpio'},
+ efr:{t:'Libertad económica',k:'efr',ramp:R_IDX,norm:v=>(v-35)/50,fmt:v=>v.toFixed(1)+'  puntos',leg:['35','60','85  puntos'],src:'Heritage Foundation, Índice de Libertad Económica 2026, escala 0–100'},
+ gini:{t:'Índice de Gini',k:'gini',asc:1,ramp:R_IDX,norm:v=>1-(v-24)/39,fmt:v=>v.toFixed(1),leg:['63 desigual','43','24 más igualitario'],src:'Banco Mundial, índice de Gini (0–100), última encuesta de cada país'},
+ wva:{t:'Voz y rendición de cuentas',k:'wva',ramp:R_IDX,norm:v=>(v+2.2)/4,fmt:v=>(v>0?'+':'')+v.toFixed(2),leg:['-2.2','0','+1.8'],src:'Banco Mundial, Indicadores de Gobernanza 2025, aprox. −2,5 a +2,5'},
+ wpv:{t:'Estabilidad política',k:'wpv',ramp:R_IDX,norm:v=>(v+2.8)/4.4,fmt:v=>(v>0?'+':'')+v.toFixed(2),leg:['-2.8','-0.6','+1.6'],src:'Banco Mundial, WGI 2025: estabilidad política y ausencia de violencia, aprox. −2,5 a +2,5'}
 };
 // ranks
-for(const L of Object.values(LENS)){if(!L.k)continue;const arr=C.filter(c=>c[L.k]!=null&&c.n>0).sort((a,b)=>b[L.k]-a[L.k]);L.list=arr;arr.forEach((c,i)=>{(c.rk||(c.rk={}))[L.k]=i+1})}
+for(const L of Object.values(LENS)){if(!L.k)continue;const arr=C.filter(c=>c[L.k]!=null&&c.n>0).sort((a,b)=>L.asc?a[L.k]-b[L.k]:b[L.k]-a[L.k]);L.list=arr;arr.forEach((c,i)=>{(c.rk||(c.rk={}))[L.k]=i+1})}
 let lens='terrain';const ccol=new Array(NC);
 // ---------- PIB en el tiempo ----------
 const TLS={zh:{play:'▶ 播放',pause:'⏸ 暂停',top:'GDP 前十',note:'世界银行现价美元, 按 2025 年汇率折合人民币'},en:{play:'▶ Play',pause:'⏸ Pause',top:'Top 10 GDP',note:'World Bank, current US$'},es:{play:'▶ Reproducir',pause:'⏸ Pausa',top:'10 mayores PIB',note:'Banco Mundial, en € al tipo de 2025'}}[(document.documentElement.lang||'zh').slice(0,2)]||{play:'▶',pause:'⏸',top:'Top 10',note:''};
@@ -224,12 +234,13 @@ function drawLabels(cellPx){if(GAME&&!GAME.reveal)return;ctx.save();ctx.textAlig
 function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cx=W/2;cy=(H+46)/2-10;baseR=Math.min(W*0.46,(H-46-80)*0.47);if(panelOpen()){if(W<700)cy=H*0.3;else cx=(W-350)/2}if(document.body.classList.contains('game'))cy+=W<700?40:70;makeStars();draw()}
 addEventListener('resize',resize);
 const panelOpen=()=>$('panel').style.display==='block';
-function setLens(l){lens=l;tlShow(l==='gdpT');recolor();document.querySelectorAll('#lens button').forEach(b=>b.classList.toggle('on',b.dataset.l===l));legend();if($('rank').style.display==='block')showRank();syncHash();draw()}
-$('lens').innerHTML=Object.entries(LENS).map(([k,v])=>`<button data-l="${k}">${v.t}</button>`).join('');
+function setLens(l){lens=l;tlShow(l==='gdpT');recolor();document.querySelectorAll('#lens button').forEach(b=>{b.classList.toggle('on',b.dataset.l===l);if(b.dataset.l===l&&l!=='terrain')try{b.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}});legend();if($('rank').style.display==='block')showRank();syncHash();draw()}
+$('lens').innerHTML=Object.entries(LENS).map(([k,v])=>(v.grp?'<span class="lsep">Índices</span>':'')+`<button data-l="${k}">${v.t}</button>`).join('');
 $('lens').onclick=e=>{const b=e.target.closest('button');if(b)setLens(b.dataset.l)};
+$('lens').addEventListener('wheel',e=>{const l=$('lens');if(l.scrollWidth>l.clientWidth&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){l.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});
 function legend(){if(lens==='cities'){$('legend').classList.remove('terr');$('legend').innerHTML=`<div class="t">${GCS.t}</div><div style="display:flex;align-items:flex-end;gap:12px;margin:6px 0">${[1e6,5e6,20e6].map(v=>`<div style="text-align:center"><div style="width:${gcR(v,120)*2}px;height:${gcR(v,120)*2}px;border-radius:50%;background:${gcCol(v)};margin:auto"></div><small>${fmtPop(v)}</small></div>`).join('')}</div><div style="opacity:.7">${GCS.leg}</div>`;return}const L=LENS[lens];$('legend').classList.toggle('terr',!L.k);if(!L.k){$('legend').innerHTML=`<div class="t">Relieve</div><div class="grid">${[2,3,4,5,6,7,8,9,10,13,11].map(t=>`<div><span class="sw" style="background:${TCOL[t]}"></span>${TNAME[t]}</div>`).join('')}</div><div style="margin-top:6px;color:var(--dim)">Las líneas doradas son fronteras; acércate para ver ciudades y relieve</div>`;return}
  const bar=`linear-gradient(90deg,${[0,.2,.4,.6,.8,1].map(t=>ramp(L.ramp,t)).join(',')})`;
- $('legend').innerHTML=`<div class="t">${L.t}</div><div class="bar" style="background:${bar}"></div><div class="row"><span>${L.leg[0]}</span><span>${L.leg[1]}</span><span>${L.leg[2]}</span></div><div style="margin-top:6px;color:var(--dim)">Gris = sin datos ·  ${L.list.length}  países y regiones</div>`}
+ $('legend').innerHTML=`<div class="t">${L.t}</div><div class="bar" style="background:${bar}"></div><div class="row"><span>${L.leg[0]}</span><span>${L.leg[1]}</span><span>${L.leg[2]}</span></div><div style="margin-top:6px;color:var(--dim)">Gris = sin datos ·  ${L.list.length}  países y regiones${L.asc?' · ordenado de menor a mayor':''}</div>${L.src?`<div class="lsrc" style="margin-top:4px;color:var(--dim);font-size:11px;max-width:260px">Fuente: ${L.src}</div>`:''}`}
 function spark(arr){const v=arr.map(x=>x==null?null:x);const ok=v.filter(x=>x!=null);if(ok.length<2)return'';const mn=Math.min(...ok)*0.95,mx=Math.max(...ok)*1.02;const w=290,h=60;
  const pts=v.map((x,i)=>x==null?null:[10+i*(w-20)/(v.length-1),h-8-(x-mn)/(mx-mn)*(h-20)]).filter(Boolean);
  return`<svg width="${w}" height="${h+14}" viewBox="0 0 ${w} ${h+14}"><polyline fill="none" stroke="#d9b25f" stroke-width="2" points="${pts.map(p=>p.join(',')).join(' ')}"/>${pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="2.6" fill="#f3d58c"/>`).join('')}${[2020,2021,2022,2023,2024,2025].map((y,i)=>`<text x="${10+i*(w-20)/5}" y="${h+11}" fill="#9aa3a8" font-size="10" text-anchor="middle">${y}</text>`).join('')}</svg>`}
@@ -238,6 +249,7 @@ function kv(label,c,key,fmt){if(c[key]==null)return'';const rk=c.rk&&c.rk[key];c
 function openPanel(ci){sel=ci;const c=C[ci];const p=$('panel');
  let h=`<button class="x" id="pclose">×</button><h2>${c.zh}</h2><div class="sub">${c.sub} · ${CONT[c.cont]||c.cont}${c.gdpY?` · Año de los datos ${c.gdpY}`:''}</div>`;
  h+=kv('PIB',c,'gdp',fmtMoney)+kv('PIB per cápita',c,'pc',fmtUSD)+kv('PPA per cápita',c,'ppp',fmtPPP)+kv('Población',c,'pop',fmtPop)+(c.area?`<div class="kv"><span>Superficie</span><span>${Math.round(c.area).toLocaleString('es-ES')} km²</span></div>`:'')+kv('Densidad',c,'dens',LENS.dens.fmt)+kv('Crecimiento del PIB',c,'gr',LENS.gr.fmt)+kv('Urbanización',c,'urb',LENS.urb.fmt)+kv('Esperanza de vida',c,'life',LENS.life.fmt)+kv('Exportaciones',c,'exp',fmtMoney)+kv('Emisiones de CO₂',c,'co2t',LENS.co2t.fmt)+kv('CO₂ per cápita',c,'co2',LENS.co2.fmt)+kv('Uso de internet',c,'net',LENS.net.fmt)+kv('Gasto militar',c,'mil',fmtMoney)+(c.milp!=null?`<div class="kv"><span>Gasto militar / PIB</span><span>${c.milp.toFixed(1)}%</span></div>`:'')+kv('Fecundidad',c,'fert',LENS.fert.fmt)+kv('Desempleo',c,'unemp',LENS.unemp.fmt);
+ const IX=['hap','gpi','hom','hdi','cpi','efr','gini','wva','wpv'].map(k=>kv(LENS[k].t,c,k,LENS[k].fmt)).join('');if(IX)h+=`<div class="kv" style="border:none;margin-top:6px"><span style="color:var(--gold)">Índices sociales</span><span></span></div>`+IX;
  if(!c.gdp&&!c.pop)h+=`<div class="note">El Banco Mundial no tiene datos económicos de esta zona.</div>`;
  if(c.gdp&&D.world.gdp)h+=`<div class="note">Parte del PIB mundial  ${(c.gdp/D.world.gdp[1]*100).toFixed(c.gdp/D.world.gdp[1]>0.01?1:2)}%${c.pop?`, de la población mundial  ${(c.pop/D.world.pop[1]*100).toFixed(c.pop/D.world.pop[1]>0.01?1:2)}%`:''}</div>`;
  if(c.gdpS)h+=`<div class="note" style="margin-top:12px;color:var(--gold2)">Evolución del PIB (€ al tipo de 2025)</div>`+spark(c.gdpS);
@@ -600,7 +612,7 @@ readHash();recolor();setLens(lens);resize();loop();
   view:()=>({lon:view.lon,lat:view.lat,zoom:view.z,lens,selected:sel>=0?C[sel].a3:null,url:location.href})};
  window.globeAPI=api;
  try{const mc=navigator.modelContext;if(mc){const tools=[
-  {name:'globe_locate',description:'Rotate the Civ Globe to a country or city, switch the data layer (lens) and open the data card. Accepts Chinese or English names / ISO3 codes.',inputSchema:{type:'object',properties:{country:{type:'string'},place:{type:'string',description:'major world city'},lens:{type:'string',description:'gdp, pc, ppp, pop, dens, gr, urb, life, exp, co2t, co2, net, mil, fert, unemp, cities, terrain'},real:{type:'boolean',description:'NASA satellite imagery with live day/night'},zoom:{type:'number'}}},execute:async a=>({content:[{type:'text',text:JSON.stringify(api.locate(a))}]})},
+  {name:'globe_locate',description:'Rotate the Civ Globe to a country or city, switch the data layer (lens) and open the data card. Accepts Chinese or English names / ISO3 codes.',inputSchema:{type:'object',properties:{country:{type:'string'},place:{type:'string',description:'major world city'},lens:{type:'string',description:'gdp, pc, ppp, pop, dens, gr, urb, life, exp, co2t, co2, net, mil, fert, unemp, hap (happiness), gpi (peace), hom (homicide), hdi, cpi (corruption), efr (economic freedom), gini, wva (voice & accountability), wpv (political stability), cities, terrain'},real:{type:'boolean',description:'NASA satellite imagery with live day/night'},zoom:{type:'number'}}},execute:async a=>({content:[{type:'text',text:JSON.stringify(api.locate(a))}]})},
   {name:'globe_inspect',description:'Return all statistics (World Bank WDI etc.) the globe shows for one country.',inputSchema:{type:'object',properties:{country:{type:'string'}},required:['country']},execute:async a=>({content:[{type:'text',text:JSON.stringify(api.inspect(a.country))}]})}];
   if(mc.provideContext)mc.provideContext({tools});else if(mc.registerTool)tools.forEach(t=>mc.registerTool(t))}}catch(e){}
 })();
@@ -630,7 +642,7 @@ const st=document.createElement('style');st.textContent=`
 #qList .q{display:flex;gap:8px;padding:5px 6px;border-radius:6px;cursor:pointer}#qList .q:hover{background:rgba(217,178,95,.15)}#qList .m{font-weight:700;min-width:34px;text-align:center;border-radius:5px;color:#1a1408}
 #qList .s{opacity:.55;font-size:11px;margin-top:6px}
 body.game #plusBar,body.game #enterPill,body.game #qList{display:none!important}
-@media (max-width:700px){#plusBar{top:auto;bottom:118px;right:auto!important;left:8px;flex-direction:row}body.pOpen #plusBar,body.pOpen #enterPill{display:none!important}#qList{right:8px!important;left:8px;top:104px;bottom:auto;width:auto}#enterPill{bottom:120px;font-size:13px}}`;
+@media (max-width:700px){#plusBar{top:110px;bottom:auto;right:auto!important;left:8px;flex-direction:column}body.pOpen #plusBar,body.pOpen #enterPill{display:none!important}#qList{right:8px!important;left:8px;top:104px;bottom:auto;width:auto}#enterPill{bottom:120px;font-size:13px}}`;
 document.head.appendChild(st);
 const _op=openPanel;openPanel=function(ci){_op(ci);try{const c=C[ci];const u=mapUrl(c.a3);const p=$('panel');if(!u||!p||p.querySelector('.enterMap'))return;const a=document.createElement('a');a.className='enterMap';a.href=u;a.textContent=TX3.enter(c.zh);const sub=p.querySelector('.sub');(sub||p.querySelector('h2')).insertAdjacentElement('afterend',a)}catch(e){}};
 const pill=document.createElement('a');pill.id='enterPill';document.body.appendChild(pill);
