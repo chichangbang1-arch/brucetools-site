@@ -5375,12 +5375,6 @@
   <url><loc>https://brucetools.com/map/ug/en/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://brucetools.com/map/za/en/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
 
-  <url><loc>https://brucetools.com/map/km/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/km/cities/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/km/city/anjouan/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/km/city/andjazidja/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/km/city/moheli/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-
   <url><loc>https://brucetools.com/map/dj/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://brucetools.com/map/dj/cities/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://brucetools.com/map/dj/city/ali-sabieh/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
@@ -5485,7 +5479,6 @@
   <url><loc>https://brucetools.com/map/dj/en/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://brucetools.com/map/gm/en/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://brucetools.com/map/gw/en/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brucetools.com/map/km/en/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://brucetools.com/map/mu/en/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://brucetools.com/map/sl/en/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://brucetools.com/map/tn/en/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
