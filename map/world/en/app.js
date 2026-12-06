@@ -170,20 +170,25 @@ function render(){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#05080d';ctx.
  let g=ctx.createRadialGradient(cx,cy,R*0.98,cx,cy,R*1.12);g.addColorStop(0,'rgba(110,170,230,.45)');g.addColorStop(1,'rgba(110,170,230,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,R*1.12,0,7);ctx.fill();
  g=ctx.createRadialGradient(cx-R*0.3,cy-R*0.35,R*0.1,cx,cy,R);g.addColorStop(0,'#24557c');g.addColorStop(1,'#132f49');ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,R,0,7);ctx.fill();
  const cellPx=R*SPACING;
+ // real-earth mode (plus.js): imagery first, data lenses drawn translucent on top
+ let REAL=false;if(window.__gReal&&!(typeof GAME!=='undefined'&&GAME))try{REAL=window.__gReal()}catch(e){}
+ const DATAL=lens!=='terrain'&&lens!=='cities';
  // group fills
  const groups=new Map();const vis=[];
- for(let k=0;k<N;k++){if(!cellVisible(k))continue;const t=TER[k];if(CC[k]===OCEAN&&t===0)continue;vis.push(k);const c=cellCol(k);let a=groups.get(c);if(!a)groups.set(c,a=[]);a.push(k)}
+ for(let k=0;k<N;k++){if(!cellVisible(k))continue;const t=TER[k];if(CC[k]===OCEAN&&t===0)continue;vis.push(k);if(REAL&&(!DATAL||CC[k]===OCEAN))continue;const c=cellCol(k);let a=groups.get(c);if(!a)groups.set(c,a=[]);a.push(k)}
  const poly=k=>{const L=G.corn[k];ctx.moveTo(TX[L[0]],TY[L[0]]);for(let i=1;i<L.length;i++)ctx.lineTo(TX[L[i]],TY[L[i]]);ctx.closePath()};
+ if(REAL)ctx.globalAlpha=0.55;
  for(const [c,a] of groups){ctx.fillStyle=c;for(let s=0;s<a.length;s+=500){ctx.beginPath();for(let j=s;j<Math.min(a.length,s+500);j++)poly(a[j]);ctx.fill()}}
- if(window.__gFill)try{window.__gFill(vis,cellPx,poly)}catch(e){}
+ ctx.globalAlpha=1;
+ if(window.__gFill&&!REAL)try{window.__gFill(vis,cellPx,poly)}catch(e){}
  // hex outlines when zoomed
- if(cellPx>9){ctx.strokeStyle='rgba(0,0,0,.13)';ctx.lineWidth=0.6;ctx.beginPath();for(const k of vis)if(CC[k]!==OCEAN)poly(k);ctx.stroke()}
+ if(cellPx>9&&!REAL){ctx.strokeStyle='rgba(0,0,0,.13)';ctx.lineWidth=0.6;ctx.beginPath();for(const k of vis)if(CC[k]!==OCEAN)poly(k);ctx.stroke()}
  // decorations
- if(cellPx>(window.__gDecoPx||16)&&lens==='terrain'){const hs=cellPx*0.55;for(const k of (window.__gDecoSort?vis.slice().sort((a,b)=>PY[a]-PY[b]):vis)){if(CC[k]===OCEAN||PZ[k]<0.25)continue;deco(k,PX[k],PY[k],hs)}}
+ if(cellPx>(window.__gDecoPx||16)&&lens==='terrain'&&!REAL){const hs=cellPx*0.55;for(const k of (window.__gDecoSort?vis.slice().sort((a,b)=>PY[a]-PY[b]):vis)){if(CC[k]===OCEAN||PZ[k]<0.25)continue;deco(k,PX[k],PY[k],hs)}}
  // borders
  const edge=(k,i)=>{const L=G.corn[k];const a=L[i],b=L[(i+1)%L.length];ctx.moveTo(TX[a],TY[a]);ctx.lineTo(TX[b],TY[b])};
  ctx.beginPath();for(const k of vis){const c=CC[k];if(c===OCEAN)continue;const nb=G.nb[k];for(let i=0;i<nb.length;i++){const n=nb[i];if(CC[n]!==c&&CC[n]!==OCEAN&&n>k)edge(k,i)}}
- ctx.strokeStyle=lens==='terrain'?'rgba(255,236,190,.75)':'rgba(15,20,25,.85)';ctx.lineWidth=Math.max(0.8,Math.min(2.2,cellPx*0.09));ctx.stroke();
+ ctx.strokeStyle=REAL&&!DATAL?'rgba(255,236,190,.5)':lens==='terrain'?'rgba(255,236,190,.75)':'rgba(15,20,25,.85)';ctx.lineWidth=REAL&&!DATAL?Math.max(0.7,Math.min(1.4,cellPx*0.06)):Math.max(0.8,Math.min(2.2,cellPx*0.09));ctx.stroke();
  // China ten-dash line (official)
  drawDash();
  if(lens==='cities')drawGC();
@@ -685,7 +690,7 @@ const fbm=(x,y,z)=>vn(x,y,z)*0.55+vn(x*2.1,y*2.1,z*2.1)*0.3+vn(x*4.3,y*4.3,z*4.3
 const oc=document.createElement('canvas'),ox=oc.getContext('2d');let oimg=null;
 const LIGHTS=(D.gc||[]).map(r=>({lon:r[5],lat:r[4],p:r[6]}));
 let skyKey='';
-window.__gSky=(cellPx,vis)=>{if(!SKY||(typeof GAME!=='undefined'&&GAME))return;const S=sunVec();
+window.__gSky=(cellPx,vis)=>{if(!SKY||window.__realOn||(typeof GAME!=='undefined'&&GAME))return;const S=sunVec();
  const x0=Math.max(0,Math.floor(cx-R)),x1=Math.min(W,Math.ceil(cx+R)),y0=Math.max(0,Math.floor(cy-R)),y1=Math.min(H,Math.ceil(cy+R));if(x1<=x0||y1<=y0)return;
  const bw=x1-x0,bh=y1-y0,step=Math.max(2,Math.sqrt(bw*bh/22000));const key=[view.lon.toFixed(2),view.lat.toFixed(2),view.z.toFixed(3),W,H,Math.floor(performance.now()/1500)].join();const fresh=key!==skyKey;skyKey=key;const gw=Math.ceil(bw/step),gh=Math.ceil(bh/step);if(oc.width!==gw||oc.height!==gh){oc.width=gw;oc.height=gh;oimg=null}if(!oimg)oimg=ox.createImageData(gw,gh);const A=oimg.data;
  const l=view.lon*Math.PI/180,p=view.lat*Math.PI/180;const cl=Math.cos(l),sl=Math.sin(l),cp=Math.cos(p),sp=Math.sin(p);
@@ -732,6 +737,53 @@ const _sky=window.__gSky;window.__gSky=(cellPx,vis)=>{_sky(cellPx,vis);const now
  try{let show=false;if(cellPx>=7&&!(typeof GAME!=='undefined'&&GAME)){const v=unproject(cx,cy);const k=v?nearestCell(v):-1;const ci=k>=0&&CC[k]!==OCEAN?CC[k]:sel;if(ci>=0){const c=C[ci];const u=mapUrl(c.a3);if(u){show=true;if(pill.dataset.a3!==c.a3){pill.dataset.a3=c.a3;pill.href=u;pill.textContent=TX3.enterS(c.zh)}}}}pill.style.display=show?'block':'none'}catch(e){}};
 setInterval(()=>{if((qOn||aOn)&&!document.hidden)draw()},120);
 }catch(e){console.warn('globe+',e)}})();
+// ===== 实景地球：NASA Blue Marble（按当前月份）+ Black Marble 夜间灯光 + 实时晨昏线（WebGL） =====
+;(()=>{try{
+const LG=/\/world\/es\//.test(location.pathname)?'es':/\/world\/en\//.test(location.pathname)?'en':'zh';
+const T={zh:{b:'实景地球：卫星图 + 实时昼夜',ld:'正在加载卫星图…',no:'你的浏览器不支持 WebGL，无法显示实景地球',src:'实景：NASA Blue Marble 卫星图（同月份）+ NASA Black Marble 2016 夜间灯光 · 晨昏线按此刻实时计算'},
+ en:{b:'Real Earth: satellite imagery + live day/night',ld:'Loading satellite imagery…',no:'Your browser does not support WebGL',src:'Real Earth: NASA Blue Marble (same month) + NASA Black Marble 2016 night lights · live day/night line'},
+ es:{b:'Tierra real: imagen satelital + día/noche en vivo',ld:'Cargando imagen satelital…',no:'Tu navegador no admite WebGL',src:'Tierra real: NASA Blue Marble (mismo mes) + NASA Black Marble 2016 · línea día/noche en vivo'}}[LG];
+let ON=false;try{ON=localStorage.getItem('globe_real')==='1'}catch(e){}if(/[#&]real=1/.test(window.__H0||location.hash))ON=true;
+const gc=document.createElement('canvas');let gl=null,G2=false,P=null,U={},tD=null,tN=null,nOK=0,failed=false;
+const sunVec=()=>{const d=new Date();const doy=(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())-Date.UTC(d.getUTCFullYear(),0,0))/864e5;const dec=23.44*Math.sin(2*Math.PI*(284+doy)/365)*Math.PI/180;const g=2*Math.PI*(doy-1)/365;const eot=229.18*(0.000075+0.001868*Math.cos(g)-0.032077*Math.sin(g)-0.014615*Math.cos(2*g)-0.040849*Math.sin(2*g));const hrs=d.getUTCHours()+d.getUTCMinutes()/60+d.getUTCSeconds()/3600+eot/60;const lon=(-15*(hrs-12))*Math.PI/180;return[Math.cos(dec)*Math.cos(lon),Math.cos(dec)*Math.sin(lon),Math.sin(dec)]};
+const VS2='#version 300 es\nin vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+const FS2=`#version 300 es
+precision highp float;uniform sampler2D D,N;uniform vec2 C,H;uniform float R,dpr;uniform vec3 S;uniform vec4 V;out vec4 o;
+void main(){vec2 p=vec2(gl_FragCoord.x,H.y-gl_FragCoord.y)/dpr;float y1=(p.x-C.x)/R,z2=-(p.y-C.y)/R,d=y1*y1+z2*z2;if(d>1.){o=vec4(0.);return;}
+float x2=sqrt(1.-d);float x1=x2*V.z-z2*V.w,z=x2*V.w+z2*V.z;vec3 v=vec3(x1*V.x-y1*V.y,x1*V.y+y1*V.x,z);
+float lat=asin(clamp(v.z,-1.,1.)),lon=atan(v.y,v.x);vec2 uv=vec2(lon/6.2831853+.5,.5-lat/3.1415927);vec2 u2=vec2(fract(uv.x+.5)-.5,uv.y);
+vec2 dx=dFdx(uv),dy=dFdy(uv),dx2=dFdx(u2),dy2=dFdy(u2);if(abs(dx2.x)+abs(dy2.x)<abs(dx.x)+abs(dy.x)){dx=dx2;dy=dy2;}
+vec3 day=textureGrad(D,uv,dx,dy).rgb,nit=textureGrad(N,uv,dx,dy).rgb;float s=dot(v,S);float t=smoothstep(-.1,.08,s);
+vec3 dc=day*(.22+.86*clamp(s*1.5+.12,0.,1.));vec3 nc=nit*1.25+day*.035;vec3 c=mix(nc,dc,t)+vec3(.16,.07,0.)*exp(-s*s/.0015)*.25*(.3+2.*dot(day,vec3(.33)));o=vec4(c,1.);}`;
+const VS1='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+const FS1=FS2.replace('#version 300 es\n','').replace('out vec4 o;','').replace(/\bo=/g,'gl_FragColor=').replace(/vec2 dx=[^\n]*\n/,'').replace('textureGrad(D,uv,dx,dy)','texture2D(D,uv)').replace('textureGrad(N,uv,dx,dy)','texture2D(N,uv)');
+function sh(t,src){const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(s);return s}
+function init(){gl=gc.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:false});G2=!!gl;if(!gl)gl=gc.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false});if(!gl)return false;
+ P=gl.createProgram();gl.attachShader(P,sh(gl.VERTEX_SHADER,G2?VS2:VS1));gl.attachShader(P,sh(gl.FRAGMENT_SHADER,G2?FS2:FS1));gl.linkProgram(P);if(!gl.getProgramParameter(P,gl.LINK_STATUS))throw gl.getProgramInfoLog(P);gl.useProgram(P);
+ const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const al=gl.getAttribLocation(P,'a');gl.enableVertexAttribArray(al);gl.vertexAttribPointer(al,2,gl.FLOAT,false,0,0);
+ ['D','N','C','H','R','dpr','S','V'].forEach(k=>U[k]=gl.getUniformLocation(P,k));gl.uniform1i(U.D,0);gl.uniform1i(U.N,1);
+ const mk=(unit,src)=>{const t=gl.createTexture();const im=new Image();im.onload=()=>{gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,im);gl.generateMipmap(gl.TEXTURE_2D);
+   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,G2?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+   const ani=gl.getExtension('EXT_texture_filter_anisotropic');if(ani)gl.texParameterf(gl.TEXTURE_2D,ani.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(8,gl.getParameter(ani.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));nOK++;if(nOK===2){toast('');draw()}};im.onerror=()=>{failed=true;toast('')};im.src=src;return t};
+ const m=String(new Date().getUTCMonth()+1).padStart(2,'0');tD=mk(0,`/map/earth/day${m}.webp?v=1`);tN=mk(1,'/map/earth/night.webp?v=1');return true}
+const tt=document.createElement('div');tt.style.cssText='position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:20;padding:7px 14px;border-radius:16px;background:rgba(14,20,28,.92);border:1px solid rgba(212,168,76,.6);color:#f3e3b8;font:13px sans-serif;display:none;pointer-events:none';document.body.appendChild(tt);
+const toast=s=>{tt.textContent=s;tt.style.display=s?'block':'none'};
+const srcEl=document.createElement('div');srcEl.style.cssText='position:fixed;left:50%;bottom:58px;transform:translateX(-50%);z-index:9;color:rgba(233,226,207,.55);font:11px sans-serif;display:none;pointer-events:none;text-align:center;max-width:92vw';srcEl.textContent=T.src;document.body.appendChild(srcEl);
+let lastSun=0;
+window.__gReal=()=>{window.__realOn=ON&&!failed;srcEl.style.display=window.__realOn&&!document.body.classList.contains('game')?'block':'none';if(!ON||failed)return false;
+ if(!gl){try{if(!init()){failed=true;toast(T.no);setTimeout(()=>toast(''),4000);return false}toast(T.ld)}catch(e){console.warn('real',e);failed=true;return false}}
+ if(nOK<2)return false;
+ const w=Math.round(W*DPR),h=Math.round(H*DPR);if(gc.width!==w||gc.height!==h){gc.width=w;gc.height=h}gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+ const l=view.lon*Math.PI/180,p=view.lat*Math.PI/180;gl.uniform2f(U.C,cx,cy);gl.uniform2f(U.H,w,h);gl.uniform1f(U.R,R);gl.uniform1f(U.dpr,DPR);gl.uniform3fv(U.S,sunVec());gl.uniform4f(U.V,Math.cos(l),Math.sin(l),Math.cos(p),Math.sin(p));
+ gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tD);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tN);gl.drawArrays(gl.TRIANGLES,0,3);
+ ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(gc,0,0);ctx.restore();lastSun=Date.now();return true};
+const LEG={zh:['实景地球','白天是 NASA 卫星图，夜里是城市灯光；明暗分界就是此刻的晨昏线','金线为国界'],en:['Real Earth','Daytime: NASA satellite imagery; night: city lights. The shading follows the live day/night line','Gold lines: borders'],es:['Tierra real','Día: imagen satelital de la NASA; noche: luces de las ciudades. La sombra sigue la línea día/noche actual','Líneas doradas: fronteras']}[LG];
+try{const _lg=legend;legend=function(){_lg();if(ON&&!failed&&lens==='terrain'){const e=$('legend');e.classList.remove('terr');e.innerHTML=`<div class="t">🛰 ${LEG[0]}</div><div style="margin:6px 0;max-width:240px;line-height:1.5">${LEG[1]}</div><div style="color:var(--dim)">${LEG[2]}</div>`}}}catch(e){}
+const bar=document.getElementById('plusBar');if(bar){const b=document.createElement('button');b.textContent='🛰';b.title=T.b;b.classList.toggle('on',ON);b.onclick=()=>{ON=!ON;failed=false;b.classList.toggle('on',ON);try{localStorage.setItem('globe_real',ON?'1':'0')}catch(e){}legend();draw()};bar.insertBefore(b,bar.firstChild)}
+// 晨昏线随时间移动：每分钟重画一次
+setInterval(()=>{if(ON&&!document.hidden)draw()},60000);
+if(ON){legend();draw()}
+}catch(e){console.warn('globe real',e)}})();
 
 ;(()=>{try{const top=document.getElementById('top');const L=[...top.querySelectorAll('a.sw[href^="/map/"]')];if(L.length<4)return;const b=document.createElement('button');b.className='sw';b.id='ctyMenuBtn';b.textContent='🗺 ▾';b.title=L.map(a=>a.title).slice(0,3).join(' · ')+' …';const p=document.createElement('div');p.id='ctyMenu';L.forEach(a=>p.appendChild(a));top.appendChild(b);document.body.appendChild(p);b.onclick=e=>{e.stopPropagation();p.classList.toggle('on')};document.addEventListener('click',e=>{if(!p.contains(e.target))p.classList.remove('on')})}catch(e){console.warn('ctyMenu',e)}})();
 const __CL={"btn": "Result card", "right": "correct", "streak": "streak", "ans": "Answer", "scan": "Scan to play", "save": "Long-press to save, or download and share", "dl": "⬇ Download", "share": "📤 Share", "close": "Close", "played": "Played", "win": "Win rate", "cur": "Streak", "of": "rounds", "guess": "Score", "endless": "Correct", "duel": "Best streak"},__MAPNAME="Civ Globe";
