@@ -95,8 +95,20 @@ for(const L of Object.values(LENS)){if(!L.k)continue;const arr=C.filter(c=>c[L.k
 let lens='terrain';const ccol=new Array(NC);
 // ---------- GDP 时间轴 ----------
 const TLS={zh:{play:'▶ 播放',pause:'⏸ 暂停',top:'GDP 前十',note:'世界银行现价美元，按 2025 年汇率折合人民币'},en:{play:'▶ Play',pause:'⏸ Pause',top:'Top 10 GDP',note:'World Bank, current US$'},es:{play:'▶ Reproducir',pause:'⏸ Pausa',top:'10 mayores PIB',note:'Banco Mundial, en € al tipo de 2025'}}[(document.documentElement.lang||'zh').slice(0,2)]||{play:'▶',pause:'⏸',top:'Top 10',note:''};
-const TLY=D.tlY||[];let tlT=TLY.length-1,tlPlay=false,tlLast=0;
-function tlSet(t){tlT=Math.max(0,Math.min(TLY.length-1,t));const i=Math.floor(tlT),f=tlT-i,j=Math.min(i+1,TLY.length-1);
+let TLY=D.tlY||[];let TLYQ=+(new URLSearchParams(location.hash.slice(1)).get('y')||new URLSearchParams(location.search).get('y')||0);let TLK=null,SER=null,SERP=null;const SERK=['pop','pc','life','fert','urb','net'];let tlT=TLY.length-1,tlPlay=false,tlLast=0;
+const TLW={zh:'世界银行 WDI 历年数据',en:'World Bank WDI, historical data',es:'Banco Mundial WDI, serie histórica'}[(document.documentElement.lang||'zh').slice(0,2)]||'';
+function tlSer(){const L=LENS[TLK],k=L.k,d=SER.d[TLK],i=Math.floor(tlT),f=tlT-i,j=Math.min(i+1,TLY.length-1),last=tlT>=TLY.length-1-1e-6,lgI=TLK==='pop'||TLK==='pc';
+ for(const c of C){c.__o||(c.__o={});if(!(k in c.__o))c.__o[k]=c[k]==null?null:c[k];if(last){c[k]=c.__o[k];continue}const s=d[c.a3];if(!s){c[k]=null;continue}const a=s[i]==null?null:s[i],b=s[j]==null?null:s[j];c[k]=a==null?b:b==null?a:(lgI&&a>0&&b>0?Math.exp(Math.log(a)*(1-f)+Math.log(b)*f):a*(1-f)+b*f)}
+ const yr=TLY[Math.round(tlT)];$('tlY').textContent=yr;$('tlYear').textContent=yr;$('tlR').value=tlT;
+ const all=C.filter(c=>c[k]!=null&&c.n>0).sort((a,b)=>L.asc?a[k]-b[k]:b[k]-a[k]);L.list=all;const top=all.slice(0,10),mx=Math.max(...top.map(c=>Math.abs(c[k])),1e-9);
+ $('tlTop').innerHTML=`<div style="color:var(--gold2,#ffd86b);margin-bottom:4px">🏆 ${L.t} · ${yr}</div>`+top.map((c,n)=>`<div class="r"><b>${n+1}</b><span>${c.zh}</span><span>${L.fmt(c[k])}</span><i style="width:${Math.abs(c[k])/mx*100}%"></i></div>`).join('')+`<div style="opacity:.55;font-size:11px;margin-top:4px">${TLW}</div>`;
+ recolor();draw();if(!tlPlay)legend();if(typeof syncHash==='function')syncHash()}
+function tlRestore(){if(!TLK)return;const L=LENS[TLK],k=L.k;for(const c of C)if(c.__o&&k in c.__o){c[k]=c.__o[k];delete c.__o[k]}L.list=C.filter(c=>c[k]!=null&&c.n>0).sort((a,b)=>L.asc?a[k]-b[k]:b[k]-a[k]);TLK=null}
+function tlMode(l){tlStop();tlRestore();if(l==='gdpT'){TLY=D.tlY||[];$('tlR').max=Math.max(0,TLY.length-1);tlT=TLY.length-1;tlShow(true);return}
+ if(SERK.includes(l)){const go=()=>{if(lens!==l)return;TLK=l;TLY=SER.y;$('tlR').max=TLY.length-1;tlT=TLY.length-1;const ix=TLY.indexOf(TLYQ);TLYQ=0;if(ix>=0)tlT=ix;tlShow(true)};
+  if(SER)go();else(SERP||(SERP=fetch('/map/world/series.json').then(r=>r.json()).then(j=>SER=j))).then(go).catch(()=>{});return}
+ tlShow(false)}
+function tlSet(t){tlT=Math.max(0,Math.min(TLY.length-1,t));if(TLK){tlSer();return}const i=Math.floor(tlT),f=tlT-i,j=Math.min(i+1,TLY.length-1);
  for(const c of C){const s=c.gS;if(!s){c.gT=null;continue}const a=s[i],b=s[j];c.gT=a==null?b:b==null?a:Math.exp(Math.log(a)*(1-f)+Math.log(b)*f)}
  const yr=TLY[Math.round(tlT)];$('tlY').textContent=yr;$('tlYear').textContent=yr;$('tlR').value=tlT;
  const all=C.filter(c=>c.gT&&c.n>0).sort((a,b)=>b.gT-a.gT);LENS.gdpT.list=all;const top=all.slice(0,10),mx=top.length?top[0].gT:1;
@@ -234,7 +246,7 @@ function drawLabels(cellPx){if(GAME&&!GAME.reveal)return;ctx.save();ctx.textAlig
 function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cx=W/2;cy=(H+46)/2-10;baseR=Math.min(W*0.46,(H-46-80)*0.47);if(panelOpen()){if(W<700)cy=H*0.3;else cx=(W-350)/2}if(document.body.classList.contains('game'))cy+=W<700?40:70;makeStars();draw()}
 addEventListener('resize',resize);
 const panelOpen=()=>$('panel').style.display==='block';
-function setLens(l){lens=l;tlShow(l==='gdpT');recolor();document.querySelectorAll('#lens button').forEach(b=>{b.classList.toggle('on',b.dataset.l===l);if(b.dataset.l===l&&l!=='terrain')try{b.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}});legend();if($('rank').style.display==='block')showRank();syncHash();draw()}
+function setLens(l){lens=l;tlMode(l);recolor();document.querySelectorAll('#lens button').forEach(b=>{b.classList.toggle('on',b.dataset.l===l);if(b.dataset.l===l&&l!=='terrain')try{b.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}});legend();if($('rank').style.display==='block')showRank();syncHash();draw()}
 $('lens').innerHTML=Object.entries(LENS).map(([k,v])=>(v.grp?'<span class="lsep">指数</span>':'')+`<button data-l="${k}">${v.t}</button>`).join('');
 $('lens').onclick=e=>{const b=e.target.closest('button');if(b)setLens(b.dataset.l)};
 $('lens').addEventListener('wheel',e=>{const l=$('lens');if(l.scrollWidth>l.clientWidth&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){l.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});
@@ -469,7 +481,7 @@ S.oninput=()=>{const q=S.value.trim().toLowerCase();if(!q){SG.style.display='non
 SG.onclick=e=>{const d=e.target.closest('[data-i]');if(!d)return;const i=+d.dataset.i;SG.style.display='none';S.value='';S.blur();flyTo(i);openPanel(i)};
 S.onkeydown=e=>{if(e.key==='Enter'){const d=SG.querySelector('[data-i]');if(d)d.click()}};
 // hash
-function syncHash(){const h=[];if(typeof GAME!=='undefined'&&GAME){history.replaceState(null,'','#game='+GAME.mode);return}if(lens!=='terrain')h.push('l='+lens);if(sel>=0)h.push('c='+C[sel].a3);if(window.__pin)h.push('place='+encodeURIComponent(window.__pin.name));history.replaceState(null,'',location.pathname+(h.length?'#'+h.join('&'):''))}
+function syncHash(){const h=[];if(typeof GAME!=='undefined'&&GAME){history.replaceState(null,'','#game='+GAME.mode);return}if(lens!=='terrain')h.push('l='+lens);if(sel>=0)h.push('c='+C[sel].a3);if(typeof TLK!=='undefined'&&TLK&&tlT<TLY.length-1-1e-6)h.push('y='+TLY[Math.round(tlT)]);if(window.__pin)h.push('place='+encodeURIComponent(window.__pin.name));history.replaceState(null,'',location.pathname+(h.length?'#'+h.join('&'):''))}
 function readHash(){const qs=new URLSearchParams(location.search),p=new URLSearchParams(location.hash.slice(1));applyLink(k=>p.get(k)||qs.get(k))}
 function applyLink(g,now){const gm=g('game');if(gm==='quiz'||gm==='find'||gm==='daily'){setTimeout(()=>startGame(gm),400);return}
  const nm=s=>String(s||'').trim().toLowerCase().replace(/[\s'’\-·.,()（）]/g,'');
