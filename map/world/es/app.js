@@ -1217,12 +1217,16 @@ function clear(){HERE=null;EV=[];SELE=null;if(window.__pin&&window.__pin.name===
 function locate(){say(T.locating);if(!navigator.geolocation){PICK=true;say(T.pick,1);return}
  navigator.geolocation.getCurrentPosition(p=>setHere(p.coords.latitude,p.coords.longitude),()=>{PICK=true;say(T.fail,1)},{enableHighAccuracy:false,timeout:12000,maximumAge:600000})}
 // clicks while picking
-const _click=click;click=function(e){if(PICK){const k=cellAt(e);if(k>=0){PICK=false;setHere(LAT[k],LON[k],false);return}}_click(e)};
+function evHit(e){if(!HERE||!LIST.length)return null;const r0=cv.getBoundingClientRect();const x=e.clientX-r0.left,y=e.clientY-r0.top;let best=null,bd=1e9;
+ for(const ev of LIST){const q=geoProj(ev.lo,ev.la);if(q[2]<0.05)continue;const d=Math.hypot(q[0]-x,q[1]-y);if(d<bd){bd=d;best=ev}}return bd<=(matchMedia('(pointer:coarse)').matches?18:11)?best:null}
+function openEv(ev){SELE=ev;if(!$('hBox')){render().then(()=>{const B=$('hBox');if(B){B.innerHTML=cardHTML(ev);wire()}})}else{const B=$('hBox');B.innerHTML=cardHTML(ev);wire();try{$('panel').scrollTop=B.offsetTop-60}catch(_){}}draw()}
+const _click=click;click=function(e){if(PICK){const k=cellAt(e);if(k>=0){PICK=false;setHere(LAT[k],LON[k],false);return}}const ev=evHit(e);if(ev){spin=false;openEv(ev);return}if(HERE){const r0=cv.getBoundingClientRect(),q=geoProj(HERE.lo,HERE.la);if(q[2]>0.05&&Math.hypot(q[0]-(e.clientX-r0.left),q[1]-18-(e.clientY-r0.top))<16){spin=false;SELE=null;render();return}}_click(e)};
 // keep pin & dots drawn; dots for events in the current list
 const _post=window.__gPost;window.__gPost=function(){if(_post)try{_post()}catch(e){}if(!HERE||!LIST.length)return;ctx.save();
  for(const e of LIST){const q=geoProj(e.lo,e.la);if(q[2]<0.05)continue;ctx.beginPath();ctx.arc(q[0],q[1],e===SELE?7:4.2,0,7);ctx.fillStyle=COL[e.c]||'#fff';ctx.globalAlpha=SELE&&e!==SELE?0.45:0.95;ctx.fill();ctx.lineWidth=e===SELE?2.5:1.2;ctx.strokeStyle='#111';ctx.stroke()}
  ctx.restore()};
 const bar=document.getElementById('plusBar');if(bar){const b=document.createElement('button');b.id='locBtn';b.title=T.btn;b.textContent='📍';b.style.fontSize='16px';b.onclick=locate;bar.insertBefore(b,bar.firstChild)}
+try{cv.addEventListener('mousemove',e=>{if(!HERE)return;cv.style.cursor=evHit(e)?'pointer':''})}catch(_){}
 window.__here={set:setHere,locate,pick:()=>{PICK=true;say(T.pickT,1)}};
 {const h0=window.__H0||location.hash;const m=h0.match(/(?:^|[#&])here=(-?[\d.]+),(-?[\d.]+)/);if(m)setTimeout(()=>setHere(+m[1],+m[2]),900)}
 }catch(e){console.warn('here',e)}})();
