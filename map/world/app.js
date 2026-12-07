@@ -743,7 +743,7 @@ const fbm=(x,y,z)=>vn(x,y,z)*0.55+vn(x*2.1,y*2.1,z*2.1)*0.3+vn(x*4.3,y*4.3,z*4.3
 const oc=document.createElement('canvas'),ox=oc.getContext('2d');let oimg=null;
 const LIGHTS=(D.gc||[]).map(r=>({lon:r[5],lat:r[4],p:r[6]}));
 let skyKey='';
-window.__gSky=(cellPx,vis)=>{if(!SKY||window.__realOn||(typeof GAME!=='undefined'&&GAME))return;const S=sunVec();
+window.__gSky=(cellPx,vis)=>{if(!SKY||document.body.classList.contains('been')||window.__realOn||(typeof GAME!=='undefined'&&GAME))return;const S=sunVec();
  const x0=Math.max(0,Math.floor(cx-R)),x1=Math.min(W,Math.ceil(cx+R)),y0=Math.max(0,Math.floor(cy-R)),y1=Math.min(H,Math.ceil(cy+R));if(x1<=x0||y1<=y0)return;
  const bw=x1-x0,bh=y1-y0,step=Math.max(2,Math.sqrt(bw*bh/22000));const key=[view.lon.toFixed(2),view.lat.toFixed(2),view.z.toFixed(3),W,H,Math.floor(performance.now()/1500)].join();const fresh=key!==skyKey;skyKey=key;const gw=Math.ceil(bw/step),gh=Math.ceil(bh/step);if(oc.width!==gw||oc.height!==gh){oc.width=gw;oc.height=gh;oimg=null}if(!oimg)oimg=ox.createImageData(gw,gh);const A=oimg.data;
  const l=view.lon*Math.PI/180,p=view.lat*Math.PI/180;const cl=Math.cos(l),sl=Math.sin(l),cp=Math.cos(p),sp=Math.sin(p);
@@ -1238,6 +1238,73 @@ try{cv.addEventListener('mousemove',e=>{if(!HERE)return;cv.style.cursor=evHit(e)
 window.__here={set:setHere,locate,pick:()=>{PICK=true;say(T.pickT,1)}};
 {const h0=window.__H0||location.hash;const m=h0.match(/(?:^|[#&])here=(-?[\d.]+),(-?[\d.]+)/);if(m)setTimeout(()=>setHere(+m[1],+m[2]),900)}
 }catch(e){console.warn('here',e)}})();
+
+// ===== ✈️ 我去过的国家：点国家打卡，统计覆盖人口/面积/大洲，生成足迹分享卡 =====
+;(()=>{try{
+const LG=/\/world\/es\//.test(location.pathname)?'es':/\/world\/en\//.test(location.pathname)?'en':'zh';
+const T={
+ zh:{btn:'我去过的国家',hint:'点地球上的国家打卡（再点一次取消）',n:n=>`去过 <b>${n}</b> 个国家和地区`,pop:p=>`覆盖世界 <b>${p}</b> 的人口`,area:p=>`<b>${p}</b> 的陆地`,cont:n=>`<b>${n}</b>/6 个大洲`,card:'📤 生成足迹卡',clear:'清空',done:'完成',sure:'确定清空全部打卡？',title:n=>`我去过 ${n} 个国家和地区`,sub:'BruceTools · 世界文明地球仪 · 我的足迹',scan:'扫码 · 在 3D 地球上看我的足迹',stats:(p,a,c)=>`覆盖世界 ${p} 人口 · ${a} 陆地 · ${c}/6 大洲`,src:'人口与面积：世界银行最新年份 · 国界按中国官方立场绘制',save:'保存图片',share:'分享',copy:'复制链接',copied:'已复制',close:'关闭',tip:'长按图片也可以保存',more:n=>`等 ${n} 个`,yours:'用你的足迹打卡 →',view:'这是别人分享的足迹'},
+ en:{btn:'Countries I have visited',hint:'Tap countries on the globe to check in (tap again to undo)',n:n=>`<b>${n}</b> countries & territories`,pop:p=>`<b>${p}</b> of world population`,area:p=>`<b>${p}</b> of land`,cont:n=>`<b>${n}</b>/6 continents`,card:'📤 Make my travel card',clear:'Clear',done:'Done',sure:'Clear all check-ins?',title:n=>`I have been to ${n} countries`,sub:'BruceTools · Civ Globe · My travels',scan:'Scan to see my travels on the 3D globe',stats:(p,a,c)=>`${p} of world population · ${a} of land · ${c}/6 continents`,src:'Population & area: World Bank, latest year',save:'Save image',share:'Share',copy:'Copy link',copied:'Copied',close:'Close',tip:'You can also long-press the image to save it',more:n=>`+${n} more`,yours:'Check in your own →',view:'Shared travel map'},
+ es:{btn:'Países que he visitado',hint:'Toca los países del globo para marcarlos (otra vez para quitar)',n:n=>`<b>${n}</b> países y territorios`,pop:p=>`<b>${p}</b> de la población mundial`,area:p=>`<b>${p}</b> de la tierra`,cont:n=>`<b>${n}</b>/6 continentes`,card:'📤 Crear mi tarjeta de viajes',clear:'Borrar',done:'Listo',sure:'¿Borrar todos los países?',title:n=>`He estado en ${n} países`,sub:'BruceTools · Globo Civ · Mis viajes',scan:'Escanea para ver mis viajes en el globo 3D',stats:(p,a,c)=>`${p} de la población · ${a} de la tierra · ${c}/6 continentes`,src:'Población y superficie: Banco Mundial, último año',save:'Guardar imagen',share:'Compartir',copy:'Copiar enlace',copied:'Copiado',close:'Cerrar',tip:'También puedes mantener pulsada la imagen para guardarla',more:n=>`y ${n} más`,yours:'Marca los tuyos →',view:'Mapa de viajes compartido'}}[LG];
+const st=document.createElement('style');st.textContent=`
+#beenBar{position:fixed;left:50%;transform:translateX(-50%);bottom:118px;z-index:25;background:rgba(14,20,28,.95);border:1.5px solid #e3b85a;border-radius:16px;padding:10px 14px;color:#f3e3b8;font:14px sans-serif;display:none;max-width:94vw;box-shadow:0 8px 24px rgba(0,0,0,.5);text-align:center}
+#beenBar .s{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin:2px 0 8px}#beenBar b{color:#ffd86b;font-size:17px}
+#beenBar .h{font-size:12px;color:#a8a08c;margin-bottom:4px}
+#beenBar .bt{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}#beenBar button{padding:6px 14px;border-radius:16px;border:1.5px solid #e3b85a;background:linear-gradient(180deg,#6b5524,#46361a);color:#ffe7a8;font-weight:700;cursor:pointer}
+#beenBar button.g{background:none;border-color:rgba(227,184,90,.5);color:#d8cdb2;font-weight:500}
+body.been #legend,body.been #rank,body.been #tlTop{display:none!important}
+@media (max-width:700px){#beenBar{bottom:112px;font-size:12.5px;padding:8px 10px}#beenBar b{font-size:15px}}`;document.head.appendChild(st);
+const bar=document.createElement('div');bar.id='beenBar';document.body.appendChild(bar);
+const OK=i=>C[i]&&C[i].a3&&C[i].n>0;
+let ON=false,SHARED=false,BEEN=new Set();
+try{(JSON.parse(localStorage.getItem('globe_been')||'[]')).forEach(a=>{if(byA3[a])BEEN.add(C.indexOf(byA3[a]))})}catch(e){}
+const save=()=>{if(SHARED)return;try{localStorage.setItem('globe_been',JSON.stringify([...BEEN].map(i=>C[i].a3)))}catch(e){}};
+const TOT=(()=>{let p=0,a=0;C.forEach((c,i)=>{if(OK(i)){p+=c.pop||0;a+=c.area||0}});return {p,a}})();
+const pct=x=>x>=10?Math.round(x)+'%':x>=1?x.toFixed(1)+'%':x>0?x.toFixed(2)+'%':'0%';
+function stats(){let p=0,a=0;const ct=new Set();for(const i of BEEN){const c=C[i];p+=c.pop||0;a+=c.area||0;if(c.cont&&!/Antarctica|Seven/.test(c.cont))ct.add(c.cont==='North America'||c.cont==='South America'?c.cont:c.cont)}
+ return {n:BEEN.size,p:pct(p/TOT.p*100),a:pct(a/TOT.a*100),c:Math.min(6,new Set([...ct].map(x=>x)).size)}}
+function ui(){if(!ON){bar.style.display='none';return}const s=stats();
+ bar.innerHTML=`<div class="h">${SHARED?T.view:T.hint}</div><div class="s"><span>${T.n(s.n)}</span><span>${T.pop(s.p)}</span><span>${T.area(s.a)}</span><span>${T.cont(s.c)}</span></div><div class="bt">${SHARED?`<button data-a="mine">${T.yours}</button>`:`<button data-a="card">${T.card}</button><button class="g" data-a="clear">${T.clear}</button>`}<button class="g" data-a="done">${T.done}</button></div>`;
+ bar.style.display='block'}
+bar.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+ if(a==='done')set(false);else if(a==='clear'){if(confirm(T.sure)){BEEN.clear();save();recolor();ui();draw()}}else if(a==='card')cardShow();
+ else if(a==='mine'){SHARED=false;BEEN=new Set();try{(JSON.parse(localStorage.getItem('globe_been')||'[]')).forEach(x=>{if(byA3[x])BEEN.add(C.indexOf(byA3[x]))})}catch(_){}recolor();ui();draw();history.replaceState(null,'',location.pathname)}};
+function set(on){ON=on;document.body.classList.toggle('been',on);const b=document.getElementById('beenBtn');if(b)b.classList.toggle('on',on);if(on)try{closePanel()}catch(e){}recolor();ui();draw()}
+const _cc=cellCol;cellCol=function(k){if(ON&&CC[k]!==OCEAN){return BEEN.has(CC[k])?'#f2c14e':'#3a3f47'}return _cc(k)};
+const _click=click;click=function(e){if(ON&&!SHARED){const k=cellAt(e);if(k>=0&&CC[k]!==OCEAN&&OK(CC[k])){const i=CC[k];if(BEEN.has(i))BEEN.delete(i);else BEEN.add(i);save();recolor();ui();draw();return}if(k<0||CC[k]===OCEAN)return}else if(ON&&SHARED)return;_click(e)};
+// labels for visited countries are drawn by the base renderer; add a subtle outline
+const _post=window.__gPost;window.__gPost=function(){if(_post)try{_post()}catch(e){}if(!ON||!BEEN.size)return;ctx.save();ctx.beginPath();for(let k=0;k<N;k++){if(!BEEN.has(CC[k])||PZ[k]<0)continue;const nb=G.nb[k],L=G.corn[k];for(let i=0;i<nb.length;i++)if(CC[nb[i]]!==CC[k]){const a=L[i],b=L[(i+1)%L.length];ctx.moveTo(TX[a],TY[a]);ctx.lineTo(TX[b],TY[b])}}ctx.strokeStyle='rgba(60,40,8,.8)';ctx.lineWidth=1.4;ctx.stroke();ctx.restore()};
+// card
+const FONT='"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif';
+function fit(x,t,max,size,w){let s=size;x.font=`${w||900} ${s}px ${FONT}`;while(x.measureText(t).width>max&&s>18){s-=2;x.font=`${w||900} ${s}px ${FONT}`}return s}
+const img=src=>new Promise(ok=>{if(!src)return ok(null);const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src});
+const loadQR=()=>new Promise((ok,no)=>{if(window.qrcode)return ok();const s=document.createElement('script');s.src='/map/world/qr.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+const link=()=>`https://brucetools.com${location.pathname.replace(/[^/]*$/,'')}#been=${[...BEEN].map(i=>C[i].a3).join(',')}`;
+async function card(){const s=stats(),W=1080,H=1920,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+ const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0d1622');g.addColorStop(1,'#05080d');x.fillStyle=g;x.fillRect(0,0,W,H);x.strokeStyle='rgba(227,184,90,.75)';x.lineWidth=4;x.strokeRect(24,24,W-48,H-48);
+ x.fillStyle='#d9b25f';fit(x,T.sub,W-140,32,700);x.fillText(T.sub,70,100);
+ x.fillStyle='#fff';fit(x,T.title(s.n),W-140,84);x.fillText(T.title(s.n),70,210);
+ x.fillStyle='#ffd86b';const st2=T.stats(s.p,s.a,s.c);fit(x,st2,W-140,38,800);x.fillText(st2,70,280);
+ // flat world map from globe cells
+ const mx=60,my=330,mw=W-120,mh=mw/2;x.fillStyle='rgba(255,255,255,.03)';x.fillRect(mx,my,mw,mh);
+ const dot=Math.max(2.2,mw/360*1.35);for(let k=0;k<N;k++){if(CC[k]===OCEAN)continue;const px=mx+(LON[k]+180)/360*mw,py=my+(90-LAT[k])/180*mh;x.fillStyle=BEEN.has(CC[k])?'#f2c14e':'#2f3a46';x.fillRect(px-dot/2,py-dot/2,dot,dot)}
+ // flags grid
+ const L=[...BEEN].map(i=>C[i]).sort((a,b)=>(b.pop||0)-(a.pop||0));let y=my+mh+50,col=0;const fw=110,fh=82,gap=22,per=Math.floor((W-140+gap)/(fw+gap+0)),maxN=per*4;
+ const FL=window.__FLA2||{};const shown=L.slice(0,L.length>maxN?maxN-1:maxN);const ims=await Promise.all(shown.map(c=>img(FL[c.a3]?'/map/flags/'+FL[c.a3]+'.svg':null)));
+ shown.forEach((c,i)=>{const cx=70+(i%per)*(fw+gap),cy=y+Math.floor(i/per)*(fh+50);if(ims[i]){x.drawImage(ims[i],cx,cy,fw,fh);x.strokeStyle='rgba(255,255,255,.25)';x.lineWidth=1.5;x.strokeRect(cx,cy,fw,fh)}else{x.fillStyle='#2f3a46';x.fillRect(cx,cy,fw,fh)}x.fillStyle='#cfc6b0';x.textAlign='center';fit(x,c.zh,fw+16,22,500);x.fillText(c.zh,cx+fw/2,cy+fh+30);x.textAlign='left'});
+ if(L.length>shown.length){const i=shown.length,cx=70+(i%per)*(fw+gap),cy=y+Math.floor(i/per)*(fh+50);x.fillStyle='#ffd86b';x.textAlign='center';fit(x,T.more(L.length-shown.length),fw+20,26,800);x.fillText(T.more(L.length-shown.length),cx+fw/2,cy+fh/2+8);x.textAlign='left'}
+ const url=link();try{await loadQR();const q=qrcode(0,'L');q.addData(url);q.make();const n=q.getModuleCount(),S=280,m=S/(n+8),qx=70,qy=H-380;x.fillStyle='#fff';x.fillRect(qx,qy,S,S);x.fillStyle='#000';for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect(qx+(k+4)*m,qy+(r+4)*m,Math.ceil(m),Math.ceil(m))}catch(e){}
+ x.fillStyle='#fff';fit(x,T.scan,W-480,38,800);x.fillText(T.scan,390,H-290);x.fillStyle='#d9b25f';x.font=`700 34px ${FONT}`;x.fillText('brucetools.com/map/world',390,H-225);
+ x.fillStyle='#857f6e';fit(x,T.src,W-140,24,400);x.fillText(T.src,70,H-60);return [cv,url]}
+async function cardShow(){if(!BEEN.size)return;const [cv,url]=await card();const durl=cv.toDataURL('image/png');const name='my_travels_brucetools.png';
+ const m=document.createElement('div');m.id='shareMod';m.innerHTML=`<img alt=""><div class="b"><a download="${name}">${T.save}</a>${navigator.share?`<button data-a="share">${T.share}</button>`:''}<button data-a="copy">${T.copy}</button><button data-a="x">${T.close}</button></div><div class="t">${T.tip}</div>`;
+ m.querySelector('img').src=durl;m.querySelector('a').href=durl;document.body.appendChild(m);
+ m.onclick=async e=>{const t=e.target;if(t===m||t.dataset.a==='x'){m.remove();return}const a=t.dataset&&t.dataset.a;if(a==='copy'){try{await navigator.clipboard.writeText(url);t.textContent=T.copied}catch(_){}}
+  if(a==='share'){try{const bl=await (await fetch(durl)).blob();const f=new File([bl],name,{type:'image/png'});const d={title:T.title(BEEN.size),url};if(navigator.canShare&&navigator.canShare({files:[f]}))d.files=[f];await navigator.share(d)}catch(_){}}}}
+const pb=document.getElementById('plusBar');if(pb){const b=document.createElement('button');b.id='beenBtn';b.title=T.btn;b.textContent='✈️';b.style.fontSize='15px';b.onclick=()=>{if(SHARED&&ON){set(false);return}set(!ON)};pb.appendChild(b)}
+window.__been={set,card,cardShow,add:a=>{if(byA3[a]){BEEN.add(C.indexOf(byA3[a]));save();recolor();ui();draw()}},stats};
+{const h0=window.__H0||location.hash;const m=h0.match(/(?:^|[#&])been=([A-Z,]+)/);if(m){const S=new Set(m[1].split(',').filter(a=>byA3[a]).map(a=>C.indexOf(byA3[a])));if(S.size){SHARED=true;BEEN=S;setTimeout(()=>{set(true);try{flyLL(25,60,1.0)}catch(e){}},700)}}}
+}catch(e){console.warn('been',e)}})();
 
 ;(()=>{try{const top=document.getElementById('top');const L=[...top.querySelectorAll('a.sw[href^="/map/"]')];if(L.length<4)return;const b=document.createElement('button');b.className='sw';b.id='ctyMenuBtn';b.textContent='🗺 ▾';b.title=L.map(a=>a.title).slice(0,3).join(' · ')+' …';const p=document.createElement('div');p.id='ctyMenu';L.forEach(a=>p.appendChild(a));top.appendChild(b);document.body.appendChild(p);b.onclick=e=>{e.stopPropagation();p.classList.toggle('on')};document.addEventListener('click',e=>{if(!p.contains(e.target))p.classList.remove('on')})}catch(e){console.warn('ctyMenu',e)}})();
 const __CL={"btn": "成绩图", "right": "猜对", "streak": "连胜", "ans": "答案", "scan": "扫码来挑战", "save": "长按图片保存，或下载后发给朋友", "dl": "⬇ 下载", "share": "📤 分享", "close": "关闭", "played": "已玩", "win": "胜率", "cur": "连胜", "of": "题", "guess": "总分", "endless": "猜对", "duel": "最高连胜"},__MAPNAME="世界文明地球仪";
