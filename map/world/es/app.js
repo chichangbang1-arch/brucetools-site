@@ -33,7 +33,7 @@ function makeGrid(f){
 
 const $=id=>document.getElementById(id);
 const cv=$('map'),ctx=cv.getContext('2d');let W=0,H=0,DPR=1;
-const G=makeGrid(D.f),N=G.N;
+window.__H0=location.hash+'&'+location.search.slice(1);const G=makeGrid(D.f),N=G.N;
 function b64(s){const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
 const CC=b64(D.cc),TER=b64(D.ter),ELV=b64(D.elv);const C=D.ctry;const NC=C.length;
 const OCEAN=255;
@@ -985,6 +985,58 @@ async function show(ci){const [cv,url]=await card(ci);const durl=cv.toDataURL('i
 window.__shareCard=ci=>show(ci==null?sel:ci);
 const _op2=openPanel;openPanel=function(ci){_op2(ci);try{const p=$('panel');if(!p||p.querySelector('.shareBtn'))return;const b=document.createElement('button');b.className='shareBtn';b.textContent=T.btn;b.onclick=()=>show(ci);const h=p.querySelector('.enterMap')||p.querySelector('.sub')||p.querySelector('h2');h.insertAdjacentElement('afterend',b)}catch(e){}};
 }catch(e){console.warn('share',e)}})();
+
+// ===== 中国省份模式：中国拆成 34 个省级行政区，和其他国家同一套颜色比较；点省份看「相当于哪个国家」 =====
+;(()=>{try{
+const LG=/\/world\/es\//.test(location.pathname)?'es':/\/world\/en\//.test(location.pathname)?'en':'zh';
+const T={
+ zh:{btn:'省',tip:'中国按省份看',on:'🗺 按省份看中国',off:'🗺 合并回中国',eq:'GDP 最接近的国家',eqP:'人口最接近的国家',wr:r=>`若是一个国家，GDP 世界第 ${r}`,cr:(r,n)=>`全国第 ${r} / ${n}`,area:'面积',dens:'人口密度',src:'省 GDP：各省统计 2025（经中国文明地图整理）；人口：市县常住人口汇总；台湾地区、香港、澳门同中国文明地图。国界与行政区划按中国官方标准。',back:'← 返回中国',sar:'香港、澳门面积太小，地球上没有单独格子，数据见下方列表',list:'省份 GDP 排行',km:'km²',dk:'人/km²',open:'进入中国文明地图 →'},
+ en:{btn:'Prov',tip:'China by province',on:'🗺 View China by province',off:'🗺 Merge back into China',eq:'Countries with the closest GDP',eqP:'Countries with the closest population',wr:r=>`As a country, its GDP would rank #${r} in the world`,cr:(r,n)=>`#${r} of ${n} in China`,area:'Area',dens:'Density',src:'Provincial GDP: provincial statistics 2025; population: sum of city/county residents; Taiwan region, Hong Kong and Macao as on the China map. Borders follow China\'s official standard.',back:'← Back to China',sar:'Hong Kong and Macao are too small for their own cells; see the list below',list:'Provinces by GDP',km:'km²',dk:'/km²',open:'Open the China Civ map →'},
+ es:{btn:'Prov',tip:'China por provincias',on:'🗺 Ver China por provincias',off:'🗺 Volver a China',eq:'Países con PIB más parecido',eqP:'Países con población más parecida',wr:r=>`Si fuera un país, su PIB sería el n.º ${r} del mundo`,cr:(r,n)=>`N.º ${r} de ${n} en China`,area:'Superficie',dens:'Densidad',src:'PIB provincial: estadísticas provinciales 2025; población: suma de ciudades y condados; región de Taiwán, Hong Kong y Macao como en el mapa de China. Fronteras según el estándar oficial de China.',back:'← Volver a China',sar:'Hong Kong y Macao son demasiado pequeños para tener celdas propias; ver la lista',list:'Provincias por PIB',km:'km²',dk:'/km²',open:'Abrir el mapa Civ de China →'}}[LG];
+let PM=false,PD=null,PV=null,pcol=[],PLD=null;
+const CNI=byA3.CHN?byA3.CHN.i:-1;if(CNI<0)return;
+const name=p=>LG==='zh'?p.zh:p.en;
+const load=()=>PLD||(PLD=fetch('/map/world/cnprov.json').then(r=>r.json()).then(j=>{PD=j;PV=new Int16Array(N).fill(-1);for(const [k,v] of j.cells)PV[k]=v;for(const p of j.p){p.pc=p.gdp/p.pop;if(p.area)p.dens=p.pop/p.area}return j}));
+const KEYS={gdp:1,pc:1,pop:1,dens:1};
+function pc2(){pcol=[];const L=LENS[lens];if(!PD||!L||!L.k||!KEYS[L.k])return;PD.p.forEach((p,i)=>{const v=p[L.k];pcol[i]=v==null?null:ramp(L.ramp,L.norm(v))})}
+const _rc=recolor;recolor=function(){_rc();if(PM)pc2()};
+const _cc=cellCol;cellCol=function(k){if(PM&&PV&&PV[k]>=0){const c=pcol[PV[k]];if(c)return c}return _cc(k)};
+const fm=(k,v)=>LENS[k]&&LENS[k].fmt?LENS[k].fmt(v):String(v);
+let psel=-1;
+const _post=window.__gPost;window.__gPost=function(){if(_post)try{_post()}catch(e){}if(!PM||!PV)return;const cellPx=R*SPACING;
+ ctx.save();ctx.beginPath();for(let k=0;k<N;k++){if(PV[k]<0||PZ[k]<0)continue;const nb=G.nb[k],L=G.corn[k];for(let i=0;i<nb.length;i++){const n=nb[i];if(n>k&&PV[n]>=0&&PV[n]!==PV[k]){const a=L[i],b=L[(i+1)%L.length];ctx.moveTo(TX[a],TY[a]);ctx.lineTo(TX[b],TY[b])}}}
+ ctx.strokeStyle=lens==='terrain'?'rgba(255,236,190,.6)':'rgba(20,16,8,.55)';ctx.lineWidth=Math.max(0.8,Math.min(1.8,cellPx*0.07));ctx.stroke();
+ if(psel>=0){ctx.beginPath();for(let k=0;k<N;k++){if(PV[k]!==psel||PZ[k]<0)continue;const nb=G.nb[k],L=G.corn[k];for(let i=0;i<nb.length;i++)if(PV[nb[i]]!==psel){const a=L[i],b=L[(i+1)%L.length];ctx.moveTo(TX[a],TY[a]);ctx.lineTo(TX[b],TY[b])}}ctx.strokeStyle='#ffd86b';ctx.lineWidth=2.4;ctx.stroke()}
+ if(cellPx>7){const Lk=LENS[lens]&&KEYS[LENS[lens].k]?LENS[lens].k:null;ctx.textAlign='center';ctx.textBaseline='middle';const fs=Math.max(11,Math.min(17,cellPx*0.6));const boxes=[];
+  PD.p.slice().sort((a,b)=>b.n-a.n).forEach(p=>{if(p.lab==null||PZ[p.lab]<0.2)return;const x=PX[p.lab],y=PY[p.lab];if(x<0||x>W||y<40||y>H)return;const bw=fs*4.2,bh=fs*(Lk&&cellPx>10?2.2:1.2);if(boxes.some(b=>Math.abs(b[0]-x)<(b[2]+bw)/2&&Math.abs(b[1]-y)<(b[3]+bh)/2))return;boxes.push([x,y+bh*0.25,bw,bh]);
+   ctx.font=`700 ${fs}px "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif`;ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.75)';ctx.fillStyle='#fff8e0';const t1=name(p);ctx.strokeText(t1,x,y);ctx.fillText(t1,x,y);
+   if(Lk&&cellPx>10){ctx.font=`700 ${fs*0.82}px sans-serif`;const t2=fm(Lk,p[Lk]);ctx.fillStyle='#ffd86b';ctx.strokeText(t2,x,y+fs*1.05);ctx.fillText(t2,x,y+fs*1.05)}})}
+ ctx.restore()};
+function closest(v,key,n){return C.filter(c=>c.a3!=='CHN'&&c[key]!=null&&c.n>0).sort((a,b)=>Math.abs(Math.log(a[key]/v))-Math.abs(Math.log(b[key]/v))).slice(0,n)}
+function openProv(pi){const p=PD.p[pi];psel=pi;sel=CNI;const P=$('panel');
+ const byG=PD.p.slice().sort((a,b)=>b.gdp-a.gdp),r=byG.indexOf(p)+1,wr=C.filter(c=>c.a3!=='CHN'&&c.gdp>p.gdp&&c.n>0).length+1;
+ const row=(l,v)=>`<div class="kv"><span>${l}</span><span>${v}</span></div>`;
+ let h=`<button class="x" id="pclose">×</button><h2>${name(p)}</h2><div class="sub">${LG==='zh'?p.en:p.zh} · ${T.cr(r,PD.p.length)}</div>`;
+ h+=row(LENS.gdp.t,fm('gdp',p.gdp))+row(LENS.pc.t,fm('pc',p.pc))+row(LENS.pop.t,fm('pop',p.pop))+(p.area?row(T.area,Math.round(p.area).toLocaleString()+' '+T.km):'')+(p.dens?row(T.dens,fm('dens',p.dens)):'');
+ h+=`<div class="note" style="color:var(--gold2,#ffd86b);font-weight:700">${T.wr(wr)}</div>`;
+ h+=`<div class="note" style="margin-top:10px;color:var(--gold2,#ffd86b)">${T.eq}</div>`+closest(p.gdp,'gdp',3).map(c=>row(c.zh,fm('gdp',c.gdp))).join('');
+ h+=`<div class="note" style="margin-top:10px;color:var(--gold2,#ffd86b)">${T.eqP}</div>`+closest(p.pop,'pop',3).map(c=>row(c.zh,fm('pop',c.pop))).join('');
+ h+=`<a class="go" href="${LG==='en'?'/map/en/':'/map/'}">${T.open}</a><button class="shareBtn" id="pBack">${T.back}</button><div class="note" style="opacity:.6;font-size:11px">${T.src}</div>`;
+ P.innerHTML=h;P.style.display='block';document.body.classList.add('po');$('pclose').onclick=()=>{psel=-1;closePanel()};$('pBack').onclick=()=>{psel=-1;openPanel(CNI)};try{resize()}catch(e){}draw()}
+function chinaList(){const byG=PD.p.slice().sort((a,b)=>b.gdp-a.gdp);return `<div class="note" style="margin-top:10px;color:var(--gold2,#ffd86b)">${T.list}</div>`+byG.map((p,i)=>`<div class="kv pvr" data-pi="${PD.p.indexOf(p)}" style="cursor:pointer"><span>${i+1}. ${name(p)}</span><span>${fm('gdp',p.gdp)}</span></div>`).join('')+`<div class="note" style="opacity:.6;font-size:11px">${T.sar}</div>`}
+const _click=click;click=function(e){if(PM&&PV&&!(typeof GAME!=='undefined'&&GAME)&&lens!=='cities'){const k=cellAt(e);if(k>=0&&PV[k]>=0){spin=false;openProv(PV[k]);return}}psel=-1;_click(e)};
+function setPM(on,fly){if(on&&!PD){load().then(()=>setPM(true,fly));return}PM=on;document.body.classList.toggle('cnp',on);const b=document.getElementById('pmBtn');if(b)b.classList.toggle('on',on);if(!on)psel=-1;recolor();
+ if(on&&fly)try{flyLL(33,104,2.4)}catch(e){}draw();try{if(sel===CNI)openPanel(CNI)}catch(e){};try{const h=location.hash.replace(/[#&]cnp=1/,'');history.replaceState(null,'',location.pathname+(on?(h?h+'&':'#')+'cnp=1':h))}catch(e){}}
+window.__cnProv={set:setPM,open:pi=>load().then(()=>{setPM(true);openProv(pi)}),data:()=>PD};
+// China panel: toggle + province list
+const _op3=openPanel;openPanel=function(ci){_op3(ci);if(ci!==CNI)return;try{const P=$('panel');const b=document.createElement('button');b.className='shareBtn';b.textContent=PM?T.off:T.on;b.onclick=()=>setPM(!PM,!PM);const h=P.querySelector('.shareBtn')||P.querySelector('.sub');h.insertAdjacentElement('afterend',b);
+ if(PM&&PD){const d=document.createElement('div');d.innerHTML=chinaList();b.insertAdjacentElement('afterend',d);d.querySelectorAll('.pvr').forEach(r=>r.onclick=()=>openProv(+r.dataset.pi))}}catch(e){}};
+// plusBar button
+const bar=document.getElementById('plusBar');if(bar){const b=document.createElement('button');b.id='pmBtn';b.title=T.tip;b.textContent='🗺';b.style.fontSize='15px';b.onclick=()=>setPM(!PM,!PM);bar.appendChild(b)}
+// keep syncHash from dropping cnp=1
+const _sh=syncHash;syncHash=function(){_sh();if(PM&&!/cnp=1/.test(location.hash))try{history.replaceState(null,'',location.pathname+(location.hash?location.hash+'&':'#')+'cnp=1')}catch(e){}};
+{const h0=window.__H0||location.hash;if(/(^|[#&])cnp=1/.test(h0))setTimeout(()=>setPM(true,!/(^|[#&])c=/.test(h0)),600)}
+}catch(e){console.warn('cnprov',e)}})();
 
 ;(()=>{try{const top=document.getElementById('top');const L=[...top.querySelectorAll('a.sw[href^="/map/"]')];if(L.length<4)return;const b=document.createElement('button');b.className='sw';b.id='ctyMenuBtn';b.textContent='🗺 ▾';b.title=L.map(a=>a.title).slice(0,3).join(' · ')+' …';const p=document.createElement('div');p.id='ctyMenu';L.forEach(a=>p.appendChild(a));top.appendChild(b);document.body.appendChild(p);b.onclick=e=>{e.stopPropagation();p.classList.toggle('on')};document.addEventListener('click',e=>{if(!p.contains(e.target))p.classList.remove('on')})}catch(e){console.warn('ctyMenu',e)}})();
 const __CL={"btn": "Imagen del resultado", "right": "aciertos", "streak": "racha", "ans": "Respuesta", "scan": "Escanea y juega", "save": "Mantén pulsado para guardar, o descárgala y compártela", "dl": "⬇ Descargar", "share": "📤 Compartir", "close": "Cerrar", "played": "Jugadas", "win": "Aciertos", "cur": "Racha", "of": "rondas", "guess": "Puntos", "endless": "Aciertos", "duel": "Mejor racha"},__MAPNAME="Globo Civ";
