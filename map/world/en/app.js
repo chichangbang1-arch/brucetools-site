@@ -911,6 +911,69 @@ const q=new URLSearchParams((window.__Q0||'').slice(1));const tid=q.get('tour');
 window.globeTours={list:()=>Object.keys(T).concat(Object.keys(DT)),start,stop,go:i=>go(i)};
 }catch(e){console.warn('tours',e)}})();
 
+// ===== 分享卡：点国家 → 生成竖版图片（国旗 + 指标 + 世界排名 + 和中国比 + 二维码） =====
+;(()=>{try{
+const LG=/\/world\/es\//.test(location.pathname)?'es':/\/world\/en\//.test(location.pathname)?'en':'zh';
+const T={
+ zh:{btn:'📤 生成分享卡',kick:'BruceTools · 世界文明地球仪',rank:(r,n)=>`世界第 ${r} / ${n}`,rk:r=>`第 ${r}`,vsCN:(k,x)=>x>=1?`${k}是中国的 ${x>=10?Math.round(x):x.toFixed(1)} 倍`:`${k}约为中国的 ${Math.round(x*100)}%`,scan:n=>`扫码 · 在 3D 地球上看${n}`,src:'数据：世界银行、联合国等官方来源 · 国界按中国官方立场绘制',save:'保存图片',share:'分享',copy:'复制链接',copied:'已复制',close:'关闭',tip:'长按图片也可以保存',pc:'人均 GDP'},
+ en:{btn:'📤 Share card',kick:'BruceTools · Civ Globe',rank:(r,n)=>`#${r} of ${n} worldwide`,rk:r=>`#${r}`,vsCN:(k,x)=>`${k}: ${x>=10?Math.round(x):x.toFixed(1)}× China`,scan:n=>`Scan to explore ${n} on the 3D globe`,src:'Data: World Bank, UN and other official sources',save:'Save image',share:'Share',copy:'Copy link',copied:'Copied',close:'Close',tip:'You can also long-press the image to save it',pc:'GDP per capita'},
+ es:{btn:'📤 Tarjeta para compartir',kick:'BruceTools · Globo Civ',rank:(r,n)=>`Puesto ${r} de ${n}`,rk:r=>`#${r}`,vsCN:(k,x)=>`${k}: ${x>=10?Math.round(x):x.toFixed(1)}× China`,scan:n=>`Escanea para ver ${n} en el globo 3D`,src:'Datos: Banco Mundial, ONU y otras fuentes oficiales',save:'Guardar imagen',share:'Compartir',copy:'Copiar enlace',copied:'Copiado',close:'Cerrar',tip:'También puedes mantener pulsada la imagen para guardarla',pc:'PIB per cápita'}}[LG];
+const FLA2={"ABW":"aw","AFG":"af","AGO":"ao","AIA":"ai","ALA":"ax","ALB":"al","AND":"ad","ARE":"ae","ARG":"ar","ARM":"am","ASM":"as","ATA":"aq","ATF":"tf","ATG":"ag","AUS":"au","AUT":"at","AZE":"az","BDI":"bi","BEL":"be","BEN":"bj","BES":"bq","BFA":"bf","BGD":"bd","BGR":"bg","BHR":"bh","BHS":"bs","BIH":"ba","BLM":"bl","BLR":"by","BLZ":"bz","BMU":"bm","BOL":"bo","BRA":"br","BRB":"bb","BRN":"bn","BTN":"bt","BVT":"bv","BWA":"bw","CAF":"cf","CAN":"ca","CCK":"cc","CHE":"ch","CHL":"cl","CHN":"cn","CIV":"ci","CMR":"cm","COD":"cd","COG":"cg","COK":"ck","COL":"co","COM":"km","CPV":"cv","CRI":"cr","CUB":"cu","CUW":"cw","CXR":"cx","CYM":"ky","CYP":"cy","CZE":"cz","DEU":"de","DJI":"dj","DMA":"dm","DNK":"dk","DOM":"do","DZA":"dz","ECU":"ec","EGY":"eg","ERI":"er","ESH":"eh","ESP":"es","EST":"ee","ETH":"et","FIN":"fi","FJI":"fj","FLK":"fk","FRA":"fr","FRO":"fo","FSM":"fm","GAB":"ga","GBR":"gb","GEO":"ge","GGY":"gg","GHA":"gh","GIB":"gi","GIN":"gn","GLP":"gp","GMB":"gm","GNB":"gw","GNQ":"gq","GRC":"gr","GRD":"gd","GRL":"gl","GTM":"gt","GUF":"gf","GUM":"gu","GUY":"gy","HMD":"hm","HND":"hn","HRV":"hr","HTI":"ht","HUN":"hu","IDN":"id","IMN":"im","IND":"in","IOT":"io","IRL":"ie","IRN":"ir","IRQ":"iq","ISL":"is","ISR":"il","ITA":"it","JAM":"jm","JEY":"je","JOR":"jo","JPN":"jp","KAZ":"kz","KEN":"ke","KGZ":"kg","KHM":"kh","KIR":"ki","KNA":"kn","KOR":"kr","KWT":"kw","LAO":"la","LBN":"lb","LBR":"lr","LBY":"ly","LCA":"lc","LIE":"li","LKA":"lk","LSO":"ls","LTU":"lt","LUX":"lu","LVA":"lv","MAF":"mf","MAR":"ma","MCO":"mc","MDA":"md","MDG":"mg","MDV":"mv","MEX":"mx","MHL":"mh","MKD":"mk","MLI":"ml","MLT":"mt","MMR":"mm","MNE":"me","MNG":"mn","MNP":"mp","MOZ":"mz","MRT":"mr","MSR":"ms","MTQ":"mq","MUS":"mu","MWI":"mw","MYS":"my","MYT":"yt","NAM":"na","NCL":"nc","NER":"ne","NFK":"nf","NGA":"ng","NIC":"ni","NIU":"nu","NLD":"nl","NOR":"no","NPL":"np","NRU":"nr","NZL":"nz","OMN":"om","PAK":"pk","PAN":"pa","PCN":"pn","PER":"pe","PHL":"ph","PLW":"pw","PNG":"pg","POL":"pl","PRI":"pr","PRK":"kp","PRT":"pt","PRY":"py","PSE":"ps","PYF":"pf","QAT":"qa","REU":"re","ROU":"ro","RUS":"ru","RWA":"rw","SAU":"sa","SDN":"sd","SEN":"sn","SGP":"sg","SGS":"gs","SHN":"sh","SJM":"sj","SLB":"sb","SLE":"sl","SLV":"sv","SMR":"sm","SOM":"so","SPM":"pm","SRB":"rs","SSD":"ss","STP":"st","SUR":"sr","SVK":"sk","SVN":"si","SWE":"se","SWZ":"sz","SXM":"sx","SYC":"sc","SYR":"sy","TCA":"tc","TCD":"td","TGO":"tg","THA":"th","TJK":"tj","TKL":"tk","TKM":"tm","TLS":"tl","TON":"to","TTO":"tt","TUN":"tn","TUR":"tr","TUV":"tv","TZA":"tz","UGA":"ug","UKR":"ua","UMI":"um","URY":"uy","USA":"us","UZB":"uz","VAT":"va","VCT":"vc","VEN":"ve","VGB":"vg","VIR":"vi","VNM":"vn","VUT":"vu","WLF":"wf","WSM":"ws","YEM":"ye","ZAF":"za","ZMB":"zm","ZWE":"zw"};
+const st=document.createElement('style');st.textContent=`
+.shareBtn{display:block;width:100%;margin:8px 0 2px;padding:8px 12px;border-radius:10px;background:rgba(20,30,42,.9);border:1px solid rgba(212,168,76,.7);color:#f3e3b8;font-weight:700;font-size:14px;cursor:pointer}
+.shareBtn:hover{filter:brightness(1.2)}
+#shareMod{position:fixed;inset:0;z-index:60;background:rgba(3,6,10,.86);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px}
+#shareMod img{max-height:calc(100vh - 120px);max-width:92vw;border-radius:12px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+#shareMod .b{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#shareMod button,#shareMod a{padding:9px 16px;border-radius:20px;border:1.5px solid #e3b85a;background:linear-gradient(180deg,#6b5524,#46361a);color:#ffe7a8;font:700 14px sans-serif;text-decoration:none;cursor:pointer}
+#shareMod .t{color:#a8a08c;font-size:12px}`;document.head.appendChild(st);
+let qrP=null;const loadQR=()=>qrP||(qrP=new Promise((ok,no)=>{if(window.qrcode)return ok();const s=document.createElement('script');s.src='/map/world/qr.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)}));
+const img=src=>new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src});
+const FONT='"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif';
+function fit(x,t,max,size,w){let s=size;x.font=`${w||900} ${s}px ${FONT}`;while(x.measureText(t).width>max&&s>20){s-=2;x.font=`${w||900} ${s}px ${FONT}`}return s}
+async function card(ci){
+ const c=C[ci];const W=1080,H=1920;const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+ const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0d1622');g.addColorStop(1,'#05080d');x.fillStyle=g;x.fillRect(0,0,W,H);
+ x.strokeStyle='rgba(227,184,90,.75)';x.lineWidth=4;x.strokeRect(24,24,W-48,H-48);
+ x.fillStyle='#d9b25f';x.font=`700 34px ${FONT}`;x.fillText(T.kick,70,110);
+ const a2=FLA2[c.a3];let y=170;
+ if(a2){const f=await img('/map/flags/'+a2+'.svg');if(f){x.drawImage(f,70,y,240,180);x.strokeStyle='rgba(255,255,255,.25)';x.lineWidth=2;x.strokeRect(70,y,240,180)}}
+ const nameX=a2?350:70;x.fillStyle='#fff';fit(x,c.zh,W-nameX-70,110);x.fillText(c.zh,nameX,y+100);
+ const en2=c.en&&c.en!==c.zh?c.en:'';if(en2){x.fillStyle='#a8a08c';fit(x,en2,W-nameX-70,34,400);x.fillText(en2,nameX,y+160)}
+ y=420;
+ const L=LENS[lens];const hero=L&&L.k&&c[L.k]!=null&&L.list?[L,c[L.k],c.rk&&c.rk[L.k],L.list.length]:null;
+ if(hero){x.fillStyle='rgba(107,85,36,.35)';x.strokeStyle='#e3b85a';x.lineWidth=3;x.beginPath();x.roundRect(60,y,W-120,230,24);x.fill();x.stroke();
+  x.fillStyle='#ffd86b';x.font=`700 40px ${FONT}`;x.fillText(L.t,100,y+64);
+  x.fillStyle='#fff';fit(x,L.fmt(hero[1]),W-200,100);x.fillText(L.fmt(hero[1]),100,y+170);
+  if(hero[2]){x.fillStyle='#ffd86b';x.font=`700 38px ${FONT}`;const t=T.rank(hero[2],hero[3]);x.fillText(t,W-100-x.measureText(t).width,y+64)}
+  y+=270}
+ const KS=['gdp','pc','pop','life','hdi','hap','net','fert','urb'].filter(k=>LENS[k]&&c[LENS[k].k]!=null&&(!L||k!==lens)).slice(0,hero?6:8);
+ for(const k of KS){const l=LENS[k],v=c[l.k],r=c.rk&&c.rk[l.k];
+  x.fillStyle='rgba(255,255,255,.05)';x.beginPath();x.roundRect(60,y,W-120,96,16);x.fill();
+  x.fillStyle='#cfc6b0';x.font=`500 36px ${FONT}`;x.fillText(l.t,100,y+62);
+  const vs=l.fmt(v);x.fillStyle='#fff';x.font=`800 42px ${FONT}`;const rw=r?190:0;x.fillText(vs,W-100-rw-x.measureText(vs).width,y+63);
+  if(r){x.fillStyle='#7ee0b6';x.font=`700 34px ${FONT}`;const t=T.rk(r);x.fillText(t,W-100-x.measureText(t).width,y+62)}
+  y+=110}
+ const cn=C.find(o=>o.a3==='CHN');
+ if(cn&&c.a3!=='CHN'&&c.pc&&cn.pc){y+=10;x.fillStyle='#ffd86b';fit(x,T.vsCN(T.pc,c.pc/cn.pc),W-140,44,800);x.fillText(T.vsCN(T.pc,c.pc/cn.pc),70,y+40);y+=70}
+ const url=`https://brucetools.com${location.pathname.replace(/[^/]*$/,'')}#${lens!=='terrain'?'l='+lens+'&':''}c=${c.a3}`;
+ try{await loadQR();const q=qrcode(0,'M');q.addData(url);q.make();const n=q.getModuleCount(),S=300,m=S/(n+8),qx=70,qy=H-420;
+  x.fillStyle='#fff';x.fillRect(qx,qy,S,S);x.fillStyle='#000';for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect(qx+(k+4)*m,qy+(r+4)*m,Math.ceil(m),Math.ceil(m))}catch(e){}
+ x.fillStyle='#fff';const sc=T.scan(c.zh);fit(x,sc,W-480,40,800);x.fillText(sc,410,H-320);
+ x.fillStyle='#d9b25f';x.font=`700 36px ${FONT}`;x.fillText('brucetools.com/map/world',410,H-250);
+ x.fillStyle='#857f6e';fit(x,T.src,W-140,24,400);x.fillText(T.src,70,H-70);
+ return [cv,url];
+}
+async function show(ci){const [cv,url]=await card(ci);const durl=cv.toDataURL('image/png');const name=(C[ci].en||C[ci].a3).replace(/[^\w-]+/g,'_')+'_brucetools.png';
+ const m=document.createElement('div');m.id='shareMod';m.innerHTML=`<img alt=""><div class="b"><a download="${name}">${T.save}</a>${navigator.share?`<button data-a="share">${T.share}</button>`:''}<button data-a="copy">${T.copy}</button><button data-a="x">${T.close}</button></div><div class="t">${T.tip}</div>`;
+ m.querySelector('img').src=durl;m.querySelector('a').href=durl;document.body.appendChild(m);
+ m.onclick=async e=>{const a=e.target.dataset&&e.target.dataset.a;if(e.target===m||a==='x'){m.remove();return}
+  if(a==='copy'){try{await navigator.clipboard.writeText(url);e.target.textContent=T.copied}catch(_){}}
+  if(a==='share'){try{const b=await (await fetch(durl)).blob();const f=new File([b],name,{type:'image/png'});const d={title:C[ci].zh,url};if(navigator.canShare&&navigator.canShare({files:[f]}))d.files=[f];await navigator.share(d)}catch(_){}}}}
+window.__shareCard=ci=>show(ci==null?sel:ci);
+const _op2=openPanel;openPanel=function(ci){_op2(ci);try{const p=$('panel');if(!p||p.querySelector('.shareBtn'))return;const b=document.createElement('button');b.className='shareBtn';b.textContent=T.btn;b.onclick=()=>show(ci);const h=p.querySelector('.enterMap')||p.querySelector('.sub')||p.querySelector('h2');h.insertAdjacentElement('afterend',b)}catch(e){}};
+}catch(e){console.warn('share',e)}})();
+
 ;(()=>{try{const top=document.getElementById('top');const L=[...top.querySelectorAll('a.sw[href^="/map/"]')];if(L.length<4)return;const b=document.createElement('button');b.className='sw';b.id='ctyMenuBtn';b.textContent='🗺 ▾';b.title=L.map(a=>a.title).slice(0,3).join(' · ')+' …';const p=document.createElement('div');p.id='ctyMenu';L.forEach(a=>p.appendChild(a));top.appendChild(b);document.body.appendChild(p);b.onclick=e=>{e.stopPropagation();p.classList.toggle('on')};document.addEventListener('click',e=>{if(!p.contains(e.target))p.classList.remove('on')})}catch(e){console.warn('ctyMenu',e)}})();
 const __CL={"btn": "Result card", "right": "correct", "streak": "streak", "ans": "Answer", "scan": "Scan to play", "save": "Long-press to save, or download and share", "dl": "⬇ Download", "share": "📤 Share", "close": "Close", "played": "Played", "win": "Win rate", "cur": "Streak", "of": "rounds", "guess": "Score", "endless": "Correct", "duel": "Best streak"},__MAPNAME="Civ Globe";
 document.addEventListener('click',e=>{if(e.target.closest('.gcard'))gameCard()});
