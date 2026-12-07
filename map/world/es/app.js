@@ -1139,6 +1139,94 @@ window.__cmp={show:(a,b)=>showCmp(C.indexOf(byA3[a]),C.indexOf(byA3[b])),card:(a
 {const h0=window.__H0||location.hash;const m=h0.match(/(?:^|[#&])cmp=([A-Z]{3}),([A-Z]{3})/);if(m&&byA3[m[1]]&&byA3[m[2]])setTimeout(()=>showCmp(C.indexOf(byA3[m[1]]),C.indexOf(byA3[m[2]])),700)}
 }catch(e){console.warn('cmp',e)}})();
 
+// ===== 📍 定位 + 「这儿以前发生过啥」：定位到你身边，列出周围的历史事件（维基数据） =====
+;(()=>{try{
+const LG=/\/world\/es\//.test(location.pathname)?'es':/\/world\/en\//.test(location.pathname)?'en':'zh';
+const T={
+ zh:{btn:'定位到我身边',me:'📍 你在这里',pick:'定位不可用：点一下地球上任意位置，就当作「你在这里」',pickT:'点地球选一个位置',cancel:'取消',fail:'没拿到定位（可能是浏览器没授权）。你可以点地球上任意位置代替。',locating:'正在定位…',country:'所在国家',prov:'所在省份',open:'查看完整数据 →',near:'离你最近的大城市',km:'公里',hist:'🕰 这儿以前发生过啥',all:'全部',war:'⚔️ 战役',dis:'🌋 灾难',her:'🏛 古迹',sNear:'最近',sOld:'最早',sFam:'最有名',none:'方圆 {r} 公里内没有收录的事件，换个地方试试',loading:'正在从维基数据翻这里的历史…（约 5–30 秒）',err:'暂时连不上维基数据，稍后再试（部分网络环境可能打不开）',ago:y=>y<0?`公元前 ${-y} 年`:`${y} 年`,yrs:y=>{const n=new Date().getFullYear()-y;return n>0?`${n} 年前`:''},built:'建于',src:'历史事件：维基数据（Wikidata，CC0）实时查询 · 战役 / 灾难 / 世界遗产 / 全国重点文物保护单位',more:'维基数据详情 →',back:'← 返回列表',r:'范围',here:'这里',tip:'定位只在你的浏览器里用，不会上传。'},
+ en:{btn:'Locate me',me:'📍 You are here',pick:'Location unavailable: tap anywhere on the globe to use it as "here"',pickT:'Tap the globe to pick a spot',cancel:'Cancel',fail:'Could not get your location (permission may be blocked). Tap anywhere on the globe instead.',locating:'Locating…',country:'Country',prov:'Province',open:'Full data →',near:'Nearest big cities',km:'km',hist:'🕰 What happened here?',all:'All',war:'⚔️ Battles',dis:'🌋 Disasters',her:'🏛 Heritage',sNear:'Nearest',sOld:'Oldest',sFam:'Famous',none:'No recorded events within {r} km — try another spot',loading:'Digging through Wikidata for local history… (about 5–30 s)',err:'Could not reach Wikidata right now — try again later (it may be blocked on some networks)',ago:y=>y<0?`${-y} BC`:`${y}`,yrs:y=>{const n=new Date().getFullYear()-y;return n>0?`${n} years ago`:''},built:'Built',src:'Events: Wikidata (CC0) · battles / disasters / World Heritage / China national heritage sites',more:'Wikidata →',back:'← Back to list',r:'Radius',here:'Here',tip:'Your location stays in your browser and is never uploaded.'},
+ es:{btn:'Ubicarme',me:'📍 Estás aquí',pick:'Ubicación no disponible: toca el globo para elegir un punto',pickT:'Toca el globo para elegir',cancel:'Cancelar',fail:'No se pudo obtener tu ubicación (quizá falta el permiso). Toca el globo para elegir un punto.',locating:'Ubicando…',country:'País',prov:'Provincia',open:'Datos completos →',near:'Grandes ciudades más cercanas',km:'km',hist:'🕰 ¿Qué pasó aquí?',all:'Todo',war:'⚔️ Batallas',dis:'🌋 Desastres',her:'🏛 Patrimonio',sNear:'Cercanos',sOld:'Antiguos',sFam:'Famosos',none:'No hay eventos registrados en {r} km — prueba otro lugar',loading:'Buscando la historia del lugar en Wikidata… (unos 5–30 s)',err:'No se pudo conectar con Wikidata — inténtalo más tarde (puede estar bloqueado en algunas redes)',ago:y=>y<0?`${-y} a. C.`:`${y}`,yrs:y=>{const n=new Date().getFullYear()-y;return n>0?`hace ${n} años`:''},built:'Construido',src:'Eventos: Wikidata (CC0) · batallas / desastres / Patrimonio Mundial / patrimonio nacional de China',more:'Wikidata →',back:'← Volver a la lista',r:'Radio',here:'Aquí',tip:'Tu ubicación se queda en tu navegador; no se sube a ningún sitio.'}}[LG];
+const st=document.createElement('style');st.textContent=`
+#locMsg{position:fixed;left:50%;transform:translateX(-50%);top:64px;z-index:30;background:rgba(16,24,34,.95);border:1.5px solid #e3b85a;color:#ffe7a8;border-radius:22px;padding:8px 14px;font:600 14px sans-serif;display:none;gap:10px;align-items:center;max-width:92vw;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+#locMsg button{background:none;border:1px solid rgba(227,184,90,.6);color:#f3e3b8;border-radius:14px;padding:3px 10px;cursor:pointer}
+#panel .hF{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}#panel .hF button{padding:3px 9px;border-radius:12px;border:1px solid rgba(227,184,90,.45);background:rgba(20,30,42,.9);color:#d8cdb2;cursor:pointer;font-size:12px}
+#panel .hF button.on{background:linear-gradient(180deg,#6b5524,#46361a);color:#ffe7a8;border-color:#e3b85a}
+#panel .hI{display:grid;grid-template-columns:46px 1fr auto;gap:8px;align-items:start;padding:7px 2px;border-bottom:1px dashed rgba(255,255,255,.08);cursor:pointer;font-size:13px}
+#panel .hI:hover{background:rgba(255,255,255,.04)}
+#panel .hI .y{font-weight:800;color:#ffd86b;font-size:12px;line-height:1.3}
+#panel .hI .t{color:#f1e6cc;font-weight:600;line-height:1.35}#panel .hI .d{color:var(--dim);font-size:11.5px;line-height:1.4;margin-top:2px}
+#panel .hI .k{color:var(--dim);font-size:11px;white-space:nowrap}
+#panel .hC{border:1px solid rgba(227,184,90,.5);border-radius:10px;padding:10px 12px;margin:8px 0;background:rgba(107,85,36,.12)}
+#panel .hC h3{margin:2px 0 4px;color:var(--gold2);font-size:17px}#panel .hC .m{font-size:12px;color:var(--dim)}#panel .hC p{font-size:13px;line-height:1.55;margin:6px 0}
+@media (max-width:700px){#locMsg{top:auto;bottom:130px;font-size:13px}}`;document.head.appendChild(st);
+const msg=document.createElement('div');msg.id='locMsg';document.body.appendChild(msg);
+const say=(t,btn)=>{msg.innerHTML=`<span>${t}</span>${btn?`<button>${T.cancel}</button>`:''}`;msg.style.display=t?'flex':'none';const b=msg.querySelector('button');if(b)b.onclick=()=>{PICK=false;say('')}};
+let LOADING=false,PICK=false,HERE=null,FILT='all',SORT='near',RAD=50,EV=[],SELE=null;const TILES={};
+const CAT={war:'war',dis:'dis',whs:'her',cnh:'her'},COL={war:'#ff6b5e',dis:'#ffa24a',her:'#7ee0b6'};
+const R2=Math.PI/180,hav=(a,b,c,d)=>{const x=Math.sin((c-a)*R2/2)**2+Math.cos(a*R2)*Math.cos(c*R2)*Math.sin((d-b)*R2/2)**2;return 12742*Math.asin(Math.sqrt(x))};
+function nearestCell(la,lo){let best=-1,bd=1e9;const cl=Math.cos(la*R2);for(let k=0;k<N;k++){const dl=LAT[k]-la;let dn=Math.abs(LON[k]-lo);if(dn>180)dn=360-dn;const d=dl*dl+(dn*cl)**2;if(d<bd){bd=d;best=k}}return best}
+let PVD=null;const pvLoad=()=>PVD||(PVD=fetch('/map/world/cnprov.json').then(r=>r.json()).then(j=>{const m=new Map(j.cells);return {j,m}}).catch(()=>null));
+const CACHE={};
+function sparql(la,lo,km){const L=`OPTIONAL{?e rdfs:label ?zh FILTER(lang(?zh)='zh')} OPTIONAL{?e rdfs:label ?zh2 FILTER(lang(?zh2)='zh-hans')} OPTIONAL{?e rdfs:label ?en FILTER(lang(?en)='en')} OPTIONAL{?e rdfs:label ?es FILTER(lang(?es)='es')} OPTIONAL{?e schema:description ?dz FILTER(lang(?dz)='zh')} OPTIONAL{?e schema:description ?dz2 FILTER(lang(?dz2)='zh-hans')} OPTIONAL{?e schema:description ?de FILTER(lang(?de)='en')} OPTIONAL{?e schema:description ?ds FILTER(lang(?ds)='es')}`;
+ return `SELECT ?e ?c ?d ?sl ?cat ?zh ?zh2 ?en ?es ?dz ?dz2 ?de ?ds WHERE { SERVICE wikibase:around { ?e wdt:P625 ?c. bd:serviceParam wikibase:center "Point(${lo.toFixed(4)} ${la.toFixed(4)})"^^geo:wktLiteral. bd:serviceParam wikibase:radius "${km}". }
+ { VALUES ?t {wd:Q178561 wd:Q188055 wd:Q1261499 wd:Q645883} ?e wdt:P31 ?t. BIND("war" AS ?cat) } UNION { VALUES ?t {wd:Q7944 wd:Q8068 wd:Q7692360 wd:Q8070 wd:Q167903 wd:Q7884 wd:Q179057 wd:Q3839081} ?e wdt:P31 ?t. BIND("dis" AS ?cat) } UNION { VALUES ?h {wd:Q9259 wd:Q1188574} ?e wdt:P1435 ?h. BIND("her" AS ?cat) }
+ OPTIONAL{?e wdt:P585 ?d1} OPTIONAL{?e wdt:P580 ?d2} OPTIONAL{?e wdt:P571 ?d3} BIND(COALESCE(?d1,?d2,?d3) AS ?d) ?e wikibase:sitelinks ?sl. ${L} } LIMIT 500`}
+const yr=s=>{if(!s)return null;const m=/^(-?)0*(\d+)-/.exec(s);return m?(m[1]?-1:1)*+m[2]:null};
+const pt=s=>{const m=/Point\(([-\d.eE]+) ([-\d.eE]+)\)/.exec(s||'');return m?[+m[2],+m[1]]:null};
+let ERR='';
+async function loadEvents(la,lo,km){const key=`${la.toFixed(2)},${lo.toFixed(2)},${km}`;if(CACHE[key])return CACHE[key];ERR='';
+ try{const ac=new AbortController();const to=setTimeout(()=>ac.abort(),45000);const r=await fetch('https://query.wikidata.org/sparql?format=json&query='+encodeURIComponent(sparql(la,lo,km)),{headers:{Accept:'application/sparql-results+json'},signal:ac.signal});clearTimeout(to);if(!r.ok)throw new Error(r.status);const j=await r.json();
+  const seen={},out=[];for(const b of j.results.bindings){const v=k=>b[k]?b[k].value:'';const q=v('e').split('/').pop();if(seen[q])continue;const c=pt(v('c'));if(!c)continue;const y=yr(v('d'));if(v('cat')!=='her'&&y==null)continue;seen[q]=1;
+   const zh=v('zh2')||v('zh'),dz=v('dz2')||v('dz');const n=LG==='zh'?(zh||v('en')):LG==='es'?(v('es')||v('en')):(v('en')||zh);let ds=LG==='zh'?dz:LG==='es'?(v('ds')||v('de')):v('de');if(ds.length>120)ds=ds.slice(0,118)+'…';
+   if(!n)continue;out.push({la:c[0],lo:c[1],y,c:v('cat'),sl:+v('sl')||0,n,ds,q,d:hav(la,lo,c[0],c[1])})}
+  return CACHE[key]=out}catch(e){ERR=String(e&&e.name==='AbortError'?'timeout':e);return []}}
+function sorted(){let a=EV.filter(e=>FILT==='all'||e.c===FILT);if(SORT==='near')a.sort((x,y)=>x.d-y.d);else if(SORT==='old')a.sort((x,y)=>(x.y==null?1e9:x.y)-(y.y==null?1e9:y.y));else a.sort((x,y)=>y.sl-x.sl);return a.slice(0,60)}
+const fk=d=>d<10?d.toFixed(1):Math.round(d);
+function evRow(e,i){const y=e.y==null?'':T.ago(e.y);return `<div class="hI" data-i="${i}"><span class="y">${y}</span><div><div class="t">${e.n||'—'}</div>${e.ds?`<div class="d">${e.ds}</div>`:''}</div><span class="k">${fk(e.d)} ${T.km}</span></div>`}
+let LIST=[];
+function histHTML(){LIST=sorted();const cnt=k=>k==='all'?EV.length:EV.filter(e=>e.c===k).length;
+ let h=`<div class="note" style="margin-top:12px;color:var(--gold2,#ffd86b);font-weight:700;font-size:14px">${T.hist}</div>`;
+ h+=`<div class="hF">${['all','war','dis','her'].map(k=>`<button data-f="${k}" class="${FILT===k?'on':''}">${T[k]} ${cnt(k)}</button>`).join('')}</div>`;
+ h+=`<div class="hF">${[['near',T.sNear],['old',T.sOld],['fam',T.sFam]].map(([k,t])=>`<button data-s="${k}" class="${SORT===k?'on':''}">${t}</button>`).join('')}<span style="flex:1"></span>${[20,50,150].map(r=>`<button data-r="${r}" class="${RAD===r?'on':''}">${r} ${T.km}</button>`).join('')}</div>`;
+ h+=LOADING?`<div class="note">⏳ ${T.loading}</div>`:LIST.length?LIST.map(evRow).join(''):`<div class="note">${ERR?T.err:T.none.replace('{r}',RAD)}</div>`;
+ return h+`<div class="note" style="opacity:.6;font-size:11px">${T.src}</div>`}
+async function render(){const P=$('panel');const H=HERE;
+ const k=nearestCell(H.la,H.lo);const ci=k>=0?CC[k]:-1;const c=ci>=0&&C[ci]&&C[ci].a3?C[ci]:null;
+ let h=`<button class="x" id="pclose">×</button><h2>${T.me}</h2><div class="sub">${H.la.toFixed(2)}°, ${H.lo.toFixed(2)}° · ${T.tip}</div>`;
+ const row=(l,v)=>`<div class="kv"><span>${l}</span><span>${v}</span></div>`;
+ if(c){h+=row(T.country,`<a href="#" id="hC" style="color:inherit">${c.zh}</a>`);
+  if(c.a3==='CHN'){const pv=await pvLoad();if(pv){const pi=pv.m.get(k);let p=pi!=null?pv.j.p[pi]:null;if(!p){let bd=1e9;for(const [kk,ii] of pv.j.cells){const d=(LAT[kk]-H.la)**2+(LON[kk]-H.lo)**2;if(d<bd){bd=d;p=pv.j.p[ii]}}}
+   if(p){h+=row(T.prov,`<a href="#" id="hP" data-pi="${pv.j.p.indexOf(p)}" style="color:inherit">${LG==='zh'?p.zh:p.en}</a>`)+row(LENS.gdp.t,LENS.gdp.fmt(p.gdp))+row(LENS.pc.t,LENS.pc.fmt(p.gdp/p.pop))+row(LENS.pop.t,LENS.pop.fmt(p.pop))}}}
+  else{if(c.gdp)h+=row(LENS.gdp.t,LENS.gdp.fmt(c.gdp));if(c.pc)h+=row(LENS.pc.t,LENS.pc.fmt(c.pc));if(c.pop)h+=row(LENS.pop.t,LENS.pop.fmt(c.pop))}}
+ try{const nc=GC.map(g=>[g,hav(H.la,H.lo,g.lat,g.lon)]).sort((a,b)=>a[1]-b[1]).slice(0,3);h+=`<div class="note" style="margin-top:10px;color:var(--gold2,#ffd86b)">${T.near}</div>`+nc.map(([g,d])=>row(g.n,`${fk(d)} ${T.km}`)).join('')}catch(e){}
+ h+=`<div id="hBox">${SELE?cardHTML(SELE):histHTML()}</div>`;
+ P.innerHTML=h;P.style.display='block';P.classList.remove('cmp');document.body.classList.add('po');sel=-1;
+ $('pclose').onclick=()=>{clear();closePanel()};const hc=$('hC');if(hc)hc.onclick=ev=>{ev.preventDefault();openPanel(ci)};const hp=$('hP');if(hp)hp.onclick=ev=>{ev.preventDefault();try{window.__cnProv.open(+hp.dataset.pi)}catch(e){}};
+ wire();try{resize()}catch(e){}draw()}
+function cardHTML(e){const y=e.y!=null?`${T.ago(e.y)}${T.yrs(e.y)?' · '+T.yrs(e.y):''}`:'';return `<button class="shareBtn" id="hBk">${T.back}</button><div class="hC"><div class="m">${T[e.c]||''} · ${fk(e.d)} ${T.km}</div><h3>${e.n||'—'}</h3><div class="m" style="color:#ffd86b;font-weight:700">${y}</div>${e.ds?`<p>${e.ds}</p>`:''}<a class="go" target="_blank" rel="noopener" href="https://www.wikidata.org/wiki/${e.q}">${T.more}</a></div>`}
+function wire(){const B=$('hBox');if(!B)return;B.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{FILT=b.dataset.f;B.innerHTML=histHTML();wire();draw()});
+ B.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{SORT=b.dataset.s;B.innerHTML=histHTML();wire()});
+ B.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{RAD=+b.dataset.r;fetchEv()});
+ B.querySelectorAll('.hI').forEach(r=>r.onclick=()=>{SELE=LIST[+r.dataset.i];B.innerHTML=cardHTML(SELE);wire();try{flyLL(SELE.la,SELE.lo,Math.max(view.z,6))}catch(e){}draw()});
+ const bk=$('hBk');if(bk)bk.onclick=()=>{SELE=null;B.innerHTML=histHTML();wire();try{flyLL(HERE.la,HERE.lo,view.z)}catch(e){}draw()}}
+async function setHere(la,lo,fly){HERE={la,lo};SELE=null;window.__pin={lat:la,lon:lo,name:T.here};say('');
+ if(fly!==false)try{flyLL(la,lo,5.5)}catch(e){}
+ EV=[];await render();fetchEv()}
+async function fetchEv(){const H=HERE;LOADING=true;const B0=$('hBox');if(B0){B0.innerHTML=histHTML();wire()}const ev=await loadEvents(H.la,H.lo,RAD);if(HERE!==H)return;EV=ev;LOADING=false;const B=$('hBox');if(B&&!SELE){B.innerHTML=histHTML();wire()}draw()}
+function clear(){HERE=null;EV=[];SELE=null;if(window.__pin&&window.__pin.name===T.here)window.__pin=null;draw()}
+function locate(){say(T.locating);if(!navigator.geolocation){PICK=true;say(T.pick,1);return}
+ navigator.geolocation.getCurrentPosition(p=>setHere(p.coords.latitude,p.coords.longitude),()=>{PICK=true;say(T.fail,1)},{enableHighAccuracy:false,timeout:12000,maximumAge:600000})}
+// clicks while picking
+const _click=click;click=function(e){if(PICK){const k=cellAt(e);if(k>=0){PICK=false;setHere(LAT[k],LON[k],false);return}}_click(e)};
+// keep pin & dots drawn; dots for events in the current list
+const _post=window.__gPost;window.__gPost=function(){if(_post)try{_post()}catch(e){}if(!HERE||!LIST.length)return;ctx.save();
+ for(const e of LIST){const q=geoProj(e.lo,e.la);if(q[2]<0.05)continue;ctx.beginPath();ctx.arc(q[0],q[1],e===SELE?7:4.2,0,7);ctx.fillStyle=COL[e.c]||'#fff';ctx.globalAlpha=SELE&&e!==SELE?0.45:0.95;ctx.fill();ctx.lineWidth=e===SELE?2.5:1.2;ctx.strokeStyle='#111';ctx.stroke()}
+ ctx.restore()};
+const bar=document.getElementById('plusBar');if(bar){const b=document.createElement('button');b.id='locBtn';b.title=T.btn;b.textContent='📍';b.style.fontSize='16px';b.onclick=locate;bar.insertBefore(b,bar.firstChild)}
+window.__here={set:setHere,locate,pick:()=>{PICK=true;say(T.pickT,1)}};
+{const h0=window.__H0||location.hash;const m=h0.match(/(?:^|[#&])here=(-?[\d.]+),(-?[\d.]+)/);if(m)setTimeout(()=>setHere(+m[1],+m[2]),900)}
+}catch(e){console.warn('here',e)}})();
+
 ;(()=>{try{const top=document.getElementById('top');const L=[...top.querySelectorAll('a.sw[href^="/map/"]')];if(L.length<4)return;const b=document.createElement('button');b.className='sw';b.id='ctyMenuBtn';b.textContent='🗺 ▾';b.title=L.map(a=>a.title).slice(0,3).join(' · ')+' …';const p=document.createElement('div');p.id='ctyMenu';L.forEach(a=>p.appendChild(a));top.appendChild(b);document.body.appendChild(p);b.onclick=e=>{e.stopPropagation();p.classList.toggle('on')};document.addEventListener('click',e=>{if(!p.contains(e.target))p.classList.remove('on')})}catch(e){console.warn('ctyMenu',e)}})();
 const __CL={"btn": "Imagen del resultado", "right": "aciertos", "streak": "racha", "ans": "Respuesta", "scan": "Escanea y juega", "save": "Mantén pulsado para guardar, o descárgala y compártela", "dl": "⬇ Descargar", "share": "📤 Compartir", "close": "Cerrar", "played": "Jugadas", "win": "Aciertos", "cur": "Racha", "of": "rondas", "guess": "Puntos", "endless": "Aciertos", "duel": "Mejor racha"},__MAPNAME="Globo Civ";
 document.addEventListener('click',e=>{if(e.target.closest('.gcard'))gameCard()});
