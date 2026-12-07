@@ -1164,7 +1164,7 @@ const say=(t,btn)=>{msg.innerHTML=`<span>${t}</span>${btn?`<button>${T.cancel}</
 let LOADING=false,PICK=false,HERE=null,FILT='all',SORT='near',RAD=50,EV=[],SELE=null;const TILES={};
 const CAT={war:'war',dis:'dis',whs:'her',cnh:'her'},COL={war:'#ff6b5e',dis:'#ffa24a',her:'#7ee0b6'};
 const R2=Math.PI/180,hav=(a,b,c,d)=>{const x=Math.sin((c-a)*R2/2)**2+Math.cos(a*R2)*Math.cos(c*R2)*Math.sin((d-b)*R2/2)**2;return 12742*Math.asin(Math.sqrt(x))};
-function nearestCell(la,lo){let best=-1,bd=1e9;const cl=Math.cos(la*R2);for(let k=0;k<N;k++){const dl=LAT[k]-la;let dn=Math.abs(LON[k]-lo);if(dn>180)dn=360-dn;const d=dl*dl+(dn*cl)**2;if(d<bd){bd=d;best=k}}return best}
+function nearestCell(la,lo){let best=-1,bd=1e9;const cl=Math.cos(la*R2);for(let k=0;k<N;k++){if(CC[k]===OCEAN||!C[CC[k]])continue;const dl=LAT[k]-la;let dn=Math.abs(LON[k]-lo);if(dn>180)dn=360-dn;const d=dl*dl+(dn*cl)**2;if(d<bd){bd=d;best=k}}return best}
 let PVD=null;const pvLoad=()=>PVD||(PVD=fetch('/map/world/cnprov.json').then(r=>r.json()).then(j=>{const m=new Map(j.cells);return {j,m}}).catch(()=>null));
 const CACHE={};
 function sparql(la,lo,km){const L=`OPTIONAL{?e rdfs:label ?zh FILTER(lang(?zh)='zh')} OPTIONAL{?e rdfs:label ?zh2 FILTER(lang(?zh2)='zh-hans')} OPTIONAL{?e rdfs:label ?en FILTER(lang(?en)='en')} OPTIONAL{?e rdfs:label ?es FILTER(lang(?es)='es')} OPTIONAL{?e schema:description ?dz FILTER(lang(?dz)='zh')} OPTIONAL{?e schema:description ?dz2 FILTER(lang(?dz2)='zh-hans')} OPTIONAL{?e schema:description ?de FILTER(lang(?de)='en')} OPTIONAL{?e schema:description ?ds FILTER(lang(?ds)='es')}`;
