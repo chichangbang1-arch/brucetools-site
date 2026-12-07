@@ -990,9 +990,9 @@ const _op2=openPanel;openPanel=function(ci){_op2(ci);try{const p=$('panel');if(!
 ;(()=>{try{
 const LG=/\/world\/es\//.test(location.pathname)?'es':/\/world\/en\//.test(location.pathname)?'en':'zh';
 const T={
- zh:{btn:'省',tip:'中国按省份看',on:'🗺 按省份看中国',off:'🗺 合并回中国',eq:'GDP 最接近的国家',eqP:'人口最接近的国家',wr:r=>`若是一个国家，GDP 世界第 ${r}`,cr:(r,n)=>`全国第 ${r} / ${n}`,area:'面积',dens:'人口密度',src:'省 GDP：各省统计 2025（经中国文明地图整理）；人口：市县常住人口汇总；台湾地区、香港、澳门同中国文明地图。国界与行政区划按中国官方标准。',back:'← 返回中国',sar:'香港、澳门面积太小，地球上没有单独格子，数据见下方列表',list:'省份 GDP 排行',km:'km²',dk:'人/km²',open:'进入中国文明地图 →'},
- en:{btn:'Prov',tip:'China by province',on:'🗺 View China by province',off:'🗺 Merge back into China',eq:'Countries with the closest GDP',eqP:'Countries with the closest population',wr:r=>`As a country, its GDP would rank #${r} in the world`,cr:(r,n)=>`#${r} of ${n} in China`,area:'Area',dens:'Density',src:'Provincial GDP: provincial statistics 2025; population: sum of city/county residents; Taiwan region, Hong Kong and Macao as on the China map. Borders follow China\'s official standard.',back:'← Back to China',sar:'Hong Kong and Macao are too small for their own cells; see the list below',list:'Provinces by GDP',km:'km²',dk:'/km²',open:'Open the China Civ map →'},
- es:{btn:'Prov',tip:'China por provincias',on:'🗺 Ver China por provincias',off:'🗺 Volver a China',eq:'Países con PIB más parecido',eqP:'Países con población más parecida',wr:r=>`Si fuera un país, su PIB sería el n.º ${r} del mundo`,cr:(r,n)=>`N.º ${r} de ${n} en China`,area:'Superficie',dens:'Densidad',src:'PIB provincial: estadísticas provinciales 2025; población: suma de ciudades y condados; región de Taiwán, Hong Kong y Macao como en el mapa de China. Fronteras según el estándar oficial de China.',back:'← Volver a China',sar:'Hong Kong y Macao son demasiado pequeños para tener celdas propias; ver la lista',list:'Provincias por PIB',km:'km²',dk:'/km²',open:'Abrir el mapa Civ de China →'}}[LG];
+ zh:{btn:'省',cmp:'⚖️ 和一个国家对比',tap:'点一下就对比',tip:'中国按省份看',on:'🗺 按省份看中国',off:'🗺 合并回中国',eq:'GDP 最接近的国家',eqP:'人口最接近的国家',wr:r=>`若是一个国家，GDP 世界第 ${r}`,cr:(r,n)=>`全国第 ${r} / ${n}`,area:'面积',dens:'人口密度',src:'省 GDP：各省统计 2025（经中国文明地图整理）；人口：市县常住人口汇总；台湾地区、香港、澳门同中国文明地图。国界与行政区划按中国官方标准。',back:'← 返回中国',sar:'香港、澳门面积太小，地球上没有单独格子，数据见下方列表',list:'省份 GDP 排行',km:'km²',dk:'人/km²',open:'进入中国文明地图 →'},
+ en:{btn:'Prov',cmp:'⚖️ Compare with a country',tap:'tap to compare',tip:'China by province',on:'🗺 View China by province',off:'🗺 Merge back into China',eq:'Countries with the closest GDP',eqP:'Countries with the closest population',wr:r=>`As a country, its GDP would rank #${r} in the world`,cr:(r,n)=>`#${r} of ${n} in China`,area:'Area',dens:'Density',src:'Provincial GDP: provincial statistics 2025; population: sum of city/county residents; Taiwan region, Hong Kong and Macao as on the China map. Borders follow China\'s official standard.',back:'← Back to China',sar:'Hong Kong and Macao are too small for their own cells; see the list below',list:'Provinces by GDP',km:'km²',dk:'/km²',open:'Open the China Civ map →'},
+ es:{btn:'Prov',cmp:'⚖️ Comparar con un país',tap:'toca para comparar',tip:'China por provincias',on:'🗺 Ver China por provincias',off:'🗺 Volver a China',eq:'Países con PIB más parecido',eqP:'Países con población más parecida',wr:r=>`Si fuera un país, su PIB sería el n.º ${r} del mundo`,cr:(r,n)=>`N.º ${r} de ${n} en China`,area:'Superficie',dens:'Densidad',src:'PIB provincial: estadísticas provinciales 2025; población: suma de ciudades y condados; región de Taiwán, Hong Kong y Macao como en el mapa de China. Fronteras según el estándar oficial de China.',back:'← Volver a China',sar:'Hong Kong y Macao son demasiado pequeños para tener celdas propias; ver la lista',list:'Provincias por PIB',km:'km²',dk:'/km²',open:'Abrir el mapa Civ de China →'}}[LG];
 let PM=false,PD=null,PV=null,pcol=[],PLD=null;
 const CNI=byA3.CHN?byA3.CHN.i:-1;if(CNI<0)return;
 const name=p=>LG==='zh'?p.zh:p.en;
@@ -1019,10 +1019,10 @@ function openProv(pi){const p=PD.p[pi];psel=pi;sel=CNI;const P=$('panel');
  let h=`<button class="x" id="pclose">×</button><h2>${name(p)}</h2><div class="sub">${LG==='zh'?p.en:p.zh} · ${T.cr(r,PD.p.length)}</div>`;
  h+=row(LENS.gdp.t,fm('gdp',p.gdp))+row(LENS.pc.t,fm('pc',p.pc))+row(LENS.pop.t,fm('pop',p.pop))+(p.area?row(T.area,Math.round(p.area).toLocaleString()+' '+T.km):'')+(p.dens?row(T.dens,fm('dens',p.dens)):'');
  h+=`<div class="note" style="color:var(--gold2,#ffd86b);font-weight:700">${T.wr(wr)}</div>`;
- h+=`<div class="note" style="margin-top:10px;color:var(--gold2,#ffd86b)">${T.eq}</div>`+closest(p.gdp,'gdp',3).map(c=>row(c.zh,fm('gdp',c.gdp))).join('');
+ h+=`<button class="shareBtn" id="pCmp">${T.cmp}</button>`;h+=`<div class="note" style="margin-top:10px;color:var(--gold2,#ffd86b)">${T.eq} · ${T.tap}</div>`+closest(p.gdp,'gdp',3).map(c=>`<div class="kv pcq" data-a="${c.a3}" style="cursor:pointer"><span>⚖️ ${c.zh}</span><span>${fm('gdp',c.gdp)}</span></div>`).join('');
  h+=`<div class="note" style="margin-top:10px;color:var(--gold2,#ffd86b)">${T.eqP}</div>`+closest(p.pop,'pop',3).map(c=>row(c.zh,fm('pop',c.pop))).join('');
  h+=`<a class="go" href="${LG==='en'?'/map/en/':'/map/'}">${T.open}</a><button class="shareBtn" id="pBack">${T.back}</button><div class="note" style="opacity:.6;font-size:11px">${T.src}</div>`;
- P.innerHTML=h;P.style.display='block';document.body.classList.add('po');$('pclose').onclick=()=>{psel=-1;closePanel()};$('pBack').onclick=()=>{psel=-1;openPanel(CNI)};try{resize()}catch(e){}draw()}
+ P.innerHTML=h;P.style.display='block';document.body.classList.add('po');$('pclose').onclick=()=>{psel=-1;closePanel()};$('pBack').onclick=()=>{psel=-1;openPanel(CNI)};try{$('pCmp').onclick=()=>window.__cmp.prov(pi,null,true);P.querySelectorAll('.pcq').forEach(r=>r.onclick=()=>window.__cmp.prov(pi,r.dataset.a))}catch(e){}try{resize()}catch(e){}draw()}
 function chinaList(){const byG=PD.p.slice().sort((a,b)=>b.gdp-a.gdp);return `<div class="note" style="margin-top:10px;color:var(--gold2,#ffd86b)">${T.list}</div>`+byG.map((p,i)=>`<div class="kv pvr" data-pi="${PD.p.indexOf(p)}" style="cursor:pointer"><span>${i+1}. ${name(p)}</span><span>${fm('gdp',p.gdp)}</span></div>`).join('')+`<div class="note" style="opacity:.6;font-size:11px">${T.sar}</div>`}
 const _click=click;click=function(e){if(PM&&PV&&!(typeof GAME!=='undefined'&&GAME)&&lens!=='cities'){const k=cellAt(e);if(k>=0&&PV[k]>=0){spin=false;openProv(PV[k]);return}}psel=-1;_click(e)};
 function setPM(on,fly){if(on&&!PD){load().then(()=>setPM(true,fly));return}PM=on;document.body.classList.toggle('cnp',on);const b=document.getElementById('pmBtn');if(b)b.classList.toggle('on',on);if(!on)psel=-1;recolor();
@@ -1042,9 +1042,9 @@ const _sh=syncHash;syncHash=function(){_sh();if(PM&&!/cnp=1/.test(location.hash)
 ;(()=>{try{
 const LG=/\/world\/es\//.test(location.pathname)?'es':/\/world\/en\//.test(location.pathname)?'en':'zh';
 const T={
- zh:{btn:'⚖️ 和另一个国家对比',pick:n=>`选第二个国家：点击地球或搜索（和 ${n} 对比）`,cancel:'取消',swap:'⇄ 交换',card:'📤 生成对比卡',close:'关闭对比',area:'国土面积',quick:'换一个对比：',x:(a,k,b,r)=>r>=1?`${a}的${k}是${b}的 ${r>=10?Math.round(r):r.toFixed(1)} 倍`:`${a}的${k}约为${b}的 ${Math.round(r*100)}%`,kick:'BruceTools · 世界文明地球仪 · 国家对比',scan:'扫码 · 在 3D 地球上对比',src:'数据：世界银行、联合国等官方来源 · 国界按中国官方立场绘制',save:'保存图片',share:'分享',copy:'复制链接',copied:'已复制',tip:'长按图片也可以保存',better:'金色 = 这一项更好',vs:'对比'},
- en:{btn:'⚖️ Compare with another country',pick:n=>`Pick a second country: click the globe or search (vs ${n})`,cancel:'Cancel',swap:'⇄ Swap',card:'📤 Comparison card',close:'Close',area:'Area',quick:'Compare with: ',x:(a,k,b,r)=>`${a}'s ${/^GDP|^PPP/.test(k)?k:k.toLowerCase()} is ${r>=10?Math.round(r):r>=1?r.toFixed(1):r.toFixed(2)}× ${b}'s`,kick:'BruceTools · Civ Globe · Country comparison',scan:'Scan to compare on the 3D globe',src:'Data: World Bank, UN and other official sources',save:'Save image',share:'Share',copy:'Copy link',copied:'Copied',tip:'You can also long-press the image to save it',better:'Gold = better on this measure',vs:'vs'},
- es:{btn:'⚖️ Comparar con otro país',pick:n=>`Elige un segundo país: pulsa el globo o busca (vs ${n})`,cancel:'Cancelar',swap:'⇄ Intercambiar',card:'📤 Tarjeta comparativa',close:'Cerrar',area:'Superficie',quick:'Comparar con: ',x:(a,k,b,r)=>`${k} de ${a}: ${r>=10?Math.round(r):r>=1?r.toFixed(1):r.toFixed(2)}× ${b}`,kick:'BruceTools · Globo Civ · Comparación',scan:'Escanea para comparar en el globo 3D',src:'Datos: Banco Mundial, ONU y otras fuentes oficiales',save:'Guardar imagen',share:'Compartir',copy:'Copiar enlace',copied:'Copiado',tip:'También puedes mantener pulsada la imagen para guardarla',better:'Dorado = mejor en esta medida',vs:'vs'}}[LG];
+ zh:{btn:'⚖️ 和另一个国家对比',pick:n=>`选第二个国家：点击地球或搜索（和 ${n} 对比）`,cancel:'取消',swap:'⇄ 交换',card:'📤 生成对比卡',close:'关闭对比',area:'国土面积',quick:'换一个对比：',x:(a,k,b,r)=>r<1.05&&r>0.95?`${a}和${b}的${k}差不多`:r>=1?`${a}的${k}是${b}的 ${r>=10?Math.round(r):r.toFixed(1)} 倍`:`${a}的${k}约为${b}的 ${Math.round(r*100)}%`,kick:'BruceTools · 世界文明地球仪 · 国家对比',scan:'扫码 · 在 3D 地球上对比',src:'数据：世界银行、联合国等官方来源 · 国界按中国官方立场绘制',save:'保存图片',share:'分享',copy:'复制链接',copied:'已复制',tip:'长按图片也可以保存',better:'金色 = 这一项更好',vs:'对比',cnp:'中国 · 省级行政区',wr:(n,r)=>`${n}若是一个国家，GDP 世界第 ${r}`},
+ en:{btn:'⚖️ Compare with another country',pick:n=>`Pick a second country: click the globe or search (vs ${n})`,cancel:'Cancel',swap:'⇄ Swap',card:'📤 Comparison card',close:'Close',area:'Area',quick:'Compare with: ',x:(a,k,b,r)=>r<1.05&&r>0.95?`${a} and ${b} have about the same ${/^GDP|^PPP/.test(k)?k:k.toLowerCase()}`:`${a}'s ${/^GDP|^PPP/.test(k)?k:k.toLowerCase()} is ${r>=10?Math.round(r):r>=1?r.toFixed(1):r.toFixed(2)}× ${b}'s`,kick:'BruceTools · Civ Globe · Country comparison',scan:'Scan to compare on the 3D globe',src:'Data: World Bank, UN and other official sources',save:'Save image',share:'Share',copy:'Copy link',copied:'Copied',tip:'You can also long-press the image to save it',better:'Gold = better on this measure',vs:'vs',cnp:'Province of China',wr:(n,r)=>`As a country, ${n}'s GDP would rank #${r} in the world`},
+ es:{btn:'⚖️ Comparar con otro país',pick:n=>`Elige un segundo país: pulsa el globo o busca (vs ${n})`,cancel:'Cancelar',swap:'⇄ Intercambiar',card:'📤 Tarjeta comparativa',close:'Cerrar',area:'Superficie',quick:'Comparar con: ',x:(a,k,b,r)=>r<1.05&&r>0.95?`${k}: ${a} y ${b}, casi igual`:`${k} de ${a}: ${r>=10?Math.round(r):r>=1?r.toFixed(1):r.toFixed(2)}× ${b}`,kick:'BruceTools · Globo Civ · Comparación',scan:'Escanea para comparar en el globo 3D',src:'Datos: Banco Mundial, ONU y otras fuentes oficiales',save:'Guardar imagen',share:'Compartir',copy:'Copiar enlace',copied:'Copiado',tip:'También puedes mantener pulsada la imagen para guardarla',better:'Dorado = mejor en esta medida',vs:'vs',cnp:'Provincia de China',wr:(n,r)=>`Si ${n} fuera un país, su PIB sería el n.º ${r} del mundo`}}[LG];
 const st=document.createElement('style');st.textContent=`
 #cmpPick{position:fixed;left:50%;transform:translateX(-50%);top:64px;z-index:30;background:rgba(16,24,34,.95);border:1.5px solid #e3b85a;color:#ffe7a8;border-radius:22px;padding:8px 14px;font:600 14px sans-serif;display:none;gap:10px;align-items:center;box-shadow:0 6px 20px rgba(0,0,0,.5);max-width:92vw}
 #cmpPick button{background:none;border:1px solid rgba(227,184,90,.6);color:#f3e3b8;border-radius:14px;padding:3px 10px;cursor:pointer}
@@ -1066,7 +1066,13 @@ const st=document.createElement('style');st.textContent=`
 @media (min-width:701px){body.po #tlTop{display:none!important}}
 @media (max-width:700px){#panel.cmp{width:auto}#cmpPick{top:auto;bottom:130px;font-size:13px}}`;document.head.appendChild(st);
 const ban=document.createElement('div');ban.id='cmpPick';document.body.appendChild(ban);
-let PICK=-1,CMP=null;
+let PICK=null,CMP=null;
+const E=x=>typeof x==='number'?C[x]:x;
+const ID=x=>typeof x==='number'?C[x].a3:'P-'+x.en.replace(/[^A-Za-z]/g,'');
+function provEnt(pi){const D=window.__cnProv&&window.__cnProv.data();if(!D)return null;const p=D.j?D.j.p[pi]:D.p[pi];const P=D.p||D.j.p;const q=P[pi];const others=C.filter(c=>c.a3!=='CHN'&&c.n>0);
+ const pc=q.gdp/q.pop,rk={gdp:others.filter(c=>c.gdp>q.gdp).length+1,pc:others.filter(c=>c.pc>pc).length+1,pop:others.filter(c=>c.pop>q.pop).length+1};
+ const cells=new Set(D.cells.filter(x=>x[1]===pi).map(x=>x[0]));return {prov:true,pi,a3:'CHN',en:q.en,zh:LG==='zh'?q.zh:q.en,gdp:q.gdp,pc,pop:q.pop,area:q.area,dens:q.area?q.pop/q.area:null,rk,cells}}
+const inE=(x,k)=>typeof x==='number'?CC[k]===x:x.cells.has(k);
 const KS=['gdp','pc','ppp','pop','area','dens','gr','life','urb','net','exp','co2','fert','unemp','hdi','hap','cpi','efr','gini','gpi','hom'];
 const GOOD={gdp:1,pc:1,ppp:1,gr:1,life:1,urb:1,net:1,exp:1,hdi:1,hap:1,cpi:1,efr:1,unemp:-1,gpi:-1,hom:-1,gini:-1};
 const RATIO=['gdp','pc','pop','area'];
@@ -1075,50 +1081,50 @@ const val=(c,k)=>k==='area'?c.area:(LENS[k]?c[LENS[k].k]:null);
 const fmtA=v=>LG==='zh'?(v>=1e4?(v/1e4).toFixed(v>=1e5?0:1)+' 万 km²':Math.round(v).toLocaleString()+' km²'):(v>=1e6?(v/1e6).toFixed(2)+'M km²':Math.round(v).toLocaleString()+' km²');
 const fmt=(k,v)=>k==='area'?fmtA(v):LENS[k].fmt(v);
 const rk=(c,k)=>k!=='area'&&c.rk&&LENS[k]?c.rk[LENS[k].k]:null;
-const flag=c=>{const a=window.__FLA2&&window.__FLA2[c.a3];return a?'/map/flags/'+a+'.svg':null};
-function center(ci){let x=0,y=0,z=0,n=0;for(let k=0;k<N;k++)if(CC[k]===ci){const la=LAT[k]*Math.PI/180,lo=LON[k]*Math.PI/180;x+=Math.cos(la)*Math.cos(lo);y+=Math.cos(la)*Math.sin(lo);z+=Math.sin(la);n++}return n?[x/n,y/n,z/n]:null}
+const flag=c=>{if(c.prov)return '/map/flags/cn.svg';const a=window.__FLA2&&window.__FLA2[c.a3];return a?'/map/flags/'+a+'.svg':null};
+function center(ci){let x=0,y=0,z=0,n=0;for(let k=0;k<N;k++)if(inE(ci,k)){const la=LAT[k]*Math.PI/180,lo=LON[k]*Math.PI/180;x+=Math.cos(la)*Math.cos(lo);y+=Math.cos(la)*Math.sin(lo);z+=Math.sin(la);n++}return n?[x/n,y/n,z/n]:null}
 function flyBoth(a,b){try{const A=center(a),B=center(b);if(!A||!B)return;const x=A[0]+B[0],y=A[1]+B[1],z=A[2]+B[2],r=Math.hypot(x,y,z)||1;const sep=Math.acos(Math.max(-1,Math.min(1,(A[0]*B[0]+A[1]*B[1]+A[2]*B[2])/(Math.hypot(...A)*Math.hypot(...B)))))*180/Math.PI;
  const zz=sep>110?1.05:sep>70?1.3:sep>40?1.8:sep>20?2.6:3.6;flyLL(Math.asin(z/r)*180/Math.PI,Math.atan2(y,x)*180/Math.PI,zz)}catch(e){}}
 const QUICK=['CHN','USA','JPN','DEU','IND','GBR','RUS','BRA'];
-function rows(a,b){let h='';for(const k of KS){const va=val(a,k),vb=val(b,k);if(va==null&&vb==null)continue;const g=GOOD[k];let wa='',wb='';
+function rows(a,b){let h='';for(const k of KS){const va=val(a,k),vb=val(b,k);if(va==null&&vb==null)continue;if((a.prov||b.prov)&&(va==null||vb==null))continue;const g=GOOD[k];let wa='',wb='';
   if(g&&va!=null&&vb!=null&&va!==vb){const aw=g>0?va>vb:va<vb;if(aw)wa=' w';else wb=' w'}
   const ra=rk(a,k),rb=rk(b,k);let bar='';if(va>0&&vb>0&&!['gr','wva','wpv'].includes(k)){const p=va/(va+vb)*100;bar=`<div class="bar"><s style="width:${p.toFixed(1)}%"></s></div>`}
   h+=`<div class="cR"><span class="a${wa}">${va!=null?fmt(k,va):'—'}${ra?`<em>#${ra}</em>`:''}</span><span class="l">${lab(k)}</span><span class="b${wb}">${rb?`<em>#${rb}</em>`:''}${vb!=null?fmt(k,vb):'—'}</span>${bar}</div>`}return h}
 function ratios(a,b){return RATIO.map(k=>{const va=val(a,k),vb=val(b,k);if(!(va>0&&vb>0))return'';const big=va>=vb;return `<div class="cX">${big?T.x(a.zh,lab(k),b.zh,va/vb):T.x(b.zh,lab(k),a.zh,vb/va)}</div>`}).join('')}
-function showCmp(ai,bi,nofly){PICK=-1;ban.style.display='none';CMP=[ai,bi];const a=C[ai],b=C[bi],P=$('panel');sel=ai;
- const hd=c=>`<div>${flag(c)?`<img src="${flag(c)}" alt="">`:''}<b>${c.zh}</b></div>`;
+function showCmp(ai,bi,nofly){PICK=null;ban.style.display='none';CMP=[ai,bi];const a=E(ai),b=E(bi),P=$('panel');sel=typeof ai==='number'?ai:-1;
+ const hd=c=>`<div>${flag(c)?`<img src="${flag(c)}" alt="">`:''}<b>${c.zh}</b>${c.prov?`<i style="display:block;font-size:10.5px">${T.cnp}</i>`:''}</div>`;
  let h=`<button class="x" id="pclose">×</button>`+`<div class="cH">${hd(a)}<i>${T.vs}</i>${hd(b)}</div>`;
- h+=ratios(a,b)+`<div style="height:6px"></div>`+rows(a,b);
+ {const pp=a.prov?a:b.prov?b:null;h+=(pp?`<div class="cX" style="color:#fff">🏆 ${T.wr(pp.zh,pp.rk.gdp)}</div>`:'')}h+=ratios(a,b)+`<div style="height:6px"></div>`+rows(a,b);
  h+=`<div class="note" style="font-size:11px">${T.better} · #N = ${LG==='zh'?'世界排名':LG==='es'?'puesto mundial':'world rank'}</div>`;
  h+=`<div class="cB"><button class="shareBtn" id="cSw">${T.swap}</button><button class="shareBtn" id="cCard">${T.card}</button></div>`;
- const q=QUICK.filter(x=>x!==a.a3&&x!==b.a3&&byA3[x]).slice(0,6);h+=`<div class="cQ">${T.quick}${q.map(x=>`<button data-q="${x}">${byA3[x].zh}</button>`).join('')}</div>`;
+ const pv=a.prov?a:b.prov?b:null;const q=(pv?C.filter(c=>c.a3!=='CHN'&&c.gdp&&c.n>0).sort((u,w)=>Math.abs(Math.log(u.gdp/pv.gdp))-Math.abs(Math.log(w.gdp/pv.gdp))).map(c=>c.a3):QUICK).filter(x=>x!==a.a3&&x!==b.a3&&byA3[x]).slice(0,6);h+=`<div class="cQ">${T.quick}${q.map(x=>`<button data-q="${x}">${byA3[x].zh}</button>`).join('')}</div>`;
  P.innerHTML=h;P.classList.add('cmp');document.body.classList.add('cmpOn');P.style.display='block';P.scrollTop=0;document.body.classList.add('po');
  $('pclose').onclick=()=>{endCmp();closePanel()};$('cSw').onclick=()=>showCmp(bi,ai,1);$('cCard').onclick=()=>cardShow(ai,bi);
- P.querySelectorAll('[data-q]').forEach(x=>x.onclick=()=>showCmp(ai,C.indexOf(byA3[x.dataset.q])));
+ P.querySelectorAll('[data-q]').forEach(x=>x.onclick=()=>pv&&pv===b?showCmp(C.indexOf(byA3[x.dataset.q]),bi):showCmp(ai,C.indexOf(byA3[x.dataset.q])));
  try{resize()}catch(e){}if(!nofly)flyBoth(ai,bi);syncHash();draw()}
 function endCmp(){CMP=null;document.body.classList.remove('cmpOn');const P=$('panel');if(P)P.classList.remove('cmp')}
-function startPick(ci){PICK=ci;ban.innerHTML=`<span>${T.pick(C[ci].zh)}</span><button>${T.cancel}</button>`;ban.style.display='flex';ban.querySelector('button').onclick=()=>{PICK=-1;ban.style.display='none'};
+function startPick(ci){PICK=ci;ban.innerHTML=`<span>${T.pick(E(ci).zh)}</span><button>${T.cancel}</button>`;ban.style.display='flex';ban.querySelector('button').onclick=()=>{PICK=null;ban.style.display='none'};
  if(innerWidth<=700)try{closePanel()}catch(e){}}
-const _op=openPanel;openPanel=function(ci){if(PICK>=0&&ci!==PICK&&C[ci]&&(C[ci].gdp||C[ci].pop)){showCmp(PICK,ci);return}endCmp();_op(ci);
+const _op=openPanel;openPanel=function(ci){if(PICK!=null&&ci!==PICK&&C[ci]&&(C[ci].gdp||C[ci].pop)&&!(PICK.prov&&C[ci].a3==='CHN')){showCmp(PICK,ci);return}endCmp();_op(ci);
  try{const P=$('panel');if(!P||!(C[ci].gdp||C[ci].pop))return;const b=document.createElement('button');b.className='shareBtn';b.textContent=T.btn;b.onclick=()=>startPick(ci);const s=P.querySelector('.shareBtn')||P.querySelector('.sub');s.insertAdjacentElement('afterend',b)}catch(e){}};
 const _cp=closePanel;closePanel=function(){endCmp();_cp()};
 // outlines on the globe: A gold, B blue
 const _post=window.__gPost;window.__gPost=function(){if(_post)try{_post()}catch(e){}if(!CMP)return;ctx.save();
- [[CMP[0],'#ffd86b'],[CMP[1],'#6fd0ff']].forEach(([ci,col])=>{ctx.beginPath();for(let k=0;k<N;k++){if(CC[k]!==ci||PZ[k]<0)continue;const nb=G.nb[k],L=G.corn[k];for(let i=0;i<nb.length;i++)if(CC[nb[i]]!==ci){const a=L[i],b=L[(i+1)%L.length];ctx.moveTo(TX[a],TY[a]);ctx.lineTo(TX[b],TY[b])}}ctx.strokeStyle=col;ctx.lineWidth=2.6;ctx.stroke()});ctx.restore()};
-const _sh=syncHash;syncHash=function(){_sh();if(CMP){const h=location.hash.replace(/(^#|&)c=[A-Z]{3}/,'').replace(/^#&/,'#');history.replaceState(null,'',location.pathname+(h&&h!=='#'?h+'&':'#')+'cmp='+C[CMP[0]].a3+','+C[CMP[1]].a3)}};
+ [[CMP[0],'#ffd86b'],[CMP[1],'#6fd0ff']].forEach(([ci,col])=>{ctx.beginPath();for(let k=0;k<N;k++){if(!inE(ci,k)||PZ[k]<0)continue;const nb=G.nb[k],L=G.corn[k];for(let i=0;i<nb.length;i++)if(!inE(ci,nb[i])){const a=L[i],b=L[(i+1)%L.length];ctx.moveTo(TX[a],TY[a]);ctx.lineTo(TX[b],TY[b])}}ctx.strokeStyle=col;ctx.lineWidth=2.6;ctx.stroke()});ctx.restore()};
+const _sh=syncHash;syncHash=function(){_sh();if(CMP){const h=location.hash.replace(/(^#|&)c=[A-Z]{3}/,'').replace(/^#&/,'#');history.replaceState(null,'',location.pathname+(h&&h!=='#'?h+'&':'#')+'cmp='+ID(CMP[0])+','+ID(CMP[1]))}};
 // comparison card
 const img=src=>new Promise(ok=>{if(!src)return ok(null);const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src});
 const FONT='"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif';
 function fit(x,t,max,size,w){let s=size;x.font=`${w||900} ${s}px ${FONT}`;while(x.measureText(t).width>max&&s>18){s-=2;x.font=`${w||900} ${s}px ${FONT}`}return s}
 const loadQR=()=>new Promise((ok,no)=>{if(window.qrcode)return ok();const s=document.createElement('script');s.src='/map/world/qr.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)});
-async function card(ai,bi){const a=C[ai],b=C[bi],W=1080,H=1920,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+async function card(ai,bi){const a=E(ai),b=E(bi),W=1080,H=1920,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0d1622');g.addColorStop(1,'#05080d');x.fillStyle=g;x.fillRect(0,0,W,H);x.strokeStyle='rgba(227,184,90,.75)';x.lineWidth=4;x.strokeRect(24,24,W-48,H-48);
  x.fillStyle='#d9b25f';fit(x,T.kick,W-140,32,700);x.fillText(T.kick,70,100);
  const [fa,fb]=await Promise.all([img(flag(a)),img(flag(b))]);let y=150;
- const side=(c,f,cx,col)=>{if(f){x.drawImage(f,cx-110,y,220,165);x.strokeStyle='rgba(255,255,255,.25)';x.lineWidth=2;x.strokeRect(cx-110,y,220,165)}x.textAlign='center';x.fillStyle=col;fit(x,c.zh,400,76);x.fillText(c.zh,cx,y+255);x.textAlign='left'};
- side(a,fa,W*0.27,'#ffd86b');side(b,fb,W*0.73,'#6fd0ff');x.textAlign='center';x.fillStyle='#fff';x.font=`900 64px ${FONT}`;x.fillText('VS',W/2,y+110);x.textAlign='left';y+=320;
+ const side=(c,f,cx,col)=>{if(f){x.drawImage(f,cx-110,y,220,165);x.strokeStyle='rgba(255,255,255,.25)';x.lineWidth=2;x.strokeRect(cx-110,y,220,165)}x.textAlign='center';x.fillStyle=col;fit(x,c.zh,400,76);x.fillText(c.zh,cx,y+255);if(c.prov){x.fillStyle='#a8a08c';x.font=`500 30px ${FONT}`;x.fillText(T.cnp,cx,y+300)}x.textAlign='left'};
+ side(a,fa,W*0.27,'#ffd86b');side(b,fb,W*0.73,'#6fd0ff');x.textAlign='center';x.fillStyle='#fff';x.font=`900 64px ${FONT}`;x.fillText('VS',W/2,y+110);x.textAlign='left';y+=320;const pvc=a.prov?a:b.prov?b:null;if(pvc){y+=20;const t='🏆 '+T.wr(pvc.zh,pvc.rk.gdp);x.fillStyle='rgba(107,85,36,.35)';x.strokeStyle='#e3b85a';x.lineWidth=3;x.beginPath();x.roundRect(60,y,W-120,110,20);x.fill();x.stroke();x.fillStyle='#fff';fit(x,t,W-180,48,900);x.fillText(t,90,y+72);y+=140}
  for(const k of RATIO.slice(0,3)){const va=val(a,k),vb=val(b,k);if(!(va>0&&vb>0))continue;const t=va>=vb?T.x(a.zh,lab(k),b.zh,va/vb):T.x(b.zh,lab(k),a.zh,vb/va);x.fillStyle='#ffd86b';fit(x,t,W-140,40,800);x.fillText(t,70,y+40);y+=62}
- y+=20;const KC=['gdp','pc','pop','area','life','urb','net','fert','hdi','hap'].filter(k=>val(a,k)!=null||val(b,k)!=null);
+ y+=20;const KC=['gdp','pc','pop','area','life','urb','net','fert','hdi','hap'].filter(k=>(a.prov||b.prov)?(val(a,k)!=null&&val(b,k)!=null):(val(a,k)!=null||val(b,k)!=null));
  for(const k of KC){const va=val(a,k),vb=val(b,k),gd=GOOD[k];let wa=false,wb=false;if(gd&&va!=null&&vb!=null&&va!==vb){const aw=gd>0?va>vb:va<vb;wa=aw;wb=!aw}
   x.fillStyle='rgba(255,255,255,.05)';x.beginPath();x.roundRect(60,y,W-120,104,16);x.fill();
   x.textAlign='center';x.fillStyle='#cfc6b0';fit(x,lab(k),240,32,500);x.fillText(lab(k),W/2,y+52);x.textAlign='left';
@@ -1126,17 +1132,19 @@ async function card(ai,bi){const a=C[ai],b=C[bi],W=1080,H=1920,cv=document.creat
   x.fillStyle=wb?'#6fd0ff':'#fff';fit(x,sb,300,42,800);x.textAlign='right';x.fillText(sb,W-100,y+60);x.textAlign='left';
   if(va>0&&vb>0){const p=va/(va+vb);x.fillStyle='#5fb4d9';x.fillRect(100,y+82,W-200,8);x.fillStyle='#e3b85a';x.fillRect(100,y+82,(W-200)*p,8)}
   y+=116;if(y>H-480)break}
- const url=`https://brucetools.com${location.pathname.replace(/[^/]*$/,'')}#${lens!=='terrain'?'l='+lens+'&':''}cmp=${a.a3},${b.a3}`;
+ const url=`https://brucetools.com${location.pathname.replace(/[^/]*$/,'')}#${lens!=='terrain'?'l='+lens+'&':''}cmp=${ID(ai)},${ID(bi)}`;
  try{await loadQR();const q=qrcode(0,'M');q.addData(url);q.make();const n=q.getModuleCount(),S=280,m=S/(n+8),qx=70,qy=H-380;x.fillStyle='#fff';x.fillRect(qx,qy,S,S);x.fillStyle='#000';for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect(qx+(k+4)*m,qy+(r+4)*m,Math.ceil(m),Math.ceil(m))}catch(e){}
  x.fillStyle='#fff';fit(x,T.scan,W-480,40,800);x.fillText(T.scan,390,H-290);x.fillStyle='#d9b25f';x.font=`700 34px ${FONT}`;x.fillText('brucetools.com/map/world',390,H-225);
  x.fillStyle='#857f6e';fit(x,T.src,W-140,24,400);x.fillText(T.src,70,H-60);return [cv,url]}
-async function cardShow(ai,bi){const [cv,url]=await card(ai,bi);const durl=cv.toDataURL('image/png');const name=(C[ai].a3+'_vs_'+C[bi].a3)+'_brucetools.png';
+async function cardShow(ai,bi){const [cv,url]=await card(ai,bi);const durl=cv.toDataURL('image/png');const name=(ID(ai)+'_vs_'+ID(bi))+'_brucetools.png';
  const m=document.createElement('div');m.id='shareMod';m.innerHTML=`<img alt=""><div class="b"><a download="${name}">${T.save}</a>${navigator.share?`<button data-a="share">${T.share}</button>`:''}<button data-a="copy">${T.copy}</button><button data-a="x">${T.close}</button></div><div class="t">${T.tip}</div>`;
  m.querySelector('img').src=durl;m.querySelector('a').href=durl;document.body.appendChild(m);
  m.onclick=async e=>{const t=e.target;if(t===m||t.dataset.a==='x'){m.remove();return}const a=t.dataset&&t.dataset.a;if(a==='copy'){try{await navigator.clipboard.writeText(url);t.textContent=T.copied}catch(_){}}
-  if(a==='share'){try{const bl=await (await fetch(durl)).blob();const f=new File([bl],name,{type:'image/png'});const d={title:C[ai].zh+' vs '+C[bi].zh,url};if(navigator.canShare&&navigator.canShare({files:[f]}))d.files=[f];await navigator.share(d)}catch(_){}}}}
-window.__cmp={show:(a,b)=>showCmp(C.indexOf(byA3[a]),C.indexOf(byA3[b])),card:(a,b)=>card(C.indexOf(byA3[a]),C.indexOf(byA3[b])),pick:startPick};
-{const h0=window.__H0||location.hash;const m=h0.match(/(?:^|[#&])cmp=([A-Z]{3}),([A-Z]{3})/);if(m&&byA3[m[1]]&&byA3[m[2]])setTimeout(()=>showCmp(C.indexOf(byA3[m[1]]),C.indexOf(byA3[m[2]])),700)}
+  if(a==='share'){try{const bl=await (await fetch(durl)).blob();const f=new File([bl],name,{type:'image/png'});const d={title:E(ai).zh+' vs '+E(bi).zh,url};if(navigator.canShare&&navigator.canShare({files:[f]}))d.files=[f];await navigator.share(d)}catch(_){}}}}
+window.__cmp={prov:async(pi,a3,pick)=>{if(window.__cnProv&&!window.__cnProv.data())await window.__cnProv.open(pi);const e=provEnt(pi);if(!e)return;if(pick)startPick(e);else showCmp(e,C.indexOf(byA3[a3]))},show:(a,b)=>showCmp(C.indexOf(byA3[a]),C.indexOf(byA3[b])),card:(a,b)=>card(C.indexOf(byA3[a]),C.indexOf(byA3[b])),pick:startPick};
+{const h0=window.__H0||location.hash;const m=h0.match(/(?:^|[#&])cmp=(P-[A-Za-z]+|[A-Z]{3}),(P-[A-Za-z]+|[A-Z]{3})/);
+ if(m){const one=async id=>{if(!id.startsWith('P-'))return byA3[id]?C.indexOf(byA3[id]):null;if(!window.__cnProv)return null;let D=window.__cnProv.data();if(!D){await fetch('/map/world/cnprov.json');await window.__cnProv.open(0);try{closePanel()}catch(_){}D=window.__cnProv.data()}const P=D.p||D.j.p;const pi=P.findIndex(q=>q.en.replace(/[^A-Za-z]/g,'')===id.slice(2));return pi>=0?provEnt(pi):null};
+  setTimeout(async()=>{const A=await one(m[1]),B=await one(m[2]);if(A!=null&&B!=null)showCmp(A,B)},900)}}
 }catch(e){console.warn('cmp',e)}})();
 
 // ===== 📍 定位 + 「这儿以前发生过啥」：定位到你身边，列出周围的历史事件（维基数据） =====
