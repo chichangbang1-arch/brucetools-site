@@ -1018,10 +1018,14 @@ function openProv(pi){if(window.__cmpPP&&window.__cmpPP(pi))return;const p=PD.p[
  const row=(l,v)=>`<div class="kv"><span>${l}</span><span>${v}</span></div>`;
  let h=`<button class="x" id="pclose">×</button><h2>${name(p)}</h2><div class="sub">${LG==='zh'?p.en:p.zh} · ${T.cr(r,PD.p.length)}</div>`;
  h+=row(LENS.gdp.t,fm('gdp',p.gdp))+row(LENS.pc.t,fm('pc',p.pc))+row(LENS.pop.t,fm('pop',p.pop))+(p.area?row(T.area,Math.round(p.area).toLocaleString()+' '+T.km):'')+(p.dens?row(T.dens,fm('dens',p.dens)):'');
+ {const X={zh:['人均可支配收入','人均消费支出','城镇化率','元','全国第'],en:['Disposable income per capita','Consumption per capita','Urbanization','','#'],es:['Renta disponible per cápita','Consumo per cápita','Urbanización','','n.º ']}[LG];
+  const rk3=k=>{const L=PD.p.filter(q=>q[k]!=null);return L.filter(q=>q[k]>p[k]).length+1+'/'+L.length};const yuan=v=>LG==='zh'?v.toLocaleString()+' '+X[3]:'¥'+v.toLocaleString();
+  const rr=(l,v,k)=>`<div class="kv"><span>${l}</span><span>${v} <em style="opacity:.55;font-style:normal;font-size:11px">${X[4]}${rk3(k)}</em></span></div>`;
+  if(p.inc)h+=rr(X[0],yuan(p.inc),'inc');if(p.con)h+=rr(X[1],yuan(p.con),'con');if(p.urb)h+=rr(X[2],p.urb.toFixed(1)+'%','urb')}
  h+=`<div class="note" style="color:var(--gold2,#ffd86b);font-weight:700">${T.wr(wr)}</div>`;
  h+=`<button class="shareBtn" id="pCmp">${T.cmp}</button>`;h+=`<div class="note" style="margin-top:10px;color:var(--gold2,#ffd86b)">${T.eq} · ${T.tap}</div>`+closest(p.gdp,'gdp',3).map(c=>`<div class="kv pcq" data-a="${c.a3}" style="cursor:pointer"><span>⚖️ ${c.zh}</span><span>${fm('gdp',c.gdp)}</span></div>`).join('');
  h+=`<div class="note" style="margin-top:10px;color:var(--gold2,#ffd86b)">${T.eqP}</div>`+closest(p.pop,'pop',3).map(c=>row(c.zh,fm('pop',c.pop))).join('');
- h+=`<a class="go" href="${LG==='en'?'/map/en/':'/map/'}">${T.open}</a><button class="shareBtn" id="pBack">${T.back}</button><div class="note" style="opacity:.6;font-size:11px">${T.src}</div>`;
+ h+=`<a class="go" href="${LG==='en'?'/map/en/':'/map/'}">${T.open}</a><button class="shareBtn" id="pBack">${T.back}</button><div class="note" style="opacity:.6;font-size:11px">${T.src}${PD.src2?'；'+PD.src2[LG]:''}</div>`;
  P.innerHTML=h;P.style.display='block';document.body.classList.add('po');$('pclose').onclick=()=>{psel=-1;closePanel()};$('pBack').onclick=()=>{psel=-1;openPanel(CNI)};try{$('pCmp').onclick=()=>window.__cmp.prov(pi,null,true);P.querySelectorAll('.pcq').forEach(r=>r.onclick=()=>window.__cmp.prov(pi,r.dataset.a))}catch(e){}try{resize()}catch(e){}draw()}
 function chinaList(){const byG=PD.p.slice().sort((a,b)=>b.gdp-a.gdp);return `<div class="note" style="margin-top:10px;color:var(--gold2,#ffd86b)">${T.list}</div>`+byG.map((p,i)=>`<div class="kv pvr" data-pi="${PD.p.indexOf(p)}" style="cursor:pointer"><span>${i+1}. ${name(p)}</span><span>${fm('gdp',p.gdp)}</span></div>`).join('')+`<div class="note" style="opacity:.6;font-size:11px">${T.sar}</div>`}
 const _click=click;click=function(e){if(PM&&PV&&!(typeof GAME!=='undefined'&&GAME)&&lens!=='cities'){const k=cellAt(e);if(k>=0&&PV[k]>=0){spin=false;openProv(PV[k]);return}}psel=-1;_click(e)};
@@ -1071,15 +1075,16 @@ const E=x=>typeof x==='number'?C[x]:x;
 const ID=x=>typeof x==='number'?C[x].a3:'P-'+x.en.replace(/[^A-Za-z]/g,'');
 function provEnt(pi){const D=window.__cnProv&&window.__cnProv.data();if(!D)return null;const p=D.j?D.j.p[pi]:D.p[pi];const P=D.p||D.j.p;const q=P[pi];const others=C.filter(c=>c.a3!=='CHN'&&c.n>0);
  const pc=q.gdp/q.pop,rk={gdp:others.filter(c=>c.gdp>q.gdp).length+1,pc:others.filter(c=>c.pc>pc).length+1,pop:others.filter(c=>c.pop>q.pop).length+1};
- const cells=new Set(D.cells.filter(x=>x[1]===pi).map(x=>x[0]));return {prov:true,pi,a3:'CHN',en:q.en,zh:LG==='zh'?q.zh:q.en,gdp:q.gdp,pc,pop:q.pop,area:q.area,dens:q.area?q.pop/q.area:null,rk,cells}}
+ const cells=new Set(D.cells.filter(x=>x[1]===pi).map(x=>x[0]));return {prov:true,pi,a3:'CHN',en:q.en,zh:LG==='zh'?q.zh:q.en,gdp:q.gdp,pc,pop:q.pop,area:q.area,dens:q.area?q.pop/q.area:null,rk,cells,inc:q.inc,con:q.con,urb:q.urb}}
 const inE=(x,k)=>typeof x==='number'?CC[k]===x:x.cells.has(k);
-const KS=['gdp','pc','ppp','pop','area','dens','gr','life','urb','net','exp','co2','fert','unemp','hdi','hap','cpi','efr','gini','gpi','hom'];
-const GOOD={gdp:1,pc:1,ppp:1,gr:1,life:1,urb:1,net:1,exp:1,hdi:1,hap:1,cpi:1,efr:1,unemp:-1,gpi:-1,hom:-1,gini:-1};
+const KS=['gdp','pc','inc','con','ppp','pop','area','dens','gr','life','urb','net','exp','co2','fert','unemp','hdi','hap','cpi','efr','gini','gpi','hom'];
+const GOOD={inc:1,gdp:1,pc:1,ppp:1,gr:1,life:1,urb:1,net:1,exp:1,hdi:1,hap:1,cpi:1,efr:1,unemp:-1,gpi:-1,hom:-1,gini:-1};
 const RATIO=['gdp','pc','pop','area'];
-const lab=k=>k==='area'?T.area:LENS[k].t;
-const val=(c,k)=>k==='area'?c.area:(LENS[k]?c[LENS[k].k]:null);
+const XL={zh:{inc:'人均可支配收入',con:'人均消费支出'},en:{inc:'Disposable income p.c.',con:'Consumption p.c.'},es:{inc:'Renta disponible p.c.',con:'Consumo p.c.'}}[LG];
+const lab=k=>k==='area'?T.area:XL[k]||LENS[k].t;
+const val=(c,k)=>k==='inc'||k==='con'?(c[k]==null?null:c[k]):k==='area'?c.area:(LENS[k]?c[LENS[k].k]:null);
 const fmtA=v=>LG==='zh'?(v>=1e4?(v/1e4).toFixed(v>=1e5?0:1)+' 万 km²':Math.round(v).toLocaleString()+' km²'):(v>=1e6?(v/1e6).toFixed(2)+'M km²':Math.round(v).toLocaleString()+' km²');
-const fmt=(k,v)=>k==='area'?fmtA(v):LENS[k].fmt(v);
+const fmt=(k,v)=>k==='inc'||k==='con'?(LG==='zh'?(v/1e4).toFixed(2)+' 万元':'¥'+Math.round(v).toLocaleString()):k==='area'?fmtA(v):LENS[k].fmt(v);
 const rk=(c,k)=>k!=='area'&&c.rk&&LENS[k]?c.rk[LENS[k].k]:null;
 const flag=c=>{if(c.prov)return '/map/flags/cn.svg';const a=window.__FLA2&&window.__FLA2[c.a3];return a?'/map/flags/'+a+'.svg':null};
 function center(ci){let x=0,y=0,z=0,n=0;for(let k=0;k<N;k++)if(inE(ci,k)){const la=LAT[k]*Math.PI/180,lo=LON[k]*Math.PI/180;x+=Math.cos(la)*Math.cos(lo);y+=Math.cos(la)*Math.sin(lo);z+=Math.sin(la);n++}return n?[x/n,y/n,z/n]:null}
@@ -1126,7 +1131,7 @@ async function card(ai,bi){const a=E(ai),b=E(bi),W=1080,H=1920,cv=document.creat
  const side=(c,f,cx,col)=>{if(f){x.drawImage(f,cx-110,y,220,165);x.strokeStyle='rgba(255,255,255,.25)';x.lineWidth=2;x.strokeRect(cx-110,y,220,165)}x.textAlign='center';x.fillStyle=col;fit(x,c.zh,400,76);x.fillText(c.zh,cx,y+255);if(c.prov){x.fillStyle='#a8a08c';x.font=`500 30px ${FONT}`;x.fillText(T.cnp,cx,y+300)}x.textAlign='left'};
  side(a,fa,W*0.27,'#ffd86b');side(b,fb,W*0.73,'#6fd0ff');x.textAlign='center';x.fillStyle='#fff';x.font=`900 64px ${FONT}`;x.fillText('VS',W/2,y+110);x.textAlign='left';y+=320;for(const pvc of [a,b].filter(c=>c.prov)){y+=20;const t='🏆 '+T.wr(pvc.zh,pvc.rk.gdp);x.fillStyle='rgba(107,85,36,.35)';x.strokeStyle='#e3b85a';x.lineWidth=3;x.beginPath();x.roundRect(60,y,W-120,110,20);x.fill();x.stroke();x.fillStyle='#fff';fit(x,t,W-180,48,900);x.fillText(t,90,y+72);y+=140}
  for(const k of RATIO.slice(0,3)){const va=val(a,k),vb=val(b,k);if(!(va>0&&vb>0))continue;const t=va>=vb?T.x(a.zh,lab(k),b.zh,va/vb):T.x(b.zh,lab(k),a.zh,vb/va);x.fillStyle='#ffd86b';fit(x,t,W-140,40,800);x.fillText(t,70,y+40);y+=62}
- y+=20;const KC=['gdp','pc','pop','area','life','urb','net','fert','hdi','hap'].filter(k=>(a.prov||b.prov)?(val(a,k)!=null&&val(b,k)!=null):(val(a,k)!=null||val(b,k)!=null));
+ y+=20;const KC=['gdp','pc','inc','pop','area','life','urb','net','fert','hdi','hap'].filter(k=>(a.prov||b.prov)?(val(a,k)!=null&&val(b,k)!=null):(val(a,k)!=null||val(b,k)!=null));
  for(const k of KC){const va=val(a,k),vb=val(b,k),gd=GOOD[k];let wa=false,wb=false;if(gd&&va!=null&&vb!=null&&va!==vb){const aw=gd>0?va>vb:va<vb;wa=aw;wb=!aw}
   x.fillStyle='rgba(255,255,255,.05)';x.beginPath();x.roundRect(60,y,W-120,104,16);x.fill();
   x.textAlign='center';x.fillStyle='#cfc6b0';fit(x,lab(k),240,32,500);x.fillText(lab(k),W/2,y+52);x.textAlign='left';
