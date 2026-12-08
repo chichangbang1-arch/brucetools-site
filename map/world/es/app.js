@@ -1352,6 +1352,37 @@ const show=()=>{if(hi){hi.classList.remove('tourHi');hi=null}const [t,d,sel]=S[i
 const go=()=>{if(document.body.classList.contains('game')||document.getElementById('boot'))return setTimeout(go,800);show()};
 setTimeout(go,1800);
 }catch(e){console.warn('tour',e)}})();
+// ---------- 搜索升级：国家 + 中国省份 + 世界大城市 + 任意地名（OpenStreetMap） ----------
+;(()=>{try{
+const LG=/\/world\/es\//.test(location.pathname)?'es':/\/world\/en\//.test(location.pathname)?'en':'zh';
+const T={zh:{nf:'没找到',geo:q=>`🔎 搜索地点「${q}」`,ing:'正在查找地点…',none:'没找到这个地点',prov:'中国 · 省级行政区',city:'城市',here:'📍 看附近历史'},
+ en:{nf:'No match',geo:q=>`🔎 Search places for “${q}”`,ing:'Searching places…',none:'Place not found',prov:'China · province',city:'City',here:'📍 Nearby history'},
+ es:{nf:'Sin resultados',geo:q=>`🔎 Buscar lugar «${q}»`,ing:'Buscando lugar…',none:'Lugar no encontrado',prov:'China · provincia',city:'Ciudad',here:'📍 Historia cercana'}}[LG];
+let PD=null;const loadP=()=>PD?Promise.resolve(PD):fetch('/map/world/cnprov.json').then(r=>r.json()).then(d=>PD=d).catch(()=>null);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+let GEO=[],seq=0;
+function render(q){const n=norm(q);
+ const cs=C.filter(c=>c.lk>=0&&(c.zh.includes(q)||norm(c.en).includes(n)||c.a3.toLowerCase()===n)).slice(0,6);
+ const ps=PD?PD.p.map((p,i)=>[p,i]).filter(([p])=>p.zh.includes(q)||(p.full||'').includes(q)||norm(p.en).includes(n)).slice(0,4):[];
+ const gs=(typeof GC!=='undefined'?GC:[]).filter(g=>norm(g.n).includes(n)||norm(g.alt).includes(n)).slice(0,6);
+ let h=cs.map(c=>`<div data-i="${c.i}">${c.zh} <span style="color:#9aa3a8">${c.en}</span></div>`).join('');
+ h+=ps.map(([p,i])=>`<div data-p="${i}">🗺 ${LG==='zh'?p.zh:p.en} <span style="color:#9aa3a8">${T.prov}</span></div>`).join('');
+ h+=gs.map(g=>`<div data-g="${g.rk-1}">🏙 ${esc(g.n)} <span style="color:#9aa3a8">${esc(g.alt||'')}</span></div>`).join('');
+ h+=GEO.map((r,k)=>`<div data-o="${k}">📍 ${esc(r[0])} <span style="color:#9aa3a8">${esc(r[4]||'')}</span></div>`).join('');
+ if(q.length>=2&&!GEO.length)h+=`<div data-q="1" style="color:#ffd86b">${T.geo(esc(q))}</div>`;
+ SG.innerHTML=h||`<div style="color:#9aa3a8">${T.nf}</div>`;SG.style.display='block'}
+S.oninput=()=>{const q=S.value.trim();GEO=[];if(!q){SG.style.display='none';return}render(q);if(!PD)loadP().then(()=>{if(S.value.trim()===q)render(q)})};
+const geo=async q=>{const my=++seq;SG.innerHTML=`<div style="color:#9aa3a8">${T.ing}</div>`;try{const d=await (await fetch('/api/geo?l='+LG+'&q='+encodeURIComponent(q))).json();if(my!==seq)return;GEO=d.r||[];if(!GEO.length){SG.innerHTML=`<div style="color:#9aa3a8">${T.none}</div>`;return}render(q)}catch(e){SG.innerHTML=`<div style="color:#9aa3a8">${T.none}</div>`}};
+const done=()=>{SG.style.display='none';S.value='';S.blur();GEO=[]};
+SG.onclick=e=>{const d=e.target.closest('[data-i],[data-p],[data-g],[data-o],[data-q]');if(!d)return;const q=S.value.trim();
+ if(d.dataset.q){window.__ev&&__ev('globe_click','search:geo');geo(q);return}
+ if(d.dataset.i!=null){const i=+d.dataset.i;done();flyTo(i);openPanel(i);return}
+ if(d.dataset.p!=null){const pi=+d.dataset.p;done();window.__ev&&__ev('globe_click','search:prov');window.__cnProv&&window.__cnProv.open(pi).then(()=>{try{const D=window.__cnProv.data();const cs=D.cells.filter(x=>x[1]===pi);if(cs.length){let a=0,b=0;cs.forEach(x=>{a+=LAT[x[0]];b+=LON[x[0]]});flyLL(a/cs.length,b/cs.length,Math.max(2.4,Math.min(6,40/Math.sqrt(cs.length))))}}catch(_){}});return}
+ if(d.dataset.g!=null){const g=GC[+d.dataset.g];done();window.__ev&&__ev('globe_click','search:city');spin=false;flyLL(g.lat,g.lon,4.2);openGC(g);try{const P=$('panel');const b=document.createElement('button');b.className='shareBtn';b.textContent=T.here;b.onclick=()=>window.__here&&window.__here.set(g.lat,g.lon,true);(P.querySelector('.sub')||P.querySelector('h2')).insertAdjacentElement('afterend',b)}catch(_){}return}
+ if(d.dataset.o!=null){const r=GEO[+d.dataset.o];done();window.__ev&&__ev('globe_click','search:place');spin=false;window.__here&&window.__here.set(r[1],r[2],true);return}};
+S.onkeydown=e=>{if(e.key==='Enter'){const d=SG.querySelector('[data-i],[data-p],[data-g],[data-o],[data-q]');if(d)d.click()}};
+}catch(e){console.warn('search+',e)}})();
 
 ;(()=>{try{const top=document.getElementById('top');const L=[...top.querySelectorAll('a.sw[href^="/map/"]')];if(L.length<4)return;const b=document.createElement('button');b.className='sw';b.id='ctyMenuBtn';b.textContent='🗺 ▾';b.title=L.map(a=>a.title).slice(0,3).join(' · ')+' …';const p=document.createElement('div');p.id='ctyMenu';L.forEach(a=>p.appendChild(a));top.appendChild(b);document.body.appendChild(p);b.onclick=e=>{e.stopPropagation();p.classList.toggle('on')};document.addEventListener('click',e=>{if(!p.contains(e.target))p.classList.remove('on')})}catch(e){console.warn('ctyMenu',e)}})();
 const __CL={"btn": "Imagen del resultado", "right": "aciertos", "streak": "racha", "ans": "Respuesta", "scan": "Escanea y juega", "save": "Mantén pulsado para guardar, o descárgala y compártela", "dl": "⬇ Descargar", "share": "📤 Compartir", "close": "Cerrar", "played": "Jugadas", "win": "Aciertos", "cur": "Racha", "of": "rondas", "guess": "Puntos", "endless": "Aciertos", "duel": "Mejor racha"},__MAPNAME="Globo Civ";
