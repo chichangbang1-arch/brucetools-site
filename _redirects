@@ -40,6 +40,11 @@
 /x/at/:a/:b  /map/world/?here=:a,:b&utm_source=x&utm_medium=post&utm_campaign=globe   302
 /x/g      /map/world/?utm_source=x&utm_medium=post&utm_campaign=globe   302
 
+# 地球仪：社区推广用（2026-12-08）
+/hn      /map/world/en/?utm_source=hackernews&utm_medium=post&utm_campaign=globe   302
+/r       /map/world/en/?utm_source=reddit&utm_medium=post&utm_campaign=globe   302
+/zh/g    /map/world/?utm_source=zhihu&utm_medium=answer&utm_campaign=globe   302
+
 # 希腊地图沿用欧盟统计代码 EL，ISO 代码 GR 跳转过去
 /map/gr /map/el/ 301
 /map/gr/* /map/el/:splat 301
