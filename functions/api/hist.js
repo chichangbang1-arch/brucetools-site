@@ -1,13 +1,20 @@
 import { t2s } from '../_t2s.js';
+import { PRE } from '../_histidx.js';
 // GET /api/hist?lat=&lon=&r=20|50|150 → 周边的历史事件（维基数据 Wikidata，CC0）：战役 / 灾难 / 世界遗产 / 全国重点文物保护单位
 // 由 Cloudflare 代查维基数据，国内用户也能用；坐标取整到 0.05° 后边缘缓存 7 天
 // 返回 {e:[[lat,lon,year|null,cat,sitelinks,zh,en,es,descZh,descEn,descEs,qid],...]}
-export async function onRequestGet({ request, waitUntil }) {
+export async function onRequestGet({ request, waitUntil, env }) {
   const u = new URL(request.url);
   const lat = Math.round(+u.searchParams.get('lat') / 0.05) * 0.05, lon = Math.round(+u.searchParams.get('lon') / 0.05) * 0.05;
   const r = [20, 50, 150].includes(+u.searchParams.get('r')) ? +u.searchParams.get('r') : 50;
   if (!isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return j({ error: 'bad coords' }, 400);
   const key = new Request(`${u.origin}/api/hist?lat=${lat.toFixed(2)}&lon=${lon.toFixed(2)}&r=${r}&v=2`);
+  if (r <= 50) { // 热门城市：直接用预生成的静态数据（全球 CDN，秒开）
+    const f = x => (Math.round(x / 0.05) * 0.05).toFixed(2).replace(/^-0\.00$/, '0.00');
+    let best = null, bd = 9;
+    for (let i = -2; i <= 2; i++) for (let k = -2; k <= 2; k++) { const id = f(lat + i * 0.05) + '_' + f(lon + k * 0.05); const dd = i * i + k * k; if (PRE.has(id) && dd < bd) { bd = dd; best = id } }
+    if (best && env && env.ASSETS) { try { const a = await env.ASSETS.fetch(new URL('/data/hist/' + best + '.json', u.origin)); if (a.ok) { const e = await a.json(); return j({ lat, lon, r, e, src: 'Wikidata (CC0)', pre: best }, 200, 604800) } } catch (_) {} }
+  }
   const cache = caches.default; const hit = await cache.match(key); if (hit) return hit;
   const L = ['zh', 'zh-hans', 'zh-cn', 'en', 'es'].map((l, i) => `OPTIONAL{?e rdfs:label ?l${i} FILTER(lang(?l${i})='${l}')}`).join(' ') + ' ' +
     ['zh', 'zh-hans', 'en', 'es'].map((l, i) => `OPTIONAL{?e schema:description ?d${i} FILTER(lang(?d${i})='${l}')}`).join(' ');
