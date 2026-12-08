@@ -1,3 +1,4 @@
+import { t2s } from '../_t2s.js';
 // GET /api/hist?lat=&lon=&r=20|50|150 → 周边的历史事件（维基数据 Wikidata，CC0）：战役 / 灾难 / 世界遗产 / 全国重点文物保护单位
 // 由 Cloudflare 代查维基数据，国内用户也能用；坐标取整到 0.05° 后边缘缓存 7 天
 // 返回 {e:[[lat,lon,year|null,cat,sitelinks,zh,en,es,descZh,descEn,descEs,qid],...]}
@@ -6,7 +7,7 @@ export async function onRequestGet({ request, waitUntil }) {
   const lat = Math.round(+u.searchParams.get('lat') / 0.05) * 0.05, lon = Math.round(+u.searchParams.get('lon') / 0.05) * 0.05;
   const r = [20, 50, 150].includes(+u.searchParams.get('r')) ? +u.searchParams.get('r') : 50;
   if (!isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return j({ error: 'bad coords' }, 400);
-  const key = new Request(`${u.origin}/api/hist?lat=${lat.toFixed(2)}&lon=${lon.toFixed(2)}&r=${r}`);
+  const key = new Request(`${u.origin}/api/hist?lat=${lat.toFixed(2)}&lon=${lon.toFixed(2)}&r=${r}&v=2`);
   const cache = caches.default; const hit = await cache.match(key); if (hit) return hit;
   const L = ['zh', 'zh-hans', 'zh-cn', 'en', 'es'].map((l, i) => `OPTIONAL{?e rdfs:label ?l${i} FILTER(lang(?l${i})='${l}')}`).join(' ') + ' ' +
     ['zh', 'zh-hans', 'en', 'es'].map((l, i) => `OPTIONAL{?e schema:description ?d${i} FILTER(lang(?d${i})='${l}')}`).join(' ');
@@ -23,7 +24,7 @@ export async function onRequestGet({ request, waitUntil }) {
     for (const b of d.results.bindings) {
       const v = k => b[k] ? b[k].value : ''; const id = v('e').split('/').pop(); if (seen[id]) continue;
       const m = /Point\(([-\d.eE]+) ([-\d.eE]+)\)/.exec(v('c')); if (!m) continue; const y = yr(v('d')); if (v('cat') !== 'her' && y == null) continue; seen[id] = 1;
-      e.push([+(+m[2]).toFixed(4), +(+m[1]).toFixed(4), y, v('cat'), +v('sl') || 0, v('l1') || v('l2') || v('l0'), v('l3'), v('l4'), cut(v('d1') || v('d0')), cut(v('d2')), cut(v('d3')), id]);
+      e.push([+(+m[2]).toFixed(4), +(+m[1]).toFixed(4), y, v('cat'), +v('sl') || 0, t2s(v('l1') || v('l2') || v('l0')), v('l3'), v('l4'), cut(t2s(v('d1') || v('d0'))), cut(v('d2')), cut(v('d3')), id]);
     }
   } catch (err) { return j({ error: String(err.message || err) }, 502); }
   const out = j({ lat, lon, r, e, src: 'Wikidata (CC0)' }, 200, 604800);
