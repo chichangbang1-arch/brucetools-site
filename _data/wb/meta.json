@@ -1,0 +1,36 @@
+{
+ "fetched": "2026-12-08T18:44:17Z",
+ "lastupdated": {
+  "SP.POP.TOTL": "2026-11-11",
+  "NY.GDP.MKTP.CD": "2026-11-11",
+  "NY.GDP.PCAP.PP.CD": "2026-11-11",
+  "AG.SRF.TOTL.K2": "2026-11-11",
+  "NY.GDP.MKTP.KD.ZG": "2026-11-11",
+  "SP.URB.TOTL.IN.ZS": "2026-11-11",
+  "NY.GDP.PCAP.CD": "2026-11-11",
+  "SP.DYN.LE00.IN": "2026-11-11",
+  "IT.NET.USER.ZS": "2026-11-11",
+  "SP.DYN.TFRT.IN": "2026-11-11",
+  "NE.EXP.GNFS.CD": "2026-11-11",
+  "MS.MIL.XPND.CD": "2026-11-11",
+  "MS.MIL.XPND.GD.ZS": "2026-11-11",
+  "SL.UEM.TOTL.ZS": "2026-11-11",
+  "gdp_hist": "2026-11-11"
+ },
+ "popS_years": [
+  2020,
+  2021,
+  2022,
+  2023,
+  2024,
+  2025
+ ],
+ "gdpS_years": [
+  2020,
+  2021,
+  2022,
+  2023,
+  2024,
+  2025
+ ]
+}
