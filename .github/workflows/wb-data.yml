@@ -3,6 +3,8 @@ on:
   schedule:
     - cron: '17 4 1 * *'   # 每月 1 日 04:17 UTC
   workflow_dispatch:
+  push:
+    paths: ['tools/wb_fetch.py', '.github/workflows/wb-data.yml']
 permissions:
   contents: write
 jobs:
