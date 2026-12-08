@@ -999,10 +999,16 @@ const CNI=byA3.CHN?byA3.CHN.i:-1;if(CNI<0)return;
 const name=p=>LG==='zh'?p.zh:p.en;
 const load=()=>PLD||(PLD=fetch('/map/world/cnprov.json').then(r=>r.json()).then(j=>{PD=j;PV=new Int16Array(N).fill(-1);for(const [k,v] of j.cells)PV[k]=v;for(const p of j.p){p.pc=p.gdp/p.pop;if(p.area)p.dens=p.pop/p.area}return j}));
 const KEYS={gdp:1,pc:1,pop:1,dens:1};
-function pc2(){pcol=[];const L=LENS[lens];if(!PD||!L||!L.k||!KEYS[L.k])return;PD.p.forEach((p,i)=>{const v=p[L.k];pcol[i]=v==null?null:ramp(L.ramp,L.norm(v))})}
+// 省份 GDP 时间轴：按各年人民币兑美元年平均汇率（国家统计局）把历年 GDP（亿元）换成美元，和各国同一把尺子比
+const FXY={2004:8.2768,2005:8.1917,2006:7.9718,2007:7.6040,2008:6.9451,2009:6.8310,2010:6.7695,2011:6.4588,2012:6.3125,2013:6.1932,2014:6.1428,2015:6.2284,2016:6.6423,2017:6.7518,2018:6.6174,2019:6.8985,2020:6.8976,2021:6.4515,2022:6.7261,2023:7.0467,2024:7.1217,2025:7.19};
+function provT(){if(!PD||!PD.ghY||typeof TLY==='undefined'||!TLY.length)return false;const t=tlT,i=Math.floor(t),f=t-i,y0=TLY[i],y1=TLY[Math.min(i+1,TLY.length-1)];const Y0=PD.ghY[0];
+ const at=(p,y)=>{const j=y-Y0;if(!p.gh||j<0||j>=p.gh.length)return null;return p.gh[j]*1e8/(FXY[y]||7.19)};
+ const ar=(p,y)=>{const j=y-Y0;return p.gh&&j>=0&&j<p.gh.length?p.gh[j]:null};PD.p.forEach(p=>{const a=at(p,y0),b=at(p,y1);p.gT=a==null||b==null?null:Math.exp(Math.log(a)*(1-f)+Math.log(b)*f);const c=ar(p,y0),d=ar(p,y1);p.gR=c==null||d==null?null:Math.exp(Math.log(c)*(1-f)+Math.log(d)*f)});return true}
+KEYS.gT=1;
+function pc2(){pcol=[];const L=LENS[lens];if(lens==='gdpT'){if(!provT())return}if(!PD||!L||!L.k||!KEYS[L.k])return;PD.p.forEach((p,i)=>{const v=p[L.k];pcol[i]=v==null?null:ramp(L.ramp,L.norm(v))})}
 const _rc=recolor;recolor=function(){_rc();if(PM)pc2()};
 const _cc=cellCol;cellCol=function(k){if(PM&&PV&&PV[k]>=0){const c=pcol[PV[k]];if(c)return c}return _cc(k)};
-const fm=(k,v)=>LENS[k]&&LENS[k].fmt?LENS[k].fmt(v):String(v);
+const fm=(k,v)=>k==='gT'?LENS.gdpT.fmt(v):LENS[k]&&LENS[k].fmt?LENS[k].fmt(v):String(v);
 let psel=-1;
 const _post=window.__gPost;window.__gPost=function(){if(_post)try{_post()}catch(e){}if(!PM||!PV)return;const cellPx=R*SPACING;
  ctx.save();ctx.beginPath();for(let k=0;k<N;k++){if(PV[k]<0||PZ[k]<0)continue;const nb=G.nb[k],L=G.corn[k];for(let i=0;i<nb.length;i++){const n=nb[i];if(n>k&&PV[n]>=0&&PV[n]!==PV[k]){const a=L[i],b=L[(i+1)%L.length];ctx.moveTo(TX[a],TY[a]);ctx.lineTo(TX[b],TY[b])}}}
@@ -1011,7 +1017,7 @@ const _post=window.__gPost;window.__gPost=function(){if(_post)try{_post()}catch(
  if(cellPx>7){const Lk=LENS[lens]&&KEYS[LENS[lens].k]?LENS[lens].k:null;ctx.textAlign='center';ctx.textBaseline='middle';const fs=Math.max(11,Math.min(17,cellPx*0.6));const boxes=[];
   PD.p.slice().sort((a,b)=>b.n-a.n).forEach(p=>{if(p.lab==null||PZ[p.lab]<0.2)return;const x=PX[p.lab],y=PY[p.lab];if(x<0||x>W||y<40||y>H)return;const bw=fs*4.2,bh=fs*(Lk&&cellPx>10?2.2:1.2);if(boxes.some(b=>Math.abs(b[0]-x)<(b[2]+bw)/2&&Math.abs(b[1]-y)<(b[3]+bh)/2))return;boxes.push([x,y+bh*0.25,bw,bh]);
    ctx.font=`700 ${fs}px "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif`;ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.75)';ctx.fillStyle='#fff8e0';const t1=name(p);ctx.strokeText(t1,x,y);ctx.fillText(t1,x,y);
-   if(Lk&&cellPx>10){ctx.font=`700 ${fs*0.82}px sans-serif`;const t2=fm(Lk,p[Lk]);ctx.fillStyle='#ffd86b';ctx.strokeText(t2,x,y+fs*1.05);ctx.fillText(t2,x,y+fs*1.05)}})}
+   if(Lk&&cellPx>10){ctx.font=`700 ${fs*0.82}px sans-serif`;if(p[Lk]==null)return;const t2=Lk==='gT'&&LG==='zh'&&p.gR!=null?(p.gR>=1e4?(p.gR/1e4).toFixed(2)+' 万亿元':Math.round(p.gR)+' 亿元'):fm(Lk,p[Lk]);ctx.fillStyle='#ffd86b';ctx.strokeText(t2,x,y+fs*1.05);ctx.fillText(t2,x,y+fs*1.05)}})}
  ctx.restore()};
 function closest(v,key,n){return C.filter(c=>c.a3!=='CHN'&&c[key]!=null&&c.n>0).sort((a,b)=>Math.abs(Math.log(a[key]/v))-Math.abs(Math.log(b[key]/v))).slice(0,n)}
 function openProv(pi){if(window.__cmpPP&&window.__cmpPP(pi))return;const p=PD.p[pi];psel=pi;sel=CNI;const P=$('panel');
@@ -1028,11 +1034,11 @@ function openProv(pi){if(window.__cmpPP&&window.__cmpPP(pi))return;const p=PD.p[
   const X=i=>6+i/(n-1)*(w-12),Yv=v=>hh-6-v/mx*(hh-16);const pts=G.map((v,i)=>X(i).toFixed(1)+','+Yv(v).toFixed(1)).join(' ');
   const rk=y=>{const i=y-Y0;return PD.p.filter(q=>q.gh&&q.gh[i]>G[i]).length+1};
   const XL={zh:[`GDP 历年变化（${Y0}–${Y1}）`,`${Y0} 年以来增长 ${(G[n-1]/G[0]).toFixed(1)} 倍 · 全国排名 第 ${rk(Y0)} → 第 ${rk(Y1)}`],en:[`GDP ${Y0}–${Y1}`,`×${(G[n-1]/G[0]).toFixed(1)} since ${Y0} · rank #${rk(Y0)} → #${rk(Y1)}`],es:[`PIB ${Y0}–${Y1}`,`×${(G[n-1]/G[0]).toFixed(1)} desde ${Y0} · puesto ${rk(Y0)} → ${rk(Y1)}`]}[LG];
-  h+=`<div class="note" style="margin-top:10px;color:var(--gold2,#ffd86b)">${XL[0]}</div><svg viewBox="0 0 ${w} ${hh}" style="width:100%;height:auto;display:block"><polyline points="6,${hh-6} ${pts} ${w-6},${hh-6}" fill="rgba(255,216,107,.15)" stroke="none"/><polyline points="${pts}" fill="none" stroke="#ffd86b" stroke-width="2"/><text x="6" y="${hh-8}" font-size="10" fill="#9aa3a8">${Y0}</text><text x="${w-6}" y="${hh-8}" font-size="10" fill="#9aa3a8" text-anchor="end">${Y1}</text></svg><div class="note" style="font-size:11.5px">${XL[1]}</div>`}
+  h+=`<div class="note" style="margin-top:10px;color:var(--gold2,#ffd86b)">${XL[0]}</div><svg viewBox="0 0 ${w} ${hh}" style="width:100%;height:auto;display:block"><polyline points="6,${hh-6} ${pts} ${w-6},${hh-6}" fill="rgba(255,216,107,.15)" stroke="none"/><polyline points="${pts}" fill="none" stroke="#ffd86b" stroke-width="2"/><text x="6" y="${hh-8}" font-size="10" fill="#9aa3a8">${Y0}</text><text x="${w-6}" y="${hh-8}" font-size="10" fill="#9aa3a8" text-anchor="end">${Y1}</text></svg><div class="note" style="font-size:11.5px">${XL[1]}</div><button class="shareBtn" id="pTL">${{zh:'▶ 看各省 GDP 2004–2025 变化',en:'▶ Play provinces 2004–2025',es:'▶ Ver provincias 2004–2025'}[LG]}</button>`}
  h+=`<button class="shareBtn" id="pCmp">${T.cmp}</button>`;h+=`<div class="note" style="margin-top:10px;color:var(--gold2,#ffd86b)">${T.eq} · ${T.tap}</div>`+closest(p.gdp,'gdp',3).map(c=>`<div class="kv pcq" data-a="${c.a3}" style="cursor:pointer"><span>⚖️ ${c.zh}</span><span>${fm('gdp',c.gdp)}</span></div>`).join('');
  h+=`<div class="note" style="margin-top:10px;color:var(--gold2,#ffd86b)">${T.eqP}</div>`+closest(p.pop,'pop',3).map(c=>row(c.zh,fm('pop',c.pop))).join('');
  h+=`<a class="go" href="${LG==='en'?'/map/en/':'/map/'}">${T.open}</a><button class="shareBtn" id="pBack">${T.back}</button><div class="note" style="opacity:.6;font-size:11px">${T.src}${PD.src2?'；'+PD.src2[LG]:''}${PD.src3?'；'+PD.src3[LG]:''}</div>`;
- P.innerHTML=h;P.style.display='block';document.body.classList.add('po');$('pclose').onclick=()=>{psel=-1;closePanel()};$('pBack').onclick=()=>{psel=-1;openPanel(CNI)};try{$('pCmp').onclick=()=>window.__cmp.prov(pi,null,true);P.querySelectorAll('.pcq').forEach(r=>r.onclick=()=>window.__cmp.prov(pi,r.dataset.a))}catch(e){}try{resize()}catch(e){}draw()}
+ P.innerHTML=h;P.style.display='block';document.body.classList.add('po');$('pclose').onclick=()=>{psel=-1;closePanel()};$('pBack').onclick=()=>{psel=-1;openPanel(CNI)};try{const tb=$('pTL');if(tb)tb.onclick=()=>{psel=-1;closePanel();setLens('gdpT');setTimeout(()=>{const ix=TLY.indexOf(PD.ghY[0]);if(ix>=0){tlSet(ix);flyLL(33,108,2.2);setTimeout(()=>{$('tlPlay').click()},900)}},300)}}catch(_){}try{$('pCmp').onclick=()=>window.__cmp.prov(pi,null,true);P.querySelectorAll('.pcq').forEach(r=>r.onclick=()=>window.__cmp.prov(pi,r.dataset.a))}catch(e){}try{resize()}catch(e){}draw()}
 function chinaList(){const byG=PD.p.slice().sort((a,b)=>b.gdp-a.gdp);return `<div class="note" style="margin-top:10px;color:var(--gold2,#ffd86b)">${T.list}</div>`+byG.map((p,i)=>`<div class="kv pvr" data-pi="${PD.p.indexOf(p)}" style="cursor:pointer"><span>${i+1}. ${name(p)}</span><span>${fm('gdp',p.gdp)}</span></div>`).join('')+`<div class="note" style="opacity:.6;font-size:11px">${T.sar}</div>`}
 const _click=click;click=function(e){if(PM&&PV&&!(typeof GAME!=='undefined'&&GAME)&&lens!=='cities'){const k=cellAt(e);if(k>=0&&PV[k]>=0){spin=false;openProv(PV[k]);return}}psel=-1;_click(e)};
 function setPM(on,fly){if(on&&!PD){load().then(()=>setPM(true,fly));return}PM=on;document.body.classList.toggle('cnp',on);const b=document.getElementById('pmBtn');if(b)b.classList.toggle('on',on);if(!on)psel=-1;recolor();
