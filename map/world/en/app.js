@@ -1398,3 +1398,5 @@ if(emb){document.body.classList.add('emb');['cnciv','usciv','esciv','jpciv','frc
  const fix=()=>{a.href=base()+location.hash};fix();window.addEventListener('hashchange',fix);a.addEventListener('mouseenter',fix);document.body.appendChild(a)}
 })();
 
+
+;try{document.getElementById('boot').remove()}catch(e){}

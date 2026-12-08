@@ -111,6 +111,8 @@ body.game #lens,body.game #legend,body.game #panel,body.game #rank,body.game #bR
 </head>
 <body>
 <canvas id="map"></canvas>
+<style>#boot{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#e9e2cf;font:15px/1.5 sans-serif;text-align:center;z-index:4;pointer-events:none}#boot .r{width:46px;height:46px;border:3px solid rgba(212,168,76,.25);border-top-color:#d4a84c;border-radius:50%;animation:bspin 1s linear infinite}#boot .s,#boot .e{opacity:0;animation:bshow .4s forwards}#boot .s{animation-delay:3s;color:rgba(233,226,207,.6);font-size:13px}#boot .e{animation-delay:15s;pointer-events:auto}#boot a{color:#ffd86b}@keyframes bspin{to{transform:rotate(360deg)}}@keyframes bshow{to{opacity:1}}</style><div id="boot"><div class="r"></div><div>🌍 Cargando el globo…</div><div class="s">Con conexión lenta puede tardar unos segundos</div><div class="e">¿Sigue sin cargar? <a href="">Toca para recargar</a></div></div>
+
 <div id="top"><span class="logo">🌏 Globo <span class="lg2">Civ</span></span>
 <span class="stat">PIB mundial <b id="sG"></b></span><span class="stat">Población <b id="sP"></b></span><span class="stat">Países y regiones <b id="sN"></b></span>
 <input id="search" placeholder="Busca un país, p. ej. Japón" autocomplete="off">
@@ -126,7 +128,7 @@ body.game #lens,body.game #legend,body.game #panel,body.game #rank,body.game #bR
 <div id="hint">Arrastra para girar · rueda o pellizco para hacer zoom · toca un país para ver sus datos</div>
 <div id="src">Importes en euros al tipo medio de 2025 (1 € ≈ 1,131 $, Reserva Federal G.5A; la PPA en dólares internacionales) · Datos: Banco Mundial WDI (2025 o último año, actualización nov. 2026; CO₂ de EDGAR) · Región de Taiwán: FMI · Relieve: Esri/Impact Observatory Sentinel-2 + elevación Terrarium · Fronteras: Natural Earth (vista de China) + línea discontinua del mar de China Meridional de Tianditu, trazadas según la posición oficial de China; esquemático, no acredita soberanía</div>
 <script src="/map/world/es/data.js?v=fcde3896f8"></script>
-<script src="/map/world/es/app.js?v=22290fe51f"></script>
+<script src="/map/world/es/app.js?v=43fff3f1b9"></script>
 <script src="/assets/la.js?v=2" defer></script>
 
 </body>

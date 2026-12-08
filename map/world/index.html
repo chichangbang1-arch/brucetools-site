@@ -111,6 +111,8 @@ body.game #lens,body.game #legend,body.game #panel,body.game #rank,body.game #bR
 </head>
 <body>
 <canvas id="map"></canvas>
+<style>#boot{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#e9e2cf;font:15px/1.5 sans-serif;text-align:center;z-index:4;pointer-events:none}#boot .r{width:46px;height:46px;border:3px solid rgba(212,168,76,.25);border-top-color:#d4a84c;border-radius:50%;animation:bspin 1s linear infinite}#boot .s,#boot .e{opacity:0;animation:bshow .4s forwards}#boot .s{animation-delay:3s;color:rgba(233,226,207,.6);font-size:13px}#boot .e{animation-delay:15s;pointer-events:auto}#boot a{color:#ffd86b}@keyframes bspin{to{transform:rotate(360deg)}}@keyframes bshow{to{opacity:1}}</style><div id="boot"><div class="r"></div><div>🌍 地球仪加载中…</div><div class="s">网速慢时可能要十几秒，请稍等</div><div class="e">还没出来？ <a href="">点这里刷新重试</a></div></div>
+
 <div id="top"><span class="logo">🌏 世界<span class="lg2">文明</span>地球仪</span>
 <span class="stat">世界 GDP <b id="sG"></b></span><span class="stat">人口 <b id="sP"></b></span><span class="stat">国家和地区 <b id="sN"></b></span>
 <input id="search" placeholder="搜国家，如 日本" autocomplete="off">
@@ -126,7 +128,7 @@ body.game #lens,body.game #legend,body.game #panel,body.game #rank,body.game #bR
 <div id="hint">拖动旋转地球 · 滚轮或双指缩放 · 点击国家看数据</div>
 <div id="src">金额按 2025 年平均汇率折合人民币（1 美元 ≈ 7.19 元，美联储 G.5A）· 数据：世界银行 WDI（2025 或最近年份，2026-11 更新，碳排放为 EDGAR 数据）· 台湾地区：IMF · 地形：Esri/Impact Observatory 哨兵2号土地覆盖 + Terrarium 高程 · 国界：Natural Earth 中国视角版 + 天地图南海断续线，依据中国官方立场绘制，示意图，不作为权属依据</div>
 <script src="/map/world/data.js?v=fd78b2ba08"></script>
-<script src="/map/world/app.js?v=ca294b60ec"></script>
+<script src="/map/world/app.js?v=64467ee3c0"></script>
 <script src="/assets/la.js?v=2" defer></script>
 
 </body>

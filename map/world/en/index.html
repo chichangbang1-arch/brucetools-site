@@ -111,6 +111,8 @@ body.game #lens,body.game #legend,body.game #panel,body.game #rank,body.game #bR
 </head>
 <body>
 <canvas id="map"></canvas>
+<style>#boot{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#e9e2cf;font:15px/1.5 sans-serif;text-align:center;z-index:4;pointer-events:none}#boot .r{width:46px;height:46px;border:3px solid rgba(212,168,76,.25);border-top-color:#d4a84c;border-radius:50%;animation:bspin 1s linear infinite}#boot .s,#boot .e{opacity:0;animation:bshow .4s forwards}#boot .s{animation-delay:3s;color:rgba(233,226,207,.6);font-size:13px}#boot .e{animation-delay:15s;pointer-events:auto}#boot a{color:#ffd86b}@keyframes bspin{to{transform:rotate(360deg)}}@keyframes bshow{to{opacity:1}}</style><div id="boot"><div class="r"></div><div>🌍 Loading the globe…</div><div class="s">On a slow connection this can take a few seconds</div><div class="e">Still nothing? <a href="">Tap to reload</a></div></div>
+
 <div id="top"><span class="logo">🌏 <span class="lg2">Civ</span> Globe</span>
 <span class="stat">World GDP <b id="sG"></b></span><span class="stat">Population <b id="sP"></b></span><span class="stat">Countries & regions <b id="sN"></b></span>
 <input id="search" placeholder="Search a country, e.g. Japan" autocomplete="off">
@@ -126,7 +128,7 @@ body.game #lens,body.game #legend,body.game #panel,body.game #rank,body.game #bR
 <div id="hint">Drag to spin the globe · scroll or pinch to zoom · tap a country for its data</div>
 <div id="src">Data: World Bank WDI (2025 or latest year, Nov 2026 update; CO₂ from EDGAR) · Taiwan region: IMF · Terrain: Esri/Impact Observatory Sentinel-2 land cover + Terrarium elevation · Borders: Natural Earth (China view) + Tianditu South China Sea dashed line, drawn according to the official position of China; schematic, not an authority on sovereignty</div>
 <script src="/map/world/en/data.js?v=9af5cd8169"></script>
-<script src="/map/world/en/app.js?v=98e3395bbd"></script>
+<script src="/map/world/en/app.js?v=28cbc57e3c"></script>
 <script src="/assets/la.js?v=2" defer></script>
 
 </body>
