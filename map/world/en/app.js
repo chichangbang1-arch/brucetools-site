@@ -1312,6 +1312,16 @@ const pb=document.getElementById('plusBar');if(pb){const b=document.createElemen
 window.__been={set,card,cardShow,add:a=>{if(byA3[a]){BEEN.add(C.indexOf(byA3[a]));save();recolor();ui();draw()}},stats};
 {const h0=window.__H0||location.hash;const m=h0.match(/(?:^|[#&])been=([A-Z,]+)/);if(m){const S=new Set(m[1].split(',').filter(a=>byA3[a]).map(a=>C.indexOf(byA3[a])));if(S.size){SHARED=true;BEEN=S;setTimeout(()=>{set(true);try{flyLL(25,60,1.0)}catch(e){}},700)}}}
 }catch(e){console.warn('been',e)}})();
+// ---------- 功能点击统计（51.LA 事件分析：globe_click {k:功能} / globe_country {k:ISO3}） ----------
+;(()=>{try{
+const LAST={};const ev=(n,k)=>{k=String(k||'').replace(/\s+/g,' ').trim().slice(0,24);if(!k)return;const id=n+k,t=Date.now();if(LAST[id]&&t-LAST[id]<3000)return;LAST[id]=t;const o={k};
+ try{if(window.__laReady&&window.LA&&LA.track)LA.track(n,o);else(window.__laq=window.__laq||[]).push([n,o])}catch(e){}};
+window.__ev=ev;
+document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('button,a,[data-l],[data-lens],[data-f],[data-s],[data-r],[data-e],.chip');if(!el||el.id==='map')return;
+ const d=el.dataset||{};const k=el.id||(d.lens&&'lens:'+d.lens)||(d.l&&'lens:'+d.l)||(d.f&&'filter:'+d.f)||(d.s&&'sort:'+d.s)||(d.r&&'radius:'+d.r)||(d.e!=null&&'era:'+d.e)||el.title||el.getAttribute('aria-label')||el.className.split(' ')[0]+':'+(el.textContent||'');
+ ev('globe_click',k)},true);
+const _opE=openPanel;openPanel=function(ci){_opE(ci);try{const c=C[ci];if(c)ev('globe_country',c.a3)}catch(e){}};
+}catch(e){console.warn('ev',e)}})();
 
 ;(()=>{try{const top=document.getElementById('top');const L=[...top.querySelectorAll('a.sw[href^="/map/"]')];if(L.length<4)return;const b=document.createElement('button');b.className='sw';b.id='ctyMenuBtn';b.textContent='🗺 ▾';b.title=L.map(a=>a.title).slice(0,3).join(' · ')+' …';const p=document.createElement('div');p.id='ctyMenu';L.forEach(a=>p.appendChild(a));top.appendChild(b);document.body.appendChild(p);b.onclick=e=>{e.stopPropagation();p.classList.toggle('on')};document.addEventListener('click',e=>{if(!p.contains(e.target))p.classList.remove('on')})}catch(e){console.warn('ctyMenu',e)}})();
 const __CL={"btn": "Result card", "right": "correct", "streak": "streak", "ans": "Answer", "scan": "Scan to play", "save": "Long-press to save, or download and share", "dl": "⬇ Download", "share": "📤 Share", "close": "Close", "played": "Played", "win": "Win rate", "cur": "Streak", "of": "rounds", "guess": "Score", "endless": "Correct", "duel": "Best streak"},__MAPNAME="Civ Globe";
