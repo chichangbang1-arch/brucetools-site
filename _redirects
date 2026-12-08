@@ -18,6 +18,28 @@
 /x       /bluewhale/?utm_source=x&utm_medium=post&utm_campaign=x                 302
 /x/      /bluewhale/?utm_source=x&utm_medium=post&utm_campaign=x                 302
 
+# 世界文明地球仪：每日视频简介里的深链接（2026-12-08）。/<平台>/l/<图层>、/<平台>/vs/<A>/<B>、/<平台>/at/<纬度>/<经度>
+/sph/l/:x      /map/world/?l=:x&utm_source=shipinhao&utm_medium=video&utm_campaign=globe   302
+/sph/vs/:a/:b  /map/world/?cmp=:a,:b&utm_source=shipinhao&utm_medium=video&utm_campaign=globe   302
+/sph/at/:a/:b  /map/world/?here=:a,:b&utm_source=shipinhao&utm_medium=video&utm_campaign=globe   302
+/sph/g      /map/world/?utm_source=shipinhao&utm_medium=video&utm_campaign=globe   302
+/bili/l/:x      /map/world/?l=:x&utm_source=bilibili&utm_medium=video&utm_campaign=globe   302
+/bili/vs/:a/:b  /map/world/?cmp=:a,:b&utm_source=bilibili&utm_medium=video&utm_campaign=globe   302
+/bili/at/:a/:b  /map/world/?here=:a,:b&utm_source=bilibili&utm_medium=video&utm_campaign=globe   302
+/bili/g      /map/world/?utm_source=bilibili&utm_medium=video&utm_campaign=globe   302
+/dy/l/:x      /map/world/?l=:x&utm_source=douyin&utm_medium=video&utm_campaign=globe   302
+/dy/vs/:a/:b  /map/world/?cmp=:a,:b&utm_source=douyin&utm_medium=video&utm_campaign=globe   302
+/dy/at/:a/:b  /map/world/?here=:a,:b&utm_source=douyin&utm_medium=video&utm_campaign=globe   302
+/dy/g      /map/world/?utm_source=douyin&utm_medium=video&utm_campaign=globe   302
+/yt/l/:x      /map/world/?l=:x&utm_source=youtube&utm_medium=video&utm_campaign=globe   302
+/yt/vs/:a/:b  /map/world/?cmp=:a,:b&utm_source=youtube&utm_medium=video&utm_campaign=globe   302
+/yt/at/:a/:b  /map/world/?here=:a,:b&utm_source=youtube&utm_medium=video&utm_campaign=globe   302
+/yt/g      /map/world/?utm_source=youtube&utm_medium=video&utm_campaign=globe   302
+/x/l/:x      /map/world/?l=:x&utm_source=x&utm_medium=post&utm_campaign=globe   302
+/x/vs/:a/:b  /map/world/?cmp=:a,:b&utm_source=x&utm_medium=post&utm_campaign=globe   302
+/x/at/:a/:b  /map/world/?here=:a,:b&utm_source=x&utm_medium=post&utm_campaign=globe   302
+/x/g      /map/world/?utm_source=x&utm_medium=post&utm_campaign=globe   302
+
 # 希腊地图沿用欧盟统计代码 EL，ISO 代码 GR 跳转过去
 /map/gr /map/el/ 301
 /map/gr/* /map/el/:splat 301
