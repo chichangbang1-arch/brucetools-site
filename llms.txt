@@ -6,6 +6,7 @@
 - 网站 / Site: https://brucetools.com/
 - 文明地图总入口 / All Civ maps: https://brucetools.com/maps/
 - 世界文明地球仪 / Civ Globe: https://brucetools.com/map/world/ （English: /map/world/en/ · Español: /map/world/es/）
+- 中国各省 GDP 相当于哪个国家（31 省对比表 + 每省一页，2025 数据）：https://brucetools.com/map/prov/ ，例如 https://brucetools.com/map/prov/guangdong/
 - 中国文明地图 / China Civ Map: https://brucetools.com/map/ （English: /map/en/）
 - 跨国对比 / Cross-country compare: https://brucetools.com/map/compare/
 - Sitemap: https://brucetools.com/sitemap.xml
