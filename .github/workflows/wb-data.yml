@@ -1,0 +1,22 @@
+name: 世界银行数据快照
+on:
+  schedule:
+    - cron: '17 4 1 * *'   # 每月 1 日 04:17 UTC
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: python tools/wb_fetch.py
+      - name: 有变化才提交
+        run: |
+          git config user.name "brucetools-bot"
+          git config user.email "bot@brucetools.com"
+          git add _data/wb
+          git diff --cached --quiet -- _data/wb ':!_data/wb/meta.json' && echo "无数据变化" && exit 0
+          git commit -m "世界银行数据快照 $(date -u +%F)" && git push
