@@ -47,7 +47,7 @@ https://brucetools.com/map/world/?place=<城市>
 - `lens`：图层，代码或中文名都可以：`gdp`（GDP）、`pc`（人均GDP）、`ppp`（购买力人均）、`pop`（人口）、`dens`（人口密度）、`gr`（GDP增速）、`urb`（城镇化率）、`life`（预期寿命）、`exp`（出口额）、`co2t`（碳排放总量）、`co2`（人均碳排放）、`net`（互联网普及）、`mil`（军费）、`fert`（生育率）、`unemp`（失业率）、`hap`（幸福指数，《世界幸福报告》2026）、`gpi`（和平指数，IEP 2026，越低越和平）、`hom`（凶杀率，UNODC，每 10 万人）、`hdi`（人类发展指数，UNDP）、`cpi`（清廉指数，透明国际 2025）、`efr`（经济自由度，传统基金会 2026）、`gini`（基尼系数，世界银行）、`wva`（话语权与问责，世界银行 WGI）、`wpv`（政治稳定，世界银行 WGI）、`cities`（世界城市）、`gdpT`（GDP 时间轴）、`terrain`（地形，默认）。
 
 - 时间轴：`l=pop|pc|life|fert|urb|net` 时可加 `y=1960…2025` 打开某一年（世界银行历年数据），例如 https://brucetools.com/map/world/#l=fert&y=1970 ；GDP 时间轴为 `l=gdpT`（1990 起）。
-- 两国对比：`#cmp=<A>,<B>`（ISO3 代码）打开两国并排对比：GDP、人均、人口、面积、寿命、城镇化、各类指数逐项对比，附「A 是 B 的几倍」，两国在地球上金/蓝描边；可与图层叠加，例如 https://brucetools.com/map/world/#l=pc&cmp=JPN,CHN 。面板里可一键生成 1080×1920 对比卡（带二维码）。省份也能和国家比：`P-<省份英文名>`，例如 https://brucetools.com/map/world/#cmp=P-Guangdong,KOR （广东 vs 韩国）。
+- 两国对比：`#cmp=<A>,<B>`（ISO3 代码）打开两国并排对比：GDP、人均、人口、面积、寿命、城镇化、各类指数逐项对比，附「A 是 B 的几倍」，两国在地球上金/蓝描边；可与图层叠加，例如 https://brucetools.com/map/world/#l=pc&cmp=JPN,CHN 。面板里可一键生成 1080×1920 对比卡（带二维码）。省份也能和国家比：`P-<省份英文名>`，例如 https://brucetools.com/map/world/#cmp=P-Guangdong,KOR （广东 vs 韩国）；省份之间也能比，例如 https://brucetools.com/map/world/#cmp=P-Guangdong,P-Jiangsu （广东 vs 江苏）。
 - 中国分省：加 `cnp=1` 把中国拆成 34 个省级行政区，和其他国家同一套颜色比较；点省份看「若是一个国家 GDP 世界第几」，例如 https://brucetools.com/map/world/#l=gdp&cnp=1 。
 - `real=1`：打开实景地球（NASA 卫星图 + 实时昼夜）。
 - `zoom`：缩放倍数（约 1–9）。
