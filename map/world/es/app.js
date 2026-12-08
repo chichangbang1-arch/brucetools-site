@@ -198,7 +198,8 @@ function render(){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#05080d';ctx.
  // group fills
  const groups=new Map();const vis=[];
  for(let k=0;k<N;k++){if(!cellVisible(k))continue;const t=TER[k];if(CC[k]===OCEAN&&t===0)continue;vis.push(k);if(REAL&&(!DATAL||CC[k]===OCEAN))continue;const c=cellCol(k);let a=groups.get(c);if(!a)groups.set(c,a=[]);a.push(k)}
- const poly=k=>{const L=G.corn[k];ctx.moveTo(TX[L[0]],TY[L[0]]);for(let i=1;i<L.length;i++)ctx.lineTo(TX[L[i]],TY[L[i]]);ctx.closePath()};
+ const FAST=window.__MOV&&cellPx<4.5,hq=cellPx*0.56;
+ const poly=FAST?k=>{const z=hq*(0.35+0.65*Math.max(0,PZ[k]));ctx.rect(PX[k]-z,PY[k]-z,z*2,z*2)}:k=>{const L=G.corn[k];ctx.moveTo(TX[L[0]],TY[L[0]]);for(let i=1;i<L.length;i++)ctx.lineTo(TX[L[i]],TY[L[i]]);ctx.closePath()};
  if(REAL)ctx.globalAlpha=0.55;
  for(const [c,a] of groups){ctx.fillStyle=c;for(let s=0;s<a.length;s+=500){ctx.beginPath();for(let j=s;j<Math.min(a.length,s+500);j++)poly(a[j]);ctx.fill()}}
  ctx.globalAlpha=1;
@@ -724,13 +725,13 @@ window.__gFill=(vis,cellPx,poly)=>{if(lens!=='terrain'&&lens!=='cities')return;
  const by=new Map();for(const k of vis)if(CL.has(k)){const c=cellCol(k);let a=by.get(c);if(!a)by.set(c,a=[]);a.push(k)}
  for(const[c,a]of by){ctx.fillStyle=c;ctx.beginPath();for(const k of a)poly(k);ctx.fill()}
  // 地面纹理（放大后）
- if(lens==='terrain'&&cellPx>7&&ok(gi)){const a0=Math.min(1,(cellPx-7)/8)*0.5;const grp=new Map();for(const k of vis){if(CC[k]===OCEAN||CITY.has(k))continue;const g=GOF(k,TER[k],LAT[k]);if(g<0)continue;let a=grp.get(g);if(!a)grp.set(g,a=[]);a.push(k)}
+ if(lens==='terrain'&&cellPx>7&&ok(gi)&&!window.__MOV){const a0=Math.min(1,(cellPx-7)/8)*0.5;const grp=new Map();for(const k of vis){if(CC[k]===OCEAN||CITY.has(k))continue;const g=GOF(k,TER[k],LAT[k]);if(g<0)continue;let a=grp.get(g);if(!a)grp.set(g,a=[]);a.push(k)}
   const ref=geoProj(Math.round(view.lon/20)*20,Math.round(view.lat/20)*20);const s=cellPx*2.2/288;const m=new DOMMatrix([s,0,0,s,ref[0],ref[1]]);
   ctx.globalAlpha=a0;for(const[g,a]of grp){const p=pat(g);if(!p)continue;p.setTransform(m);ctx.fillStyle=p;ctx.beginPath();for(const k of a)poly(k);ctx.fill()}ctx.globalAlpha=1}
  // 浪花线
  ctx.beginPath();for(let j=0;j<CE.length;j+=2){if(vs.has(CE[j]))edge(CE[j],CE[j+1])}
  const tt=performance.now()/1000;ctx.strokeStyle='rgba(235,248,255,.55)';ctx.lineWidth=Math.max(0.8,cellPx*0.07);ctx.stroke();
- if(cellPx>10){ctx.setLineDash([cellPx*0.35,cellPx*0.5]);ctx.lineDashOffset=-tt*cellPx*0.4;ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=Math.max(1,cellPx*0.12);ctx.stroke();ctx.setLineDash([])}
+ if(cellPx>10&&!window.__MOV){ctx.setLineDash([cellPx*0.35,cellPx*0.5]);ctx.lineDashOffset=-tt*cellPx*0.4;ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=Math.max(1,cellPx*0.12);ctx.stroke();ctx.setLineDash([])}
  ctx.restore()};
 // ---------- ③ 地球质感：昼夜线、城市灯光、云层、太阳反光、大气 ----------
 let SKY=true;try{SKY=localStorage.getItem('globe_sky')!=='0'}catch(e){}
@@ -745,7 +746,7 @@ const LIGHTS=(D.gc||[]).map(r=>({lon:r[5],lat:r[4],p:r[6]}));
 let skyKey='';
 window.__gSky=(cellPx,vis)=>{if(!SKY||document.body.classList.contains('been')||window.__realOn||(typeof GAME!=='undefined'&&GAME))return;const S=sunVec();
  const x0=Math.max(0,Math.floor(cx-R)),x1=Math.min(W,Math.ceil(cx+R)),y0=Math.max(0,Math.floor(cy-R)),y1=Math.min(H,Math.ceil(cy+R));if(x1<=x0||y1<=y0)return;
- const bw=x1-x0,bh=y1-y0,step=Math.max(2,Math.sqrt(bw*bh/22000));const key=[view.lon.toFixed(2),view.lat.toFixed(2),view.z.toFixed(3),W,H,Math.floor(performance.now()/1500)].join();const fresh=key!==skyKey;skyKey=key;const gw=Math.ceil(bw/step),gh=Math.ceil(bh/step);if(oc.width!==gw||oc.height!==gh){oc.width=gw;oc.height=gh;oimg=null}if(!oimg)oimg=ox.createImageData(gw,gh);const A=oimg.data;
+ const bw=x1-x0,bh=y1-y0,step=Math.max(2,Math.sqrt(bw*bh/(window.__MOV?5000:22000)));const key=[view.lon.toFixed(2),view.lat.toFixed(2),view.z.toFixed(3),W,H,Math.floor(performance.now()/1500)].join();const fresh=key!==skyKey;skyKey=key;const gw=Math.ceil(bw/step),gh=Math.ceil(bh/step);if(oc.width!==gw||oc.height!==gh){oc.width=gw;oc.height=gh;oimg=null}if(!oimg)oimg=ox.createImageData(gw,gh);const A=oimg.data;
  const l=view.lon*Math.PI/180,p=view.lat*Math.PI/180;const cl=Math.cos(l),sl=Math.sin(l),cp=Math.cos(p),sp=Math.sin(p);
  const cf=Math.max(0,1-Math.max(0,cellPx-5)/9);const t=performance.now()/1000/240;const nf=Math.max(0,Math.min(1,1-(cellPx-7)/9));
  if(fresh){for(let j=0;j<gh;j++){const Y=y0+(j+0.5)*step;const z2=-(Y-cy)/R;for(let i=0;i<gw;i++){const o=(j*gw+i)*4;const X=x0+(i+0.5)*step;const y1_=(X-cx)/R,d=y1_*y1_+z2*z2;if(d>1){A[o+3]=0;continue}
@@ -1383,6 +1384,12 @@ SG.onclick=e=>{const d=e.target.closest('[data-i],[data-p],[data-g],[data-o],[da
  if(d.dataset.o!=null){const r=GEO[+d.dataset.o];done();window.__ev&&__ev('globe_click','search:place');spin=false;window.__here&&window.__here.set(r[1],r[2],true,r[0]);return}};
 S.onkeydown=e=>{if(e.key==='Enter'){const d=SG.querySelector('[data-i],[data-p],[data-g],[data-o],[data-q]');if(d)d.click()}};
 }catch(e){console.warn('search+',e)}})();
+
+// ---------- 流畅度：转动/拖动/飞行时降低云层精度、跳过地面纹理和浪花虚线，停下 0.3 秒后补一帧高清 ----------
+;(()=>{try{let last='',lastT=0,tm=0;const _r=render;
+render=function(){const k=view.lon.toFixed(3)+','+view.lat.toFixed(3)+','+view.z.toFixed(4);const now=performance.now();if(k!==last){last=k;lastT=now}
+ window.__MOV=now-lastT<250;_r();if(window.__MOV){clearTimeout(tm);tm=setTimeout(()=>{window.__MOV=false;lastT=0;_r()},320)}};
+}catch(e){console.warn('perf',e)}})();
 
 ;(()=>{try{const top=document.getElementById('top');const L=[...top.querySelectorAll('a.sw[href^="/map/"]')];if(L.length<4)return;const b=document.createElement('button');b.className='sw';b.id='ctyMenuBtn';b.textContent='🗺 ▾';b.title=L.map(a=>a.title).slice(0,3).join(' · ')+' …';const p=document.createElement('div');p.id='ctyMenu';L.forEach(a=>p.appendChild(a));top.appendChild(b);document.body.appendChild(p);b.onclick=e=>{e.stopPropagation();p.classList.toggle('on')};document.addEventListener('click',e=>{if(!p.contains(e.target))p.classList.remove('on')})}catch(e){console.warn('ctyMenu',e)}})();
 const __CL={"btn": "Imagen del resultado", "right": "aciertos", "streak": "racha", "ans": "Respuesta", "scan": "Escanea y juega", "save": "Mantén pulsado para guardar, o descárgala y compártela", "dl": "⬇ Descargar", "share": "📤 Compartir", "close": "Cerrar", "played": "Jugadas", "win": "Aciertos", "cur": "Racha", "of": "rondas", "guess": "Puntos", "endless": "Aciertos", "duel": "Mejor racha"},__MAPNAME="Globo Civ";
