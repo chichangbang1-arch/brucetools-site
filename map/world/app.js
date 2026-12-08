@@ -1210,7 +1210,7 @@ function histHTML(){LIST=sorted();const cnt=k=>k==='all'?EV.length:EV.filter(e=>
  return h+`<div class="note" style="opacity:.6;font-size:11px">${T.src}</div>`}
 async function render(){const P=$('panel');const H=HERE;
  const k=nearestCell(H.la,H.lo);const ci=k>=0?CC[k]:-1;const c=ci>=0&&C[ci]&&C[ci].a3?C[ci]:null;
- let h=`<button class="x" id="pclose">×</button><h2>${T.me}</h2><div class="sub">${H.la.toFixed(2)}°, ${H.lo.toFixed(2)}° · ${T.tip}</div>`;
+ let h=`<button class="x" id="pclose">×</button><h2>${H.name?'📍 '+String(H.name).replace(/[<>&"]/g,''):T.me}</h2><div class="sub">${H.la.toFixed(2)}°, ${H.lo.toFixed(2)}°${H.name?'':' · '+T.tip}</div>`;
  const row=(l,v)=>`<div class="kv"><span>${l}</span><span>${v}</span></div>`;
  if(c){h+=row(T.country,`<a href="#" id="hC" style="color:inherit">${c.zh}</a>`);
   if(c.a3==='CHN'){const pv=await pvLoad();if(pv){const pi=pv.m.get(k);let p=pi!=null?pv.j.p[pi]:null;if(!p){let bd=1e9;for(const [kk,ii] of pv.j.cells){const d=(LAT[kk]-H.la)**2+(LON[kk]-H.lo)**2;if(d<bd){bd=d;p=pv.j.p[ii]}}}
@@ -1229,7 +1229,7 @@ function wire(){const B=$('hBox');if(!B)return;B.querySelectorAll('[data-f]').fo
  B.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{RAD=+b.dataset.r;fetchEv()});
  B.querySelectorAll('.hI').forEach(r=>r.onclick=()=>{stopPlay();SELE=LIST[+r.dataset.i];B.innerHTML=cardHTML(SELE);wire();try{flyLL(SELE.la,SELE.lo,Math.max(view.z,6))}catch(e){}draw()});
  const bk=$('hBk');if(bk)bk.onclick=()=>{stopPlay();SELE=null;B.innerHTML=histHTML();wire();try{flyLL(HERE.la,HERE.lo,view.z)}catch(e){}draw()}}
-async function setHere(la,lo,fly){HERE={la,lo};SELE=null;window.__pin={lat:la,lon:lo,name:T.here};say('');
+async function setHere(la,lo,fly,name){HERE={la,lo,name};SELE=null;window.__pin={lat:la,lon:lo,name:name||T.here};say('');
  if(fly!==false)try{flyLL(la,lo,5.5)}catch(e){}
  EV=[];await render();fetchEv()}
 async function fetchEv(){const H=HERE;LOADING=true;const B0=$('hBox');if(B0){B0.innerHTML=histHTML();wire()}const ev=await loadEvents(H.la,H.lo,RAD);if(HERE!==H)return;EV=ev;LOADING=false;const B=$('hBox');if(B&&!SELE){B.innerHTML=histHTML();wire()}draw()}
@@ -1379,8 +1379,8 @@ SG.onclick=e=>{const d=e.target.closest('[data-i],[data-p],[data-g],[data-o],[da
  if(d.dataset.q){window.__ev&&__ev('globe_click','search:geo');geo(q);return}
  if(d.dataset.i!=null){const i=+d.dataset.i;done();flyTo(i);openPanel(i);return}
  if(d.dataset.p!=null){const pi=+d.dataset.p;done();window.__ev&&__ev('globe_click','search:prov');window.__cnProv&&window.__cnProv.open(pi).then(()=>{try{const D=window.__cnProv.data();const cs=D.cells.filter(x=>x[1]===pi);if(cs.length){let a=0,b=0;cs.forEach(x=>{a+=LAT[x[0]];b+=LON[x[0]]});flyLL(a/cs.length,b/cs.length,Math.max(2.4,Math.min(6,40/Math.sqrt(cs.length))))}}catch(_){}});return}
- if(d.dataset.g!=null){const g=GC[+d.dataset.g];done();window.__ev&&__ev('globe_click','search:city');spin=false;flyLL(g.lat,g.lon,4.2);openGC(g);try{const P=$('panel');const b=document.createElement('button');b.className='shareBtn';b.textContent=T.here;b.onclick=()=>window.__here&&window.__here.set(g.lat,g.lon,true);(P.querySelector('.sub')||P.querySelector('h2')).insertAdjacentElement('afterend',b)}catch(_){}return}
- if(d.dataset.o!=null){const r=GEO[+d.dataset.o];done();window.__ev&&__ev('globe_click','search:place');spin=false;window.__here&&window.__here.set(r[1],r[2],true);return}};
+ if(d.dataset.g!=null){const g=GC[+d.dataset.g];done();window.__ev&&__ev('globe_click','search:city');spin=false;flyLL(g.lat,g.lon,4.2);openGC(g);try{const P=$('panel');const b=document.createElement('button');b.className='shareBtn';b.textContent=T.here;b.onclick=()=>window.__here&&window.__here.set(g.lat,g.lon,true,g.n);(P.querySelector('.sub')||P.querySelector('h2')).insertAdjacentElement('afterend',b)}catch(_){}return}
+ if(d.dataset.o!=null){const r=GEO[+d.dataset.o];done();window.__ev&&__ev('globe_click','search:place');spin=false;window.__here&&window.__here.set(r[1],r[2],true,r[0]);return}};
 S.onkeydown=e=>{if(e.key==='Enter'){const d=SG.querySelector('[data-i],[data-p],[data-g],[data-o],[data-q]');if(d)d.click()}};
 }catch(e){console.warn('search+',e)}})();
 
