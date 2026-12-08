@@ -1322,6 +1322,29 @@ document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closes
  ev('globe_click',k)},true);
 const _opE=openPanel;openPanel=function(ci){_opE(ci);try{const c=C[ci];if(c)ev('globe_country',c.a3)}catch(e){}};
 }catch(e){console.warn('ev',e)}})();
+// ---------- 新手引导：第一次来的人看 4 步提示，看完或跳过后不再出现 ----------
+;(()=>{try{
+const LG=/\/world\/es\//.test(location.pathname)?'es':/\/world\/en\//.test(location.pathname)?'en':'zh';
+const K='globe_tour1';let seen=false;try{seen=localStorage.getItem(K)==='1'}catch(e){}
+const H=(window.__H0||location.hash)||'';if(seen||/=/.test(H)||window.top!==window)return;
+const S={zh:[['🖐️ 转动地球','按住拖动就能转地球，滚轮或双指可以放大缩小。',null],['👆 点国家看数据','点任意一个国家，右边会出现它的 GDP、人口、寿命等数据。',null],['🗂️ 切换数据图层','底部这一排可以把地球换成 GDP、人口、增速、碳排放等不同颜色。','#lens'],['🧰 更多玩法','这一列按钮：定位与附近历史、足迹打卡、真实地球、游戏和排行榜。','#plusBar']],
+ en:[['🖐️ Spin the globe','Drag to rotate; scroll or pinch to zoom.',null],['👆 Tap a country','Tap any country to see its GDP, population, life expectancy and more.',null],['🗂️ Switch layers','Use the bottom bar to color the globe by GDP, population, growth, CO₂ and more.','#lens'],['🧰 More to explore','These buttons: nearby history, travel map, real Earth, games and rankings.','#plusBar']],
+ es:[['🖐️ Gira el globo','Arrastra para girar; rueda o pellizca para hacer zoom.',null],['👆 Toca un país','Toca cualquier país para ver su PIB, población, esperanza de vida y más.',null],['🗂️ Cambia de capa','En la barra inferior colorea el globo por PIB, población, crecimiento, CO₂ y más.','#lens'],['🧰 Más para explorar','Estos botones: historia cercana, mapa de viajes, Tierra real, juegos y rankings.','#plusBar']]}[LG];
+const B={zh:['下一步','开始玩','跳过'],en:['Next','Start','Skip'],es:['Siguiente','Empezar','Saltar']}[LG];
+const st=document.createElement('style');st.textContent='#tour{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;width:min(330px,88vw);background:rgba(14,20,28,.96);border:1.5px solid rgba(212,168,76,.8);border-radius:14px;padding:16px 18px 14px;color:#f3e3b8;font:14px/1.6 sans-serif;box-shadow:0 10px 40px rgba(0,0,0,.6)}#tour h4{margin:0 0 6px;font-size:16px;color:#ffd86b}#tour .tb{display:flex;align-items:center;gap:8px;margin-top:12px}#tour .dots{flex:1;color:rgba(243,227,184,.45);letter-spacing:3px}#tour button{border:0;border-radius:16px;padding:6px 14px;font:inherit;cursor:pointer}#tour .nx{background:#d4a84c;color:#1a1408;font-weight:700}#tour .sk{background:none;color:rgba(243,227,184,.6)}.tourHi{outline:3px solid #ffd86b!important;outline-offset:3px;border-radius:12px;animation:tourP 1.2s ease-in-out infinite}@keyframes tourP{50%{outline-color:rgba(255,216,107,.25)}}';document.head.appendChild(st);
+let i=0,box=null,hi=null;
+const done=()=>{try{localStorage.setItem(K,'1')}catch(e){}if(hi)hi.classList.remove('tourHi');if(box)box.remove();box=null;window.__ev&&__ev('globe_click','tour:'+(i>=S.length-1?'done':'skip@'+(i+1)))};
+const show=()=>{if(hi){hi.classList.remove('tourHi');hi=null}const [t,d,sel]=S[i];const el=sel&&document.querySelector(sel);
+ if(!box){box=document.createElement('div');box.id='tour';document.body.appendChild(box)}
+ box.innerHTML=`<h4>${t}</h4><div>${d}</div><div class="tb"><span class="dots">${S.map((_,k)=>k===i?'●':'○').join('')}</span><button class="sk">${B[2]}</button><button class="nx">${i<S.length-1?B[0]:B[1]}</button></div>`;
+ if(el&&el.getClientRects().length){el.classList.add('tourHi');hi=el;const r=el.getBoundingClientRect();const bw=box.offsetWidth,bh=box.offsetHeight;
+  if(sel==='#lens'){box.style.top=Math.max(70,r.top-bh-16)+'px';box.style.left='50%';box.style.transform='translateX(-50%)'}
+  else{box.style.top=Math.max(70,r.top)+'px';box.style.left=(r.left<innerWidth/2?Math.min(innerWidth-bw-10,r.right+14):Math.max(10,r.left-bw-16))+'px';box.style.transform='none'}}
+ else{box.style.top='50%';box.style.left='50%';box.style.transform='translate(-50%,-50%)'}
+ box.querySelector('.sk').onclick=done;box.querySelector('.nx').onclick=()=>{if(i<S.length-1){i++;show()}else done()}};
+const go=()=>{if(document.body.classList.contains('game')||document.getElementById('boot'))return setTimeout(go,800);show()};
+setTimeout(go,1800);
+}catch(e){console.warn('tour',e)}})();
 
 ;(()=>{try{const top=document.getElementById('top');const L=[...top.querySelectorAll('a.sw[href^="/map/"]')];if(L.length<4)return;const b=document.createElement('button');b.className='sw';b.id='ctyMenuBtn';b.textContent='🗺 ▾';b.title=L.map(a=>a.title).slice(0,3).join(' · ')+' …';const p=document.createElement('div');p.id='ctyMenu';L.forEach(a=>p.appendChild(a));top.appendChild(b);document.body.appendChild(p);b.onclick=e=>{e.stopPropagation();p.classList.toggle('on')};document.addEventListener('click',e=>{if(!p.contains(e.target))p.classList.remove('on')})}catch(e){console.warn('ctyMenu',e)}})();
 const __CL={"btn": "Imagen del resultado", "right": "aciertos", "streak": "racha", "ans": "Respuesta", "scan": "Escanea y juega", "save": "Mantén pulsado para guardar, o descárgala y compártela", "dl": "⬇ Descargar", "share": "📤 Compartir", "close": "Cerrar", "played": "Jugadas", "win": "Aciertos", "cur": "Racha", "of": "rondas", "guess": "Puntos", "endless": "Aciertos", "duel": "Mejor racha"},__MAPNAME="Globo Civ";
