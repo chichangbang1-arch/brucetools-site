@@ -1466,6 +1466,14 @@ const _sh=syncHash;syncHash=function(){_sh();if(lens==='hist'&&HD){const h=locat
 document.head.insertAdjacentHTML('beforeend','<style>body.histon #tl,body.histon #tlYear,body.histon #tlTop{display:none!important}</style>');
 const q=new URLSearchParams((window.__H0||'').replace(/^#/,''));if(q.get('l')==='hist'){if(q.get('hy'))pendY=+q.get('hy');setTimeout(()=>setLens('hist'),300)}
 }catch(e){console.warn('hist',e)}})();
+// ---------- 弹出面板统一加 × 关闭（地震列表、故事巡游菜单） ----------
+;(()=>{try{
+const st=document.createElement('style');st.textContent='.xcl{position:absolute;top:4px;right:6px;width:28px;height:28px;border:0;border-radius:50%;background:rgba(255,255,255,.08);color:#e9e2cf;font-size:18px;line-height:28px;text-align:center;cursor:pointer;z-index:2;padding:0}.xcl:hover{background:rgba(217,178,95,.3)}#qList,#tourMenu{padding-top:34px!important}';document.head.appendChild(st);
+const T=[['qList',()=>{const b=[...document.querySelectorAll('#plusBar button')].find(b=>b.textContent.startsWith('🌋'));b?b.click():(document.getElementById('qList').style.display='none')}],
+ ['tourMenu',()=>{document.getElementById('tourMenu').style.display='none'}]];
+const fix=()=>{for(const [id,f] of T){const el=document.getElementById(id);if(!el||el.style.display!=='block'||el.querySelector(':scope>.xcl'))continue;if(getComputedStyle(el).position==='static')el.style.position='relative';const x=document.createElement('button');x.className='xcl';x.type='button';x.textContent='×';x.setAttribute('aria-label','close');x.onclick=e=>{e.stopPropagation();f()};el.prepend(x)}};
+setInterval(fix,400);
+}catch(e){console.warn('xcl',e)}})();
 
 ;(()=>{try{const top=document.getElementById('top');const L=[...top.querySelectorAll('a.sw[href^="/map/"]')];if(L.length<4)return;const b=document.createElement('button');b.className='sw';b.id='ctyMenuBtn';b.textContent='🗺 ▾';b.title=L.map(a=>a.title).slice(0,3).join(' · ')+' …';const p=document.createElement('div');p.id='ctyMenu';L.forEach(a=>p.appendChild(a));top.appendChild(b);document.body.appendChild(p);b.onclick=e=>{e.stopPropagation();p.classList.toggle('on')};document.addEventListener('click',e=>{if(!p.contains(e.target))p.classList.remove('on')})}catch(e){console.warn('ctyMenu',e)}})();
 const __CL={"btn": "Result card", "right": "correct", "streak": "streak", "ans": "Answer", "scan": "Scan to play", "save": "Long-press to save, or download and share", "dl": "⬇ Download", "share": "📤 Share", "close": "Close", "played": "Played", "win": "Win rate", "cur": "Streak", "of": "rounds", "guess": "Score", "endless": "Correct", "duel": "Best streak"},__MAPNAME="Civ Globe";
