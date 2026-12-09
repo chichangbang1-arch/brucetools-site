@@ -1,11 +1,11 @@
 {
-  "version": "3.3.24",
+  "version": "3.3.26",
   "min_supported_version": "3.2.0",
-  "release_date": "2026-11-24",
+  "release_date": "2026-12-09",
   "channel": "stable",
-  "notes_zh": "新增：一键反馈——点「意见反馈」或在「任务故障诊断」里点「发送给开发者」，问题直接发给开发者（可选附带诊断信息，不含任何登录信息）。改进：视频号视频拿不到播放地址时（已删除、不公开、直播回放或付费）提示更清楚。",
-  "installer_url": "https://download.brucetools.com/BlueWhaleDownloader_Setup_v3.3.24_preview_20261124.exe",
-  "installer_sha256": "2702fbc2d6370e1c9f975cdf19b31039baaa135403dc5770308da82677dafb2f",
-  "installer_size": 200968303,
-  "signature": "PXiZtJs1tbNv94GJXRFrG73nAGnGZ9kP+kKsWiW/LCuVvkyD6U3H+Zl4AsKcfh//eUNAC8c1tZMNBtec02nPCg=="
+  "notes_zh": "修复：B站视频解析报 412、下载失败。现在首次解析 B站 会在后台自动通过网站验证（约 1–2 分钟，按钮会提示），之后 20 分钟内再解析很快；海外线路改为分块下载，不再中途失败。",
+  "installer_url": "https://download.brucetools.com/BlueWhaleDownloader_Setup_v3.3.26_preview_20261208.exe",
+  "installer_sha256": "02b49ecd3b9ae595e1213363b91295e17e43f3a0cde3d65311564d122794ad84",
+  "installer_size": 200992558,
+  "signature": "2nXQU5w0IU70az8hJJiDFu329B13pr0flQrcYupvD+2dCrJosJtu3b6Bi6BOatiOXr1ynDyfOK84KWLsxbZSAw=="
 }
