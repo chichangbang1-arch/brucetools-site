@@ -211,8 +211,8 @@ function render(){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#05080d';ctx.
  if(cellPx>(window.__gDecoPx||16)&&lens==='terrain'&&!REAL){const hs=cellPx*0.55;for(const k of (window.__gDecoSort?vis.slice().sort((a,b)=>PY[a]-PY[b]):vis)){if(CC[k]===OCEAN||PZ[k]<0.25)continue;deco(k,PX[k],PY[k],hs)}}
  // borders
  const edge=(k,i)=>{const L=G.corn[k];const a=L[i],b=L[(i+1)%L.length];ctx.moveTo(TX[a],TY[a]);ctx.lineTo(TX[b],TY[b])};
- ctx.beginPath();for(const k of vis){const c=CC[k];if(c===OCEAN)continue;const nb=G.nb[k];for(let i=0;i<nb.length;i++){const n=nb[i];if(CC[n]!==c&&CC[n]!==OCEAN&&n>k)edge(k,i)}}
- ctx.strokeStyle=REAL&&!DATAL?'rgba(255,236,190,.5)':lens==='terrain'?'rgba(255,236,190,.75)':'rgba(15,20,25,.85)';ctx.lineWidth=REAL&&!DATAL?Math.max(0.7,Math.min(1.4,cellPx*0.06)):Math.max(0.8,Math.min(2.2,cellPx*0.09));ctx.stroke();
+ if(lens!=='hist'){ctx.beginPath();for(const k of vis){const c=CC[k];if(c===OCEAN)continue;const nb=G.nb[k];for(let i=0;i<nb.length;i++){const n=nb[i];if(CC[n]!==c&&CC[n]!==OCEAN&&n>k)edge(k,i)}}
+ ctx.strokeStyle=REAL&&!DATAL?'rgba(255,236,190,.5)':lens==='terrain'?'rgba(255,236,190,.75)':'rgba(15,20,25,.85)';ctx.lineWidth=REAL&&!DATAL?Math.max(0.7,Math.min(1.4,cellPx*0.06)):Math.max(0.8,Math.min(2.2,cellPx*0.09));ctx.stroke();}
  // China ten-dash line (official)
  drawDash();
  if(lens==='cities')drawGC();
@@ -224,7 +224,7 @@ function render(){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#05080d';ctx.
  if(window.__gSky)try{window.__gSky(cellPx,vis)}catch(e){}
  // limb shading
  g=ctx.createRadialGradient(cx-R*0.25,cy-R*0.3,R*0.2,cx,cy,R*1.01);g.addColorStop(0,'rgba(255,255,255,.06)');g.addColorStop(0.65,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,5,15,.55)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,R*1.005,0,7);ctx.fill();
- drawLabels(cellPx);
+ if(lens!=='hist')drawLabels(cellPx);
  if(window.__gPost)try{window.__gPost()}catch(e){}
  if(window.__pin)try{drawPin()}catch(e){}
 }
@@ -1402,6 +1402,70 @@ S.onkeydown=e=>{if(e.key==='Enter'){const d=SG.querySelector('[data-i],[data-p],
 render=function(){const k=view.lon.toFixed(3)+','+view.lat.toFixed(3)+','+view.z.toFixed(4);const now=performance.now();if(k!==last){last=k;lastT=now}
  window.__MOV=now-lastT<250;_r();if(window.__MOV){clearTimeout(tm);tm=setTimeout(()=>{window.__MOV=false;lastT=0;_r()},320)}};
 }catch(e){console.warn('perf',e)}})();
+// ---------- 历史疆域：Cliopatria（Seshat，CC BY 4.0）历代政权范围，拖时间轴看公元前 3400 年到 1945 年 ----------
+;(()=>{try{
+const LG=/\/world\/es\//.test(location.pathname)?'es':/\/world\/en\//.test(location.pathname)?'en':'zh';
+const T={zh:{t:'历史疆域',play:'▶ 播放',pause:'⏸ 暂停',load:'正在载入历史疆域…',none:'无记录政权',area:'约 {a} 万平方公里（按格子估算）',span:'存续 {a} – {b}',more:'百度百科',src:'数据：Cliopatria 历代政权疆域（Seshat 全球历史数据库，CC BY 4.0），格子化显示，边界为近似。中国部分按中国官方立场调整：元朝起西藏归中央政权管辖；1946 年前外蒙古属中国；日本侵占区、日据台湾单独标注。',hint:'拖动时间轴，或点地图上的政权查看',era:[['秦汉',-200],['唐',700],['宋',1100],['元',1300],['明',1500],['清',1800],['民国',1930]]},
+ en:{t:'History',play:'▶ Play',pause:'⏸ Pause',load:'Loading historical borders…',none:'No recorded polity',area:'≈ {a}k km² (cell estimate)',span:'Existed {a} – {b}',more:'Wikipedia',src:'Data: Cliopatria historical polities (Seshat Global History Databank, CC BY 4.0), shown on hex cells; borders approximate. China adjusted to the official Chinese position: Tibet under the central government from the Yuan; Outer Mongolia part of China before 1946; Japanese-occupied areas and Japanese-ruled Taiwan labelled separately.',hint:'Drag the timeline or tap a realm',era:[['Rome',100],['600',600],['1000',1000],['Mongols',1250],['1500',1500],['1800',1800],['1930',1930]]},
+ es:{t:'Historia',play:'▶ Reproducir',pause:'⏸ Pausa',load:'Cargando fronteras históricas…',none:'Sin entidad registrada',area:'≈ {a} mil km² (estimación)',span:'Existió {a} – {b}',more:'Wikipedia',src:'Datos: Cliopatria, entidades políticas históricas (Seshat Global History Databank, CC BY 4.0), en celdas hexagonales; fronteras aproximadas. China ajustada a la posición oficial china: Tíbet bajo el gobierno central desde los Yuan; Mongolia Exterior parte de China antes de 1946; zonas ocupadas por Japón y Taiwán bajo dominio japonés marcadas aparte.',hint:'Arrastra la línea de tiempo o toca un reino',era:[['Roma',100],['600',600],['1000',1000],['Mongoles',1250],['1500',1500],['1800',1800],['1930',1930]]}}[LG];
+const fy=y=>LG==='zh'?(y<0?'公元前'+(-y)+'年':y+'年'):LG==='es'?(y<0?(-y)+' a. C.':y+''):(y<0?(-y)+' BCE':y+'');
+const fyS=y=>LG==='zh'?(y<0?'前'+(-y):''+y):LG==='es'?(y<0?(-y)+' a. C.':''+y):(y<0?(-y)+' BCE':''+y);
+LENS.hist={t:'🏺 '+T.t};
+const lb=$('lens');const btn=document.createElement('button');btn.dataset.l='hist';btn.textContent='🏺 '+T.t;const gb=lb.querySelector('[data-l="gdpT"]');lb.insertBefore(btn,gb?gb.nextSibling:null);
+let HD=null,LD=null,SN=[],LI=null,cur=null,si=0,COL=[],LAB=null,hp=-1,play=false,pl=0;
+const st=document.createElement('style');st.textContent=`#hTL{position:fixed;left:50%;transform:translateX(-50%);bottom:66px;z-index:6;display:none;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px 12px;width:min(640px,calc(100% - 24px));box-sizing:border-box;flex-wrap:wrap}
+#hTL input{flex:1;min-width:140px;accent-color:#d9b25a}#hTL button{background:#2a210f;border:1px solid var(--gold);color:var(--gold2);border-radius:8px;padding:5px 10px;cursor:pointer;font-family:inherit;font-size:13px}
+#hTL .era{display:flex;gap:4px;width:100%;justify-content:center;flex-wrap:wrap}#hTL .era button{background:transparent;border-color:var(--line);color:var(--txt);padding:2px 8px;font-size:12px}
+#hYear{position:fixed;left:50%;transform:translateX(-50%);top:58px;z-index:6;display:none;font:700 30px/1.1 "Noto Serif SC","Songti SC",serif;color:#f3d58c;text-shadow:0 2px 6px #000;pointer-events:none;text-align:center}
+#hYear small{display:block;font:12px sans-serif;color:#c9c1aa;margin-top:4px}
+body.histon #hint{display:none!important}@media(max-width:700px){#hTL{bottom:58px}#hYear{font-size:22px;top:96px}#hYear small{display:none}body.histon #legend{display:none!important}}`;document.head.appendChild(st);
+const bar=document.createElement('div');bar.id='hTL';bar.innerHTML=`<button id="hPlay">${T.play}</button><input id="hR" type="range" min="0" value="0" step="0.01"><div class="era">${T.era.map(e=>`<button data-y="${e[1]}">${e[0]}</button>`).join('')}</div>`;document.body.appendChild(bar);
+const yl=document.createElement('div');yl.id='hYear';document.body.appendChild(yl);
+const dec=b=>{const s=atob(b),a=new Uint16Array(s.length/2);for(let i=0;i<a.length;i++)a[i]=s.charCodeAt(2*i)|s.charCodeAt(2*i+1)<<8;return a};
+function hue(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+const load=()=>LD||(LD=fetch('/map/world/hist.json').then(r=>r.json()).then(j=>{HD=j;const L=dec(j.L);LI=new Int32Array(N).fill(-1);L.forEach((c,i)=>LI[c]=i);let s=dec(j.S0);SN=[s];for(const d of j.D){const a=dec(d);s=s.slice();for(let i=0;i<a.length;i+=2)s[a[i]]=a[i+1];SN.push(s)}
+ COL=j.P.map(p=>{const h=hue(p[1]);return `hsl(${h%360},${38+(h>>9)%22}%,${44+(h>>17)%16}%)`});
+ const fix={'Qing Dynasty':'hsl(43,62%,50%)','Ming Dynasty':'hsl(2,52%,50%)','Yuan Dynasty':'hsl(205,45%,48%)','Republic of China':'hsl(4,55%,52%)','Han Dynasty':'hsl(14,58%,48%)','Tang Dynasty':'hsl(38,60%,50%)','Song Dynasty':'hsl(160,32%,46%)','Roman Empire':'hsl(330,40%,45%)'};j.P.forEach((p,i)=>{if(fix[p[1]])COL[i]=fix[p[1]]});return j}));
+function snapAt(t){si=Math.max(0,Math.min(SN.length-1,Math.round(t)));cur=SN[si];LAB=null}
+function setT(t,noHash){if(!HD)return;snapAt(t);$('hR').value=t;const y=HD.Y[si];yl.innerHTML=fy(y)+`<small>${T.hint}</small>`;draw();if(!noHash)syncHash()}
+function labels(){if(LAB)return LAB;const n=HD.P.length+1,sx=new Float64Array(n),sy=new Float64Array(n),sz=new Float64Array(n),ct=new Int32Array(n);
+ for(let k=0;k<N;k++){const i=LI[k];if(i<0)continue;const v=cur[i];if(!v)continue;sx[v]+=G.P[k*3];sy[v]+=G.P[k*3+1];sz[v]+=G.P[k*3+2];ct[v]++}
+ const best=new Int32Array(n).fill(-1),bd=new Float64Array(n).fill(-9);
+ for(let k=0;k<N;k++){const i=LI[k];if(i<0)continue;const v=cur[i];if(!v)continue;const m=Math.hypot(sx[v],sy[v],sz[v])||1;const d=(G.P[k*3]*sx[v]+G.P[k*3+1]*sy[v]+G.P[k*3+2]*sz[v])/m;if(d>bd[v]){bd[v]=d;best[v]=k}}
+ const out=[];for(let v=1;v<n;v++)if(ct[v])out.push({v,k:best[v],n:ct[v]});out.sort((a,b)=>b.n-a.n);return LAB=out}
+const pv=k=>{if(!cur||k<0||!LI)return 0;const i=LI[k];return i<0?0:cur[i]};
+const nm=v=>{const p=HD.P[v-1];return LG==='zh'?p[0]:LG==='es'?p[2]:p[1]};
+const _cc=cellCol;cellCol=function(k){if(lens!=='hist')return _cc(k);if(CC[k]===OCEAN)return '#163452';if(!cur)return '#3a3d40';const v=pv(k);return v?COL[v-1]:'#4a4640'};
+const _lg=legend;legend=function(){if(lens!=='hist')return _lg();$('legend').classList.remove('terr');$('legend').innerHTML=`<div class="t">🏺 ${T.t}</div><div style="max-width:250px;font-size:11.5px;line-height:1.5;opacity:.8">${HD?T.src:T.load}</div>`};
+const _gp=window.__gPost;window.__gPost=function(){if(_gp)try{_gp()}catch(e){}if(lens!=='hist'||!cur)return;const cellPx=R*SPACING;ctx.save();
+ ctx.beginPath();for(let k=0;k<N;k++){if(PZ[k]<0||LI[k]<0)continue;const a=pv(k);const nb=G.nb[k],L=G.corn[k];for(let i=0;i<nb.length;i++){const n=nb[i];if(n<k&&LI[n]>=0)continue;if(LI[n]<0&&!a)continue;if(pv(n)!==a){const p=L[i],q=L[(i+1)%L.length];ctx.moveTo(TX[p],TY[p]);ctx.lineTo(TX[q],TY[q])}}}
+ ctx.strokeStyle='rgba(25,15,5,.8)';ctx.lineWidth=Math.max(0.7,Math.min(2,cellPx*0.08));ctx.stroke();
+ if(hp>0){ctx.beginPath();for(let k=0;k<N;k++){if(PZ[k]<0||pv(k)!==hp)continue;const nb=G.nb[k],L=G.corn[k];for(let i=0;i<nb.length;i++)if(pv(nb[i])!==hp){const p=L[i],q=L[(i+1)%L.length];ctx.moveTo(TX[p],TY[p]);ctx.lineTo(TX[q],TY[q])}}ctx.strokeStyle='#ffe08a';ctx.lineWidth=2.4;ctx.stroke()}
+ ctx.textAlign='center';ctx.textBaseline='middle';const boxes=[];const cw=LG==='zh'?1:0.58;
+ for(const o of labels()){if(PZ[o.k]<0.15)continue;const x=PX[o.k],y=PY[o.k];if(x<0||x>W||y<50||y>H-60)continue;const span=Math.sqrt(o.n)*cellPx;if(span<26)continue;
+  const t=nm(o.v);const fs=Math.max(10,Math.min(24,span*0.16));const bw=t.length*fs*cw+6,bh=fs*1.3;if(boxes.some(b=>Math.abs(b[0]-x)<(b[2]+bw)/2&&Math.abs(b[1]-y)<(b[3]+bh)/2))continue;boxes.push([x,y,bw,bh]);
+  ctx.font=`700 ${fs}px "Noto Serif SC","Songti SC","PingFang SC",serif`;ctx.lineWidth=3;ctx.strokeStyle='rgba(20,12,4,.85)';ctx.fillStyle='#fff3d6';ctx.strokeText(t,x,y);ctx.fillText(t,x,y)}
+ ctx.restore()};
+function info(v,k){const p=HD.P[v-1];let c=0;for(let i=0;i<cur.length;i++)if(cur[i]===v)c++;const a=Math.round(c*510e6/N/1e4);
+ const wl=LG==='zh'?`https://baike.baidu.com/item/${encodeURIComponent(p[0])}`:p[3]?`https://${LG==='es'?'es':'en'}.wikipedia.org/wiki/${encodeURIComponent(LG==='es'&&p[2]?p[2]:p[3])}`:'';
+ const P=$('panel');P.innerHTML=`<div class="hd"><b style="font-size:20px;color:#f3d58c">${nm(v)}</b>${LG==='zh'?`<div style="opacity:.7;font-size:12px">${p[1]}</div>`:''}<button id="pclose" style="position:absolute;right:10px;top:8px">×</button></div>
+ <div style="margin:10px 0;line-height:1.8">📅 ${fy(HD.Y[si])}<br>🗺 ${T.area.replace('{a}',a.toLocaleString())}<br>⏳ ${T.span.replace('{a}',fyS(p[4])).replace('{b}',p[5]>=2024?'—':fyS(p[5]))}</div>${wl?`<a href="${wl}" target="_blank" rel="noopener" style="color:#8fc3ff">${T.more} ↗</a>`:''}<div class="note" style="margin-top:10px">${T.src}</div>`;
+ P.style.display='block';document.body.classList.add('po');$('pclose').onclick=()=>{hp=-1;closePanel()};resize();draw()}
+const _ck=click;click=function(e){if(lens!=='hist'||GAME)return _ck(e);const k=cellAt(e);const v=pv(k);if(!v){hp=-1;if(panelOpen())closePanel();draw();return}spin=false;hp=v;info(v,k);try{window.__ev&&__ev('globe_click','hist:'+HD.P[v-1][1])}catch(_){}};
+const _hv=hover;hover=function(e){if(lens!=='hist'||GAME)return _hv(e);if(e.pointerType==='touch')return;const k=cellAt(e);const v=pv(k);if(hov>=0){hov=-1;draw()}if(!v){$('tip').style.display='none';cv.style.cursor='grab';return}cv.style.cursor='pointer';$('tip').innerHTML=`<b style="color:#f3d58c">${nm(v)}</b><br><span style="color:#9aa3a8">${fy(HD.Y[si])}</span>`;$('tip').style.display='block';$('tip').style.left=(e.clientX+14)+'px';$('tip').style.top=(e.clientY+14)+'px'};
+function stop(){play=false;$('hPlay').textContent=T.play}
+function tick(ts){if(!play)return;if(pl){let t=+$('hR').value+(ts-pl)/450;if(t>=SN.length-1){setT(SN.length-1,true);stop();syncHash();return}setT(t,true)}pl=ts;requestAnimationFrame(tick)}
+$('hPlay').onclick=()=>{if(play){stop();syncHash();return}if(+$('hR').value>=SN.length-1)setT(0,true);play=true;pl=0;$('hPlay').textContent=T.pause;requestAnimationFrame(tick)};
+$('hR').oninput=e=>{stop();setT(+e.target.value)};
+bar.querySelector('.era').onclick=e=>{const b=e.target.closest('button');if(!b||!HD)return;stop();const y=+b.dataset.y;let i=0;HD.Y.forEach((v,j)=>{if(Math.abs(v-y)<Math.abs(HD.Y[i]-y))i=j});setT(i)};
+const _sk=window.__gSky;window.__gSky=(a,b)=>{if(lens==='hist'){try{PT.show(0)}catch(e){}return}if(_sk)_sk(a,b)};
+let pendY=null;
+const _sl=setLens;setLens=function(l){const on=l==='hist';bar.style.display=on?'flex':'none';yl.style.display=on?'block':'none';document.body.classList.toggle('histon',on);if(!on){stop();hp=-1}
+ _sl(l);if(on){if(panelOpen())closePanel();load().then(()=>{$('hR').max=SN.length-1;let i=SN.length-1;if(pendY!=null){HD.Y.forEach((v,j)=>{if(Math.abs(v-pendY)<Math.abs(HD.Y[i]-pendY))i=j});pendY=null}else if(cur)i=si;else{const d=HD.Y.indexOf(1300);i=d>=0?d:i}setT(i,true);legend();syncHash()}).catch(()=>{})}};
+const _sh=syncHash;syncHash=function(){_sh();if(lens==='hist'&&HD){const h=location.hash.replace(/^#/,'');history.replaceState(null,'',location.pathname+'#'+(h?h+'&':'')+'hy='+HD.Y[si])}};
+document.head.insertAdjacentHTML('beforeend','<style>body.histon #tl,body.histon #tlYear,body.histon #tlTop{display:none!important}</style>');
+const q=new URLSearchParams((window.__H0||'').replace(/^#/,''));if(q.get('l')==='hist'){if(q.get('hy'))pendY=+q.get('hy');setTimeout(()=>setLens('hist'),300)}
+}catch(e){console.warn('hist',e)}})();
 
 ;(()=>{try{const top=document.getElementById('top');const L=[...top.querySelectorAll('a.sw[href^="/map/"]')];if(L.length<4)return;const b=document.createElement('button');b.className='sw';b.id='ctyMenuBtn';b.textContent='🗺 ▾';b.title=L.map(a=>a.title).slice(0,3).join(' · ')+' …';const p=document.createElement('div');p.id='ctyMenu';L.forEach(a=>p.appendChild(a));top.appendChild(b);document.body.appendChild(p);b.onclick=e=>{e.stopPropagation();p.classList.toggle('on')};document.addEventListener('click',e=>{if(!p.contains(e.target))p.classList.remove('on')})}catch(e){console.warn('ctyMenu',e)}})();
 const __CL={"btn": "Result card", "right": "correct", "streak": "streak", "ans": "Answer", "scan": "Scan to play", "save": "Long-press to save, or download and share", "dl": "⬇ Download", "share": "📤 Share", "close": "Close", "played": "Played", "win": "Win rate", "cur": "Streak", "of": "rounds", "guess": "Score", "endless": "Correct", "duel": "Best streak"},__MAPNAME="Civ Globe";
