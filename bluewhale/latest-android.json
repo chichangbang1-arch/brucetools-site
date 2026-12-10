@@ -1,0 +1,22 @@
+{
+  "version": "0.1.2",
+  "versionCode": 3,
+  "notes_zh": "新增：App 内自动更新。以后有新版会自动提醒，一键下载安装。",
+  "apks": {
+    "arm64-v8a": {
+      "url": "https://download.brucetools.com/BlueWhale_Android_v0.1.2_arm64-v8a.apk",
+      "sha256": "467ce44f2c95f54527bd43e12b3803e043928cbcd1b34d288c7b2ba19e8b131c",
+      "size": 74981053
+    },
+    "armeabi-v7a": {
+      "url": "https://download.brucetools.com/BlueWhale_Android_v0.1.2_armeabi-v7a.apk",
+      "sha256": "024c82d4b87635cf4a5b55aae290d190a3d4a2958c98ec7ec87899935b2f4251",
+      "size": 68329163
+    },
+    "universal": {
+      "url": "https://download.brucetools.com/BlueWhale_Android_v0.1.2_universal.apk",
+      "sha256": "fb5bfc3abca812b65a848b2b222df8b2716d58989a96ce5596a95f1b4d5618c3",
+      "size": 171627218
+    }
+  }
+}
