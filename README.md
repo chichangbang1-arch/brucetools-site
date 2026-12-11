@@ -4,7 +4,7 @@ brucetools.com 的静态站点源码。
 
 - `index.html` — 首页
 - `bluewhale/index.html` — 蓝鲸视频下载器下载页
-- `wubi/index.html` — 蓝鲸五笔（Mac 鼠须管 / Windows 小狼毫，86 五笔配置包）下载与教程页；`wubi/bluewhale-wubi-mac.zip` 和 `wubi/bluewhale-wubi-win.zip` 是配置包本体，换包后要同步页面里的 SHA-256。Windows 包的 `install.bat` 必须保持纯 ASCII（中文提示都在带 BOM 的 `install.ps1` 里），部署程序要用精确参数 `/deploy` 调用
+- `wubi/index.html` — 蓝鲸五笔（Mac 鼠须管 / Windows 小狼毫，86 五笔配置包）下载与教程页；`wubi/bluewhale-wubi-setup.exe` 是 Windows 一键安装程序（NSIS，脚本在 `scripts/wubi-setup.nsi`，内含小狼毫 0.17.4 官方安装程序，用 `makensis` 编译），`wubi/bluewhale-wubi-mac.zip` 和 `wubi/bluewhale-wubi-win.zip` 是配置包，换包后要同步页面里的 SHA-256。Windows 包的 `install.bat` 必须保持纯 ASCII（中文提示都在带 BOM 的 `install.ps1` 里），部署程序要用精确参数 `/deploy` 调用
 - `assets/` — 样式、脚本、图片
 - `_headers` — Cloudflare Pages 响应头配置
 

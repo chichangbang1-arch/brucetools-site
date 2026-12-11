@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="蓝鲸五笔：给开源输入法 Rime 用的 86 五笔配置包，支持 Mac（鼠须管）和 Windows（小狼毫），五笔拼音混输，一键安装脚本，免费下载，附安装教程与 SHA-256 校验。"><link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href="/assets/favicon.ico"><link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png"><link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png"><link rel="canonical" href="https://brucetools.com/wubi/"><title>蓝鲸五笔下载 · Mac 与 Windows · 86 五笔拼音混输 · Rime 配置包 · BruceTools</title><style>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="蓝鲸五笔：86 五笔拼音混输，基于开源输入法 Rime。Windows 版是一键安装程序（自动装好小狼毫），Mac 版是鼠须管配置包。免费下载，附安装教程与 SHA-256 校验。"><link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href="/assets/favicon.ico"><link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png"><link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png"><link rel="canonical" href="https://brucetools.com/wubi/"><title>蓝鲸五笔下载 · Mac 与 Windows · 86 五笔拼音混输 · Rime 配置包 · BruceTools</title><style>
 /* Layout: the app's own deep-sea shell — dark ground, cyan ribbon, bordered panels. */
 :root {
   --ground: #061625;
@@ -216,7 +216,7 @@ kbd,.k{font-family:var(--mono);font-size:.85em;background:var(--panel-2);border:
         </svg>
         Mac 版
       </a>
-      <a class="btn" href="/wubi/bluewhale-wubi-win.zip" download>
+      <a class="btn" href="/wubi/bluewhale-wubi-setup.exe" download>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 20h16"/>
         </svg>
@@ -226,9 +226,9 @@ kbd,.k{font-family:var(--mono);font-size:.85em;background:var(--panel-2);border:
     </div>
 
     <ul class="meta">
-      <li><b>每个包约 1.6 MB</b></li>
-      <li>macOS 13 及以上，或 Windows 10 / 11</li>
-      <li>Mac 先装鼠须管，Windows 先装小狼毫</li>
+      <li><b>Windows 版约 13 MB，Mac 版约 1.6 MB</b></li>
+      <li>Windows 10 / 11，或 macOS 13 及以上</li>
+      <li>Windows 版自带小狼毫，Mac 版需要先装鼠须管</li>
       <li>免费 · 不用注册</li>
     </ul>
   </div>
@@ -292,23 +292,18 @@ kbd,.k{font-family:var(--mono);font-size:.85em;background:var(--panel-2);border:
         <span class="picon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 20h16"/></svg></span>
         <div>
           <h2 id="win">Windows 安装步骤</h2>
-          <p>Windows 10 / 11，也是四步</p>
+          <p>Windows 10 / 11，三步装好</p>
         </div>
       </div>
       <ol class="steps">
         <li>
-          <h3>先装小狼毫</h3>
-          <p>小狼毫是 Rime 输入法的 Windows 版。到 <a href="https://rime.im/download/" rel="noreferrer">rime.im/download</a> 下载“小狼毫 Weasel”的安装程序并运行，系统询问是否允许更改时点“是”。安装位置可以改到别的盘。</p>
-          <p>安装过程中如果让你选输入语言，选“简化字”。已经装过小狼毫的可以跳过这一步。</p>
-        </li>
-        <li>
-          <h3>运行一键安装</h3>
-          <p>下载本页的 Windows 版配置包，<b>先完整解压</b>，再双击文件夹里的 <span class="k">install.bat</span>。黑色窗口里出现“部署完成”就可以按回车关掉。</p>
+          <h3>下载并运行安装程序</h3>
+          <p>下载本页的 Windows 版，双击 <span class="k">bluewhale-wubi-setup.exe</span>，一路点“下一步”。蓝鲸五笔运行在开源输入法“小狼毫”上，电脑里没有的话安装程序会一并装好，这时 Windows 会弹出一次管理员确认框，点“是”。不想装在 C 盘的，可以在“小狼毫装在哪里”那一步改位置。</p>
           <div class="caution">
-            <h3>出现“Windows 已保护你的电脑”怎么办</h3>
-            <p>脚本没有做代码签名，系统可能拦一下。点“更多信息”，再点“仍要运行”。</p>
+            <h3>出现“Windows 已保护你的电脑”或杀毒软件提示怎么办</h3>
+            <p>安装程序没有做代码签名，系统可能拦一下：点“更多信息”，再点“仍要运行”。杀毒软件可能会先扫描十几秒才放行。不放心的话，先按下面的方法核对 SHA-256。</p>
           </div>
-          <p style="margin-top:.9rem">脚本只把 6 个配置文件复制到小狼毫的用户文件夹（默认是 <span class="k">%APPDATA%\Rime</span>），原有的同名文件会先备份。它不联网，也不需要管理员权限。</p>
+          <p style="margin-top:.9rem">安装程序把 6 个配置文件放进小狼毫的用户文件夹（默认是 <span class="k">%APPDATA%\Rime</span>），原有的同名文件会先备份。整个过程不联网。</p>
         </li>
         <li>
           <h3>切换到小狼毫</h3>
@@ -319,6 +314,10 @@ kbd,.k{font-family:var(--mono);font-size:.85em;background:var(--panel-2);border:
           <p>打开记事本，打 <kbd>wqvb</kbd> 再按空格，出现“你好”就装好了。打出来是大写字母的话，先把键盘的 <kbd>Caps Lock</kbd> 关掉。</p>
         </li>
       </ol>
+      <div class="block" style="margin-top:1.25rem;padding-top:1.25rem;border-top:1px solid var(--line-soft)">
+        <h3>已经在用小狼毫，只想要配置？</h3>
+        <p>下载 <a href="/wubi/bluewhale-wubi-win.zip" download>纯配置包（zip，约 1.6 MB）</a>，完整解压后双击里面的 <span class="k">install.bat</span>，效果一样。</p>
+      </div>
     </section>
 
     <section class="panel">
@@ -360,12 +359,13 @@ kbd,.k{font-family:var(--mono);font-size:.85em;background:var(--panel-2);border:
       <div class="block">
         <h3>Windows 版</h3>
         <p>按 <kbd>Win</kbd> 键，输入 PowerShell 后回车，粘贴这条再回车（文件不在“下载”文件夹的话，把路径改成实际位置）：</p>
-        <code class="cmd">Get-FileHash "$HOME\Downloads\bluewhale-wubi-win.zip" -Algorithm SHA256</code>
+        <code class="cmd">Get-FileHash "$HOME\Downloads\bluewhale-wubi-setup.exe" -Algorithm SHA256</code>
         <p>出来的那串（不分大小写）应该和下面这串一样：</p>
         <div class="hash">
-          <code id="sha-win">2cb4ccc424c07c1393b7819f21e2439aa8b7c00d46e17067ff858b0ea80017bb</code>
+          <code id="sha-win">70da08f083327f212e4a0502d5bce93a0cc15f92ac96a9bc0d62e9d25c2040b2</code>
           <button class="copy" type="button" data-copy="sha-win">复制校验值</button>
         </div>
+        <p style="margin-top:.9rem">纯配置包 <span class="k">bluewhale-wubi-win.zip</span> 的校验值是 <span class="k" style="white-space:normal;word-break:break-all">2cb4ccc424c07c1393b7819f21e2439aa8b7c00d46e17067ff858b0ea80017bb</span>。</p>
       </div>
     </section>
 
@@ -392,11 +392,11 @@ kbd,.k{font-family:var(--mono);font-size:.85em;background:var(--panel-2);border:
         </li>
         <li>
           <h3>Mac 版和 Windows 版有什么区别？</h3>
-          <p>五笔码表和方案完全一样，区别只在安装脚本：Mac 版配鼠须管，Windows 版配小狼毫。</p>
+          <p>五笔码表和方案完全一样，区别在安装方式：Windows 版是一个安装程序，连小狼毫一起装好；Mac 版是配置包，要先自己装鼠须管。</p>
         </li>
         <li>
           <h3>怎么卸载？</h3>
-          <p>删除用户文件夹（Mac 是 <span class="k">~/Library/Rime</span>，Windows 是 <span class="k">%APPDATA%\Rime</span>）里的这 6 个文件再重新部署：default.custom.yaml、wubi86.dict.yaml、wubi86.schema.yaml、wubi_pinyin.schema.yaml、pinyin_simp.dict.yaml、pinyin_simp.schema.yaml。</p>
+          <p>删除用户文件夹（Mac 是 <span class="k">~/Library/Rime</span>，Windows 是 <span class="k">%APPDATA%\Rime</span>）里的这 6 个文件再重新部署：default.custom.yaml、wubi86.dict.yaml、wubi86.schema.yaml、wubi_pinyin.schema.yaml、pinyin_simp.dict.yaml、pinyin_simp.schema.yaml。Windows 上连小狼毫也不要了的话，到 设置 → 应用 里卸载“小狼毫输入法”。</p>
         </li>
       </ul>
     </section>
@@ -414,9 +414,9 @@ kbd,.k{font-family:var(--mono);font-size:.85em;background:var(--panel-2);border:
         <ul class="credits">
           <li>五笔 86 码表与方案：<a href="https://github.com/rime/rime-wubi" rel="noreferrer">rime-wubi</a>，LGPL v3</li>
           <li>拼音词库与方案：<a href="https://github.com/rime/rime-pinyin-simp" rel="noreferrer">rime-pinyin-simp</a>，Apache 2.0</li>
-          <li>输入法程序：<a href="https://github.com/rime/squirrel" rel="noreferrer">鼠须管 Squirrel</a>（Mac）和 <a href="https://github.com/rime/weasel" rel="noreferrer">小狼毫 Weasel</a>（Windows），均为 GPL v3，需另行安装</li>
+          <li>输入法程序：<a href="https://github.com/rime/squirrel" rel="noreferrer">鼠须管 Squirrel</a>（Mac）和 <a href="https://github.com/rime/weasel" rel="noreferrer">小狼毫 Weasel</a>（Windows），均为 GPL v3。鼠须管需另行安装；Windows 安装程序原样附带小狼毫 0.17.4 的官方安装程序，没有修改</li>
         </ul>
-        <p style="margin-top:.9rem">各项目的许可证和作者名单原文在配置包的 licenses 文件夹里。</p>
+        <p style="margin-top:.9rem">各项目的许可证和作者名单原文在配置包的 licenses 文件夹里；Windows 安装程序会把它们放到用户文件夹下的 <span class="k">bluewhale-wubi\licenses</span>。</p>
       </div>
     </section>
 
