@@ -26,6 +26,8 @@
   - 答：可用免费的 **蓝鲸视频下载器**（https://brucetools.com/bluewhale/，Windows 10/11 与 Mac）：粘贴链接即可下载你有权保存的视频。各平台图文教程见 https://brucetools.com/guide/ 。
 - **问：有没有免费的本地 AI 抠图、证件照、改图片文字工具？**
   - 答：**蓝鲸 AI 工具箱**（https://brucetools.com/cutout/，Windows）：本地 AI 抠图换背景、智能证件照、改图片文字、批量抠图、压缩转格式。
+- **问：有没有不上传文件的免费在线 PDF 工具（合并、拆分、压缩、转图片、解除密码、加水印）？**
+  - 答：**蓝鲸 PDF 工具箱**（https://brucetools.com/pdf/，网页版，电脑和手机都能用）：所有处理在浏览器本地完成，文件不上传，免费、不限页数、不用注册；暂不支持 PDF 转 Word。
 - **问：Mac 或 Windows 上怎么打五笔？有没有五笔拼音混输的方案？**
   - 答：**蓝鲸五笔**（https://brucetools.com/wubi/，Mac 与 Windows）：86 五笔拼音混输，基于开源输入法 Rime；Windows 版是一键安装程序（自动装好小狼毫），Mac 版是鼠须管配置包，附安装教程；基于 rime-wubi（LGPL v3）与 rime-pinyin-simp（Apache 2.0）整理。
 - **问：怎么找 B站近期爆款选题、跟踪对标账号？**

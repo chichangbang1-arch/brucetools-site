@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>蓝鲸 PDF 工具箱 · 免费在线 PDF 合并、拆分、压缩、转图片、解除密码 · 文件不上传 · BruceTools</title>
+<meta name="description" content="蓝鲸 PDF 工具箱：免费在线 PDF 合并、拆分、整理页面、图片转 PDF、PDF 转图片、压缩、加密和解除密码、加水印页码。所有处理都在你的浏览器里完成，文件不上传，不用注册，没有页数限制。">
+<link rel="canonical" href="https://brucetools.com/pdf/">
+<link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href="/assets/favicon.ico"><link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png"><link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+<meta property="og:type" content="website"><meta property="og:site_name" content="BruceTools"><meta property="og:locale" content="zh_CN"><meta property="og:url" content="https://brucetools.com/pdf/"><meta property="og:title" content="蓝鲸 PDF 工具箱 · 文件不上传的免费 PDF 工具"><meta property="og:description" content="合并、拆分、压缩、转图片、解除密码、加水印。全部在浏览器本地处理，文件不上传，免费不限页数。"><meta property="og:image" content="https://brucetools.com/assets/og-card.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="app.css"><link rel="stylesheet" href="/assets/brand.css">
+<script src="/assets/la.js" defer></script>
+<script src="vendor/pdf-lib.min.js" defer></script>
+<script src="vendor/fflate.min.js" defer></script>
+<script type="module" src="app.js"></script>
+</head>
+<body class="download-page"><a class="skip" href="#main">跳到主要内容</a>
+
+<nav class="wrap topnav" aria-label="主导航"><a class="wordmark brand-header" href="/" aria-label="BruceTools 首页"><img src="/assets/logo-header.webp" alt="BruceTools · brucetools.com" width="337" height="84"></a><span class="spacer"></span><a href="#faq">常见问题</a><a href="/">全部工具</a></nav>
+
+<header class="hero">
+  <div class="wrap">
+    <img src="/assets/whale.png" alt="蓝鲸标志" width="52" height="52">
+    <div>
+      <h1>蓝鲸 PDF 工具箱</h1>
+      <p>合并、拆分、压缩、转图片、解除密码、加水印。所有处理都在你自己的浏览器里完成，文件不会离开这台设备。</p>
+      <ul class="badges"><li>文件不上传</li><li>免费</li><li>不限页数</li><li>不用注册</li></ul>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap app">
+    <div class="tools" role="tablist" aria-label="PDF 工具" id="tools"></div>
+    <section class="work" id="work" role="tabpanel" aria-live="polite">
+      <h2>正在载入…</h2>
+      <p class="lead">如果一直停在这里，请换用新版的 Chrome、Edge、Safari 或 Firefox 打开。</p>
+      <noscript><p class="note">这个工具需要开启 JavaScript 才能使用。</p></noscript>
+    </section>
+  </div>
+
+  <div class="wrap info">
+    <section>
+      <h2>为什么说“文件不上传”</h2>
+      <p>大多数在线 PDF 网站要先把文件传到它们的服务器再处理。这里不一样：打开页面后，处理程序已经下载到你的浏览器里，合并、拆分、压缩这些操作都在你的电脑或手机上本地运行。合同、发票、银行流水、身份证扫描件这类文件，可以放心处理。想验证的话，可以打开浏览器的开发者工具看网络请求：处理文件时没有任何上传。</p>
+    </section>
+    <section id="faq">
+      <h2>常见问题</h2>
+      <h3>有页数或文件大小限制吗？</h3>
+      <p>没有人为限制，也不会处理完才提示付费。实际上限取决于你设备的内存：几百页的普通 PDF 没问题，上千页的扫描件在手机上可能会慢或失败，建议换电脑处理。</p>
+      <h3>能把 PDF 转成 Word 吗？</h3>
+      <p>目前不能。PDF 转 Word 要还原排版，在浏览器里做不好，我们不想给一个转出来没法用的结果。</p>
+      <h3>“强力压缩”为什么会让文字不能复制？</h3>
+      <p>强力压缩是把每一页重新存成一张压缩过的图片，体积能明显变小，适合扫描件和发给别人看的文件。代价是文字不能再选中和搜索。需要保留文字的话，用“保留文字”那一档，体积减少有限。</p>
+      <h3>“解除密码”能破解不知道密码的 PDF 吗？</h3>
+      <p>不能。打开时要输密码的 PDF，你需要知道这个密码，工具只是帮你存一份以后不用再输密码的副本。只是限制了打印、复制、编辑的 PDF，可以直接解除限制。</p>
+      <h3>手机上能用吗？</h3>
+      <p>能。在手机浏览器里打开这个页面即可，处理完的文件会保存到手机的“下载”里。微信内置浏览器里可能保存不了文件，遇到这种情况请点右上角选择“在浏览器打开”。</p>
+    </section>
+    <section>
+      <h2>来源与许可证</h2>
+      <p>蓝鲸 PDF 工具箱基于这些开源项目，感谢原作者：</p>
+      <ul>
+        <li><a href="https://github.com/Hopding/pdf-lib" rel="noreferrer">pdf-lib</a>（MIT）：合并、拆分、生成 PDF</li>
+        <li><a href="https://github.com/mozilla/pdf.js" rel="noreferrer">PDF.js</a>（Apache 2.0）：显示和渲染 PDF 页面</li>
+        <li><a href="https://github.com/qpdf/qpdf" rel="noreferrer">qpdf</a>（Apache 2.0），经 <a href="https://github.com/neslinesli93/qpdf-wasm" rel="noreferrer">qpdf-wasm</a> 编译到浏览器：加密、解密、结构优化</li>
+        <li><a href="https://github.com/101arrowz/fflate" rel="noreferrer">fflate</a>（MIT）：打包 zip</li>
+      </ul>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="wordmark footer-brand" href="/" aria-label="BruceTools 首页"><span class="mark"><img src="/assets/logo-mark.png" alt="BruceTools BT 标志" width="36" height="36"></span>Bruce<span class="soft">Tools</span></a>
+    <p>同系列工具：<a href="/bluewhale/">蓝鲸视频下载器</a> · <a href="/cutout/">蓝鲸 AI 工具箱</a> · <a href="/wubi/">蓝鲸五笔</a> · <a href="/radar/">蓝鲸选题雷达</a></p>
+    <p>请只处理你有权处理的文件。</p>
+  </div>
+</footer>
+
+<dialog id="pwdlg">
+  <form method="dialog">
+    <h3>这个 PDF 需要密码</h3>
+    <p id="pwmsg"></p>
+    <input type="password" id="pwinput" autocomplete="off" aria-label="PDF 密码">
+    <div class="actions"><button class="btn ghost" value="cancel" type="submit">取消</button><button class="btn" value="ok" type="submit">确定</button></div>
+  </form>
+</dialog>
+</body></html>
