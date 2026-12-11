@@ -5,6 +5,7 @@
 <link rel="canonical" href="https://brucetools.com/pdf/">
 <link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href="/assets/favicon.ico"><link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png"><link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
 <meta property="og:type" content="website"><meta property="og:site_name" content="BruceTools"><meta property="og:locale" content="zh_CN"><meta property="og:url" content="https://brucetools.com/pdf/"><meta property="og:title" content="蓝鲸 PDF 工具箱 · 文件不上传的免费 PDF 工具"><meta property="og:description" content="合并、拆分、压缩、转图片、解除密码、加水印。全部在浏览器本地处理，文件不上传，免费不限页数。"><meta property="og:image" content="https://brucetools.com/assets/og-card.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#061625">
 <link rel="stylesheet" href="app.css"><link rel="stylesheet" href="/assets/brand.css">
 <script src="/assets/la.js" defer></script>
 <script src="vendor/pdf-lib.min.js" defer></script>
@@ -39,7 +40,7 @@
   <div class="wrap info">
     <section>
       <h2>为什么说“文件不上传”</h2>
-      <p>大多数在线 PDF 网站要先把文件传到它们的服务器再处理。这里不一样：打开页面后，处理程序已经下载到你的浏览器里，合并、拆分、压缩这些操作都在你的电脑或手机上本地运行。合同、发票、银行流水、身份证扫描件这类文件，可以放心处理。想验证的话，可以打开浏览器的开发者工具看网络请求：处理文件时没有任何上传。</p>
+      <p>大多数在线 PDF 网站要先把文件传到它们的服务器再处理。这里不一样：打开页面后，处理程序已经下载到你的浏览器里，合并、拆分、压缩这些操作都在你的电脑或手机上本地运行。合同、发票、银行流水、身份证扫描件这类文件，可以放心处理。页面打开过一次之后，断网也照样能用，可以自己拔掉网线验证。</p>
     </section>
     <section id="faq">
       <h2>常见问题</h2>
@@ -51,6 +52,8 @@
       <p>强力压缩是把每一页重新存成一张压缩过的图片，体积能明显变小，适合扫描件和发给别人看的文件。代价是文字不能再选中和搜索。需要保留文字的话，用“保留文字”那一档，体积减少有限。</p>
       <h3>“解除密码”能破解不知道密码的 PDF 吗？</h3>
       <p>不能。打开时要输密码的 PDF，你需要知道这个密码，工具只是帮你存一份以后不用再输密码的副本。只是限制了打印、复制、编辑的 PDF，可以直接解除限制。</p>
+      <h3>有桌面版吗？</h3>
+      <p>有。<a href="bluewhale-pdf-setup.exe" download>下载 Windows 桌面版</a>（不到 1 MB），装好后桌面上会有“蓝鲸 PDF 工具箱”图标，点开是一个独立窗口，不用再找网址。它和网页版是同一套程序，第一次打开需要联网，之后断网也能用，并且会自动保持最新。</p>
       <h3>手机上能用吗？</h3>
       <p>能。在手机浏览器里打开这个页面即可，处理完的文件会保存到手机的“下载”里。微信内置浏览器里可能保存不了文件，遇到这种情况请点右上角选择“在浏览器打开”。</p>
     </section>

@@ -1,0 +1,15 @@
+{
+  "name": "蓝鲸 PDF 工具箱",
+  "short_name": "蓝鲸PDF",
+  "description": "合并、拆分、压缩、转图片、解除密码、加水印。文件不上传，全部在本机处理。",
+  "lang": "zh-CN",
+  "start_url": "/pdf/?source=app",
+  "scope": "/pdf/",
+  "display": "standalone",
+  "background_color": "#061625",
+  "theme_color": "#061625",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

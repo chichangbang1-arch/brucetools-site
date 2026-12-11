@@ -648,3 +648,8 @@ for (const [id, name, desc] of TOOLS) {
 for (const ev of ['dragover', 'drop']) window.addEventListener(ev, (e) => { if (!e.target.closest?.('.drop, .files, .pages')) e.preventDefault(); });
 window.addEventListener('hashchange', () => { const id = location.hash.slice(1); if (TOOLS.some((t) => t[0] === id)) select(id, false); });
 select(location.hash.slice(1) && TOOLS.some((t) => t[0] === location.hash.slice(1)) ? location.hash.slice(1) : 'merge', false);
+
+// 离线缓存：注册 service worker，之后断网也能打开和使用
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+}
