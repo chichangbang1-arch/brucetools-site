@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="蓝鲸五笔 Mac 版：给鼠须管（Rime）用的 86 五笔配置包，五笔拼音混输，一键安装脚本，免费下载，附图文安装教程与 SHA-256 校验。"><link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href="/assets/favicon.ico"><link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png"><link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png"><link rel="canonical" href="https://brucetools.com/wubi/"><title>蓝鲸五笔 Mac 版下载 · 86 五笔拼音混输 · 鼠须管配置包 · BruceTools</title><style>
+/* Layout: the app's own deep-sea shell — dark ground, cyan ribbon, bordered panels. */
+:root {
+  --ground: #061625;
+  --ground-2: #04101c;
+  --panel: #0d2740;
+  --panel-2: #0a1f36;
+  --line: #14477a;
+  --line-soft: #0f3a63;
+  --ink: #e8f3fd;
+  --ink-soft: #9db6cf;
+  --ink-faint: #6f8ba6;
+  --cyan: #00b4fe;
+  --cyan-deep: #0a7ff0;
+  --green: #28cc88;
+  --amber: #e0b040;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --han: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB",
+         "Microsoft YaHei", "Source Han Sans SC", "Noto Sans CJK SC", sans-serif;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--han);
+  font-size: 16px;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap {
+  max-width: 50rem;
+  margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+a { color: var(--cyan); }
+
+/* ---- hero with the app's light ribbon ---- */
+.hero {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 88% -20%, rgba(0,180,254,.30), transparent 62%),
+    radial-gradient(70% 60% at 98% 10%, rgba(120,220,255,.16), transparent 70%),
+    linear-gradient(180deg, #0a2036, var(--ground));
+  border-bottom: 1px solid var(--line-soft);
+}
+.hero::after {
+  content: "";
+  position: absolute; inset: auto -10% 32% 42%;
+  height: 170px;
+  background:
+    radial-gradient(60% 100% at 30% 50%, rgba(0,180,254,.55), transparent 70%),
+    radial-gradient(45% 100% at 70% 46%, rgba(150,230,255,.40), transparent 72%);
+  filter: blur(26px);
+  transform: rotate(-11deg);
+  pointer-events: none;
+}
+.hero .wrap { position: relative; z-index: 1; padding-block: 2.6rem 2.9rem; }
+
+.brand { display: flex; align-items: center; gap: .85rem; margin-bottom: 2.2rem; }
+.brand svg { width: 54px; height: auto; flex: none; }
+.brand-name { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+.brand-name b { font-size: 1.375rem; font-weight: 700; letter-spacing: .01em; }
+.chip {
+  font-family: var(--mono); font-size: .75rem; font-weight: 600;
+  color: var(--cyan); background: rgba(0,180,254,.12);
+  border: 1px solid rgba(0,180,254,.4); border-radius: 999px;
+  padding: .08rem .6rem; letter-spacing: .02em;
+}
+.brand .sub { color: var(--ink-faint); font-size: .8125rem; margin-top: .1rem; }
+
+h1 {
+  font-size: clamp(1.9rem, 6.2vw, 2.75rem);
+  line-height: 1.22; margin: 0 0 .8rem;
+  letter-spacing: -.01em; text-wrap: balance;
+}
+.lede { color: var(--ink-soft); margin: 0 0 2rem; max-width: 34rem; }
+.lede b { color: var(--ink); font-weight: 600; }
+
+.get { display: flex; flex-wrap: wrap; align-items: center; gap: .9rem 1.3rem; }
+.btn {
+  display: inline-flex; align-items: center; gap: .55rem;
+  background: linear-gradient(135deg, #1ab6ff, var(--cyan-deep));
+  color: #04121f; font: inherit; font-weight: 700; font-size: 1.0625rem;
+  text-decoration: none; padding: .9rem 1.9rem;
+  border: 0; border-radius: 11px; cursor: pointer;
+  box-shadow: 0 10px 28px -12px rgba(0,180,254,.75);
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.btn:hover { transform: translateY(-1px); box-shadow: 0 14px 32px -12px rgba(0,180,254,.9); }
+.btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
+.btn svg { width: 19px; height: 19px; flex: none; }
+.get .alt { font-size: .9375rem; }
+
+.meta {
+  margin: 1.5rem 0 0; padding: 0; list-style: none;
+  display: flex; flex-wrap: wrap; gap: .3rem 1.3rem;
+  font-size: .8125rem; color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+.meta b { color: var(--ink-soft); font-weight: 600; }
+
+/* ---- panels, like the app's cards ---- */
+main .wrap { padding-block: 2.5rem; display: grid; gap: 1.1rem; }
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line-soft);
+  border-radius: 14px;
+  padding: 1.35rem 1.45rem 1.5rem;
+}
+.phead { display: flex; align-items: flex-start; gap: .8rem; margin-bottom: 1.2rem; }
+.picon {
+  width: 38px; height: 38px; flex: none;
+  border-radius: 10px; display: grid; place-items: center;
+  background: rgba(0,180,254,.12); border: 1px solid rgba(0,180,254,.3);
+}
+.picon svg { width: 19px; height: 19px; stroke: var(--cyan); fill: none;
+  stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.phead h2 { font-size: 1.0625rem; font-weight: 650; margin: 0; line-height: 1.5; }
+.phead p { font-size: .8125rem; color: var(--ink-faint); margin: 0; }
+
+/* platform rows, as in 平台授权 */
+.sites { margin: 0; padding: 0; list-style: none; display: grid; gap: .5rem; }
+.sites li {
+  display: flex; align-items: center; gap: .8rem; flex-wrap: wrap;
+  background: var(--panel-2); border: 1px solid var(--line-soft);
+  border-radius: 10px; padding: .6rem .85rem;
+}
+.sites .name { font-weight: 650; min-width: 5.5em; }
+.sites .how { color: var(--ink-soft); font-size: .875rem; flex: 1; min-width: 0; }
+.tag {
+  font-size: .75rem; padding: .05rem .55rem; border-radius: 999px;
+  border: 1px solid currentColor; white-space: nowrap;
+}
+.tag.free { color: var(--green); }
+.tag.login { color: var(--amber); }
+
+h3 { font-size: .9375rem; margin: 0 0 .25rem; font-weight: 650; }
+p { margin: 0 0 .9rem; }
+p:last-child { margin-bottom: 0; }
+.panel > .block + .block { margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--line-soft); }
+.block p { color: var(--ink-soft); font-size: .9375rem; }
+
+.caution {
+  background: rgba(224,176,64,.09);
+  border: 1px solid rgba(224,176,64,.35);
+  border-radius: 10px; padding: .9rem 1rem;
+}
+.caution h3 { color: var(--amber); }
+.caution p { color: #e7d3ab; }
+
+.cmd, .hash code {
+  font-family: var(--mono); font-size: .8125rem; line-height: 1.65;
+  background: var(--panel-2); border: 1px solid var(--line-soft);
+  border-radius: 8px; padding: .7rem .8rem; color: var(--ink);
+}
+.cmd { display: block; overflow-x: auto; white-space: pre; margin: 0 0 .9rem; }
+.hash { display: grid; gap: .6rem; }
+.hash code { display: block; word-break: break-all; color: var(--cyan); }
+.copy {
+  justify-self: start;
+  background: var(--panel-2); border: 1px solid var(--line); color: var(--cyan);
+  font: inherit; font-size: .8125rem; padding: .35rem .95rem;
+  border-radius: 8px; cursor: pointer;
+}
+.copy:hover { border-color: var(--cyan); }
+.copy:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+
+.faq { margin: 0; padding: 0; list-style: none; display: grid; gap: 1.25rem; }
+.faq p { color: var(--ink-soft); font-size: .9375rem; }
+
+footer { background: var(--ground-2); border-top: 1px solid var(--line-soft); }
+footer .wrap { padding-block: 1.8rem 2.4rem; }
+footer p { font-size: .8125rem; color: var(--ink-faint); max-width: 40rem; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+main .wrap{grid-template-columns:minmax(0,1fr)}.panel,.phead>div{min-width:0}@media(max-width:540px){.panel{padding:1rem}.sites .how{flex-basis:100%;order:3}}
+.sites .name{min-width:6.5em}.shot{display:block;width:100%;height:auto;border:1px solid #14477a;border-radius:12px}.cap{color:#9db6cf;font-size:.8rem;margin:.6rem 0 0}.brand img{width:54px;height:54px;flex:none}
+
+kbd,.k{font-family:var(--mono);font-size:.85em;background:var(--panel-2);border:1px solid var(--line);border-radius:6px;padding:.05rem .45rem;color:var(--ink);white-space:nowrap}
+.sites .name kbd{font-size:.95em}.sites .out{font-size:1.15rem;font-weight:650;min-width:3em}
+.steps{margin:0;padding:0;list-style:none;counter-reset:s}
+.steps>li{counter-increment:s;position:relative;padding:0 0 1.4rem 3rem;margin-left:1rem;border-left:2px solid var(--line-soft)}
+.steps>li:last-child{border-left-color:transparent;padding-bottom:0}
+.steps>li::before{content:counter(s);position:absolute;left:-1.05rem;top:-.1rem;width:2rem;height:2rem;border-radius:50%;background:linear-gradient(135deg,#1ab6ff,var(--cyan-deep));color:#04121f;font:700 .95rem/2rem var(--mono);text-align:center}
+.steps p{color:var(--ink-soft);font-size:.9375rem}
+.keys{width:100%;border-collapse:collapse;font-size:.9375rem}
+.keys td{padding:.6rem .2rem;border-top:1px solid var(--line-soft);vertical-align:top;color:var(--ink-soft)}
+.keys tr:first-child td{border-top:0}.keys td:first-child{white-space:nowrap;padding-right:1.2rem;color:var(--ink)}
+.credits{margin:0;padding-left:1.2em;color:var(--ink-soft);font-size:.9375rem}
+</style><link rel="stylesheet" href="/assets/brand.css"><script src="/assets/motion.js" defer></script><script src="/assets/la.js" defer></script><meta property="og:type" content="website"><meta property="og:site_name" content="BruceTools"><meta property="og:locale" content="zh_CN"><meta property="og:url" content="https://brucetools.com/wubi/"><meta property="og:title" content="蓝鲸五笔 · Mac 上的 86 五笔拼音混输"><meta property="og:description" content="给鼠须管（Rime）用的 86 五笔配置包：会五笔打五笔，忘了拆法直接打拼音。一键安装，免费。"><meta property="og:image" content="https://brucetools.com/assets/og-card.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"></head><body class="download-page"><a class="skip" href="#main">跳到主要内容</a>
+
+<nav class="wrap" aria-label="主导航" style="padding-block:1rem;display:flex;flex-wrap:wrap;gap:1.5rem"><a class="wordmark brand-header" href="/" aria-label="BruceTools 首页"><img src="/assets/logo-header.webp" alt="BruceTools · brucetools.com" width="337" height="84"></a><a href="#guide">安装步骤</a><a href="#faq">常见问题</a></nav><header class="hero">
+  <div class="wrap">
+    <div class="brand">
+      <img src="/assets/whale.png" alt="蓝鲸标志" width="54" height="54">
+      <div>
+        <div class="brand-name"><b>蓝鲸五笔</b><span class="chip">v1.0</span><span class="chip">Mac</span></div>
+        <div class="sub">鼠须管（Rime）配置包 · 86 版五笔 · 五笔拼音混输</div>
+      </div>
+    </div>
+
+    <h1>Mac 上打五笔，忘了拆法就打拼音</h1>
+    <p class="lede">一套给开源输入法“鼠须管”用的 86 五笔配置。会五笔就打五笔，想不起怎么拆字直接打拼音，候选里会提示这个字的五笔编码。<b>一键安装，不联网，免费使用。</b></p>
+
+    <div class="get">
+      <a class="btn" href="/wubi/bluewhale-wubi-mac.zip" download>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 20h16"/>
+        </svg>
+        下载配置包
+      </a>
+      <span class="alt"><a href="#guide">四步装好</a></span>
+    </div>
+
+    <ul class="meta">
+      <li><b>约 1.6 MB（1,642,909 字节）</b></li>
+      <li>macOS 13 及以上</li>
+      <li>需要先安装鼠须管</li>
+      <li>免费 · 不用注册</li>
+    </ul>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+
+    <section class="panel">
+      <div class="phead">
+        <span class="picon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6.5 10h.01M10 10h.01M13.5 10h.01M17 10h.01M7 14h10"/></svg></span>
+        <div>
+          <h2>装好后是这样打字的</h2>
+          <p>左边是按键，右边是出来的字</p>
+        </div>
+      </div>
+      <ul class="sites">
+        <li><span class="name"><kbd>wqvb</kbd></span><span class="out">你好</span><span class="how">五笔词组，四码一个词</span><span class="tag free">五笔</span></li>
+        <li><span class="name"><kbd>ggll</kbd></span><span class="out">一</span><span class="how">五笔单字</span><span class="tag free">五笔</span></li>
+        <li><span class="name"><kbd>nihao</kbd></span><span class="out">你好</span><span class="how">想不起拆法时直接打拼音，同一个输入法里混着用</span><span class="tag login">拼音</span></li>
+      </ul>
+    </section>
+
+    <section class="panel">
+      <div class="phead">
+        <span class="picon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 20h16"/></svg></span>
+        <div>
+          <h2 id="guide">安装步骤</h2>
+          <p>第一次装，照这四步来</p>
+        </div>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>先装鼠须管</h3>
+          <p>蓝鲸五笔是配置包，不是独立的输入法，需要鼠须管来运行。到 <a href="https://rime.im/download/" rel="noreferrer">rime.im/download</a> 下载“鼠须管 Squirrel”的安装包，一路点“继续”和“安装”，输入开机密码。</p>
+          <p>装完后按安装器的提示注销再登录一次。已经装过鼠须管的可以跳过这一步。</p>
+        </li>
+        <li>
+          <h3>运行一键安装</h3>
+          <p>下载本页的配置包并解压，双击文件夹里的 <span class="k">install.command</span>。看到“安装完成”就可以关掉窗口。</p>
+          <div class="caution">
+            <h3>系统提示“无法打开”怎么办</h3>
+            <p>脚本没有做苹果签名，从网上下载后系统可能拦截。打开“终端”，输入 <span class="k">bash</span> 加一个空格，把 <span class="k">install.command</span> 拖进终端窗口，再按回车。</p>
+          </div>
+          <p style="margin-top:.9rem">脚本只把 6 个配置文件复制到 <span class="k">~/Library/Rime</span>，原有的同名文件会先备份。它不联网，也不需要管理员密码。</p>
+        </li>
+        <li>
+          <h3>切换到鼠须管</h3>
+          <p>点屏幕右上角菜单栏的输入法图标，选“鼠须管”。</p>
+          <p>列表里没有的话：系统设置 → 键盘 → 输入法旁边的“编辑” → 左下角 <kbd>+</kbd> → 简体中文 → 鼠须管 → 添加。</p>
+        </li>
+        <li>
+          <h3>打第一个字</h3>
+          <p>随便找个能输入文字的地方，打 <kbd>wqvb</kbd> 再按空格，出现“你好”就装好了。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="panel">
+      <div class="phead">
+        <span class="picon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 15V9l3 4 3-4v6"/></svg></span>
+        <div>
+          <h2>常用按键</h2>
+          <p>记住这几个就够用</p>
+        </div>
+      </div>
+      <table class="keys">
+        <tr><td><kbd>空格</kbd></td><td>第一个候选上屏</td></tr>
+        <tr><td><kbd>1</kbd> – <kbd>5</kbd></td><td>选择对应序号的候选</td></tr>
+        <tr><td><kbd>Shift</kbd></td><td>中文和英文之间切换</td></tr>
+        <tr><td><kbd>Ctrl</kbd> + <kbd>`</kbd></td><td>切换方案：五笔·拼音，或纯五笔 86</td></tr>
+        <tr><td><kbd>Ctrl</kbd> + <kbd>Option</kbd> + <kbd>`</kbd></td><td>重新部署，改过配置文件后用</td></tr>
+      </table>
+    </section>
+
+    <section class="panel">
+      <div class="phead">
+        <span class="picon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 4.4 3.4 8.1 8 9 4.6-.9 8-4.6 8-9V6l-8-3Z"/><path d="M9.5 11.5 11 13l3.5-3.5"/></svg></span>
+        <div>
+          <h2>下完可以核对一下文件</h2>
+          <p>确认下载的包没有被改过</p>
+        </div>
+      </div>
+      <div class="block">
+        <p>打开“终端”，进入下载目录后粘贴这条回车：</p>
+        <code class="cmd">shasum -a 256 ~/Downloads/bluewhale-wubi-mac.zip</code>
+        <p>出来的那串应该和下面这串一模一样：</p>
+        <div class="hash">
+          <code id="sha">b7f9ee87d585fcf8a8c9e7f3a96fe7c28701cc0dcb526a1acb666f82ede16a98</code>
+          <button class="copy" id="copy" type="button">复制校验值</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="phead">
+        <span class="picon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.3 9.3a2.8 2.8 0 0 1 5.4.9c0 1.9-2.7 2.3-2.7 4"/><path d="M12 17.5h.01"/></svg></span>
+        <div>
+          <h2 id="faq">常见问题</h2>
+          <p>装的时候可能遇到的</p>
+        </div>
+      </div>
+      <ul class="faq">
+        <li>
+          <h3>装完打出来还是拼音，或者是繁体字？</h3>
+          <p>配置还没生效。点菜单栏的输入法图标，选“重新部署”，等十几秒再试。</p>
+        </li>
+        <li>
+          <h3>个别应用里打不出字？</h3>
+          <p>注销再登录一次。这是鼠须管刚安装后的常见情况。</p>
+        </li>
+        <li>
+          <h3>想改每页显示几个候选？</h3>
+          <p>用文本编辑打开 <span class="k">~/Library/Rime/default.custom.yaml</span>，把 <span class="k">menu/page_size</span> 后面的数字改掉，然后重新部署。</p>
+        </li>
+        <li>
+          <h3>Windows 能用吗？</h3>
+          <p>这个配置包目前只有 Mac 版的安装脚本。</p>
+        </li>
+        <li>
+          <h3>怎么卸载？</h3>
+          <p>删除 <span class="k">~/Library/Rime</span> 里的这 6 个文件再重新部署：default.custom.yaml、wubi86.dict.yaml、wubi86.schema.yaml、wubi_pinyin.schema.yaml、pinyin_simp.dict.yaml、pinyin_simp.schema.yaml。</p>
+        </li>
+      </ul>
+    </section>
+
+    <section class="panel">
+      <div class="phead">
+        <span class="picon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6 3 12l5 6"/><path d="m16 6 5 6-5 6"/></svg></span>
+        <div>
+          <h2>来源与许可证</h2>
+          <p>基于开源项目整理，感谢原作者</p>
+        </div>
+      </div>
+      <div class="block">
+        <p>蓝鲸五笔基于开源的 Rime 输入法方案整理，码表和方案文件没有改动。</p>
+        <ul class="credits">
+          <li>五笔 86 码表与方案：<a href="https://github.com/rime/rime-wubi" rel="noreferrer">rime-wubi</a>，LGPL v3</li>
+          <li>拼音词库与方案：<a href="https://github.com/rime/rime-pinyin-simp" rel="noreferrer">rime-pinyin-simp</a>，Apache 2.0</li>
+          <li>输入法程序：<a href="https://github.com/rime/squirrel" rel="noreferrer">鼠须管 Squirrel</a>，GPL v3，需另行安装</li>
+        </ul>
+        <p style="margin-top:.9rem">各项目的许可证和作者名单原文在配置包的 licenses 文件夹里。</p>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="wordmark footer-brand" href="/" aria-label="BruceTools 首页"><span class="mark"><img src="/assets/logo-mark.png" alt="BruceTools BT 标志" width="36" height="36"></span>Bruce<span class="soft">Tools</span></a>
+    <p>同系列工具：<a href="/bluewhale/">蓝鲸视频下载器</a> · <a href="/radar/">蓝鲸选题雷达</a> · <a href="/cutout/">蓝鲸 AI 工具箱</a></p>
+    <p style="margin-top:.6rem">五笔码表 rime-wubi（LGPL v3）；拼音词库 rime-pinyin-simp（Apache 2.0）；鼠须管 Squirrel（GPL v3）。</p>
+  </div>
+</footer>
+
+<script src="/assets/copy.js" defer></script>
+</body></html>
