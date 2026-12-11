@@ -1,0 +1,22 @@
+﻿蓝鲸五笔是免费软件，基于下列开源项目整理，感谢原作者。
+
+· 输入法程序：小狼毫 Weasel 0.17.4（Rime 输入法的 Windows 版）
+  许可证 GPL v3，源代码 https://github.com/rime/weasel
+  本安装程序原样附带小狼毫的官方安装程序，没有修改。
+
+· 五笔 86 码表与方案：rime-wubi
+  许可证 LGPL v3，https://github.com/rime/rime-wubi
+
+· 拼音词库与方案：rime-pinyin-simp
+  许可证 Apache 2.0，https://github.com/rime/rime-pinyin-simp
+
+接下来安装程序会做三件事：
+
+1. 如果电脑上还没有小狼毫，先安装它。
+   这一步 Windows 会弹出管理员确认框，请点“是”。
+2. 把五笔配置文件放进小狼毫的用户文件夹。
+   原有的同名文件会先备份，不会直接覆盖。
+3. 让小狼毫重新部署，编译码表，大约需要半分钟。
+
+安装过程不联网。各项目许可证原文会放在
+小狼毫用户文件夹下的 bluewhale-wubi\licenses 里。

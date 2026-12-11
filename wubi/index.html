@@ -362,7 +362,7 @@ kbd,.k{font-family:var(--mono);font-size:.85em;background:var(--panel-2);border:
         <code class="cmd">Get-FileHash "$HOME\Downloads\bluewhale-wubi-setup.exe" -Algorithm SHA256</code>
         <p>出来的那串（不分大小写）应该和下面这串一样：</p>
         <div class="hash">
-          <code id="sha-win">70da08f083327f212e4a0502d5bce93a0cc15f92ac96a9bc0d62e9d25c2040b2</code>
+          <code id="sha-win">e4ed573cbda643cefa8da03948843a470a7cc3393e203f348d0bb9fcab10a0c0</code>
           <button class="copy" type="button" data-copy="sha-win">复制校验值</button>
         </div>
         <p style="margin-top:.9rem">纯配置包 <span class="k">bluewhale-wubi-win.zip</span> 的校验值是 <span class="k" style="white-space:normal;word-break:break-all">2cb4ccc424c07c1393b7819f21e2439aa8b7c00d46e17067ff858b0ea80017bb</span>。</p>
@@ -395,8 +395,12 @@ kbd,.k{font-family:var(--mono);font-size:.85em;background:var(--panel-2);border:
           <p>五笔码表和方案完全一样，区别在安装方式：Windows 版是一个安装程序，连小狼毫一起装好；Mac 版是配置包，要先自己装鼠须管。</p>
         </li>
         <li>
-          <h3>怎么卸载？</h3>
-          <p>删除用户文件夹（Mac 是 <span class="k">~/Library/Rime</span>，Windows 是 <span class="k">%APPDATA%\Rime</span>）里的这 6 个文件再重新部署：default.custom.yaml、wubi86.dict.yaml、wubi86.schema.yaml、wubi_pinyin.schema.yaml、pinyin_simp.dict.yaml、pinyin_simp.schema.yaml。Windows 上连小狼毫也不要了的话，到 设置 → 应用 里卸载“小狼毫输入法”。</p>
+          <h3>Windows 上怎么卸载？</h3>
+          <p>到 设置 → 应用，找到“蓝鲸五笔”点卸载。它会移除五笔配置，保留你自己造的词，最后问你要不要连小狼毫一起卸载。</p>
+        </li>
+        <li>
+          <h3>Mac 上怎么卸载？</h3>
+          <p>删除 <span class="k">~/Library/Rime</span> 里的这 6 个文件再重新部署：default.custom.yaml、wubi86.dict.yaml、wubi86.schema.yaml、wubi_pinyin.schema.yaml、pinyin_simp.dict.yaml、pinyin_simp.schema.yaml。</p>
         </li>
       </ul>
     </section>
