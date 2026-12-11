@@ -197,3 +197,7 @@ footer p { font-size: .8125rem; color: var(--ink-faint); margin-top: .5rem; }
   .work { padding: 1rem; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+
+/* 桌面版窗口里不显示网站导航和“有桌面版吗” */
+.appmode .topnav, .appmode .skip { display: none; }
+.appmode .hero .wrap { padding-block: 1.2rem 1.3rem; }

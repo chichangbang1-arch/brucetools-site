@@ -653,3 +653,10 @@ select(location.hash.slice(1) && TOOLS.some((t) => t[0] === location.hash.slice(
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
 }
+
+// 桌面版 / 已安装的应用窗口：标题用短名字，去掉网站导航
+if (new URLSearchParams(location.search).get('source') === 'app' || matchMedia('(display-mode: standalone)').matches) {
+  document.title = '蓝鲸 PDF 工具箱';
+  document.documentElement.classList.add('appmode');
+  const where = $('#where'); if (where) where.textContent = '这台电脑上';
+}
