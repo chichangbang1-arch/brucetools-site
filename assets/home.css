@@ -2,3 +2,7 @@
 .product+.product{margin-top:18px}
 .product-cta .small{text-align:center}.product-cta .small a{color:var(--cyan)}.product-cta .small a:hover{text-decoration:underline}
 @media(max-width:1000px){.product-cta .small{text-align:left}}
+/* 窄屏导航：Logo 独占一行，导航排在下一行，放不下就自动换行，不再把文字挤成竖排 */
+nav a{white-space:nowrap}
+@media(max-width:1000px){.nav{flex-wrap:wrap;row-gap:14px}.nav>nav{width:100%;flex-wrap:wrap;gap:10px 22px}}
+@media(max-width:680px){nav>a:nth-child(2){display:inline}.nav>nav{gap:8px 16px;font-size:13px}}
