@@ -59,3 +59,9 @@
 /map/yt    /map/?utm_source=youtube&utm_medium=video&utm_campaign=civmap     302
 /map/x  /map/?utm_source=x&utm_medium=video&utm_campaign=civmap  302
 /map/yt/   /map/?utm_source=youtube&utm_medium=video&utm_campaign=civmap     302
+
+# 地图数据视频生成器预约页（测需求）：B站简介 / 置顶评论用 /mv，知乎用 /mvz
+/mv      /mapvideo/?utm_source=bilibili&utm_medium=video&utm_campaign=mapvideo   302
+/mv/     /mapvideo/?utm_source=bilibili&utm_medium=video&utm_campaign=mapvideo   302
+/mvz     /mapvideo/?utm_source=zhihu&utm_medium=answer&utm_campaign=mapvideo     302
+/mvz/    /mapvideo/?utm_source=zhihu&utm_medium=answer&utm_campaign=mapvideo     302

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>地图数据视频生成器 · 预约内测 · BruceTools</title>
+<meta name="description" content="选一个指标、几个国家或省份，自动生成 3D 地球仪数据短视频和封面。竖屏 9:16，适合抖音、视频号、B站。正在内测，留联系方式优先体验。">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png"><link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+<link rel="canonical" href="https://brucetools.com/mapvideo/">
+<meta property="og:title" content="地图数据视频生成器 · 预约内测"><meta property="og:description" content="3D 地球仪 + 真实数据，一键出竖屏短视频和封面。"><meta property="og:image" content="https://brucetools.com/mapvideo/poster.jpg">
+<style>
+:root{--ground:#061625;--panel:#0d2740;--line:#14477a;--ink:#e8f3fd;--soft:#9db6cf;--faint:#6f8ba6;--cyan:#00b4fe;--amber:#e0b040;--green:#28cc88;
+--han:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--han);line-height:1.75;-webkit-font-smoothing:antialiased}
+.wrap{max-width:52rem;margin:0 auto;padding:0 16px}a{color:var(--cyan)}
+header{padding:20px 0 8px;font-size:14px;color:var(--faint)}header a{color:var(--soft);text-decoration:none}
+h1{font-size:clamp(28px,6vw,44px);line-height:1.25;margin:18px 0 10px}h1 em{font-style:normal;color:var(--amber)}
+.lead{color:var(--soft);font-size:18px;margin:0 0 22px}
+.badge{display:inline-block;border:1px solid var(--amber);color:var(--amber);border-radius:99px;padding:2px 12px;font-size:13px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;align-items:start;margin:26px 0}
+video{width:100%;border-radius:14px;border:1px solid var(--line);background:#000;aspect-ratio:9/16}
+.pts{list-style:none;padding:0;margin:0}.pts li{padding:10px 0;border-bottom:1px solid var(--line)}.pts b{color:var(--cyan)}
+.covers{display:flex;gap:12px;margin-top:16px}.covers img{width:48%;border-radius:10px;border:1px solid var(--line)}
+form{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;margin:30px 0}
+form h2{margin:0 0 4px;font-size:22px}form p.s{margin:0 0 16px;color:var(--soft);font-size:14px}
+label{display:block;font-size:14px;color:var(--soft);margin:14px 0 6px}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:#061b30;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+textarea{min-height:76px}.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+button{margin-top:18px;width:100%;font:inherit;font-weight:700;font-size:17px;border:0;border-radius:12px;padding:13px;background:var(--cyan);color:#022;cursor:pointer}
+button:disabled{opacity:.6}#msg{margin-top:12px;font-size:15px}#msg.ok{color:var(--green)}#msg.err{color:#ff8a8a}
+.alt{color:var(--soft);font-size:15px;margin:0 0 40px}footer{color:var(--faint);font-size:13px;padding:20px 0 40px}
+@media(max-width:700px){.hero{grid-template-columns:1fr}.row{grid-template-columns:1fr}video{max-width:340px;margin:0 auto;display:block}}
+</style><script src="/assets/la.js" defer></script></head>
+<body><div class="wrap">
+<header><a href="/">BruceTools</a> · 地图数据视频生成器</header>
+<span class="badge">内测预约中</span>
+<h1>选个指标，<em>一键出</em>地图数据短视频</h1>
+<p class="lead">3D 地球仪 + 真实公开数据，自动生成竖屏视频和醒目封面。我们自己的账号用它做出过单条 5.8 万播放的视频。</p>
+<div class="hero">
+  <video src="sample.mp4" poster="poster.jpg" controls playsinline preload="none"></video>
+  <div>
+    <ul class="pts">
+      <li><b>5 种模板</b>：国家排名、A vs B 对比、GDP 赛跑、散点图、历年时间线</li>
+      <li><b>数据现成</b>：世界银行、联合国等 180+ 国家和中国各省数据，来源自动标在画面上；也能上传你自己的表格</li>
+      <li><b>直接能发</b>：9:16 竖屏 + 3:4 / 16:9 封面，中英文字幕</li>
+      <li><b>地图合规</b>：边界按中国官方标准绘制</li>
+    </ul>
+    <div class="covers"><img src="sc_cpi_pc.webp" alt="越有钱就越清廉吗 封面" loading="lazy"><img src="race_gd_kor.webp" alt="广东追上韩国 封面" loading="lazy"></div>
+  </div>
+</div>
+
+<form id="f">
+  <h2>预约内测</h2>
+  <p class="s">留个联系方式，上线时优先邀请你体验。我们只用它通知你，不外传。</p>
+  <label for="contact">微信号或邮箱 *</label>
+  <input id="contact" name="contact" maxlength="60" required placeholder="例如 wxid_xxx 或 name@mail.com">
+  <div class="row">
+    <div><label for="role">你是</label><select id="role" name="role"><option>自媒体博主</option><option>老师/培训</option><option>企业/品牌</option><option>学生</option><option>其他</option></select></div>
+    <div><label for="price">如果好用，你愿意付</label><select id="price" name="price"><option>只用免费版</option><option>¥29/月</option><option>¥59/月</option><option>¥99/月</option><option>按条付费</option></select></div>
+  </div>
+  <label for="use_case">你想做什么主题？（选填）</label>
+  <textarea id="use_case" name="use_case" maxlength="300" placeholder="例如：各省高考人数对比、世界各国房价排名……"></textarea>
+  <button id="btn" type="submit">预约内测</button>
+  <div id="msg" role="status"></div>
+</form>
+<p class="alt">等不及想现在就要一条？也可以直接找我们代做：闲鱼搜「3D地球仪数据视频定制」，或 <a href="https://www.fiverr.com/chichangbang/create-a-data-visualization-video-with-a-3d-globe-map-for-social-media" rel="noopener">Fiverr</a>。</p>
+<footer>BruceTools · 数据来源以画面标注为准</footer>
+</div>
+<script>
+const f=document.getElementById('f'),msg=document.getElementById('msg'),btn=document.getElementById('btn');
+const src=new URLSearchParams(location.search).get('utm_source')||document.referrer.replace(/^https?:\/\/([^/]+).*/,'$1')||'direct';
+f.addEventListener('submit',async e=>{e.preventDefault();btn.disabled=true;msg.className='';msg.textContent='提交中…';
+  const d=Object.fromEntries(new FormData(f));d.product='mapvideo';d.src=src.slice(0,40);
+  try{const r=await fetch('/api/waitlist',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});const j=await r.json();
+    if(j.ok){msg.className='ok';msg.textContent='预约成功！'+(j.n?'你是第 '+j.n+' 位预约者，':'')+'上线时第一时间通知你。';f.reset();}
+    else{msg.className='err';msg.textContent=j.error||'提交失败，请稍后再试';btn.disabled=false;}}
+  catch(err){msg.className='err';msg.textContent='网络出错，请稍后再试';btn.disabled=false;}});
+</script>
+</body></html>
