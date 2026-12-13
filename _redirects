@@ -31,6 +31,12 @@
 /dy/vs/:a/:b  /map/world/?cmp=:a,:b&utm_source=douyin&utm_medium=video&utm_campaign=globe   302
 /dy/at/:a/:b  /map/world/?here=:a,:b&utm_source=douyin&utm_medium=video&utm_campaign=globe   302
 /dy/g      /map/world/?utm_source=douyin&utm_medium=video&utm_campaign=globe   302
+/ks/l/:x      /map/world/?l=:x&utm_source=kuaishou&utm_medium=video&utm_campaign=globe   302
+/ks/vs/:a/:b  /map/world/?cmp=:a,:b&utm_source=kuaishou&utm_medium=video&utm_campaign=globe   302
+/ks/at/:a/:b  /map/world/?here=:a,:b&utm_source=kuaishou&utm_medium=video&utm_campaign=globe   302
+/ks/g      /map/world/?utm_source=kuaishou&utm_medium=video&utm_campaign=globe   302
+/ks       /map/world/?utm_source=kuaishou&utm_medium=profile&utm_campaign=globe   302
+/ks/      /map/world/?utm_source=kuaishou&utm_medium=profile&utm_campaign=globe   302
 /qiu       /map/world/?utm_source=douyin&utm_medium=profile&utm_campaign=globe   302
 /qiu/      /map/world/?utm_source=douyin&utm_medium=profile&utm_campaign=globe   302
 /yt/l/:x      /map/world/?l=:x&utm_source=youtube&utm_medium=video&utm_campaign=globe   302
