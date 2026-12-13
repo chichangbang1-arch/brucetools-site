@@ -45,3 +45,11 @@ body:not(.download-page) .hero::before{content:"";position:absolute;z-index:-1;p
 @media(max-width:1000px){.brand-header img{height:66px}}
 @media(max-width:680px){.brand-header img{height:50px}}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){.brand-header img{transition:filter .2s}.brand-header:hover img{filter:drop-shadow(0 0 10px #62cfff55)}}
+/* 全站工具条（scripts/site_nav.py 生成）：Logo 那一行下面的一排工具链接；页尾「其他工具」 */
+.bt-topbar{border-bottom:1px solid #213647;background:#081826cc}
+.bt-topbar nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px 22px;padding-block:9px;font-size:13px;color:#9bafbf}
+.bt-topbar nav a{white-space:nowrap;color:#9bafbf;text-decoration:none}.bt-topbar nav a:hover{color:#62cfff;text-decoration:none}.bt-topbar nav a[aria-current="page"]{color:#62cfff;font-weight:650}
+.bt-topbar nav .bt-all{color:#eef6fc;font-weight:650;padding-right:16px;border-right:1px solid #2b465a}
+.bt-more{margin:.8rem 0 .2rem;font-size:13px;color:#9bafbf;line-height:1.9}
+.bt-more a{color:#cfe3f1;white-space:nowrap}
+@media(max-width:680px){.bt-topbar nav{gap:2px 16px;font-size:12.5px}.bt-topbar .bt-all{padding-right:12px}}

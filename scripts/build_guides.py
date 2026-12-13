@@ -8,6 +8,10 @@
 import html
 import json
 import pathlib
+import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from site_nav import apply as nav_apply  # 统一工具条 + 页尾「其他工具」
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE = "https://brucetools.com"
@@ -281,7 +285,7 @@ HEAD = """<!doctype html>
 FOOT = """<footer>
   <div class="wrap">
     <a class="wordmark footer-brand" href="/" aria-label="BruceTools 首页"><span class="mark"><img src="/assets/logo-mark.png" alt="BruceTools BT 标志" width="36" height="36"></span>Bruce<span class="soft">Tools</span></a>
-    <p><a href="/guide/">全部教程</a> · <a href="/bluewhale/">蓝鲸视频下载器</a> · <a href="/radar/">蓝鲸选题雷达</a></p>
+    <p><a href="/guide/">全部教程</a></p>
     <p style="margin-top:.6rem">{rights}</p>
   </div>
 </footer>
@@ -345,7 +349,7 @@ def build_guide(g):
     out.append(FOOT.format(rights=RIGHTS))
     p = ROOT / "guide" / g["slug"] / "index.html"
     p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text("".join(out), encoding="utf-8")
+    p.write_text(nav_apply("".join(out), "/guide/"), encoding="utf-8")
     return url
 
 
@@ -367,7 +371,7 @@ def build_index():
     out.append("\n  </div>\n</main>\n\n")
     out.append(FOOT.format(rights=RIGHTS))
     (ROOT / "guide").mkdir(exist_ok=True)
-    (ROOT / "guide" / "index.html").write_text("".join(out), encoding="utf-8")
+    (ROOT / "guide" / "index.html").write_text(nav_apply("".join(out), "/guide/"), encoding="utf-8")
     return url
 
 
