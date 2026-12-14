@@ -1,6 +1,6 @@
 // 由 scripts/build_pdf_sw.py 生成，不要手改。
 // 作用：把 PDF 工具箱的全部文件缓存到本机，之后断网也能打开和使用。
-const VERSION = "b027847cbb03";
+const VERSION = "95b74b671cd7";
 const CACHE = 'bw-pdf-' + VERSION;
 const FILES = [
 "/pdf/",

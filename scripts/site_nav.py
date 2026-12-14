@@ -31,7 +31,8 @@ def topbar(current: str) -> str:
 
 def more(current: str) -> str:
     items = [f'<a href="{p}">{full}</a>' for p, _, full in TOOLS if not current.startswith(p)]
-    return '<!--bt-more--><p class="bt-more">其他工具：' + ' · '.join(items) + '</p><!--/bt-more-->'
+    return ('<!--bt-more--><p class="bt-more">其他工具：' + ' · '.join(items) + '</p>'
+            '<p class="bt-more"><a href="/privacy/">隐私政策</a></p><!--/bt-more-->')
 
 def apply(html: str, current: str, with_topbar: bool = True) -> str:
     # 顶部工具条：放在 <body ...> 之后（已存在则替换）
