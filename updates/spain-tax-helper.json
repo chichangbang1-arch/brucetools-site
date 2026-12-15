@@ -1,0 +1,9 @@
+{
+  "app": "spain-tax-helper",
+  "version": "3.2.2",
+  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.2.2.exe",
+  "sha256": "16661ca53fba65f896a221108fe35c8c2f617fd9eece6b80eaa6aaa0224e62d4",
+  "size": 77666605,
+  "notes": "新增：一键升级；意见反馈；AI 读单据；五步向导新界面。",
+  "published": "2026-12-15"
+}
