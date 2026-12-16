@@ -1,9 +1,9 @@
 {
   "app": "spain-tax-helper",
-  "version": "3.5.4",
-  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.5.4.exe",
-  "sha256": "ada1552fb7113939ef21731835293c6d08f84a2d0e89c1d096c3942b16c5e126",
-  "size": 77706738,
-  "notes": "新增：一键清空本年收入；导入后可以继续导入下一批单据。",
+  "version": "3.5.5",
+  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.5.5.exe",
+  "sha256": "dd1726b915de3c0fd10a23388ee2c724fe4d0f80d99eb509884643b3e55eb427",
+  "size": 77716549,
+  "notes": "记录清单每一项都能直接修改或移除（可撤销）；清空可撤销；换税年自动沿用家庭资料；防止重复导入。",
   "published": "2026-12-17"
 }
