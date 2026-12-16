@@ -1,9 +1,9 @@
 {
   "app": "spain-tax-helper",
-  "version": "3.4.1",
-  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.4.1.exe",
-  "sha256": "1283566c332972b055b4490d7e0d1a16fa295892655bbc7c955196d454a18e37",
-  "size": 77691015,
-  "notes": "修复：侧栏收起后左上角有展开按钮。新增：卖股票、ETF、基金的盈亏；股息、国债。",
+  "version": "3.5.0",
+  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.5.0.exe",
+  "sha256": "20fffab340eb01c442e9d3d6f863937b0c4326a0680c76827e7162aab9a41492",
+  "size": 77697160,
+  "notes": "新增：智能分析已内置，填授权码即可使用，不再需要 API 密钥。",
   "published": "2026-12-16"
 }
