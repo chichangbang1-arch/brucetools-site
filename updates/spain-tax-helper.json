@@ -1,9 +1,9 @@
 {
   "app": "spain-tax-helper",
-  "version": "3.5.3",
-  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.5.3.exe",
-  "sha256": "1256433b3045d9817c18043e9b2e9be15454dd65b37cf54b29ca192eba46f6f3",
-  "size": 77703267,
-  "notes": "修正：大家庭扣除须申请人交西班牙社保或领失业金/养老金；智能分析可一次分析多份。",
-  "published": "2026-12-16"
+  "version": "3.5.4",
+  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.5.4.exe",
+  "sha256": "ada1552fb7113939ef21731835293c6d08f84a2d0e89c1d096c3942b16c5e126",
+  "size": 77706738,
+  "notes": "新增：一键清空本年收入；导入后可以继续导入下一批单据。",
+  "published": "2026-12-17"
 }
