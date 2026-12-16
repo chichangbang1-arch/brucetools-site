@@ -1,9 +1,9 @@
 {
   "app": "spain-tax-helper",
-  "version": "3.4.0",
-  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.4.0.exe",
-  "sha256": "e58e12c0740e5f06e81a9c03e98fd83ae7eea44b69741b434865a305b399030c",
-  "size": 77697167,
-  "notes": "新增：卖股票、ETF、基金的盈亏（先进先出、亏损抵减和结转）；股息、国债。",
+  "version": "3.4.1",
+  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.4.1.exe",
+  "sha256": "1283566c332972b055b4490d7e0d1a16fa295892655bbc7c955196d454a18e37",
+  "size": 77691015,
+  "notes": "修复：侧栏收起后左上角有展开按钮。新增：卖股票、ETF、基金的盈亏；股息、国债。",
   "published": "2026-12-16"
 }
