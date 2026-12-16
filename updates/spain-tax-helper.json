@@ -1,9 +1,9 @@
 {
   "app": "spain-tax-helper",
-  "version": "3.3.0",
-  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.3.0.exe",
-  "sha256": "85d5cf6a2d6d7a17984cc33e4ff56254ef639d508519e75a4667182ec0700fe2",
-  "size": 77666508,
-  "notes": "新增：股息分红、短期国债（Letras）、国债/债券差价；外国股息境外已缴税抵扣。",
-  "published": "2026-12-15"
+  "version": "3.4.0",
+  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.4.0.exe",
+  "sha256": "e58e12c0740e5f06e81a9c03e98fd83ae7eea44b69741b434865a305b399030c",
+  "size": 77697167,
+  "notes": "新增：卖股票、ETF、基金的盈亏（先进先出、亏损抵减和结转）；股息、国债。",
+  "published": "2026-12-16"
 }
