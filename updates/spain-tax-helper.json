@@ -1,9 +1,9 @@
 {
   "app": "spain-tax-helper",
-  "version": "3.5.2",
-  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.5.2.exe",
-  "sha256": "1ec6ad4c1a7d89b17759f124301070e9d452df956fd9ecfadb08ca5aecc023e2",
-  "size": 77699415,
-  "notes": "智能分析一次可以分析多份单据；子女出生日期可选到今天。",
+  "version": "3.5.3",
+  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.5.3.exe",
+  "sha256": "1256433b3045d9817c18043e9b2e9be15454dd65b37cf54b29ca192eba46f6f3",
+  "size": 77703267,
+  "notes": "修正：大家庭扣除须申请人交西班牙社保或领失业金/养老金；智能分析可一次分析多份。",
   "published": "2026-12-16"
 }
