@@ -1,9 +1,9 @@
 {
   "app": "spain-tax-helper",
-  "version": "3.5.0",
-  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.5.0.exe",
-  "sha256": "20fffab340eb01c442e9d3d6f863937b0c4326a0680c76827e7162aab9a41492",
-  "size": 77697160,
-  "notes": "新增：智能分析已内置，填授权码即可使用，不再需要 API 密钥。",
+  "version": "3.5.2",
+  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.5.2.exe",
+  "sha256": "1ec6ad4c1a7d89b17759f124301070e9d452df956fd9ecfadb08ca5aecc023e2",
+  "size": 77699415,
+  "notes": "智能分析一次可以分析多份单据；子女出生日期可选到今天。",
   "published": "2026-12-16"
 }
