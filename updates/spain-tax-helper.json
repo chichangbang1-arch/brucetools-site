@@ -1,9 +1,9 @@
 {
   "app": "spain-tax-helper",
-  "version": "3.8.0",
-  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.8.0.exe",
-  "sha256": "cf2e2be6fd4e2651f548080c692ca2b13194f181b6e94e227902b51c57e7c7b4",
-  "size": 77796140,
-  "notes": "已婚的朋友：结果页自动比较「个人申报」和「夫妻合并申报」，告诉你哪种更划算，一键切换。新增备份与恢复（保存与规则页），每天自动留一份备份。注意：个人申报现在只算本人名下的收入，归属填「配偶」的不再计入。",
+  "version": "3.9.0",
+  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.9.0.exe",
+  "sha256": "8f71905692cbbe3bb1086221c4e0175cf6f00c809f81254a9d0326afd593e7aa",
+  "size": 77810074,
+  "notes": "新增「空置或自用的房子」：自住房以外没出租的房子按 valor catastral 的 2% 或 1,1% 算视同收入。新增 65 岁、75 岁以上的额外免税额，和同住父母、祖父母的免税额（第 2 步）。",
   "published": "2026-12-17"
 }
