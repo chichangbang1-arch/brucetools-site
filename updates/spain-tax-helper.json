@@ -1,9 +1,9 @@
 {
   "app": "spain-tax-helper",
-  "version": "3.7.0",
-  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.7.0.exe",
-  "sha256": "d502f151341aef73584883552a809810025dbb92a60b1eca1ebbb18326c2ddde",
-  "size": 77764928,
-  "notes": "支持全西班牙 15 个普通制度自治区：2024、2025 年按各地自己的税率表和免税额计算（新增阿拉贡、阿斯图里亚斯、巴利阿里、加那利、坎塔布里亚、卡斯蒂利亚-拉曼恰、卡斯蒂利亚-莱昂、埃斯特雷马杜拉、加利西亚、穆尔西亚、拉里奥哈）。",
+  "version": "3.8.0",
+  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.8.0.exe",
+  "sha256": "cf2e2be6fd4e2651f548080c692ca2b13194f181b6e94e227902b51c57e7c7b4",
+  "size": 77796140,
+  "notes": "已婚的朋友：结果页自动比较「个人申报」和「夫妻合并申报」，告诉你哪种更划算，一键切换。新增备份与恢复（保存与规则页），每天自动留一份备份。注意：个人申报现在只算本人名下的收入，归属填「配偶」的不再计入。",
   "published": "2026-12-17"
 }
