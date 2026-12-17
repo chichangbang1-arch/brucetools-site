@@ -1,9 +1,9 @@
 {
   "app": "spain-tax-helper",
-  "version": "3.6.2",
-  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.6.2.exe",
-  "sha256": "9fa80f294876975b78908ea3fee6e8069196b23c268ca0cc068cbea3656aed7f",
-  "size": 77759947,
-  "notes": "「问 AI」入口改成浅色样式，不再突兀；左上角收起侧栏的按钮整块都能点到。",
+  "version": "3.6.3",
+  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.6.3.exe",
+  "sha256": "beda63d7606ead9e901ddd3336f8e9c9be615c0b40274c926fd45708507d87c5",
+  "size": 77755656,
+  "notes": "收入列表里点「修改」，直接在那一笔正下方展开内容来改；「移除」按钮不再被挤成半个字。",
   "published": "2026-12-17"
 }
