@@ -1,9 +1,9 @@
 {
   "app": "spain-tax-helper",
-  "version": "3.6.4",
-  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.6.4.exe",
-  "sha256": "0f2247eecac8efbb17c8e4bb74f9ffadaea522b4e5a0e0f90735b05d6689fce3",
-  "size": 77761318,
-  "notes": "修改记录更放心：修改框里有「改好了」和「恢复原样」，收起后填错了还能「撤销修改」。",
+  "version": "3.6.5",
+  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.6.5.exe",
+  "sha256": "78032859d68cfcac82f7bc6db7f6698407d23a0f0346c21dcc232e30b29b214a",
+  "size": 77765669,
+  "notes": "只能开一个窗口：再点桌面图标会把已经打开的窗口调到前面，避免几个窗口互相覆盖资料。",
   "published": "2026-12-17"
 }
