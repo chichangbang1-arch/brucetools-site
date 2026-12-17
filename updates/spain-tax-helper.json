@@ -1,9 +1,9 @@
 {
   "app": "spain-tax-helper",
-  "version": "3.9.2",
-  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.9.2.exe",
-  "sha256": "607764a3dbb9df90e921d9458539a2f5be94e07f3f1a6479f379957e95946d17",
-  "size": 77804671,
-  "notes": "收入列表：点进去先显示完整列表，点「修改」才展开那一笔，「改好了」再收起。修复 Modelo 720 页「清空」按钮报错。",
-  "published": "2026-12-17"
+  "version": "3.10.0",
+  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.10.0.exe",
+  "sha256": "36fdc62a3cef6c1defe73d1b8d05727e00d45e63120a1e93b95d570bfde70eba",
+  "size": 77844882,
+  "notes": "新增「AI 填表」：按税务局 Renta WEB 的页面顺序，逐格列出该填的数和栏目编号，可复制、可打勾，不懂的格子直接问 AI。",
+  "published": "2026-12-18"
 }
