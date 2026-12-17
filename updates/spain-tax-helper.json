@@ -1,9 +1,9 @@
 {
   "app": "spain-tax-helper",
-  "version": "3.5.11",
-  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.5.11.exe",
-  "sha256": "f8392cfa0707093c9bb6c3946b034a1be74797dba58cc7fb7120201bd87d47d1",
-  "size": 77733998,
-  "notes": "智能分析：单据是别的年份的，会自动放进那一年，不再全部算进当前税年；2022–2025 以外年份的内容不会导入。",
+  "version": "3.6.0",
+  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.6.0.exe",
+  "sha256": "42fb3b6045be44b56039c4a32365a824cc08f12b254d6f704a1a2a5220545705",
+  "size": 77754870,
+  "notes": "新增「问 AI · 报税咨询」：左边栏随时打开，报税过程中的问题直接问 AI，也可以找人工。失业金、养老金按工资填的提示；补税可分两次交的说明。",
   "published": "2026-12-17"
 }
