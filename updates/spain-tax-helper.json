@@ -1,9 +1,9 @@
 {
   "app": "spain-tax-helper",
-  "version": "3.5.9",
-  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.5.9.exe",
-  "sha256": "b764d009570ce288818a934c1d21b1c412e9e152942835d2c6f117debf59b4f7",
-  "size": 77717162,
-  "notes": "家庭页：晚于税年出生的孩子会直接提示“不计入”；移除子女需要确认。",
+  "version": "3.5.10",
+  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.5.10.exe",
+  "sha256": "292a70bf84cb9ee1b912844450a8b9eb60873ed41a9354c9c5abbf4446ccc625",
+  "size": 77730449,
+  "notes": "「多年度总览」和「这一年要不要报」合并成「历年总览」：每年要不要报、退还是补、境外资产一张表看完，点一下直接去改那一年。金额改用西班牙写法（€24.000）。",
   "published": "2026-12-17"
 }
