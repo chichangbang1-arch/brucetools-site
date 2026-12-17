@@ -1,9 +1,9 @@
 {
   "app": "spain-tax-helper",
-  "version": "3.6.5",
-  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.6.5.exe",
-  "sha256": "78032859d68cfcac82f7bc6db7f6698407d23a0f0346c21dcc232e30b29b214a",
-  "size": 77765669,
-  "notes": "只能开一个窗口：再点桌面图标会把已经打开的窗口调到前面，避免几个窗口互相覆盖资料。",
+  "version": "3.7.0",
+  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.7.0.exe",
+  "sha256": "d502f151341aef73584883552a809810025dbb92a60b1eca1ebbb18326c2ddde",
+  "size": 77764928,
+  "notes": "支持全西班牙 15 个普通制度自治区：2024、2025 年按各地自己的税率表和免税额计算（新增阿拉贡、阿斯图里亚斯、巴利阿里、加那利、坎塔布里亚、卡斯蒂利亚-拉曼恰、卡斯蒂利亚-莱昂、埃斯特雷马杜拉、加利西亚、穆尔西亚、拉里奥哈）。",
   "published": "2026-12-17"
 }
