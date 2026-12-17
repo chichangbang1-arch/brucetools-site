@@ -1,9 +1,9 @@
 {
   "app": "spain-tax-helper",
-  "version": "3.9.0",
-  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.9.0.exe",
-  "sha256": "8f71905692cbbe3bb1086221c4e0175cf6f00c809f81254a9d0326afd593e7aa",
-  "size": 77810074,
-  "notes": "新增「空置或自用的房子」：自住房以外没出租的房子按 valor catastral 的 2% 或 1,1% 算视同收入。新增 65 岁、75 岁以上的额外免税额，和同住父母、祖父母的免税额（第 2 步）。",
+  "version": "3.9.1",
+  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.9.1.exe",
+  "sha256": "ce61b27982554d3ab5feb51da964863e2229b9b352f895b1e4fd0da484bd12cf",
+  "size": 77807990,
+  "notes": "「问 AI」咨询窗口只保留 AI 问答；注明这是以后的收费版功能，测试版期间免费。",
   "published": "2026-12-17"
 }
