@@ -1,9 +1,9 @@
 {
   "app": "spain-tax-helper",
-  "version": "3.6.1",
-  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.6.1.exe",
-  "sha256": "a09e7ab1c57ad6407b9f4e1188bf98cec42660e43743fd7e1c935f42b1edc798",
-  "size": 77758538,
-  "notes": "左上角收起侧栏的按钮变大，整块都能点到。",
+  "version": "3.6.2",
+  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.6.2.exe",
+  "sha256": "9fa80f294876975b78908ea3fee6e8069196b23c268ca0cc068cbea3656aed7f",
+  "size": 77759947,
+  "notes": "「问 AI」入口改成浅色样式，不再突兀；左上角收起侧栏的按钮整块都能点到。",
   "published": "2026-12-17"
 }
