@@ -1,9 +1,9 @@
 {
   "app": "spain-tax-helper",
-  "version": "3.5.7",
-  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.5.7.exe",
-  "sha256": "d892caa02fa2c9cfc52d53da6a5a66e29b405c2449b8adb6c1b9ea2ea320f241",
-  "size": 77717935,
-  "notes": "修复：重复导入同一批单据不再报“冲突”，已导入的自动跳过。",
+  "version": "3.5.8",
+  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.5.8.exe",
+  "sha256": "f7ec91eedd2189140f9308b4ee0c06d8b7f83d222735446b80465296ab1b4ebd",
+  "size": 77725222,
+  "notes": "「这一年要不要报」重做：一张表看清每年要不要报、能退还是要补、现在该怎么办。",
   "published": "2026-12-17"
 }
