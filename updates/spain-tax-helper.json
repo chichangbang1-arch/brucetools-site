@@ -1,9 +1,9 @@
 {
   "app": "spain-tax-helper",
-  "version": "3.5.10",
-  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.5.10.exe",
-  "sha256": "292a70bf84cb9ee1b912844450a8b9eb60873ed41a9354c9c5abbf4446ccc625",
-  "size": 77730449,
-  "notes": "「多年度总览」和「这一年要不要报」合并成「历年总览」：每年要不要报、退还是补、境外资产一张表看完，点一下直接去改那一年。金额改用西班牙写法（€24.000）。",
+  "version": "3.5.11",
+  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.5.11.exe",
+  "sha256": "f8392cfa0707093c9bb6c3946b034a1be74797dba58cc7fb7120201bd87d47d1",
+  "size": 77733998,
+  "notes": "智能分析：单据是别的年份的，会自动放进那一年，不再全部算进当前税年；2022–2025 以外年份的内容不会导入。",
   "published": "2026-12-17"
 }
