@@ -1,9 +1,9 @@
 {
   "app": "spain-tax-helper",
-  "version": "3.6.0",
-  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.6.0.exe",
-  "sha256": "42fb3b6045be44b56039c4a32365a824cc08f12b254d6f704a1a2a5220545705",
-  "size": 77754870,
-  "notes": "新增「问 AI · 报税咨询」：左边栏随时打开，报税过程中的问题直接问 AI，也可以找人工。失业金、养老金按工资填的提示；补税可分两次交的说明。",
+  "version": "3.6.1",
+  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.6.1.exe",
+  "sha256": "a09e7ab1c57ad6407b9f4e1188bf98cec42660e43743fd7e1c935f42b1edc798",
+  "size": 77758538,
+  "notes": "左上角收起侧栏的按钮变大，整块都能点到。",
   "published": "2026-12-17"
 }
