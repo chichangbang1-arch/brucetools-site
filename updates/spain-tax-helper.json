@@ -1,9 +1,9 @@
 {
   "app": "spain-tax-helper",
-  "version": "3.14.0",
-  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.14.0.exe",
-  "sha256": "95c52a4342b352a67fcaf4952be4fe183e7ffcc8d713dae55948dedec7813840",
-  "size": 82890162,
-  "notes": "15 个自治区的租房、出生扣除都能算了（2025 年）；新增残疾证明的免税额（本人、配偶、子女、同住长辈）。另有「导出 PDF 报告」、Modelo 720 申报文件和「AI 填表」。",
+  "version": "3.15.0",
+  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.15.0.exe",
+  "sha256": "f01dbc30f7f52bec098cca73ad7eaee8b223250eb3bf0c466db70b7fe1eeed9b",
+  "size": 83562894,
+  "notes": "全新界面：顶部导航，第 1 步重新设计（帮你判断是不是税务居民、资料清单自动打勾、各自治区插画）。15 个自治区的租房和出生扣除、残疾免税额也都能算。",
   "published": "2026-12-18"
 }
