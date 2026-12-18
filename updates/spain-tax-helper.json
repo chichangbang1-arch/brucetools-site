@@ -1,9 +1,9 @@
 {
   "app": "spain-tax-helper",
-  "version": "3.20.0",
-  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.20.0.exe",
-  "sha256": "aeac8e4d1bb1078952636b94415040d1cc36c6c8823163ec94019fe94f2e597a",
-  "size": 83610537,
-  "notes": "Modelo 720 申报文件现在能加境外的股票、债券、基金、保险和房产，不只是银行账户。",
+  "version": "3.21.0",
+  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.21.0.exe",
+  "sha256": "a2a07adeed92227d8b43df52633c98b96f890ff3c6f00fce0b8ce92af2277e6f",
+  "size": 83608007,
+  "notes": "2022、2023 年也能选全部 15 个自治区，能填工资、自雇和房租了（之前这两年只支持安达卢西亚的利息类收入）。",
   "published": "2026-12-18"
 }
