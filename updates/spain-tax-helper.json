@@ -1,9 +1,9 @@
 {
   "app": "spain-tax-helper",
-  "version": "3.18.0",
-  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.18.0.exe",
-  "sha256": "4d74a8fac0e5be0a9bf8d82f205c937746d20814b9464594a082355b0f027a87",
-  "size": 83576311,
-  "notes": "每一步右边都能看到预计退补税和资料清单，随填随更新；结果页新增「去 AI 填表」；列表里的金额更好读。",
+  "version": "3.19.0",
+  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.19.0.exe",
+  "sha256": "e4c5b3b8b3731a760fe5b6850d7f5baad0271f9e3bcf8ea696254a997a6a2334",
+  "size": 83577850,
+  "notes": "2024 年 15 个自治区的租房和出生扣除都能算了（之前只有 6 个）。",
   "published": "2026-12-18"
 }
