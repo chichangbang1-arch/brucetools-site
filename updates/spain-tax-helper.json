@@ -1,9 +1,9 @@
 {
   "app": "spain-tax-helper",
-  "version": "3.12.0",
-  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.12.0.exe",
-  "sha256": "f1e1cf9efe575c5d4f099f7e663e9468b16d5a0164440a3087d1a571abc02878",
-  "size": 82860324,
-  "notes": "新增「导出 PDF 报告」：把结果、计算过程和 Renta WEB 填表清单存成一份 PDF，可以打印或发给代账核对。另有 Modelo 720 申报文件生成和「AI 填表」。",
+  "version": "3.14.0",
+  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.14.0.exe",
+  "sha256": "95c52a4342b352a67fcaf4952be4fe183e7ffcc8d713dae55948dedec7813840",
+  "size": 82890162,
+  "notes": "15 个自治区的租房、出生扣除都能算了（2025 年）；新增残疾证明的免税额（本人、配偶、子女、同住长辈）。另有「导出 PDF 报告」、Modelo 720 申报文件和「AI 填表」。",
   "published": "2026-12-18"
 }
