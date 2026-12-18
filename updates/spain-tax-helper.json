@@ -1,9 +1,9 @@
 {
   "app": "spain-tax-helper",
-  "version": "3.22.0",
-  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.22.0.exe",
-  "sha256": "69e1959850989eba45ae919a24b0308db7ed2c529f612f5b2e65793fc6bce93a",
-  "size": 83611236,
-  "notes": "2023 年的自治区租房和出生扣除也能算了（15 个自治区）。上一版已修正年薪约 1.7 万–2.4 万欧时少算税额的问题，还没升级的请尽快升级。",
+  "version": "3.23.0",
+  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.23.0.exe",
+  "sha256": "b9eaec5598ed85e1a9cc84a28b41031ab27d0b9ff37553b5e43fd41b373c5cbd",
+  "size": 83619785,
+  "notes": "新增单亲家庭合并申报（减除 2.150 欧），结果页自动比较个人申报和单亲合并；税额的四舍五入按税务局官方模拟器逐分对齐，并加入 18 个官方例子做核对。",
   "published": "2026-12-18"
 }
