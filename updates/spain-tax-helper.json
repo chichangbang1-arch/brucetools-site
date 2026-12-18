@@ -1,9 +1,9 @@
 {
   "app": "spain-tax-helper",
-  "version": "3.24.0",
-  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.24.0.exe",
-  "sha256": "c58d2403f42d4737895ea3107ddec5c6a4c0530c54f5ee8d2c791932742c735e",
-  "size": 83650396,
-  "notes": "安达卢西亚 2024、2025 年的自治区扣除全部补上（2025 年共 19 项：学费、大家庭、单亲、残疾、家政工社保、捐款、健身会费、兽医费等），每项有条件、收入上限和 Renta WEB 的栏目号。上一版新增了单亲家庭合并申报。",
-  "published": "2026-12-18"
+  "version": "3.25.0",
+  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.25.0.exe",
+  "sha256": "2773b6899082ca2fa776900d0be3b157ec45fbcd26a8de6df558b62177843891",
+  "size": 83661332,
+  "notes": "马德里 2024、2025 年的自治区扣除全部补上（共 23 项：学费和校服、照顾长辈、请家政工、新大家庭、房贷利息、买房、捐款、房东费用、自雇、投资等）。上一版补全了安达卢西亚。",
+  "published": "2026-12-19"
 }
