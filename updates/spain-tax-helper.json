@@ -1,9 +1,9 @@
 {
   "app": "spain-tax-helper",
-  "version": "3.17.1",
-  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.17.1.exe",
-  "sha256": "cf3f8f964b3a7fc08c10a86fddd840577cb92e803dbb60cfc3f9d9a10bc9cec4",
-  "size": 83576387,
-  "notes": "AI 报税顾问弹窗更好看：彩色分类图标、发送按钮放进输入框；功能不变（Ctrl+回车发送）。",
+  "version": "3.18.0",
+  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.18.0.exe",
+  "sha256": "4d74a8fac0e5be0a9bf8d82f205c937746d20814b9464594a082355b0f027a87",
+  "size": 83576311,
+  "notes": "每一步右边都能看到预计退补税和资料清单，随填随更新；结果页新增「去 AI 填表」；列表里的金额更好读。",
   "published": "2026-12-18"
 }
