@@ -1,9 +1,9 @@
 {
   "app": "spain-tax-helper",
-  "version": "3.21.1",
-  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.21.1.exe",
-  "sha256": "bb76039c26f296e4de3d2696b7e959bc5937800d551e531069e741dde9e38523",
-  "size": 83612985,
-  "notes": "修正年薪约 1.7 万–2.4 万欧时少算税额的问题。建议所有人升级后重新看一遍结果。",
+  "version": "3.22.0",
+  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.22.0.exe",
+  "sha256": "69e1959850989eba45ae919a24b0308db7ed2c529f612f5b2e65793fc6bce93a",
+  "size": 83611236,
+  "notes": "2023 年的自治区租房和出生扣除也能算了（15 个自治区）。上一版已修正年薪约 1.7 万–2.4 万欧时少算税额的问题，还没升级的请尽快升级。",
   "published": "2026-12-18"
 }
