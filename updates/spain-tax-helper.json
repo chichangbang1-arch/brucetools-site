@@ -1,9 +1,9 @@
 {
   "app": "spain-tax-helper",
-  "version": "3.21.0",
-  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.21.0.exe",
-  "sha256": "a2a07adeed92227d8b43df52633c98b96f890ff3c6f00fce0b8ce92af2277e6f",
-  "size": 83608007,
-  "notes": "2022、2023 年也能选全部 15 个自治区，能填工资、自雇和房租了（之前这两年只支持安达卢西亚的利息类收入）。",
+  "version": "3.21.1",
+  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.21.1.exe",
+  "sha256": "bb76039c26f296e4de3d2696b7e959bc5937800d551e531069e741dde9e38523",
+  "size": 83612985,
+  "notes": "修正年薪约 1.7 万–2.4 万欧时少算税额的问题。建议所有人升级后重新看一遍结果。",
   "published": "2026-12-18"
 }
