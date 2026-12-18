@@ -1,9 +1,9 @@
 {
   "app": "spain-tax-helper",
-  "version": "3.10.0",
-  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.10.0.exe",
-  "sha256": "36fdc62a3cef6c1defe73d1b8d05727e00d45e63120a1e93b95d570bfde70eba",
-  "size": 77844882,
-  "notes": "新增「AI 填表」：按税务局 Renta WEB 的页面顺序，逐格列出该填的数和栏目编号，可复制、可打勾，不懂的格子直接问 AI。",
+  "version": "3.11.0",
+  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.11.0.exe",
+  "sha256": "c81af6c7ef248c70c9b745b7fbcb568e6dc43a41bd945954af2aef7bb2db70de",
+  "size": 77881692,
+  "notes": "新增 Modelo 720 申报文件生成：把境外银行账户做成税务局网站能直接读取的文件，不用一格一格手打。另有「AI 填表」：按 Renta WEB 的顺序逐格列出该填的数。",
   "published": "2026-12-18"
 }
