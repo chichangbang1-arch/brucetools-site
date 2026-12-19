@@ -1,9 +1,9 @@
 {
   "app": "spain-tax-helper",
-  "version": "3.31.0",
-  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.31.0.exe",
-  "sha256": "d98456d31439d5f752823ced3506bddc67e14f1d7fb2ec5bea708cd4128eb7d9",
-  "size": 83749530,
-  "notes": "新增 2013 年以前买自住房的房贷扣除（填买房日期和当年还款，每年最多按 9.040 欧算，退 15%）。到这一版，捐款、养老金计划、加密货币、老房贷和四个大区的自治区扣除都补齐了，每一项都和税务局官方模拟器核对过。",
+  "version": "3.35.0",
+  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.35.0.exe",
+  "sha256": "647322db00fe119e49f22487fb85e8a9bc0e8298c37b62230049fba4f86d976b",
+  "size": 84633291,
+  "notes": "质量修复：AI 资料预览和实际发送的完全一致；保存失败会红色提醒并可另存；第 5 步先做「提交前总检查」再看结果；资料清单按实际填写情况显示；税务居民判断更严谨。AI 顾问可以截图、粘贴图片、上传 PDF / Excel / Word，图片用马赛克画笔打码。",
   "published": "2026-12-19"
 }
