@@ -1,9 +1,9 @@
 {
   "app": "spain-tax-helper",
-  "version": "3.26.0",
-  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.26.0.exe",
-  "sha256": "f038806bfc74c4e9144abfa334d71b2697c557387b9466e5787d60a24cf7c61b",
-  "size": 83662269,
-  "notes": "加泰罗尼亚 2024、2025 年的自治区扣除全部补上（丧偶、翻修自住房、学习贷款利息、捐款、天使投资、两个付款人、2013 年前买房的房贷等）。前两版补全了安达卢西亚和马德里。",
+  "version": "3.27.0",
+  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.27.0.exe",
+  "sha256": "b091188681fba762b896457d712416b611d17bc4a9cf7d62eff7dd9d551ca1be",
+  "size": 83676443,
+  "notes": "瓦伦西亚 2024、2025 年的自治区扣除全部补上（托儿所、大家庭、看牙配镜、运动、文化季票、太阳能、自行车、各种捐款、住在小市镇等 30 多项）。到这一版，安达卢西亚、马德里、加泰罗尼亚、瓦伦西亚四个地区的自治区扣除都齐了。",
   "published": "2026-12-19"
 }
