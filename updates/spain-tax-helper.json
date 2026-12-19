@@ -1,9 +1,9 @@
 {
   "app": "spain-tax-helper",
-  "version": "3.37.0",
-  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.37.0.exe",
-  "sha256": "4211d468019f31457765171737a5aba97175d17dbdf3e767c28a07a5530652f3",
-  "size": 84675020,
-  "notes": "新增「找扣除」：第 4 步最上面答十几道是非题（有没有孩子、租房、买房、捐款……），软件列出你可能用得上、还没填的扣除，用不上的先收起来，页面更清爽。",
+  "version": "3.41.1",
+  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.41.1.exe",
+  "sha256": "9ffe4125de84a170a2434527e643552c0f43d728bc0bb5400c160bcaa6fa801f",
+  "size": 84781030,
+  "notes": "新增：税务局来信可以起草西语回复、截止日期一键加到日历；第 3 步可以和税务局的收入证明核对；结果页可以对比税务局草稿（borrador）；历年总览显示每年的申报状态，估算逾期补报的附加费和更正退税的期限；导出 PDF 报告可以自己选保存位置。",
   "published": "2026-12-19"
 }
