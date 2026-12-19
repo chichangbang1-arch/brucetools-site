@@ -1,9 +1,9 @@
 {
   "app": "spain-tax-helper",
-  "version": "3.28.0",
-  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.28.0.exe",
-  "sha256": "8163f311743507656ca5b00e6ae77362a1bb17fa8555b81ec972726ed226a137",
-  "size": 83692219,
-  "notes": "新增国家的捐款扣除（Donativos）：第 4 步里一家机构填一行，头 250 欧退 80%，超出部分 40%，连续三年捐同一家 45%，结果页单独显示扣了多少。上一版补全了瓦伦西亚的自治区扣除。",
+  "version": "3.29.0",
+  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.29.0.exe",
+  "sha256": "9e6d59372b5d8804501cdcf28fabcccc96b8bc3b2d1911f7b294bba06ad14f85",
+  "size": 83716802,
+  "notes": "新增养老金计划减除：自己缴的每年最多 1.500、公司给缴的另加最多 8.500、替低收入配偶缴的最多 1.000，结果页单独显示减了多少。上一版加了捐款扣除。",
   "published": "2026-12-19"
 }
