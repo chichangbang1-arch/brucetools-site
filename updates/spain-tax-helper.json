@@ -1,9 +1,9 @@
 {
   "app": "spain-tax-helper",
-  "version": "3.35.0",
-  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.35.0.exe",
-  "sha256": "647322db00fe119e49f22487fb85e8a9bc0e8298c37b62230049fba4f86d976b",
-  "size": 84633291,
-  "notes": "质量修复：AI 资料预览和实际发送的完全一致；保存失败会红色提醒并可另存；第 5 步先做「提交前总检查」再看结果；资料清单按实际填写情况显示；税务居民判断更严谨。AI 顾问可以截图、粘贴图片、上传 PDF / Excel / Word，图片用马赛克画笔打码。",
+  "version": "3.35.1",
+  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.35.1.exe",
+  "sha256": "3f638b646430a5dabc395e20bef454a38b1bd742a9640322a56ae815ca613d67",
+  "size": 84637467,
+  "notes": "提交前总检查更省事：每个税年确认一次，之后结果跟着资料自动更新，只有出现新的未确认项或提醒才会再请你确认。",
   "published": "2026-12-19"
 }
