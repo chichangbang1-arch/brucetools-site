@@ -1,9 +1,9 @@
 {
   "app": "spain-tax-helper",
-  "version": "3.36.0",
-  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.36.0.exe",
-  "sha256": "16138780d26c791f65c2a464d947462f67da339c64b09a50dffe8c7661bf14d5",
-  "size": 84651863,
-  "notes": "新增「税务局来信解读」：收到税务局的信看不懂，在「问 AI」里点「税务局来信」，上传照片或 PDF，AI 用中文告诉你是什么信、要你做什么、哪天到期、下一步怎么办；填上收到日期，软件会把常见期限算成具体日子。",
+  "version": "3.37.0",
+  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.37.0.exe",
+  "sha256": "4211d468019f31457765171737a5aba97175d17dbdf3e767c28a07a5530652f3",
+  "size": 84675020,
+  "notes": "新增「找扣除」：第 4 步最上面答十几道是非题（有没有孩子、租房、买房、捐款……），软件列出你可能用得上、还没填的扣除，用不上的先收起来，页面更清爽。",
   "published": "2026-12-19"
 }
