@@ -1,9 +1,9 @@
 {
   "app": "spain-tax-helper",
-  "version": "3.30.0",
-  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.30.0.exe",
-  "sha256": "342e12dce92c2c6756598163c20046d50d1f2acdd81aecb198ad0de10d561981",
-  "size": 83741764,
-  "notes": "新增加密货币：第 3 步逐笔填买入、卖出、币换币，按先进先出算盈亏，手续费自动计入，币换币也算卖出；年底境外平台超过 5 万欧会提醒报 Modelo 721。上一版加了养老金计划减除。",
+  "version": "3.31.0",
+  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.31.0.exe",
+  "sha256": "d98456d31439d5f752823ced3506bddc67e14f1d7fb2ec5bea708cd4128eb7d9",
+  "size": 83749530,
+  "notes": "新增 2013 年以前买自住房的房贷扣除（填买房日期和当年还款，每年最多按 9.040 欧算，退 15%）。到这一版，捐款、养老金计划、加密货币、老房贷和四个大区的自治区扣除都补齐了，每一项都和税务局官方模拟器核对过。",
   "published": "2026-12-19"
 }
