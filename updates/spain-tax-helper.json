@@ -1,9 +1,9 @@
 {
   "app": "spain-tax-helper",
-  "version": "3.29.0",
-  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.29.0.exe",
-  "sha256": "9e6d59372b5d8804501cdcf28fabcccc96b8bc3b2d1911f7b294bba06ad14f85",
-  "size": 83716802,
-  "notes": "新增养老金计划减除：自己缴的每年最多 1.500、公司给缴的另加最多 8.500、替低收入配偶缴的最多 1.000，结果页单独显示减了多少。上一版加了捐款扣除。",
+  "version": "3.30.0",
+  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.30.0.exe",
+  "sha256": "342e12dce92c2c6756598163c20046d50d1f2acdd81aecb198ad0de10d561981",
+  "size": 83741764,
+  "notes": "新增加密货币：第 3 步逐笔填买入、卖出、币换币，按先进先出算盈亏，手续费自动计入，币换币也算卖出；年底境外平台超过 5 万欧会提醒报 Modelo 721。上一版加了养老金计划减除。",
   "published": "2026-12-19"
 }
