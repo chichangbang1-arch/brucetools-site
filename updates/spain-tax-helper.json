@@ -1,9 +1,9 @@
 {
   "app": "spain-tax-helper",
-  "version": "3.25.0",
-  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.25.0.exe",
-  "sha256": "2773b6899082ca2fa776900d0be3b157ec45fbcd26a8de6df558b62177843891",
-  "size": 83661332,
-  "notes": "马德里 2024、2025 年的自治区扣除全部补上（共 23 项：学费和校服、照顾长辈、请家政工、新大家庭、房贷利息、买房、捐款、房东费用、自雇、投资等）。上一版补全了安达卢西亚。",
+  "version": "3.26.0",
+  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.26.0.exe",
+  "sha256": "f038806bfc74c4e9144abfa334d71b2697c557387b9466e5787d60a24cf7c61b",
+  "size": 83662269,
+  "notes": "加泰罗尼亚 2024、2025 年的自治区扣除全部补上（丧偶、翻修自住房、学习贷款利息、捐款、天使投资、两个付款人、2013 年前买房的房贷等）。前两版补全了安达卢西亚和马德里。",
   "published": "2026-12-19"
 }
