@@ -1,9 +1,9 @@
 {
   "app": "spain-tax-helper",
-  "version": "3.47.0",
-  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.47.0.exe",
-  "sha256": "9a0f36d0ca631a5d8d134aa453a899f94020150d60ff63c0ed28a8c78a43c55e",
-  "size": 84931612,
-  "notes": "准确性修复和新手保护：第 3 步新增「收入排查」（8 项必答）；结果分三种状态（资料已核对 / 仅供估算 / 暂不建议提交）；夫妻合并申报时自雇「难以举证费用」全家共用 2.000（两人都自雇的请重新看结果）；各类卖出亏损相加后再判断要不要申报；Modelo 720 账户去重和校验加强。",
+  "version": "3.48.0",
+  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.48.0.exe",
+  "sha256": "02fe30c2d121f34438977d146fa86dcd352318a7d2b7c29edc2f2b8f93245f7a",
+  "size": 85015550,
+  "notes": "新功能「把单据都放进来」：一次放多份单据，自动分类、认年份、认是谁的，确认后写入，可整批撤销；奖金、补贴分类更细；结果页每个待处理的问题旁边有「去处理」。",
   "published": "2026-12-21"
 }
