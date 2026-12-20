@@ -1,9 +1,9 @@
 {
   "app": "spain-tax-helper",
-  "version": "3.44.2",
-  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.44.2.exe",
-  "sha256": "5d288c09f1937f2fa3ead882b5e9651f267d6b9a8afc454fb9cf4651a24dc502",
-  "size": 84848782,
-  "notes": "Modelo 720 两处修正：银行账户的年底余额和第四季度平均余额分别和上次申报比较，任一项多出 2 万就要再报；房产申报价值 = 房价 + 购买时的税费（契税、中介费等），导入时一起读出。",
+  "version": "3.45.0",
+  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.45.0.exe",
+  "sha256": "4d5f35be9c4e7af389326e4b8fdc55ddf3d511e724efa0c03d21c74095f6638a",
+  "size": 84868142,
+  "notes": "准确性修复：夫妻合并申报工资「其他费用」2.000 只扣一次（两人都有工资的请重新看结果）；自雇难以举证费用每人合计最多 2.000；要不要申报的判断更严（有亏损、境外收入、缺资料时显示「需要进一步核对」）；Modelo 720 要填完整账号，同尾号账户分开保存。",
   "published": "2026-12-20"
 }
