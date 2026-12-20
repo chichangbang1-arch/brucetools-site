@@ -1,9 +1,9 @@
 {
   "app": "spain-tax-helper",
-  "version": "3.45.0",
-  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.45.0.exe",
-  "sha256": "4d5f35be9c4e7af389326e4b8fdc55ddf3d511e724efa0c03d21c74095f6638a",
-  "size": 84868142,
-  "notes": "准确性修复：夫妻合并申报工资「其他费用」2.000 只扣一次（两人都有工资的请重新看结果）；自雇难以举证费用每人合计最多 2.000；要不要申报的判断更严（有亏损、境外收入、缺资料时显示「需要进一步核对」）；Modelo 720 要填完整账号，同尾号账户分开保存。",
+  "version": "3.45.1",
+  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.45.1.exe",
+  "sha256": "9078be851643b94218fb55985341c1e55a9a4502bb91b45fdc56f1fd65fbdbf2",
+  "size": 84872724,
+  "notes": "修复：Modelo 720 第 2 步的勾选框（以及家庭情况、扣除页的几个勾选框和下拉框）取消后再勾要点两次的问题。",
   "published": "2026-12-20"
 }
