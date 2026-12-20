@@ -1,9 +1,9 @@
 {
   "app": "spain-tax-helper",
-  "version": "3.44.1",
-  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.44.1.exe",
-  "sha256": "6025f432ab4a51481cb7177170979580b4e5915ce91cd919cfd84a5316a8cfe0",
-  "size": 84845463,
-  "notes": "滚动页面时，顶栏、步骤条和页面标题固定在上面不动。",
-  "published": "2026-12-19"
+  "version": "3.44.2",
+  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.44.2.exe",
+  "sha256": "5d288c09f1937f2fa3ead882b5e9651f267d6b9a8afc454fb9cf4651a24dc502",
+  "size": 84848782,
+  "notes": "Modelo 720 两处修正：银行账户的年底余额和第四季度平均余额分别和上次申报比较，任一项多出 2 万就要再报；房产申报价值 = 房价 + 购买时的税费（契税、中介费等），导入时一起读出。",
+  "published": "2026-12-20"
 }
