@@ -1,9 +1,9 @@
 {
   "app": "spain-tax-helper",
-  "version": "3.44.0",
-  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.44.0.exe",
-  "sha256": "eb1b576cdb3379869d153ad87a03846fd8c75c71e6ad4d7b35c3fe2f1277e7e6",
-  "size": 84841867,
-  "notes": "Modelo 720 改成和报税向导一样的五步向导：银行账户、股票基金保险、房产都可以导入单据（结单、房产证、购房合同）自动读出来；逐类告诉你要不要报和原因，再生成申报文件。",
+  "version": "3.44.1",
+  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.44.1.exe",
+  "sha256": "6025f432ab4a51481cb7177170979580b4e5915ce91cd919cfd84a5316a8cfe0",
+  "size": 84845463,
+  "notes": "滚动页面时，顶栏、步骤条和页面标题固定在上面不动。",
   "published": "2026-12-19"
 }
