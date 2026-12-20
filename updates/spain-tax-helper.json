@@ -1,9 +1,9 @@
 {
   "app": "spain-tax-helper",
-  "version": "3.41.2",
-  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.41.2.exe",
-  "sha256": "825f9a8c4f6537117f024799d39f6722f4bd1a96adb2b590a5639f7848888338",
-  "size": 84779868,
-  "notes": "文件存好以后可以直接点「打开文件」「打开所在文件夹」（PDF 报告、Modelo 720 文件、备份、日历提醒都有）；导出的文件可以自己选保存位置；税务局来信可以起草西语回复、加日历提醒；可以和税务局的收入证明、草稿对比。",
+  "version": "3.42.0",
+  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.42.0.exe",
+  "sha256": "97b1f292273418e53ff57841eeed311508bb08325f3152b269e1e77570bbfe36",
+  "size": 84789303,
+  "notes": "Modelo 720 页改成三步走：导入的定存一键加进账户清单，直接告诉你要不要报；文件存好以后可以直接点「打开文件」「打开所在文件夹」。",
   "published": "2026-12-19"
 }
