@@ -1,9 +1,9 @@
 {
   "app": "spain-tax-helper",
-  "version": "3.49.0",
-  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.49.0.exe",
-  "sha256": "09267c743ad603b4d896aba5c2b43bb80fd15bc01ab04c04daa6b872406db45b",
-  "size": 85035923,
-  "notes": "照片和扫描件可以让 AI 看图读数（先打码、确认后才发送，读出来的要对照原件确认）；第 3 步精简成四块，老的导入方式收进「其他导入方式」。",
+  "version": "3.50.0",
+  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.50.0.exe",
+  "sha256": "e5d6f846158774cfccbb2c4bae2fda2cc77d1f03184929cee080e1ab1273829a",
+  "size": 85061536,
+  "notes": "「对比税务局草稿」改版：教你下载草稿、报税季前可设提醒、上传或手动二选一；先确认申报方式再对比，差异按「境外收入 → 其他收入 → 扣除」排序，每项可看原因。",
   "published": "2026-12-21"
 }
