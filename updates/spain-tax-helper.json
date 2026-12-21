@@ -1,9 +1,9 @@
 {
   "app": "spain-tax-helper",
-  "version": "3.51.0",
-  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.51.0.exe",
-  "sha256": "097ea4ca9e42a4b5056b0147a4165d2d1887028649c1b6725da45f31f39f2d55",
-  "size": 85104076,
-  "notes": "新手防错：读不出来的金额不再当成 0，要补填或确认；放进来没确认的单据会一直提醒；重复的工资证明默认只算一份；不常见的数字黄色提醒；全年没有收入有专门的结论页",
+  "version": "3.52.0",
+  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.52.0.exe",
+  "sha256": "884d93e376830aad419ac59a0bd5c6eb971e82fc93d3deb0f1eaddc2a4237069",
+  "size": 85156667,
+  "notes": "导入和状态重做：放进来的单据不会再悄悄消失，重开软件后待处理的还在；工资证明上的税率、年份不再被读成金额；补录后会重新查重；有待处理单据或前后矛盾时结果不会是绿色",
   "published": "2026-12-21"
 }
