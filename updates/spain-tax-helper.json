@@ -1,9 +1,9 @@
 {
   "app": "spain-tax-helper",
-  "version": "3.50.0",
-  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.50.0.exe",
-  "sha256": "e5d6f846158774cfccbb2c4bae2fda2cc77d1f03184929cee080e1ab1273829a",
-  "size": 85061536,
-  "notes": "「对比税务局草稿」改版：教你下载草稿、报税季前可设提醒、上传或手动二选一；先确认申报方式再对比，差异按「境外收入 → 其他收入 → 扣除」排序，每项可看原因。",
+  "version": "3.51.0",
+  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.51.0.exe",
+  "sha256": "097ea4ca9e42a4b5056b0147a4165d2d1887028649c1b6725da45f31f39f2d55",
+  "size": 85104076,
+  "notes": "新手防错：读不出来的金额不再当成 0，要补填或确认；放进来没确认的单据会一直提醒；重复的工资证明默认只算一份；不常见的数字黄色提醒；全年没有收入有专门的结论页",
   "published": "2026-12-21"
 }
