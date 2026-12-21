@@ -1,9 +1,9 @@
 {
   "app": "spain-tax-helper",
-  "version": "3.48.0",
-  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.48.0.exe",
-  "sha256": "02fe30c2d121f34438977d146fa86dcd352318a7d2b7c29edc2f2b8f93245f7a",
-  "size": 85015550,
-  "notes": "新功能「把单据都放进来」：一次放多份单据，自动分类、认年份、认是谁的，确认后写入，可整批撤销；奖金、补贴分类更细；结果页每个待处理的问题旁边有「去处理」。",
+  "version": "3.49.0",
+  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.49.0.exe",
+  "sha256": "09267c743ad603b4d896aba5c2b43bb80fd15bc01ab04c04daa6b872406db45b",
+  "size": 85035923,
+  "notes": "照片和扫描件可以让 AI 看图读数（先打码、确认后才发送，读出来的要对照原件确认）；第 3 步精简成四块，老的导入方式收进「其他导入方式」。",
   "published": "2026-12-21"
 }
