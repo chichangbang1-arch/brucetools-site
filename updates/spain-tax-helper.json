@@ -1,9 +1,9 @@
 {
   "app": "spain-tax-helper",
-  "version": "3.52.0",
-  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.52.0.exe",
-  "sha256": "884d93e376830aad419ac59a0bd5c6eb971e82fc93d3deb0f1eaddc2a4237069",
-  "size": 85156667,
-  "notes": "导入和状态重做：放进来的单据不会再悄悄消失，重开软件后待处理的还在；工资证明上的税率、年份不再被读成金额；补录后会重新查重；有待处理单据或前后矛盾时结果不会是绿色",
-  "published": "2026-12-21"
+  "version": "3.53.4",
+  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.53.4.exe",
+  "sha256": "cfd09ddce9570c303fede938ec5244227fbb9412d78f5118cd060244ed9e19d9",
+  "size": 85335733,
+  "notes": "修正四处算错：境外房租已缴税可以抵扣、低工资扣除按官方规则（含合并申报和税额封顶）、工资减除 1 分钱尾差；Modelo 720 地址不再被截断、共有房产必须核对持有比例；窗口刚打开就关不再报错",
+  "published": "2026-12-22"
 }
