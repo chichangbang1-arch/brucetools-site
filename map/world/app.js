@@ -62,6 +62,8 @@ const R_FERT=[[150,40,70],[200,100,120],[220,190,150],[150,200,150],[60,170,140]
 const R_UNEMP=[[40,120,120],[110,180,140],[220,210,130],[230,150,80],[200,70,60],[140,30,50]];
 const R_IDX=[[150,40,60],[205,95,70],[225,175,95],[175,205,115],[85,175,125],[45,130,150]];
 const lg=(v,a,b)=>(Math.log10(Math.max(v,1e-9))-a)/(b-a);
+const R_FERTX=[[45,130,150],[85,175,125],[190,200,120],[230,170,90],[205,95,70],[140,40,70]];
+const LENSX={rd:{t:"研发投入",k:'rd',ramp:R_LIFE,norm:v=>v/4,fmt:v=>'GDP 的 '+v.toFixed(2)+'%',leg:["0%", "2%", "4%+"],src:"世界银行，研发支出占 GDP，各国最近年份（2016–2025）"},old:{t:"老龄化",k:'old',ramp:R_FERTX,norm:v=>(v-2)/28,fmt:v=>v.toFixed(1)+'%',leg:["2%", "16%", "30%"],src:"世界银行，65 岁及以上人口占比，2025 年"},elec:{t:"人均用电",k:'elec',ramp:R_URB,norm:v=>lg(v,1.7,4.4),fmt:v=>Math.round(v).toLocaleString()+' 度/人',leg:["50", "1,120", "2.5 万度/人"],src:"世界银行，全年用电量按人口平均，2024 或 2025 年"},manf:{t:"制造业",k:'manf',ramp:R_GOLD,norm:v=>lg(v,8,12.8),fmt:fmtMoney,leg:["7.2亿", "1810亿", "45万亿元"],src:"世界银行，制造业增加值，各国最近年份"},pat:{t:"专利",k:'pat',ramp:R_PC,norm:v=>lg(v,0.5,6),fmt:v=>v>=1e4?(v/1e4).toFixed(1)+' 万件':Math.round(v)+' 件',leg:["3", "1800", "100 万件"],src:"世界银行、世界知识产权组织，本国居民专利申请量，多为 2024 年"},cereal:{t:"谷物产量",k:'cereal',ramp:R_GR,norm:v=>lg(v,4,8.8),fmt:v=>v>=1e8?(v/1e8).toFixed(2)+' 亿吨':v>=1e4?(v/1e4).toFixed(v>=1e6?0:1)+' 万吨':Math.round(v)+' 吨',leg:["1万", "250万", "6.3亿吨"],src:"世界银行、联合国粮农组织，谷物产量，多为 2024 年"}};
 const LENS={
  terrain:{t:'地形'},
  gdp:{t:'GDP',k:'gdp',ramp:R_GOLD,norm:v=>lg(v,9,13.5),fmt:fmtMoney,leg:['72亿','2.2万亿','216万亿'],u:'元'},
@@ -81,6 +83,7 @@ const LENS={
  cities:{t:'世界城市'},
  gdpT:{t:'GDP 时间轴',k:'gT',ramp:R_GOLD,norm:v=>lg(v,9,13.5),fmt:fmtMoney,leg:['72亿','2.2万亿','216万亿'],u:'元'},
  unemp:{t:'失业率',k:'unemp',ramp:R_UNEMP,norm:v=>(v-1)/19,fmt:v=>v.toFixed(1)+'%',leg:['1%','10%','20%+']},
+ ...LENSX,
  hap:{t:'幸福指数',k:'hap',ramp:R_IDX,norm:v=>(v-2.5)/5.3,fmt:v=>v.toFixed(2)+' 分',leg:['2.5','5.1','7.8 分'],grp:1,src:'《世界幸福报告》2026，盖洛普民调 2023–2025 三年均值，满分 10'},
  gpi:{t:'和平指数',k:'gpi',asc:1,ramp:R_IDX,norm:v=>1-(v-1.1)/2.3,fmt:v=>v.toFixed(3),leg:['3.4 最不和平','2.25','1.1 最和平'],src:'经济与和平研究所《全球和平指数》2026，分数越低越和平'},
  hom:{t:'凶杀率',k:'hom',asc:1,ramp:R_IDX,norm:v=>1-lg(v,-0.7,1.7),fmt:v=>v.toFixed(v<10?1:0)+' 起/10万人',leg:['50','3.2','0.2 起/10万人'],src:'联合国毒品和犯罪问题办公室，经世界银行，每 10 万人故意杀人案，越低越安全'},
@@ -262,7 +265,7 @@ function kv(label,c,key,fmt){if(c[key]==null)return'';const rk=c.rk&&c.rk[key];c
  return`<div class="kv"><span>${label}</span><span>${fmt(c[key])}${rk?`<i>第${rk}/${n}</i>`:''}</span></div>`}
 function openPanel(ci){sel=ci;const c=C[ci];const p=$('panel');
  let h=`<button class="x" id="pclose">×</button><h2>${c.zh}</h2><div class="sub">${c.en} · ${CONT[c.cont]||c.cont}${c.gdpY?` · 数据年份 ${c.gdpY}`:''}</div>`;
- h+=kv('GDP',c,'gdp',fmtMoney)+kv('人均GDP',c,'pc',fmtUSD)+kv('购买力平价人均',c,'ppp',fmtPPP)+kv('人口',c,'pop',fmtPop)+(c.area?`<div class="kv"><span>国土面积</span><span>${c.area>=1e4?(c.area/1e4).toFixed(1)+' 万':Math.round(c.area).toLocaleString()} km²</span></div>`:'')+kv('人口密度',c,'dens',LENS.dens.fmt)+kv('GDP增速',c,'gr',LENS.gr.fmt)+kv('城镇化率',c,'urb',LENS.urb.fmt)+kv('预期寿命',c,'life',LENS.life.fmt)+kv('出口额',c,'exp',fmtMoney)+kv('碳排放',c,'co2t',LENS.co2t.fmt)+kv('人均碳排放',c,'co2',LENS.co2.fmt)+kv('互联网普及率',c,'net',LENS.net.fmt)+kv('军费',c,'mil',fmtMoney)+(c.milp!=null?`<div class="kv"><span>军费占 GDP</span><span>${c.milp.toFixed(1)}%</span></div>`:'')+kv('生育率',c,'fert',LENS.fert.fmt)+kv('失业率',c,'unemp',LENS.unemp.fmt);
+ h+=kv('GDP',c,'gdp',fmtMoney)+kv('人均GDP',c,'pc',fmtUSD)+kv('购买力平价人均',c,'ppp',fmtPPP)+kv('人口',c,'pop',fmtPop)+(c.area?`<div class="kv"><span>国土面积</span><span>${c.area>=1e4?(c.area/1e4).toFixed(1)+' 万':Math.round(c.area).toLocaleString()} km²</span></div>`:'')+kv('人口密度',c,'dens',LENS.dens.fmt)+kv('GDP增速',c,'gr',LENS.gr.fmt)+kv('城镇化率',c,'urb',LENS.urb.fmt)+kv('预期寿命',c,'life',LENS.life.fmt)+kv('出口额',c,'exp',fmtMoney)+kv('碳排放',c,'co2t',LENS.co2t.fmt)+kv('人均碳排放',c,'co2',LENS.co2.fmt)+kv('互联网普及率',c,'net',LENS.net.fmt)+kv('军费',c,'mil',fmtMoney)+(c.milp!=null?`<div class="kv"><span>军费占 GDP</span><span>${c.milp.toFixed(1)}%</span></div>`:'')+kv('生育率',c,'fert',LENS.fert.fmt)+kv('失业率',c,'unemp',LENS.unemp.fmt)+Object.keys(LENSX).map(k=>kv(LENS[k].t,c,k,LENS[k].fmt)).join('');
  const IX=['hap','gpi','hom','hdi','cpi','efr','gini','wva','wpv'].map(k=>kv(LENS[k].t,c,k,LENS[k].fmt)).join('');if(IX)h+=`<div class="kv" style="border:none;margin-top:6px"><span style="color:var(--gold)">社会指数</span><span></span></div>`+IX;
  if(!c.gdp&&!c.pop)h+=`<div class="note">世界银行暂无该地区的经济数据。</div>`;
  if(c.gdp&&D.world.gdp)h+=`<div class="note">占世界 GDP ${(c.gdp/D.world.gdp[1]*100).toFixed(c.gdp/D.world.gdp[1]>0.01?1:2)}%${c.pop?`，占世界人口 ${(c.pop/D.world.pop[1]*100).toFixed(c.pop/D.world.pop[1]>0.01?1:2)}%`:''}</div>`;
@@ -627,7 +630,7 @@ readHash();recolor();setLens(lens);resize();loop();
   view:()=>({lon:view.lon,lat:view.lat,zoom:view.z,lens,selected:sel>=0?C[sel].a3:null,url:location.href})};
  window.globeAPI=api;
  try{const mc=navigator.modelContext;if(mc){const tools=[
-  {name:'globe_locate',description:'Rotate the Civ Globe to a country or city, switch the data layer (lens) and open the data card. Accepts Chinese or English names / ISO3 codes.',inputSchema:{type:'object',properties:{country:{type:'string'},place:{type:'string',description:'major world city'},lens:{type:'string',description:'gdp, pc, ppp, pop, dens, gr, urb, life, exp, co2t, co2, net, mil, fert, unemp, hap (happiness), gpi (peace), hom (homicide), hdi, cpi (corruption), efr (economic freedom), gini, wva (voice & accountability), wpv (political stability), cities, terrain'},real:{type:'boolean',description:'NASA satellite imagery with live day/night'},zoom:{type:'number'}}},execute:async a=>({content:[{type:'text',text:JSON.stringify(api.locate(a))}]})},
+  {name:'globe_locate',description:'Rotate the Civ Globe to a country or city, switch the data layer (lens) and open the data card. Accepts Chinese or English names / ISO3 codes.',inputSchema:{type:'object',properties:{country:{type:'string'},place:{type:'string',description:'major world city'},lens:{type:'string',description:'gdp, pc, ppp, pop, dens, gr, urb, life, exp, co2t, co2, net, mil, fert, unemp, rd (R&D % of GDP), old (aged 65+), elec (electricity per person), manf (manufacturing), pat (patents), cereal, hap (happiness), gpi (peace), hom (homicide), hdi, cpi (corruption), efr (economic freedom), gini, wva (voice & accountability), wpv (political stability), cities, terrain'},real:{type:'boolean',description:'NASA satellite imagery with live day/night'},zoom:{type:'number'}}},execute:async a=>({content:[{type:'text',text:JSON.stringify(api.locate(a))}]})},
   {name:'globe_inspect',description:'Return all statistics (World Bank WDI etc.) the globe shows for one country.',inputSchema:{type:'object',properties:{country:{type:'string'}},required:['country']},execute:async a=>({content:[{type:'text',text:JSON.stringify(api.inspect(a.country))}]})}];
   if(mc.provideContext)mc.provideContext({tools});else if(mc.registerTool)tools.forEach(t=>mc.registerTool(t))}}catch(e){}
 })();
@@ -1091,8 +1094,8 @@ function provEnt(pi){const D=window.__cnProv&&window.__cnProv.data();if(!D)retur
  const pc=q.gdp/q.pop,rk={gdp:others.filter(c=>c.gdp>q.gdp).length+1,pc:others.filter(c=>c.pc>pc).length+1,pop:others.filter(c=>c.pop>q.pop).length+1};
  const cells=new Set(D.cells.filter(x=>x[1]===pi).map(x=>x[0]));return {prov:true,pi,a3:'CHN',en:q.en,zh:LG==='zh'?q.zh:q.en,gdp:q.gdp,pc,pop:q.pop,area:q.area,dens:q.area?q.pop/q.area:null,rk,cells,inc:q.inc,con:q.con,urb:q.urb}}
 const inE=(x,k)=>typeof x==='number'?CC[k]===x:x.cells.has(k);
-const KS=['gdp','pc','inc','con','ppp','pop','area','dens','gr','life','urb','net','exp','co2','fert','unemp','hdi','hap','cpi','efr','gini','gpi','hom'];
-const GOOD={inc:1,gdp:1,pc:1,ppp:1,gr:1,life:1,urb:1,net:1,exp:1,hdi:1,hap:1,cpi:1,efr:1,unemp:-1,gpi:-1,hom:-1,gini:-1};
+const KS=['gdp','pc','inc','con','ppp','pop','area','dens','gr','life','urb','net','exp','co2','fert','unemp','rd','old','elec','manf','pat','cereal','hdi','hap','cpi','efr','gini','gpi','hom'];
+const GOOD={rd:1,manf:1,pat:1,inc:1,gdp:1,pc:1,ppp:1,gr:1,life:1,urb:1,net:1,exp:1,hdi:1,hap:1,cpi:1,efr:1,unemp:-1,gpi:-1,hom:-1,gini:-1};
 const RATIO=['gdp','pc','pop','area'];
 const XL={zh:{inc:'人均可支配收入',con:'人均消费支出'},en:{inc:'Disposable income p.c.',con:'Consumption p.c.'},es:{inc:'Renta disponible p.c.',con:'Consumo p.c.'}}[LG];
 const lab=k=>k==='area'?T.area:XL[k]||LENS[k].t;

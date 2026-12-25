@@ -6165,4 +6165,16 @@
   <url><loc>https://brucetools.com/map/cu/city/villa-clara/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://brucetools.com/map/cu/es/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://brucetools.com/map/cu/en/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/rank/rd/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://brucetools.com/map/rank/old/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://brucetools.com/map/rank/elec/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://brucetools.com/map/rank/manf/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://brucetools.com/map/rank/pat/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://brucetools.com/map/rank/cereal/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://brucetools.com/map/rank/en/rd/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://brucetools.com/map/rank/en/old/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://brucetools.com/map/rank/en/elec/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://brucetools.com/map/rank/en/manf/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://brucetools.com/map/rank/en/pat/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://brucetools.com/map/rank/en/cereal/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
 </urlset>
