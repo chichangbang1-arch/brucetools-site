@@ -6137,4 +6137,11 @@
   <url><loc>https://brucetools.com/map/vs/es/gnb/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://brucetools.com/map/vs/es/tls/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://brucetools.com/map/vs/es/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+
+  <url><loc>https://brucetools.com/map/km/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/km/cities/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/km/city/grande-comore/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/km/city/moheli/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/km/city/anjouan/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://brucetools.com/map/km/en/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
 </urlset>
