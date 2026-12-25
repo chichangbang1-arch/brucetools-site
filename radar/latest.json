@@ -1,11 +1,11 @@
 {
-  "version": "0.8.2",
+  "version": "0.9.0",
   "min_supported_version": "0.2.0",
-  "release_date": "2026-11-28",
+  "release_date": "2026-12-25",
   "channel": "stable",
-  "notes_zh": "新增“意见反馈”：右上角或“设置 → 版本与更新”里点“意见反馈”，写一句话就能直接发给开发者——采集失败、结果不对、想要新功能都可以说。可选附带诊断信息（版本、系统、当前页面、最近运行日志），不含任何 API Key，发送前可以先查看完整内容；发不出去时会存到数据文件夹的 feedback 子目录。",
-  "installer_url": "https://download.brucetools.com/BlueWhaleRadar_Setup_v0.8.2.exe",
-  "installer_sha256": "ab2b9e50d456e6140f727b41e230c40fc7ba5272cfd68525b876f9d2c892c8ad",
-  "installer_size": 39993846,
-  "signature": "gc3Ohcm7qGHpnraRmWUdM6JVbTAyRUMBe0xd1brEGjtmgIDJ5GJ5br3vHg5CBSZBaSsLAu20CIkg0EdF9w5SDA=="
+  "notes_zh": "新增“批量拆解出选题”：在爆款搜索、对标账号、全网热榜（B站条目）里勾选最多 10 条爆款，软件逐条拆解，再让 AI 综合出这批爆款的共同公式和 10/20/40 个新选题，一键全部加入选题池。拆解报告多了“标题公式”，并自动记到数据文件夹的“爆款公式库.csv”。“我的作品”支持用通用模板导入其他平台的数据，播放达到同平台中位数 2 倍的标为赢家，可以“按赢家出选题”出 10 个续作。AI 选题也可以选 10/20/40 个。拆解和出选题需要在设置里填你自己的 AI Key。另外修复：B站部分线路拒绝整段取音频，导致没有字幕的视频拆解失败；打开软件后不先搜索、直接拆解会被 B站拒绝。",
+  "installer_url": "https://download.brucetools.com/BlueWhaleRadar_Setup_v0.9.0.exe",
+  "installer_sha256": "3dfc90565a2adaa261351bc75b47e0690d116c9903f8b1368ba9691a76a8ad4a",
+  "installer_size": 40020959,
+  "signature": "nPz9xdOI24yhBaeebqwNESbdiwOAUxs97o+dN/G8re2hd0ruNpXoG8QCy7dZaZuCoeLrZUKRyyeYeaTVOP4xCw=="
 }
