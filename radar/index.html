@@ -188,17 +188,17 @@ main .wrap{grid-template-columns:minmax(0,1fr)}.panel,.phead>div{min-width:0}@me
     <div class="brand">
       <img src="/assets/radar-icon.png" alt="蓝鲸选题雷达图标" width="54" height="54">
       <div>
-        <div class="brand-name"><b>蓝鲸选题雷达</b><span class="chip">v0.9.0</span><span class="chip">测试版</span></div>
+        <div class="brand-name"><b>蓝鲸选题雷达</b><span class="chip">v0.9.1</span><span class="chip">测试版</span></div>
         <div class="sub">Windows 短视频选题工具 · 公开数据 · 本地保存</div>
       </div>
     </div>
 
     <h1>每天找到正在爆的选题</h1>
     <p class="lede">按你的关键词，找出 B站近几天播放最多的视频；盯住对标账号的爆款，再把当天的数据汇成一份选题报告。<b>Windows 桌面版，免费使用，目前是测试版。</b></p>
-    <p class="lede"><b>新：</b>勾选最多 10 条爆款，一键批量拆解，AI 综合出它们的共同公式和 10 / 20 / 40 个新选题，直接加入选题池（需 v0.9.0 及以上，自备 AI Key）。用着有问题，点右上角「意见反馈」直接发给开发者。</p>
+    <p class="lede"><b>新：</b>可以建多个栏目，按栏目出选题；AI 会避开你做过的题；批量拆解前先标出不相关的和可能没有人声的视频（需 v0.9.1 及以上，自备 AI Key）。用着有问题，点右上角「意见反馈」直接发给开发者。</p>
 
     <div class="get">
-      <a class="btn" href="https://download.brucetools.com/BlueWhaleRadar_Setup_v0.9.0.exe">
+      <a class="btn" href="https://download.brucetools.com/BlueWhaleRadar_Setup_v0.9.1.exe">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 20h16"/>
         </svg>
@@ -208,7 +208,7 @@ main .wrap{grid-template-columns:minmax(0,1fr)}.panel,.phead>div{min-width:0}@me
     </div>
 
     <ul class="meta">
-      <li><b>约 38 MB（40,020,959 字节）</b></li>
+      <li><b>约 38 MB（40,057,594 字节）</b></li>
       <li>Windows 10 / 11（64 位）</li>
       <li>2026-12-25 更新</li>
       <li>免费 · 不用登录平台账号</li>
@@ -259,7 +259,7 @@ main .wrap{grid-template-columns:minmax(0,1fr)}.panel,.phead>div{min-width:0}@me
       </div>
       <div class="block">
         <h3>数据保存在你自己电脑上</h3>
-        <p>关键词、采集结果、报告和选题池都存在本机文件夹，位置可以在「设置」里改，卸载软件也不会删除。只有你主动使用「AI 选题」并填了 Key 时，当天的汇总数据才会发送给你选的 AI 服务。</p>
+        <p>关键词、采集结果、报告和选题池都存在本机文件夹，位置可以在「设置」里改，卸载软件也不会删除。只有你填了 Key，并使用 AI 选题、爆款拆解、批量拆解、赢家续作，或开启每日自动出选题时，才会把需要的内容发给你选的 AI 服务：当天的汇总数据、要拆解的视频信息和文字稿、你的栏目定位，以及选题池和「我的作品」里的标题和数据（用来避开做过的题、接着赢家出续作）。</p>
       </div>
       <div class="block">
         <img class="shot" src="/assets/radar-ai.webp" alt="蓝鲸选题雷达 AI 选题页面：填写频道介绍，让 AI 出选题或复制提示词" width="1600" height="1018" loading="lazy">
@@ -292,10 +292,10 @@ main .wrap{grid-template-columns:minmax(0,1fr)}.panel,.phead>div{min-width:0}@me
       <div class="block">
         <h3>下完可以核对一下文件</h3>
         <p>在下载目录里按住 Shift 右键，选「在此处打开 PowerShell 窗口」，粘贴这条回车：</p>
-        <code class="cmd">Get-FileHash .\BlueWhaleRadar_Setup_v0.9.0.exe -Algorithm SHA256</code>
+        <code class="cmd">Get-FileHash .\BlueWhaleRadar_Setup_v0.9.1.exe -Algorithm SHA256</code>
         <p>出来的那串应该和下面这串一模一样：</p>
         <div class="hash">
-          <code id="sha">3dfc90565a2adaa261351bc75b47e0690d116c9903f8b1368ba9691a76a8ad4a</code>
+          <code id="sha">f165d6c8c0c07c0d36e4dbeddb79466eae264c8014dd62e923599f8ae4d5f4c1</code>
           <button class="copy" id="copy" type="button">复制校验值</button>
         </div>
       </div>

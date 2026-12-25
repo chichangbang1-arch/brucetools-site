@@ -1,11 +1,11 @@
 {
-  "version": "0.9.0",
+  "version": "0.9.1",
   "min_supported_version": "0.2.0",
   "release_date": "2026-12-25",
   "channel": "stable",
-  "notes_zh": "新增“批量拆解出选题”：在爆款搜索、对标账号、全网热榜（B站条目）里勾选最多 10 条爆款，软件逐条拆解，再让 AI 综合出这批爆款的共同公式和 10/20/40 个新选题，一键全部加入选题池。拆解报告多了“标题公式”，并自动记到数据文件夹的“爆款公式库.csv”。“我的作品”支持用通用模板导入其他平台的数据，播放达到同平台中位数 2 倍的标为赢家，可以“按赢家出选题”出 10 个续作。AI 选题也可以选 10/20/40 个。拆解和出选题需要在设置里填你自己的 AI Key。另外修复：B站部分线路拒绝整段取音频，导致没有字幕的视频拆解失败；打开软件后不先搜索、直接拆解会被 B站拒绝。",
-  "installer_url": "https://download.brucetools.com/BlueWhaleRadar_Setup_v0.9.0.exe",
-  "installer_sha256": "3dfc90565a2adaa261351bc75b47e0690d116c9903f8b1368ba9691a76a8ad4a",
-  "installer_size": 40020959,
-  "signature": "nPz9xdOI24yhBaeebqwNESbdiwOAUxs97o+dN/G8re2hd0ruNpXoG8QCy7dZaZuCoeLrZUKRyyeYeaTVOP4xCw=="
+  "notes_zh": "选题更贴合你在做的内容。1）“我的频道”升级为“我的栏目”：可以建多个栏目，各写一段定位，出选题时选用哪个，也可以一次给全部栏目出；原来填的内容会自动变成“默认栏目”。2）出选题时避开做过的题：AI 会参考你的选题池和“我的作品”里的标题，太像的会标出来；今日选题卡里，最近几天推荐过又没有新进展的会往后排。3）批量拆解前先筛一遍：和你的栏目不相关的、可能没有人声的会先标出来，由你决定拆不拆。为了避开做过的题，出选题时会把这些标题发给你自己填的 AI 服务，详见隐私政策。",
+  "installer_url": "https://download.brucetools.com/BlueWhaleRadar_Setup_v0.9.1.exe",
+  "installer_sha256": "f165d6c8c0c07c0d36e4dbeddb79466eae264c8014dd62e923599f8ae4d5f4c1",
+  "installer_size": 40057594,
+  "signature": "LuBkDzW6VHaW7ZMw077XtZb64JzNAxtRKli6W5bymzUjHQ0ued5n12rmJFkhb0xGeob7gtywr6G44eSBXA8FCw=="
 }
