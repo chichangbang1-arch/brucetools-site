@@ -2456,3 +2456,21 @@
 /updates/*
   Cache-Control: no-cache
   Access-Control-Allow-Origin: *
+
+/map/cu/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/cu/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/cu/es/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/cu/es/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/cu/en/data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/map/cu/en/app.js
+  Cache-Control: public, max-age=31536000, immutable
