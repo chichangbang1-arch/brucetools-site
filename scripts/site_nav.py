@@ -13,6 +13,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 TOOLS = [
     ("/bluewhale/", "视频下载", "蓝鲸视频下载器"),
     ("/pdf/", "PDF 工具箱", "蓝鲸 PDF 工具箱"),
+    ("/video/", "视频压缩", "蓝鲸在线视频工具"),
     ("/cutout/", "AI 工具箱", "蓝鲸 AI 工具箱"),
     ("/radar/", "选题雷达", "蓝鲸选题雷达"),
     ("/wubi/", "五笔", "蓝鲸五笔"),
@@ -51,7 +52,7 @@ def apply(html: str, current: str, with_topbar: bool = True) -> str:
     return html
 
 # 独立页面：路径 -> 是否加顶部工具条（文明地图入口页已有完整主导航，只加页尾）
-PAGES = {"/bluewhale/": True, "/radar/": True, "/cutout/": True, "/wubi/": True, "/pdf/": True, "/tax/": True, "/maps/": False}
+PAGES = {"/bluewhale/": True, "/radar/": True, "/cutout/": True, "/wubi/": True, "/pdf/": True, "/video/": True, "/tax/": True, "/maps/": False}
 
 def main():
     for path, bar in PAGES.items():
