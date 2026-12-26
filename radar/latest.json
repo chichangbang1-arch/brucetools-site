@@ -1,11 +1,11 @@
 {
-  "version": "0.9.2",
+  "version": "0.9.3",
   "min_supported_version": "0.2.0",
   "release_date": "2026-12-26",
   "channel": "stable",
-  "notes_zh": "新品、热点、作品数据都能自动看了。1）新增“AI 新品”页：每天直接读 ChatGPT、Claude、Gemini、DeepSeek 等官方更新日志和 OpenAI、谷歌、Meta 等官方博客，列出刚上线的功能、日期和费用线索，不用等别人拍了才知道；可以让 AI 写成中文并挑出值得实测的。2）每个栏目可以填自己的热点词：在“全网热榜”页填好后，会按栏目筛热榜并搜最近两天的新闻，可一键填入职场词；热榜新增百度民生、网易、腾讯。3）自动更新已发布作品的播放：按选题池里“已发布”条目的 YouTube、B站链接读公开播放量，并按栏目汇总，只算你自己账号的。4）修正：选题卡不再把视频发布时间说成产品上线时间，也不再出现半截话；赢家要达到最低播放（默认 300，可改）；链接后面直接跟中文时能正确识别；AI 出题失败或采集失败时会弹 Windows 通知。新闻搜索会把热点词发给 Google，可以关掉，详见隐私政策。",
-  "installer_url": "https://download.brucetools.com/BlueWhaleRadar_Setup_v0.9.2.exe",
-  "installer_sha256": "15f033d52fc84a3aa7d1e6dd03aacb7a6bbaf8e23a1af10b4eca8830bb967403",
-  "installer_size": 40103095,
-  "signature": "6JMPOf9nlZ1H/O2UBkA3ukpMJx5sHqNPI+R2XKwYYl9sW8SqWr/JHU+NuJLmpdps73W6Z7KY/3SxL/GXE6nPCg=="
+  "notes_zh": "抖音、视频号后台数据可以全自动读了。1）在“我的作品”页点“连接抖音”“连接视频号”，用手机扫码登录一次，以后每日采集会自动读你自己后台的作品数据（抖音近 90 天、视频号近 30 天的播放、完播率、平均播放时长、涨粉等），按平台、栏目和话题汇总，列出最近涨得最多的作品，写进选题报告并给 AI 出题参考，不用再手动导出导入。2）雷达会用电脑上的 Edge 或 Chrome 开一个独立窗口，不碰密码，登录状态只存在你电脑上；只点平台自带的导出按钮，不发布、不删除、不改设置；登录过期或出现验证码会停下，弹 Windows 通知请你重新扫码。这个功能默认关闭，可随时断开；平台可能不允许自动读取，是否使用由你决定。3）“我的作品表现”提到报告最前面，内容多时也不会被截掉。",
+  "installer_url": "https://download.brucetools.com/BlueWhaleRadar_Setup_v0.9.3.exe",
+  "installer_sha256": "c5eb6ff18d2b4d7d0a97a7cbd60a1f2f2df786c07377cc13e6333fc086d80fcb",
+  "installer_size": 40114894,
+  "signature": "20Dwo9oE/hDMGahdYNEMrcNDgxtreb/9PUDH4C+5b6T0eePtWdUd6x51qcARVxuH/Yk16QSciUiNKQFINsfZCQ=="
 }
