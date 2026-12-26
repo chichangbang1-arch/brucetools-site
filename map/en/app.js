@@ -84,7 +84,7 @@ document.getElementById('sGdp').textContent=fmtG(cities.reduce((s,c)=>s+(c.kind=
 let landHex=0;for(let k=0;k<N;k++)if(PREF[k]>=0)landHex++;document.getElementById('sHex').textContent=landHex.toLocaleString();
 // ---------- color ramps ----------
 function lerp(a,b,t){return a+(b-a)*t}
-function ramp(stops,t){t=Math.max(0,Math.min(1,t));const n=stops.length-1,i=Math.min(n-1,Math.floor(t*n)),f=t*n-i;const a=stops[i],b=stops[i+1];return`rgb(${lerp(a[0],b[0],f)|0},${lerp(a[1],b[1],f)|0},${lerp(a[2],b[2],f)|0})`}
+function ramp(stops,t){if(t!==t)t=.5;t=Math.max(0,Math.min(1,t));const n=stops.length-1,i=Math.min(n-1,Math.floor(t*n)),f=t*n-i;const a=stops[i],b=stops[i+1];return`rgb(${lerp(a[0],b[0],f)|0},${lerp(a[1],b[1],f)|0},${lerp(a[2],b[2],f)|0})`}
 const R_GOLD=[[58,40,20],[120,80,25],[190,135,40],[240,195,80],[255,240,170]];
 const R_POP=[[30,40,70],[60,60,130],[140,70,150],[220,90,110],[255,170,90],[255,235,170]];
 const R_PC=[[40,30,60],[80,50,110],[50,110,140],[70,170,120],[200,220,90],[255,250,180]];
@@ -3542,7 +3542,7 @@ window.__civ=function(L){pats();const s=view.s;ctx.save();ctx.transform(s,0,0,s,
  ctx.strokeStyle='rgba(78,52,28,.85)';ctx.lineWidth=Math.max(0.6,1.5*px);ctx.stroke(P_COAST);
  // 纸面上的淡六角格与墨笔海浪
  if(s>1.1){const x0=wx(0),x1=wx(W),y0=wy(0),y1=wy(H);const j0=Math.max(0,Math.floor((y0-M.miny)/VH)-1),j1=Math.min(ROWS-1,Math.ceil((y1-M.miny)/VH)+1),i0=Math.max(0,Math.floor((x0-M.minx)/HW)-1),i1=Math.min(COLS-1,Math.ceil((x1-M.minx)/HW)+1);
-  ctx.beginPath();const wv=new Path2D();for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*COLS+i;if(EXP[k])continue;const[x,y]=cen(k);hexPath(ctx,x,y,1,1);
+  ctx.beginPath();const wv=new Path2D();if((j1-j0)*(i1-i0)<30000)for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*COLS+i;if(EXP[k])continue;const[x,y]=cen(k);hexPath(ctx,x,y,1,1);
    if(WAT(TER[k])&&DIST[k]>=4&&rnd2(k,1)<0.09){const ox=x+(rnd2(k,2)-0.5)*R*0.6,oy=y+(rnd2(k,3)-0.5)*R*0.6,w=R*0.32;for(let q=0;q<2;q++){const bx=ox+(q-0.5)*w*1.05;const th=w*(0.07+rnd2(k,5+q)*0.07);wv.moveTo(bx-w/2,oy);wv.quadraticCurveTo(bx-w/4,oy-w*0.45,bx,oy);wv.quadraticCurveTo(bx+w/4,oy-w*0.45,bx+w/2,oy);wv.quadraticCurveTo(bx+w/4,oy-w*0.45+th*2.4,bx,oy+th*0.7);wv.quadraticCurveTo(bx-w/4,oy-w*0.45+th*2.4,bx-w/2,oy)}}}
   if(!SMW){ctx.strokeStyle='rgba(92,66,36,.12)';ctx.lineWidth=px;ctx.stroke()}ctx.fillStyle=SMW?'rgba(66,92,100,.55)':'rgba(66,92,100,.5)';ctx.fill(wv)}
  // 已探索边缘的焦边
@@ -4456,5 +4456,31 @@ function follow(){const b=btns().find(b=>b.classList.contains('on')&&b.dataset.l
 build();new MutationObserver(m=>{if(busy)return;if(m.some(x=>x.type==='childList'&&x.target===L&&[...x.addedNodes].some(n=>n.tagName==='BUTTON')))build();if(m.some(x=>x.type==='attributes'&&x.target.tagName==='BUTTON'))follow()}).observe(L,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
 setTimeout(()=>{build();follow()},1300);
 }catch(e){console.warn('lensgrp',e)}})();
+
+;(()=>{try{const CN=true,tabs=document.querySelector('#board .tabs');if(!tabs||typeof LENS==='undefined'||typeof board!=='function')return;
+const dt=document.createElement('button');dt.dataset.k='lens';dt.style.display='none';tabs.prepend(dt);let last=null,cur=null,asc=false,nm='';
+const spec=l=>{if(l==='elev')return{val:c=>c.isProv?null:c.meanElev,unit:v=>Math.round(v).toLocaleString()+' m'};if(l==='hp')return{val:c=>c.isProv?null:c.hp,unit:LENS.hp.unit};const L=LENS[l];return L&&L.val?L:null};
+const rows=(L,neg,prov)=>(prov?PVm:cities.filter(c=>c.kind!=='sar')).map(c=>[c,L.val(c)]).filter(x=>x[1]!=null&&isFinite(x[1])&&(neg||x[1]>0)).sort((a,b)=>b[1]-a[1]);
+const label=()=>{dt.textContent=nm+(bk==='lens'?(asc?' ↑':' ↓'):'')};
+const _b=board;board=function(){const k0=bk,own=!CN&&(k0==='tech'||k0==='cult')&&spec(k0),k1=own?k0:cur;   // 中国以外：科技/文化（服务/旅游）原来没按大小排，改用图层数据排
+ if(!own&&(bk!=='lens'||!cur)){label();return _b.apply(this,arguments)}
+ const L=spec(k1),neg=['gr','tmp','elev'].includes(k1);let prov=!!L.prov||level==='prov',a=rows(L,neg,prov);if(!a.length){prov=!prov;a=rows(L,neg,prov)}
+ const lv=level,y=yr;bk='gdp';yr=2025;level=prov?'prov':'city';try{_b()}finally{bk=k0;yr=y;level=lv}
+ const n=a.length;let s=a.map((x,i)=>[x[0],x[1],i+1]);if(asc&&!own)s.reverse();if(!prov)s=s.slice(0,30);
+ blist.innerHTML=s.map(([c,v,i])=>`<li ${prov?`data-p="${c.idx}"`:`data-i="${cities.indexOf(c)}"`}><span class="n">${i}</span><span class="c">${c.short}</span><span class="v">${L.unit(v)}</span></li>`).join('');blist.scrollTop=0;label()};
+const pick=()=>{tabs.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===dt));bk='lens';board()};
+dt.onclick=()=>{if(bk==='lens')asc=!asc;pick()};
+function sync(){if(lens===last)return;last=lens;asc=false;const t=tabs.querySelector(`button[data-k="${lens}"]`);
+ if(t&&t!==dt&&t.offsetParent!==null||(t&&t!==dt&&getComputedStyle(t).display!=='none')){dt.style.display='none';cur=null;if(bk!==lens)t.click();return}
+ const L=spec(lens);if(L&&(rows(L,true,true).length||rows(L,true,false).length)){cur=lens;const b=document.querySelector(`#lens button[data-l="${lens}"]`);const m=b&&b.querySelector('.md+span');nm=(m?m.textContent:b?b.textContent.replace(/^[^\p{L}]+/u,''):lens).trim();dt.style.display='';pick();return}
+ dt.style.display='none';cur=null;if(bk==='lens'){const g=tabs.querySelector('button[data-k="gdp"]');g&&g.click()}}
+// 电脑上排行榜列表收到图例上方，不被图例盖住
+const room=()=>{const g=document.getElementById('legend');if(innerWidth<=760||!g){blist.style.maxHeight='';return}const t=g.getBoundingClientRect(),q=blist.getBoundingClientRect();if(t.height&&q.height)blist.style.maxHeight=Math.max(150,Math.min(innerHeight*.5,t.top-q.top-14))+'px'};
+const later=()=>requestAnimationFrame(room);addEventListener('resize',later);document.getElementById('bhd').addEventListener('click',later);
+// 气温、降水、房价等只有城市级数据：省级下选它们就切回城市级；正看着它们时切到省级，就改看 GDP（原来会报错或显示 NaN）
+const noProv=()=>{const L=LENS[lens];return level==='prov'&&L&&L.val&&!L.prov&&(L.pmin==null||!rows(L,true,true).length)};
+const _l=legend;legend=function(){if(noProv()){if(lens!==last){setLevel('city');return}const g=document.querySelector('#lens button[data-l="gdp"]');if(g){g.click();return}}const r=_l.apply(this,arguments);try{sync();later()}catch(e){console.warn('rankfollow',e)}return r};later();setTimeout(room,1800);
+if(lens!=='terrain')sync();else last=lens;
+}catch(e){console.warn('rankfollow',e)}})();
 
 })();
