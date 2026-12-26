@@ -4299,4 +4299,73 @@ const _l=legend;legend=function(){if(noProv()){if(lens!==last){setLevel('city');
 if(lens!=='terrain')sync();else last=lens;
 }catch(e){console.warn('rankfollow',e)}})();
 
+;(()=>{try{if(typeof PVm==='undefined'||PVm.length<2||typeof LENS==='undefined'||typeof openProv!=='function')return;const S=["Sammenlign med…", "Sammenligningsbillede"],ZH=false;
+const st=document.createElement('style');st.textContent="#panel .pcs{margin-top:8px;max-width:100%;background:rgba(242,201,76,.12);border:1px solid rgba(242,201,76,.5);color:#ffe7a3;border-radius:14px;padding:5px 10px;font:inherit;font-size:12px;cursor:pointer}\n#panel .pcs option,#panel .pcn option{background:#1a2230;color:#eee;font:14px sans-serif}\n#panel .pch{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;margin:4px 34px 0 0}\n#panel .pcn{width:100%;min-width:0;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.16);border-radius:8px;padding:5px 4px;font:700 19px \"Noto Serif SC\",\"Songti SC\",Georgia,serif;cursor:pointer;text-overflow:ellipsis}\n#panel .pcn.a{color:#f2c94c}#panel .pcn.b{color:#5ec8f5}#panel .pcim{margin-top:8px}\n#panel .pcr .cv{white-space:nowrap}#panel .pcr small{opacity:.55;font-weight:400;font-size:10.5px}\n#panel .pct{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}#panel .pct div{font-size:11.5px;color:#cfc4a8}#panel .pct svg{display:block;width:100%;margin-top:3px}";document.head.appendChild(st);
+let B2=null;const on=()=>!!(B2&&selP&&!sel&&!(typeof GAME!=='undefined'&&GAME));
+const ok=v=>v!=null&&isFinite(v),esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const src=openCompare.toString(),lab=k=>{const m=src.match(new RegExp("row\\('((?:\\\\.|[^'\\\\])*)',A\\."+k+"\\b"));return m?m[1].replace(/\\(.)/g,'$1'):null};
+const clean=t=>String(t).replace(/\s*[（(][^）)]*[）)]\s*$/,'');
+const X=window.__PVD;
+// 所有可比的行：{k,g,t,f,v(P),r(P)名次}
+let ROWS=null;function rows(){if(ROWS)return ROWS;const R=[];const L=document.getElementById('lens');
+ const add=(k,g,t,v,f)=>{const q={};PVm.forEach(P=>{let x=null;try{x=v(P)}catch(e){}q[P.idx]=ok(x)?x:null});const a=Object.values(q).filter(ok);if(a.length<2||a.every(x=>x===0))return;R.push({k,g,t,f,v:P=>q[P.idx],r:P=>ok(q[P.idx])?1+a.filter(y=>y>q[P.idx]).length:null})};
+ const pb=document.querySelector('#board .tabs button[data-k="pop"]');
+ [...L.querySelectorAll('button[data-l]')].forEach(b=>{const k=b.dataset.l,l=LENS[k];if(!l||typeof l.val!=='function'||!l.unit)return;const m=b.querySelector('.md+span');const t=(m?m.textContent:b.textContent.replace(/^[^\p{L}]+/u,'')).trim();
+  const t2=k==='gr'&&X?(ZH?'年均名义增速 2019–25':'Avg nominal growth 2019–25'):t;add(k,b.dataset.g||'eco',t2,P=>l.val(P),l.unit);if(k==='gdp'){add('pop','eco',lab('pop')||(pb?pb.textContent.trim():''),P=>P.pop,fmtW);if(X&&X.DT.p_gr)add('p_gr','eco',X.lab('p_gr'),P=>X.last('p_gr',P.idx),v=>X.fmt('p_gr',v))}
+  if(X&&k==='pv_wage_np')['p_wage_np_net','p_wage_p','p_wage_p_net'].forEach(q=>add(q,b.dataset.g||'life',X.lab(q),P=>X.last(q,P.idx),v=>X.fmt(q,v)))});
+ if(X)add('p_cereal','eco',X.lab('p_cereal'),P=>X.last('p_cereal',P.idx),v=>X.fmt('p_cereal',v));
+ const al=lab('area');if(al)add('area','nat',clean(al.replace(/\s*km²/,''))+' km²',P=>P.area,v=>Math.round(v).toLocaleString());
+ return ROWS=R}
+const names=()=>PVm.slice().sort((a,b)=>a.short.localeCompare(b.short,ZH?'zh-CN':document.documentElement.lang||'en'));
+const opts=(cur,not)=>names().filter(p=>p!==not).map(p=>`<option value="${p.idx}"${p===cur?' selected':''}>${esc(p.short)}</option>`).join('');
+const spark2=(a,b)=>{const v=a.concat(b).filter(ok),lo=Math.min(...v),hi=Math.max(...v),n=a.length,x=i=>4+i/(n-1)*132,y=q=>42-(q-lo)/((hi-lo)||1)*36;const ln=(s,c)=>{const p=s.map((q,i)=>[i,q]).filter(z=>ok(z[1]));if(!p.length)return'';const e=p[p.length-1];return`<polyline fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round" points="${p.map(z=>x(z[0]).toFixed(1)+','+y(z[1]).toFixed(1)).join(' ')}"/><circle cx="${x(e[0])}" cy="${y(e[1]).toFixed(1)}" r="2.6" fill="${c}"/>`};
+ return`<svg viewBox="0 0 140 58" aria-hidden="true"><line x1="4" x2="136" y1="46" y2="46" stroke="#fff" stroke-opacity=".15"/>${ln(a,'#f2c94c')}${ln(b,'#5ec8f5')}<text x="4" y="56" font-size="9" fill="#8f9aa3">${X.Y0}</text><text x="136" y="56" text-anchor="end" font-size="9" fill="#8f9aa3">${X.Y0+n-1}</text></svg>`};
+function open2(A,B,noFly){if(!A||!B||A===B)return;try{if(!REC)T('两省对比',{省份对:A.short+' vs '+B.short})}catch(e){}
+ cmpA=null;cmpToast(false);sel=null;sel2=null;selP=A;B2=B;const R=rows().filter(r=>ok(r.v(A))||ok(r.v(B)));
+ const cell=(r,P,w)=>{const v=r.v(P);return`<div class="cv ${w?'w':''}">${ok(v)?r.f(v)+` <small>#${r.r(P)}</small>`:'—'}</div>`};
+ const row=r=>{const a=r.v(A),b=r.v(B),has=ok(a)&&ok(b),mx=Math.max(Math.abs(a||0),Math.abs(b||0))||1,w=v=>ok(v)?Math.max(2,Math.abs(v)/mx*100):0;return`<div class="cr pcr">${cell(r,A,has&&a>b)}<div class="cl">${esc(clean(r.t).trim())}</div>${cell(r,B,has&&b>a)}</div><div class="cbar"><div class="ca"><i style="width:${w(a)}%"></i></div><div class="cb"><i style="width:${w(b)}%"></i></div></div>`};
+ const gs=[...document.querySelectorAll('#lens .lg')].map(e=>[e.dataset.g,e.querySelector('span').textContent]);const seen=new Set(gs.map(g=>g[0]));const secs=(gs.length?gs:[['eco','']]).map(([g,n],i)=>{const q=R.filter(r=>r.g===g||(!i&&!seen.has(r.g)));return q.length?`<div class="sec"><h4>${esc(n)}</h4>${q.map(row).join('')}</div>`:''}).join('');
+ let rad='';if((typeof AXR==='undefined'||AXR)&&['food','prod','gold','tech','cult'].some(k=>A['pc_'+k])){const m=src.match(/<h4>([^<$]*)<\/h4>\$\{radarSVG/);rad=`<div class="sec"><h4>${m?m[1]:''}</h4>${radarSVG(A,B)}</div>`}
+ const tr=X?['p_wage_np','p_rd','p_old','p_elec'].filter(k=>X.DT[k][A.idx]&&X.DT[k][B.idx]):[];
+ panel.innerHTML=`<div class="hd"><button class="x" id="pclose">×</button><div class="pch"><select class="pcn a" aria-label="A">${opts(A,B)}</select><div class="vsx">VS</div><select class="pcn b" aria-label="B">${opts(B,A)}</select></div><button class="cmpb pcim">🖼 ${S[1]}</button></div>${secs}${rad}`+(tr.length?`<div class="sec"><h4>${X.Y0}–${X.Y0+X.DT[tr[0]][A.idx].length-1}</h4><div class="pct">${tr.map(k=>`<div>${esc(X.lab(k))}${spark2(X.DT[k][A.idx],X.DT[k][B.idx])}</div>`).join('')}</div></div>`:'')+(X?`<div class="sec" style="font-size:11px;opacity:.6;line-height:1.5">${X.src}</div>`:'');
+ const [sa,sb]=panel.querySelectorAll('.pcn');sa.onchange=()=>open2(PV[+sa.value],B);sb.onchange=()=>open2(A,PV[+sb.value]);panel.querySelector('.pcim').onclick=()=>card(A,B);
+ panel.style.display='block';panelExtras();const pc=document.getElementById('pclose');if(pc)pc.onclick=()=>window.__close();panel.scrollTop=0;document.body.classList.add('po');
+ if(!noFly){const p=A.cities.concat(B.cities).filter(c=>ok(c.x)),xs=p.map(c=>c.x),ys=p.map(c=>c.y),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);const l=W>760?290:10,r=W>760?W-390:W-10,t=70,b=W>760?H-90:H*0.42,z=Math.max(0.12,Math.min(1.5,(r-l)/(x1-x0+500),(b-t)/(y1-y0+500)));fly({__box:1,x:(x0+x1)/2-((l+r)/2-W/2)/z,y:(y0+y1)/2-((t+b)/2-H/2)/z},z)}
+ draw()}
+window.__provCmp=open2;window.__provRows=rows;
+// 省份面板上的下拉
+const _op=openProv;openProv=function(P){B2=null;const r=_op.apply(this,arguments);try{const hd=panel.querySelector('.hd');if(selP===P&&hd&&PVm.includes(P)&&!hd.querySelector('.pcs')){const s=document.createElement('select');s.className='pcs';s.setAttribute('aria-label',S[0]);s.innerHTML=`<option value="">⚖ ${S[0]}</option>`+opts(null,P);s.onchange=()=>{if(s.value!=='')open2(P,PV[+s.value])};const q=hd.querySelector('.shareb');q?q.before(s):hd.appendChild(s);if(q)q.style.marginLeft='6px'}}catch(e){console.warn('provcmp',e)}return r};
+const _oc=openCity;openCity=function(){if(B2){B2=null;selP=null}return _oc.apply(this,arguments)};
+const _cl=window.__close;window.__close=function(){B2=null;return _cl.apply(this,arguments)};
+// 网址、标题、分享文案
+const _sh=stateHash;stateHash=function(){const h=_sh.apply(this,arguments);if(!on())return h;const p=h.slice(1).split('&').filter(x=>x&&!/^p=/.test(x));p.unshift('pvs='+encodeURIComponent(selP.short+'~'+B2.short));return'#'+p.join('&')};
+const _sy=syncHash;syncHash=function(){const r=_sy.apply(this,arguments);if(on()&&!REC)document.title=document.title.replace(selP.short,()=>selP.short+' vs '+B2.short);return r};
+const _ah=applyHash;applyHash=function(){let m=null;try{m=decodeURIComponent(location.hash.slice(1)).match(/(?:^|&)pvs=([^&~]+)~([^&]+)/)}catch(e){}const r=_ah.apply(this,arguments);if(m){const f=n=>PVm.find(p=>p.short===n||p.name===n);const a=f(m[1]),b=f(m[2]);if(a&&b)open2(a,b)}return r};
+const _sd=typeof shDesc==='function'?shDesc:null;if(_sd)shDesc=function(){if(!on())return _sd.apply(this,arguments);const A=selP,B=B2,R=rows(),t=A.short+' vs '+B.short;return[t,t+(ZH?'：':': ')+['gdp','pop','pc'].map(k=>R.find(r=>r.k===k)).filter(r=>r&&ok(r.v(A))&&ok(r.v(B))).map(r=>clean(r.t)+' '+r.f(r.v(A))+' vs '+r.f(r.v(B))).join(ZH?'，':', ')]};
+// 地图上两省描边（金、蓝）
+const SP={},shape=i=>SP[i]||(SP[i]=window.__W.region(k=>PROV[k]===i,3));
+const f0=window.__fog;window.__fog=()=>{if(f0)f0();if(!on()||!window.__W)return;const s=view.s,px=1/s;ctx.save();ctx.transform(s,0,0,s,sx(0),sy(0));ctx.lineJoin=ctx.lineCap='round';const a=shape(selP.idx),b=shape(B2.idx);
+ const D=new Path2D();D.rect(wx(-20),wy(-20),(W+40)/s,(H+40)/s);D.addPath(a);D.addPath(b);ctx.fillStyle='rgba(6,10,16,.42)';ctx.fill(D,'evenodd');
+ [[a,'#ffd86b','rgba(255,216,107,.12)'],[b,'#5ec8f5','rgba(94,200,245,.14)']].forEach(([P,c,f])=>{ctx.fillStyle=f;ctx.fill(P,'evenodd');ctx.strokeStyle='rgba(0,0,0,.5)';ctx.lineWidth=5*px;ctx.stroke(P);ctx.strokeStyle=c;ctx.lineWidth=2.6*px;ctx.stroke(P)});ctx.restore()};
+// 对比图 1080×1440
+function card(A,B){const CW=1080,CH=1440,c=document.createElement('canvas');c.width=CW;c.height=CH;const g=c.getContext('2d');const F='"Noto Serif SC","Songti SC","Noto Serif JP",Georgia,serif',Q='"PingFang SC","Hiragino Sans","Microsoft YaHei",sans-serif';
+ const bg=g.createLinearGradient(0,0,0,CH);bg.addColorStop(0,'#1d2937');bg.addColorStop(1,'#0b1118');g.fillStyle=bg;g.fillRect(0,0,CW,CH);g.strokeStyle='rgba(217,178,95,.85)';g.lineWidth=4;g.strokeRect(30,30,CW-60,CH-60);
+ const fit=(t,x,y,w,fs,wt,ff)=>{do{g.font=`${wt} ${fs}px ${ff}`;fs-=2}while(g.measureText(t).width>w&&fs>14);g.fillText(t,x,y)};
+ g.textAlign='center';g.fillStyle='#cdbf9f';fit(__MAPNAME,CW/2,92,900,30,'400',Q);
+ // 两省轮廓：同一比例尺
+ if(window.__W){const box=P=>{let a=1e9,b=1e9,d=-1e9,e=-1e9;for(let k=0;k<N;k++)if(PROV[k]===P.idx){const[x,y]=hc(k);a=Math.min(a,x);d=Math.max(d,x);b=Math.min(b,y);e=Math.max(e,y)}return[a-R,b-R,d+R,e+R]};const ba=box(A),bb=box(B),z=Math.min(...[ba,bb].map(b=>Math.min(370/(b[2]-b[0]),220/(b[3]-b[1]))));
+  [[A,ba,275,'#f2c94c'],[B,bb,805,'#5ec8f5']].forEach(([P,b,x,col])=>{g.save();g.translate(x-(b[0]+b[2])/2*z,235-(b[1]+b[3])/2*z);g.scale(z,z);const p=shape(P.idx);g.globalAlpha=.28;g.fillStyle=col;g.fill(p,'evenodd');g.globalAlpha=1;g.strokeStyle=col;g.lineWidth=3/z;g.lineJoin='round';g.stroke(p);g.restore()})}
+ g.fillStyle='#f2c94c';fit(A.short,275,425,400,66,'700',F);g.fillStyle='#5ec8f5';fit(B.short,805,425,400,66,'700',F);g.fillStyle='#8a94a0';g.font=`700 38px ${F}`;g.fillText('VS',CW/2,420);
+ const pri='gdp pop pc p_gr pv_wage_np inc pv_rd tech prod food cult pv_old density pv_elec urb area'.split(' ');const RR=rows().filter(r=>ok(r.v(A))&&ok(r.v(B))).sort((a,b)=>(pri.indexOf(a.k)+99)%99-(pri.indexOf(b.k)+99)%99).filter(r=>pri.includes(r.k)).slice(0,9);
+ const y0=500,dy=Math.min(82,700/RR.length);RR.forEach((r,i)=>{const y=y0+i*dy,a=r.v(A),b=r.v(B),mx=Math.max(Math.abs(a),Math.abs(b))||1;g.textAlign='center';g.fillStyle='#b8b09b';fit(clean(r.t).trim(),CW/2,y,300,27,'400',Q);
+  g.textAlign='left';g.fillStyle=a>b?'#ffd86b':'#d9d3c3';fit(r.f(a),80,y,280,36,a>b?'700':'500',Q);g.textAlign='right';g.fillStyle=b>a?'#7fd4fa':'#d9d3c3';fit(r.f(b),CW-80,y,280,36,b>a?'700':'500',Q);
+  const w=445,h=9,yy=y+16;g.fillStyle='rgba(255,255,255,.08)';g.fillRect(80,yy,w,h);g.fillRect(CW-80-w,yy,w,h);const wa=Math.max(4,Math.abs(a)/mx*w),wb=Math.max(4,Math.abs(b)/mx*w);g.fillStyle='#f2c94c';g.fillRect(80+w-wa,yy,wa,h);g.fillStyle='#5ec8f5';g.fillRect(CW-80-w,yy,wb,h)});
+ const url=location.origin+location.pathname+'#pvs='+encodeURIComponent(A.short+'~'+B.short);try{const q=document.createElement('canvas');q.width=q.height=190;drawQR(q,url,190,10);g.drawImage(q,80,1212)}catch(e){}
+ g.textAlign='left';g.fillStyle='#cdbf9f';fit(location.host+location.pathname,300,1300,690,34,'700',Q);if(X){g.fillStyle='#8a94a0';fit(X.src.split(/。|\. /)[0],300,1350,690,24,'400',Q)}
+ const im=c.toDataURL('image/png');let ov=document.getElementById('pcOv');if(!ov){ov=document.createElement('div');ov.id='pcOv';ov.style.cssText='position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px';document.body.appendChild(ov)}
+ const bs='border-radius:10px;padding:8px 14px;font:inherit;cursor:pointer;';ov.innerHTML=`<div style="color:#cdbf9f;font-size:13px;text-align:center">${__CL.save}</div><img src="${im}" alt="${esc(A.short+' vs '+B.short)}" style="max-height:74vh;max-width:92vw;border-radius:10px"><div style="display:flex;gap:8px"><a href="${im}" download="${esc(A.short+'-vs-'+B.short)}.png" style="${bs}background:#d9b25f;color:#1a1408;text-decoration:none;font-weight:700">${__CL.dl}</a><button class="s" style="${bs}display:none;background:rgba(217,178,95,.2);color:#ffe7a3;border:1px solid rgba(217,178,95,.6)">${__CL.share}</button><button class="c" style="${bs}background:none;color:#ccc;border:1px solid #555">${__CL.close}</button></div>`;
+ ov.style.display='flex';ov.querySelector('.c').onclick=()=>ov.style.display='none';ov.onclick=e=>{if(e.target===ov)ov.style.display='none'};
+ c.toBlob(b=>{try{const f=new File([b],'compare.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){const s=ov.querySelector('.s');s.style.display='';s.onclick=()=>navigator.share({files:[f],text:url}).catch(()=>{})}}catch(e){}});try{T('生成对比图',{省份对:A.short+' vs '+B.short})}catch(e){}}
+}catch(e){console.warn('provcmp',e)}})();
+
 })();
