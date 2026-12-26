@@ -69,7 +69,7 @@ const LENS={
  gdp:{t:'PIB',k:'gdp',ramp:R_GOLD,norm:v=>lg(v,9,13.5),fmt:fmtMoney,leg:['1 mil M€','280 mil M€','28 bill. €']},
  pc:{t:'PIB per cápita',k:'pc',ramp:R_PC,norm:v=>lg(v,2.5,5.1),fmt:fmtUSD,leg:['280 €','16.000 €','110.000 €']},
  pop:{t:'Población',k:'pop',ramp:R_POP,norm:v=>lg(v,5,9.2),fmt:fmtPop,leg:['100.000','10 M','1.500 M']},
- dens:{t:'Densidad',k:'dens',ramp:R_POP,norm:v=>lg(v,0,3),fmt:v=>(v<10?v.toFixed(1):Math.round(v))+' hab./km²',leg:['1','30','1000+ hab./km²']},
+ dens:{src:"Banco Mundial; superficie de Canadá: Statistics Canada",t:'Densidad',k:'dens',ramp:R_POP,norm:v=>lg(v,0,3),fmt:v=>(v<10?v.toFixed(1):Math.round(v))+' hab./km²',leg:['1','30','1000+ hab./km²']},
  gr:{t:'Crecimiento del PIB',k:'gr',ramp:R_GR,norm:v=>(v+4)/14,fmt:v=>(v>0?'+':'')+v.toFixed(1)+'%',leg:['-4%','+3%','+10%']},
  urb:{t:'Urbanización',k:'urb',ramp:R_URB,norm:v=>(v-15)/85,fmt:v=>v.toFixed(1)+'%',leg:['15%','57%','100%']},
  life:{t:'Esperanza de vida',k:'life',ramp:R_LIFE,norm:v=>(v-55)/30,fmt:v=>v.toFixed(1)+' años',leg:['55','70','85 años']},

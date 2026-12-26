@@ -69,7 +69,7 @@ const LENS={
  gdp:{t:'GDP',k:'gdp',ramp:R_GOLD,norm:v=>lg(v,9,13.5),fmt:fmtMoney,leg:['$1bn','$300bn','$30tn']},
  pc:{t:'GDP per capita',k:'pc',ramp:R_PC,norm:v=>lg(v,2.5,5.1),fmt:fmtUSD,leg:['$300','$17k','$120k']},
  pop:{t:'Population',k:'pop',ramp:R_POP,norm:v=>lg(v,5,9.2),fmt:fmtPop,leg:['100k','10M','1.5bn']},
- dens:{t:'Density',k:'dens',ramp:R_POP,norm:v=>lg(v,0,3),fmt:v=>(v<10?v.toFixed(1):Math.round(v))+' /km²',leg:['1','30','1000+ /km²']},
+ dens:{src:"World Bank; Canada’s area: Statistics Canada",t:'Density',k:'dens',ramp:R_POP,norm:v=>lg(v,0,3),fmt:v=>(v<10?v.toFixed(1):Math.round(v))+' /km²',leg:['1','30','1000+ /km²']},
  gr:{t:'GDP growth',k:'gr',ramp:R_GR,norm:v=>(v+4)/14,fmt:v=>(v>0?'+':'')+v.toFixed(1)+'%',leg:['-4%','+3%','+10%']},
  urb:{t:'Urbanization',k:'urb',ramp:R_URB,norm:v=>(v-15)/85,fmt:v=>v.toFixed(1)+'%',leg:['15%','57%','100%']},
  life:{t:'Life expectancy',k:'life',ramp:R_LIFE,norm:v=>(v-55)/30,fmt:v=>v.toFixed(1)+' yrs',leg:['55','70','85 yrs']},

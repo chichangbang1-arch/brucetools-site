@@ -69,7 +69,7 @@ const LENS={
  gdp:{t:'GDP',k:'gdp',ramp:R_GOLD,norm:v=>lg(v,9,13.5),fmt:fmtMoney,leg:['72亿','2.2万亿','216万亿'],u:'元'},
  pc:{t:'人均GDP',k:'pc',ramp:R_PC,norm:v=>lg(v,2.5,5.1),fmt:fmtUSD,leg:['2,200元','12万元','86万元']},
  pop:{t:'人口',k:'pop',ramp:R_POP,norm:v=>lg(v,5,9.2),fmt:fmtPop,leg:['10万','1000万','15亿']},
- dens:{t:'人口密度',k:'dens',ramp:R_POP,norm:v=>lg(v,0,3),fmt:v=>(v<10?v.toFixed(1):Math.round(v))+' 人/km²',leg:['1','30','1000+ 人/km²']},
+ dens:{src:"世界银行；加拿大面积用加拿大统计局数",t:'人口密度',k:'dens',ramp:R_POP,norm:v=>lg(v,0,3),fmt:v=>(v<10?v.toFixed(1):Math.round(v))+' 人/km²',leg:['1','30','1000+ 人/km²']},
  gr:{t:'GDP增速',k:'gr',ramp:R_GR,norm:v=>(v+4)/14,fmt:v=>(v>0?'+':'')+v.toFixed(1)+'%',leg:['-4%','+3%','+10%']},
  urb:{t:'城镇化率',k:'urb',ramp:R_URB,norm:v=>(v-15)/85,fmt:v=>v.toFixed(1)+'%',leg:['15%','57%','100%']},
  life:{t:'预期寿命',k:'life',ramp:R_LIFE,norm:v=>(v-55)/30,fmt:v=>v.toFixed(1)+' 岁',leg:['55','70','85 岁']},
