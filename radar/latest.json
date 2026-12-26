@@ -1,11 +1,11 @@
 {
-  "version": "0.9.3",
+  "version": "0.9.4",
   "min_supported_version": "0.2.0",
   "release_date": "2026-12-26",
   "channel": "stable",
-  "notes_zh": "抖音、视频号后台数据可以全自动读了。1）在“我的作品”页点“连接抖音”“连接视频号”，用手机扫码登录一次，以后每日采集会自动读你自己后台的作品数据（抖音近 90 天、视频号近 30 天的播放、完播率、平均播放时长、涨粉等），按平台、栏目和话题汇总，列出最近涨得最多的作品，写进选题报告并给 AI 出题参考，不用再手动导出导入。2）雷达会用电脑上的 Edge 或 Chrome 开一个独立窗口，不碰密码，登录状态只存在你电脑上；只点平台自带的导出按钮，不发布、不删除、不改设置；登录过期或出现验证码会停下，弹 Windows 通知请你重新扫码。这个功能默认关闭，可随时断开；平台可能不允许自动读取，是否使用由你决定。3）“我的作品表现”提到报告最前面，内容多时也不会被截掉。",
-  "installer_url": "https://download.brucetools.com/BlueWhaleRadar_Setup_v0.9.3.exe",
-  "installer_sha256": "c5eb6ff18d2b4d7d0a97a7cbd60a1f2f2df786c07377cc13e6333fc086d80fcb",
-  "installer_size": 40114894,
-  "signature": "20Dwo9oE/hDMGahdYNEMrcNDgxtreb/9PUDH4C+5b6T0eePtWdUd6x51qcARVxuH/Yk16QSciUiNKQFINsfZCQ=="
+  "notes_zh": "“我的作品”页新增 AI 分析和优化建议。1）点“AI 分析和建议”，雷达先在你电脑上算好各平台、各栏目和标签、标题写法、发布时间、时长的对比，再让 AI 找出三个最大的问题，说清数据证据、可能原因和具体改法，给出各平台分别发什么、接下来 7 天的行动和 3 个新选题（可一键加入选题池）。2）发布不到两天的作品不参与比较，样本太少的不下结论；用到的数据附在分析后面，方便核对。3）下次分析会回头检查上次的建议有没有用。4）开了“每日采集后让 AI 出选题”时，每周自动分析一次，写好会弹通知，可以关掉。没有 AI Key 也能用：复制提示词粘贴到任意 AI 网页。分析时，你的作品标题和播放等数据会发给你自己选择的 AI 服务商，详见隐私政策。",
+  "installer_url": "https://download.brucetools.com/BlueWhaleRadar_Setup_v0.9.4.exe",
+  "installer_sha256": "a4bd1b9a4757a6206c54ed285d61ab6c0466af27dd281956a4163cb8fe2c9db9",
+  "installer_size": 40133039,
+  "signature": "Y6UScZ7pRiMSTGietWSCqN/OpeO+WyoV1TSrq8ugOfKrpHGE86GF45BJxf22MHynW4MR8VoFxIha29lShw+TDA=="
 }
