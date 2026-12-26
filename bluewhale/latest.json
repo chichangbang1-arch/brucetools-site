@@ -1,11 +1,11 @@
 {
-  "version": "3.3.28",
+  "version": "3.3.29",
   "min_supported_version": "3.2.0",
-  "release_date": "2026-12-12",
+  "release_date": "2026-12-26",
   "channel": "stable",
-  "notes_zh": "新增：压缩 / 转换。下载完的视频可以一键压缩（发微信 25 MB 以内 / 清晰优先 / 最小体积）、转成 MP4、提取 MP3 或 M4A、裁剪片段；左侧「压缩/转换」页也能拖入电脑上任意视频。有显卡时自动用显卡加速。结果保存在原文件旁边，不改动原文件。改进：任务卡标题过长时显示省略号。",
-  "installer_url": "https://download.brucetools.com/BlueWhaleDownloader_Setup_v3.3.28_preview_20261212_b.exe",
-  "installer_sha256": "772f1e57ca37c10f83feeff7851875030fdf3dd2b53d59873cfb7ddfaa4dbea9",
-  "installer_size": 201031663,
-  "signature": "H2DKWWeanUHYiP6bX5XTdv5oVYNPJJ0RvrJUq64Xcb16wjo3UPq98cLYSfpAaTM3rJOHcDa0YpI+uI2hm0biDQ=="
+  "notes_zh": "修复：剪贴板或分享文字里，链接后面直接跟着中文时，不再把中文当成链接的一部分；「粘贴链接」按钮也只填入链接。",
+  "installer_url": "https://download.brucetools.com/BlueWhaleDownloader_Setup_v3.3.29_preview_20261225.exe",
+  "installer_sha256": "6541a5de08d38092dfed442a79da8367e1a0a4b15ac6c05d90b84cd122d4a7c0",
+  "installer_size": 201008434,
+  "signature": "2gg/5bT9soZ4IU7r9apxnrX6RHyM1Qmel2WUOSEYp2BmlRqlqb0vDPdDQWM0YRldFB+CYlktGF1I5Rnz7a7zAw=="
 }
