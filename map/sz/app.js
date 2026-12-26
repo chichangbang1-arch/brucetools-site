@@ -4341,7 +4341,7 @@ const _oc=openCity;openCity=function(){if(B2){B2=null;selP=null}return _oc.apply
 const _cl=window.__close;window.__close=function(){B2=null;return _cl.apply(this,arguments)};
 // 网址、标题、分享文案
 const _sh=stateHash;stateHash=function(){const h=_sh.apply(this,arguments);if(!on())return h;const p=h.slice(1).split('&').filter(x=>x&&!/^p=/.test(x));p.unshift('pvs='+encodeURIComponent(selP.short+'~'+B2.short));return'#'+p.join('&')};
-const _sy=syncHash;syncHash=function(){const r=_sy.apply(this,arguments);if(on()&&!REC)document.title=document.title.replace(selP.short,()=>selP.short+' vs '+B2.short);return r};
+const _sy=syncHash;syncHash=function(){const r=_sy.apply(this,arguments);if(on()&&!REC&&!document.title.includes(' vs '))document.title=document.title.replace(selP.short,()=>selP.short+' vs '+B2.short);return r};
 const _ah=applyHash;applyHash=function(){let m=null;try{m=decodeURIComponent(location.hash.slice(1)).match(/(?:^|&)pvs=([^&~]+)~([^&]+)/)}catch(e){}const r=_ah.apply(this,arguments);if(m){const f=n=>PVm.find(p=>p.short===n||p.name===n);const a=f(m[1]),b=f(m[2]);if(a&&b)open2(a,b)}return r};
 const _sd=typeof shDesc==='function'?shDesc:null;if(_sd)shDesc=function(){if(!on())return _sd.apply(this,arguments);const A=selP,B=B2,R=rows(),t=A.short+' vs '+B.short;return[t,t+(ZH?'：':': ')+['gdp','pop','pc'].map(k=>R.find(r=>r.k===k)).filter(r=>r&&ok(r.v(A))&&ok(r.v(B))).map(r=>clean(r.t)+' '+r.f(r.v(A))+' vs '+r.f(r.v(B))).join(ZH?'，':', ')]};
 // 地图上两省描边（金、蓝）
