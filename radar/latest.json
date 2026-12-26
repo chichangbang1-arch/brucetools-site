@@ -1,11 +1,11 @@
 {
-  "version": "0.9.1",
+  "version": "0.9.2",
   "min_supported_version": "0.2.0",
-  "release_date": "2026-12-25",
+  "release_date": "2026-12-26",
   "channel": "stable",
-  "notes_zh": "选题更贴合你在做的内容。1）“我的频道”升级为“我的栏目”：可以建多个栏目，各写一段定位，出选题时选用哪个，也可以一次给全部栏目出；原来填的内容会自动变成“默认栏目”。2）出选题时避开做过的题：AI 会参考你的选题池和“我的作品”里的标题，太像的会标出来；今日选题卡里，最近几天推荐过又没有新进展的会往后排。3）批量拆解前先筛一遍：和你的栏目不相关的、可能没有人声的会先标出来，由你决定拆不拆。为了避开做过的题，出选题时会把这些标题发给你自己填的 AI 服务，详见隐私政策。",
-  "installer_url": "https://download.brucetools.com/BlueWhaleRadar_Setup_v0.9.1.exe",
-  "installer_sha256": "f165d6c8c0c07c0d36e4dbeddb79466eae264c8014dd62e923599f8ae4d5f4c1",
-  "installer_size": 40057594,
-  "signature": "LuBkDzW6VHaW7ZMw077XtZb64JzNAxtRKli6W5bymzUjHQ0ued5n12rmJFkhb0xGeob7gtywr6G44eSBXA8FCw=="
+  "notes_zh": "新品、热点、作品数据都能自动看了。1）新增“AI 新品”页：每天直接读 ChatGPT、Claude、Gemini、DeepSeek 等官方更新日志和 OpenAI、谷歌、Meta 等官方博客，列出刚上线的功能、日期和费用线索，不用等别人拍了才知道；可以让 AI 写成中文并挑出值得实测的。2）每个栏目可以填自己的热点词：在“全网热榜”页填好后，会按栏目筛热榜并搜最近两天的新闻，可一键填入职场词；热榜新增百度民生、网易、腾讯。3）自动更新已发布作品的播放：按选题池里“已发布”条目的 YouTube、B站链接读公开播放量，并按栏目汇总，只算你自己账号的。4）修正：选题卡不再把视频发布时间说成产品上线时间，也不再出现半截话；赢家要达到最低播放（默认 300，可改）；链接后面直接跟中文时能正确识别；AI 出题失败或采集失败时会弹 Windows 通知。新闻搜索会把热点词发给 Google，可以关掉，详见隐私政策。",
+  "installer_url": "https://download.brucetools.com/BlueWhaleRadar_Setup_v0.9.2.exe",
+  "installer_sha256": "15f033d52fc84a3aa7d1e6dd03aacb7a6bbaf8e23a1af10b4eca8830bb967403",
+  "installer_size": 40103095,
+  "signature": "6JMPOf9nlZ1H/O2UBkA3ukpMJx5sHqNPI+R2XKwYYl9sW8SqWr/JHU+NuJLmpdps73W6Z7KY/3SxL/GXE6nPCg=="
 }
