@@ -99,18 +99,20 @@ for(const L of Object.values(LENS)){if(!L.k)continue;const arr=C.filter(c=>c[L.k
 let lens='terrain';const ccol=new Array(NC);
 // ---------- GDP 时间轴 ----------
 const TLS={zh:{play:'▶ 播放',pause:'⏸ 暂停',top:'GDP 前十',note:'世界银行现价美元，按 2025 年汇率折合人民币'},en:{play:'▶ Play',pause:'⏸ Pause',top:'Top 10 GDP',note:'World Bank, current US$'},es:{play:'▶ Reproducir',pause:'⏸ Pausa',top:'10 mayores PIB',note:'Banco Mundial, en € al tipo de 2025'}}[(document.documentElement.lang||'zh').slice(0,2)]||{play:'▶',pause:'⏸',top:'Top 10',note:''};
-let TLY=D.tlY||[];let TLYQ=+(new URLSearchParams(location.hash.slice(1)).get('y')||new URLSearchParams(location.search).get('y')||0);let TLK=null,SER=null,SERP=null;const SERK=['pop','pc','life','fert','urb','net'];let tlT=TLY.length-1,tlPlay=false,tlLast=0;
-const TLW={zh:'世界银行 WDI 历年数据',en:'World Bank WDI, historical data',es:'Banco Mundial WDI, serie histórica'}[(document.documentElement.lang||'zh').slice(0,2)]||'';
-function tlSer(){const L=LENS[TLK],k=L.k,d=SER.d[TLK],i=Math.floor(tlT),f=tlT-i,j=Math.min(i+1,TLY.length-1),last=tlT>=TLY.length-1-1e-6,lgI=TLK==='pop'||TLK==='pc';
- for(const c of C){c.__o||(c.__o={});if(!(k in c.__o))c.__o[k]=c[k]==null?null:c[k];if(last){c[k]=c.__o[k];continue}const s=d[c.a3];if(!s){c[k]=null;continue}const a=s[i]==null?null:s[i],b=s[j]==null?null:s[j];c[k]=a==null?b:b==null?a:(lgI&&a>0&&b>0?Math.exp(Math.log(a)*(1-f)+Math.log(b)*f):a*(1-f)+b*f)}
+let TLY=D.tlY||[];let TLYQ=+(new URLSearchParams(location.hash.slice(1)).get('y')||new URLSearchParams(location.search).get('y')||0);let TLK=null,SER=null;const SERK=['pop','pc','life','fert','urb','net','gr','ppp','exp','co2t','co2','mil','unemp','rd','old','elec','manf','pat','cereal'];const TSC={},TSP={},TLG=new Set(['pop','pc','ppp','exp','co2t','co2','mil','elec','manf','pat','cereal']),TLU=new Set(['pc','exp','mil','manf']);const TLE=(document.documentElement.lang||'').slice(0,2)==='es'?1/1.1306:1;const TLB=new Set(['pop','exp','co2t','mil','manf','pat','cereal']),TLN={zh:'世行缺当年数据：',en:'No figure for this year: ',es:'Sin dato de ese año: '}[(document.documentElement.lang||'zh').slice(0,2)]||'';const TLX={zh:'最新',en:'Latest',es:'Último'}[(document.documentElement.lang||'zh').slice(0,2)]||'Latest';let tlT=TLY.length-1,tlPlay=false,tlLast=0;
+const TLW={zh:'世界银行历年数据。缺数的年份沿用该国此前最多 3 年内的数',en:'World Bank, historical data. Gaps use the country’s own figure from up to 3 years earlier',es:'Banco Mundial, serie histórica. Los años sin dato usan la cifra del propio país de hasta 3 años antes'}[(document.documentElement.lang||'zh').slice(0,2)]||'';
+function tlSer(){const L=LENS[TLK],k=L.k,d=SER.d[TLK],i=Math.floor(tlT),f=tlT-i,j=Math.min(i+1,TLY.length-1),last=tlT>=TLY.length-1-1e-6,lgI=TLG.has(TLK),mm=TLU.has(TLK)?TLE:1;
+ for(const c of C){c.__o||(c.__o={});if(!(k in c.__o))c.__o[k]=c[k]==null?null:c[k];if(last){c[k]=c.__o[k];continue}const s=d[c.a3];if(!s){c[k]=null;continue}const a=s[i]==null?null:s[i],b=s[j]==null?null:s[j];const v=a==null?(f>.5?b:null):b==null?a:(lgI&&a>0&&b>0?Math.exp(Math.log(a)*(1-f)+Math.log(b)*f):a*(1-f)+b*f);c[k]=v==null?null:v*mm}
  const yr=TLY[Math.round(tlT)];$('tlY').textContent=yr;$('tlYear').textContent=yr;$('tlR').value=tlT;
  const all=C.filter(c=>c[k]!=null&&c.n>0).sort((a,b)=>L.asc?a[k]-b[k]:b[k]-a[k]);L.list=all;const top=all.slice(0,10),mx=Math.max(...top.map(c=>Math.abs(c[k])),1e-9);
- $('tlTop').innerHTML=`<div style="color:var(--gold2,#ffd86b);margin-bottom:4px">🏆 ${L.t} · ${yr}</div>`+top.map((c,n)=>`<div class="r"><b>${n+1}</b><span>${c.zh}</span><span>${L.fmt(c[k])}</span><i style="width:${Math.abs(c[k])/mx*100}%"></i></div>`).join('')+`<div style="opacity:.55;font-size:11px;margin-top:4px">${TLW}</div>`;
- recolor();draw();if(!tlPlay)legend();if(typeof syncHash==='function')syncHash()}
-function tlRestore(){if(!TLK)return;const L=LENS[TLK],k=L.k;for(const c of C)if(c.__o&&k in c.__o){c[k]=c.__o[k];delete c.__o[k]}L.list=C.filter(c=>c[k]!=null&&c.n>0).sort((a,b)=>L.asc?a[k]-b[k]:b[k]-a[k]);TLK=null}
+ // 现在的前十大国里有谁当年没数，直接写明，免得误以为榜首就是真第一
+ const miss=last||!TLB.has(TLK)?[]:C.filter(c=>c.__o[k]!=null&&c.n>0).sort((a,b)=>b.__o[k]-a.__o[k]).slice(0,10).filter(c=>c[k]==null).slice(0,5).map(c=>c.zh);document.body.classList.toggle('tlpast',!last);
+ $('tlTop').innerHTML=`<div style="color:var(--gold2,#ffd86b);margin-bottom:4px">🏆 ${L.t} · ${yr}</div>`+top.map((c,n)=>`<div class="r"><b>${n+1}</b><span>${c.zh}</span><span>${L.fmt(c[k])}</span><i style="width:${Math.abs(c[k])/mx*100}%"></i></div>`).join('')+(miss.length?`<div class="tlm">${TLN}${miss.join(GLI?', ':'、')}</div>`:'')+`<div class="tln" style="opacity:.55;font-size:11px;margin-top:4px">${TLU.has(TLK)?TLS.note+(TLS.note?'<br>':''):''}${TLW}</div>`;
+ recolor();draw();if(!tlPlay){legend();if($('rank').style.display==='block')showRank()}if(typeof syncHash==='function')syncHash()}
+function tlRestore(){document.body.classList.remove('tlpast');if(!TLK)return;const L=LENS[TLK],k=L.k;for(const c of C)if(c.__o&&k in c.__o){c[k]=c.__o[k];delete c.__o[k]}L.list=C.filter(c=>c[k]!=null&&c.n>0).sort((a,b)=>L.asc?a[k]-b[k]:b[k]-a[k]);TLK=null}
 function tlMode(l){tlStop();tlRestore();if(l==='gdpT'){TLY=D.tlY||[];$('tlR').max=Math.max(0,TLY.length-1);tlT=TLY.length-1;tlShow(true);return}
- if(SERK.includes(l)){const go=()=>{if(lens!==l)return;TLK=l;TLY=SER.y;$('tlR').max=TLY.length-1;tlT=TLY.length-1;const ix=TLY.indexOf(TLYQ);TLYQ=0;if(ix>=0)tlT=ix;tlShow(true)};
-  if(SER)go();else(SERP||(SERP=fetch('/map/world/series.json').then(r=>r.json()).then(j=>SER=j))).then(go).catch(()=>{});return}
+ if(SERK.includes(l)){const go=()=>{if(lens!==l)return;SER=TSC[l];TLK=l;TLY=SER.y;$('tlR').max=TLY.length-1;tlT=TLY.length-1;const ix=TLY.indexOf(TLYQ);TLYQ=0;if(ix>=0)tlT=ix;tlShow(true)};
+  if(TSC[l]){go();return}tlShow(false);(TSP[l]||(TSP[l]=fetch(`/map/world/ts/${l}.json`).then(r=>r.json()).then(j=>{j.y=[];for(let y=j.y0;y<=j.n;y++)j.y.push(y);if(j.x)j.y.push(TLX);j.d={[l]:j.d};TSC[l]=j}))).then(go).catch(()=>{delete TSP[l]});return}
  tlShow(false)}
 function tlSet(t){tlT=Math.max(0,Math.min(TLY.length-1,t));if(TLK){tlSer();return}const i=Math.floor(tlT),f=tlT-i,j=Math.min(i+1,TLY.length-1);
  for(const c of C){const s=c.gS;if(!s){c.gT=null;continue}const a=s[i],b=s[j];c.gT=a==null?b:b==null?a:Math.exp(Math.log(a)*(1-f)+Math.log(b)*f)}
@@ -119,7 +121,7 @@ function tlSet(t){tlT=Math.max(0,Math.min(TLY.length-1,t));if(TLK){tlSer();retur
  $('tlTop').innerHTML=`<div style="color:var(--gold2,#ffd86b);margin-bottom:4px">🏆 ${TLS.top} · ${yr}</div>`+top.map((c,k)=>`<div class="r"><b>${k+1}</b><span>${c.zh}</span><span>${fmtMoney(c.gT)}</span><i style="width:${c.gT/mx*100}%"></i></div>`).join('')+`<div style="opacity:.55;font-size:11px;margin-top:4px">${TLS.note}</div>`;
  if(lens==='gdpT'){recolor();draw();if(!tlPlay)legend()}}
 function tlShow(on){document.body.classList.toggle('tlon',on);['tl','tlYear','tlTop'].forEach(id=>$(id).style.display=on?(id==='tl'?'flex':'block'):'none');if(on){tlSet(tlT)}else tlStop()}
-function tlStop(){tlPlay=false;$('tlPlay').textContent=TLS.play}
+function tlStop(){const was=tlPlay;tlPlay=false;$('tlPlay').textContent=TLS.play;if(was&&LENS[lens]&&LENS[lens].k){legend();if($('rank').style.display==='block')showRank()}}
 function tlTick(ts){if(!tlPlay)return;if(tlLast){let t=tlT+(ts-tlLast)/700;if(t>=TLY.length-1){t=TLY.length-1;tlSet(t);tlStop();return}tlSet(t)}tlLast=ts;requestAnimationFrame(tlTick)}
 // ---------- 世界城市图层 ----------
 const GCS={zh:{t:'世界城市',leg:'圆圈大小 = 城市群人口',rank:'世界城市人口排行',pop:'人口',rk:'全球排名',cap:'首都',share:'约占全国人口',other:'其他名称',src:'人口：联合国《世界城市化展望 2018》城市群口径 2025 年估计；少数不在其中的城市用维基数据最新市区人口（标注年份）。各国口径不同，仅供比较',su:'城市群 · 联合国 2025 年估计',sw:y=>`市区 · 维基数据${y?' '+y+' 年':''}`,so:'城市群 · Natural Earth 估计',tw:'台湾地区',hk:'香港',mo:'澳门'},
@@ -1010,7 +1012,7 @@ function provT(){if(!PD||!PD.ghY||typeof TLY==='undefined'||!TLY.length)return f
  const at=(p,y)=>{const j=y-Y0;if(!p.gh||j<0||j>=p.gh.length)return null;return p.gh[j]*1e8/(FXY[y]||7.19)};
  const ar=(p,y)=>{const j=y-Y0;return p.gh&&j>=0&&j<p.gh.length?p.gh[j]:null};PD.p.forEach(p=>{const a=at(p,y0),b=at(p,y1);p.gT=a==null||b==null?null:Math.exp(Math.log(a)*(1-f)+Math.log(b)*f);const c=ar(p,y0),d=ar(p,y1);p.gR=c==null||d==null?null:Math.exp(Math.log(c)*(1-f)+Math.log(d)*f)});return true}
 KEYS.gT=1;
-function pc2(){pcol=[];const L=LENS[lens];if(lens==='gdpT'){if(!provT())return}if(!PD||!L||!L.k||!KEYS[L.k])return;PD.p.forEach((p,i)=>{const v=p[L.k];pcol[i]=v==null?null:ramp(L.ramp,L.norm(v))})}
+function pc2(){pcol=[];const L=LENS[lens];if(lens==='gdpT'){if(!provT())return}if(!PD||!L||!L.k||!KEYS[L.k]||(TLK&&tlT<TLY.length-1-1e-6))return;PD.p.forEach((p,i)=>{const v=p[L.k];pcol[i]=v==null?null:ramp(L.ramp,L.norm(v))})}
 const _rc=recolor;recolor=function(){_rc();if(PM)pc2()};
 const _cc=cellCol;cellCol=function(k){if(PM&&PV&&PV[k]>=0){const c=pcol[PV[k]];if(c)return c}return _cc(k)};
 const fm=(k,v)=>k==='gT'?LENS.gdpT.fmt(v):LENS[k]&&LENS[k].fmt?LENS[k].fmt(v):String(v);
@@ -1019,7 +1021,7 @@ const _post=window.__gPost;window.__gPost=function(){if(_post)try{_post()}catch(
  ctx.save();ctx.beginPath();for(let k=0;k<N;k++){if(PV[k]<0||PZ[k]<0)continue;const nb=G.nb[k],L=G.corn[k];for(let i=0;i<nb.length;i++){const n=nb[i];if(n>k&&PV[n]>=0&&PV[n]!==PV[k]){const a=L[i],b=L[(i+1)%L.length];ctx.moveTo(TX[a],TY[a]);ctx.lineTo(TX[b],TY[b])}}}
  ctx.strokeStyle=lens==='terrain'?'rgba(255,236,190,.6)':'rgba(20,16,8,.55)';ctx.lineWidth=Math.max(0.8,Math.min(1.8,cellPx*0.07));ctx.stroke();
  if(psel>=0){ctx.beginPath();for(let k=0;k<N;k++){if(PV[k]!==psel||PZ[k]<0)continue;const nb=G.nb[k],L=G.corn[k];for(let i=0;i<nb.length;i++)if(PV[nb[i]]!==psel){const a=L[i],b=L[(i+1)%L.length];ctx.moveTo(TX[a],TY[a]);ctx.lineTo(TX[b],TY[b])}}ctx.strokeStyle='#ffd86b';ctx.lineWidth=2.4;ctx.stroke()}
- if(cellPx>7){const Lk=LENS[lens]&&KEYS[LENS[lens].k]?LENS[lens].k:null;ctx.textAlign='center';ctx.textBaseline='middle';const fs=Math.max(11,Math.min(17,cellPx*0.6));const boxes=[];
+ if(cellPx>7){const Lk=LENS[lens]&&KEYS[LENS[lens].k]&&!(TLK&&tlT<TLY.length-1-1e-6)?LENS[lens].k:null;ctx.textAlign='center';ctx.textBaseline='middle';const fs=Math.max(11,Math.min(17,cellPx*0.6));const boxes=[];
   PD.p.slice().sort((a,b)=>b.n-a.n).forEach(p=>{if(p.lab==null||PZ[p.lab]<0.2)return;const x=PX[p.lab],y=PY[p.lab];if(x<0||x>W||y<40||y>H)return;const bw=fs*4.2,bh=fs*(Lk&&cellPx>10?2.2:1.2);if(boxes.some(b=>Math.abs(b[0]-x)<(b[2]+bw)/2&&Math.abs(b[1]-y)<(b[3]+bh)/2))return;boxes.push([x,y+bh*0.25,bw,bh]);
    ctx.font=`700 ${fs}px "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif`;ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.75)';ctx.fillStyle='#fff8e0';const t1=name(p);ctx.strokeText(t1,x,y);ctx.fillText(t1,x,y);
    if(Lk&&cellPx>10){ctx.font=`700 ${fs*0.82}px sans-serif`;if(p[Lk]==null)return;const t2=Lk==='gT'&&LG==='zh'&&p.gR!=null?(p.gR>=1e4?(p.gR/1e4).toFixed(2)+' 万亿元':Math.round(p.gR)+' 亿元'):fm(Lk,p[Lk]);ctx.fillStyle='#ffd86b';ctx.strokeText(t2,x,y+fs*1.05);ctx.fillText(t2,x,y+fs*1.05)}})}
