@@ -1,11 +1,11 @@
 {
-  "version": "3.3.31",
+  "version": "3.3.32",
   "min_supported_version": "3.2.0",
   "release_date": "2026-12-26",
   "channel": "stable",
-  "notes_zh": "新增：合集批量下载。粘贴 B站合集、分 P 视频或 YouTube 播放列表的链接，会列出全部视频，勾选后一次下载，按合集名存成文件夹并编号。改进：任务很多时列表不再卡顿。修复：B站同一视频的不同分 P 不再被当成重复。",
-  "installer_url": "https://download.brucetools.com/BlueWhaleDownloader_Setup_v3.3.31_preview_20261226.exe",
-  "installer_sha256": "f74a6eccf6aed187b491200020f88a333c17f539938f5bb60eda98bc28eeb2cd",
-  "installer_size": 201057556,
-  "signature": "8z+lSVB4yOYNTRgA5v66m8EyzKCQVOs6ulpq/+qf3o07Xz70wK2PrTbW8jEwlD4L7gF3fMJZPmOt7gq7SGAaCA=="
+  "notes_zh": "新增：文字稿支持外语。下载完自动出文字稿时会自动识别视频说的是哪种语言（英语、日语、韩语、西班牙语等），也可以在「保存与格式」里指定。修复：以前外语视频的文字稿会变成无意义的中文。",
+  "installer_url": "https://download.brucetools.com/BlueWhaleDownloader_Setup_v3.3.32_preview_20261226.exe",
+  "installer_sha256": "bb974fe55e10ccc7caa3da5e9a70a58c753ac73d09ecc53aa0c8b4f376242b3a",
+  "installer_size": 201053070,
+  "signature": "mnncKgmzosafocnpn6+P+nPAKY89uurcBbydiRGLPsyLt0NJt3mDQSF/IT0cyVS9uu0TnKPV4P/RnUDefVcWAA=="
 }
