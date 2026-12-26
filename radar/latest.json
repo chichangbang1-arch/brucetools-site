@@ -1,11 +1,11 @@
 {
-  "version": "0.9.4",
+  "version": "0.9.5",
   "min_supported_version": "0.2.0",
   "release_date": "2026-12-26",
   "channel": "stable",
-  "notes_zh": "“我的作品”页新增 AI 分析和优化建议。1）点“AI 分析和建议”，雷达先在你电脑上算好各平台、各栏目和标签、标题写法、发布时间、时长的对比，再让 AI 找出三个最大的问题，说清数据证据、可能原因和具体改法，给出各平台分别发什么、接下来 7 天的行动和 3 个新选题（可一键加入选题池）。2）发布不到两天的作品不参与比较，样本太少的不下结论；用到的数据附在分析后面，方便核对。3）下次分析会回头检查上次的建议有没有用。4）开了“每日采集后让 AI 出选题”时，每周自动分析一次，写好会弹通知，可以关掉。没有 AI Key 也能用：复制提示词粘贴到任意 AI 网页。分析时，你的作品标题和播放等数据会发给你自己选择的 AI 服务商，详见隐私政策。",
-  "installer_url": "https://download.brucetools.com/BlueWhaleRadar_Setup_v0.9.4.exe",
-  "installer_sha256": "a4bd1b9a4757a6206c54ed285d61ab6c0466af27dd281956a4163cb8fe2c9db9",
-  "installer_size": 40133039,
-  "signature": "Y6UScZ7pRiMSTGietWSCqN/OpeO+WyoV1TSrq8ugOfKrpHGE86GF45BJxf22MHynW4MR8VoFxIha29lShw+TDA=="
+  "notes_zh": "新增 B站后台自动读取。1）在“我的作品”页点“连接B站”，用手机扫码登录一次，以后每日采集自动读你自己 B站后台全部已发布稿件的播放、点赞、评论、收藏、分享，以及最近稿件的平均播放进度和涨粉。以前只能看到选题池里带链接的作品，现在全部稿件都会进“我的作品”和 AI 分析，不再漏掉爆款。2）第一次会把全部稿件翻一遍，约 1–2 分钟；平时每天只看最近 3 页，每周再完整读一次。连上后台后，不再另外请求 B站公开接口查你的作品；当天遇到 B站风控就自动跳过。3）和抖音、视频号一样：不碰密码，登录状态只存在你电脑上，只看数据，不发布、不删除、不改设置；登录过期或出现验证码会停下，弹通知请你重新扫码。默认关闭，可随时断开；平台可能不允许自动读取，是否使用由你决定。",
+  "installer_url": "https://download.brucetools.com/BlueWhaleRadar_Setup_v0.9.5.exe",
+  "installer_sha256": "99de4dcc081bc55a23afb2321c57719fa8bceac160f4a639d2454ac0cfdcc4ef",
+  "installer_size": 40145208,
+  "signature": "MPeTxYN1txULt4wfdMqj3Yu2fYVEfOid6jftRE4iAGkQcj0xTfMvreDKA/hXSbeHhTYXis06yLtER+ctuafmAw=="
 }
