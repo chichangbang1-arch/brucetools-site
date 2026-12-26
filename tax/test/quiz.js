@@ -42,7 +42,7 @@
     yes: { title: "你需要报税", sub: "因为：", list: true, tone: "#ff9440", card: "2026 年度个税，2027 年春天申报" },
     check: { title: "需要核对一下", sub: "这几条还拿不准，可以这样查：", list: true, tone: "#f5cd3d", card: "有些情况先弄清楚，再决定报不报" },
     no: { title: "按你的回答，不用报", sub: "工资被扣过税的，自愿申报有时能退钱，可以用报税助手算算再决定。", tone: "#35d48f", card: "工资被扣过税的，自愿申报有时能退钱" },
-    nonresident: { title: "你可能不用报这份税", sub: "不是税务居民一般不报 IRPF；在西班牙有收入或房产的，可能要报 Modelo 210，请找代账核对。", tone: "#b4c1ce", card: "不是税务居民，一般不报 IRPF" }
+    nonresident: { title: "你可能不用报这份税", sub: "不是税务居民一般不报 IRPF；在西班牙有收入或房产的，可能要报 Modelo 210，请找代账核对。", tone: "#b4c1ce", card: "每个人情况不同，拿不准请找代账核对" }
   };
 
   var CERT = "看各家单位的扣税证明（certificado de retenciones），或税务局网站上的「datos fiscales」";
