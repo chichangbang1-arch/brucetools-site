@@ -58,7 +58,7 @@ const provRank={};byG.forEach(c=>{provRank[c.prov]=(provRank[c.prov]||0)+1;c.pro
 // terrain composition per pref
 const comp=D.prefs.map(()=>new Uint32Array(14));for(let k=0;k<N;k++){const p=PREF[k];if(p>=0)comp[p][TER[k]]++}
 // hex index of each city
-function hexAt(x,y){let j=Math.round((y-M.miny)/VH);let best=-1,bd=1e9;for(let jj=j-1;jj<=j+1;jj++){if(jj<0||jj>=ROWS)continue;const off=(jj&1)?HW/2:0;const i=Math.round((x-M.minx-off)/HW);for(let ii=i-1;ii<=i+1;ii++){if(ii<0||ii>=COLS)continue;const cx=M.minx+ii*HW+off,cy=M.miny+jj*VH;const d=(cx-x)**2+(cy-y)**2;if(d<bd){bd=d;best=jj*COLS+ii}}}return best}
+function hexAt(x,y){let j=Math.round((y-M.miny)/VH);let best=-1,bd=1e9;for(let jj=j-1;jj<=j+1;jj++){if(jj<0||jj>=ROWS)continue;const off=(jj&1)?HW/2:0;const i=Math.round((x-M.minx-off)/HW);for(let ii=i-1;ii<=i+1;ii++){if(ii<0||ii>=COLS)continue;const cx=M.minx+ii*HW+off,cy=M.miny+jj*VH;const d=(cx-x)*(cx-x)+(cy-y)*(cy-y);if(d<bd){bd=d;best=jj*COLS+ii}}}return best}
 function hc(k){const j=(k/COLS)|0,i=k-j*COLS;return[M.minx+i*HW+((j&1)?HW/2:0),M.miny+j*VH]}
 function nbrs(k){const j=(k/COLS)|0,i=k-j*COLS,o=j&1;const d=o?[[1,0],[-1,0],[0,-1],[1,-1],[0,1],[1,1]]:[[1,0],[-1,0],[-1,-1],[0,-1],[-1,1],[0,1]];const r=[];for(const[a,b]of d){const ii=i+a,jj=j+b;if(ii>=0&&ii<COLS&&jj>=0&&jj<ROWS)r.push(jj*COLS+ii)}return r}
 // urban hexes
@@ -239,7 +239,7 @@ function drawCity(k,x,y,hs){ctx.save();const t=UT[k],ctr=URB[k]===2;const n=[4,5
  if(ctr&&t>=3){const tx=x+hs*0.05,ty=y+hs*0.12,th=hs*(t===4?1.75:1.35),tw=hs*0.13;box(tx,ty,tw,th,'#dfe8ef','#8797a5','#f4f8fb');ctx.strokeStyle='#dfe8ef';ctx.lineWidth=Math.max(1,hs*0.03);ctx.beginPath();ctx.moveTo(tx+tw*0.2,ty-th-tw*0.2);ctx.lineTo(tx+tw*0.2,ty-th-hs*0.3);ctx.stroke()}
  ctx.restore()}
 // ---------- draw ----------
-let raf=0;function draw(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;render()})}
+let raf=0;function draw(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;if(!window.__baseWait)render()})}
 function poly(rings,close){for(const r of rings){ctx.moveTo(sx(r[0][0]),sy(r[0][1]));for(let i=1;i<r.length;i++)ctx.lineTo(sx(r[i][0]),sy(r[i][1]));if(close)ctx.closePath()}}
 function render(){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#1d3f5e';ctx.fillRect(0,0,W,H);
  const s=view.s;const L=(lens==='hsr')?'terrain':lens;
@@ -429,7 +429,7 @@ document.querySelectorAll('#lens button[data-l]').forEach(b=>b.onclick=()=>{cons
 function legendHS(){if(showHSR&&lens==='terrain'){lg.innerHTML=`<div class="t serif">Motorways of Saint Lucia (European E-roads)</div><div style="display:flex;align-items:center;gap:8px"><span style="width:36px;height:5px;background:#ffd35a;display:inline-block;border:1px solid #5a1a0a"></span>Main routes (≥350 km)</div><div style="display:flex;align-items:center;gap:8px;margin-top:4px"><span style="width:36px;height:3px;background:#e9b949;display:inline-block"></span>Other motorways</div><div style="font-size:11px;opacity:.7;margin-top:4px">Data: Natural Earth</div>`}else legend()}
 // ---------- fly ----------
 let anim=null;function fly(c,zoom){const s1=zoom||Math.max(view.s,c&&c.short&&!c.__box&&!GAME&&!REC?50/R:2.2),x1=c.x,y1=c.y+((!c.__box&&W<=760)?(REC?H*0.06:H*0.22)/s1:0),s0=view.s,x0=view.cx,y0=view.cy,t0=performance.now();cancelAnimationFrame(anim);
- const step=t=>{let u=Math.min(1,(t-t0)/900);u=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;view.s=s0*Math.pow(s1/s0,u);view.cx=x0+(x1-x0)*u;view.cy=y0+(y1-y0)*u;render();if(u<1)anim=requestAnimationFrame(step)};anim=requestAnimationFrame(step);if(!c.__box)openCity(c)}
+ const step=t=>{let u=window.__baseWait?1:Math.max(0,Math.min(1,(t-t0)/900));u=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;view.s=s0*Math.pow(s1/s0,u);view.cx=x0+(x1-x0)*u;view.cy=y0+(y1-y0)*u;render();if(u<1)anim=requestAnimationFrame(step)};anim=requestAnimationFrame(step);if(!c.__box)openCity(c)}
 // ---------- search ----------
 const se=document.getElementById('search'),sg=document.getElementById('sugg');
 se.oninput=()=>{const q=se.value.trim();if(!q){sg.style.display='none';return}const r=cities.filter(c=>c.name.includes(q)||c.short.includes(q)||c.prov.includes(q)).slice(0,10);sg.innerHTML=r.map(c=>`<div data-i="${cities.indexOf(c)}">${c.short} <span style="color:#7d878c">· ${c.prov}</span></div>`).join('');sg.style.display=r.length?'block':'none'};
@@ -3004,7 +3004,7 @@ addEventListener('keydown',e=>{if(!REC||e.target.closest('#recCtl input,#recCtl 
 function recFromHash(){const h=location.hash.slice(1);if(!/(^|&)rec=1/.test(h))return false;const q=new URLSearchParams(h);if(q.get('t')!=null)document.getElementById('rcT').value=q.get('t');if(q.get('s')!=null)document.getElementById('rcS').value=q.get('s');if(q.get('r'))document.getElementById('rcR').value=q.get('r');if(q.get('d'))document.getElementById('rcD').value=q.get('d');setRec(true);if(q.get('play')==='1')setTimeout(recPlay,800);return true}
 addEventListener('hashchange',()=>{if(location.hash!==lastHash){lastHash=location.hash;applyHash()}});
 resize();fit();legend();board();draw();setTimeout(()=>{{const h=location.hash;const src=/game=/.test(h)?'Game link':/rec=1/.test(h)?'Video link':/(^#|&)(c|p|vs)=/.test(h)?'Quarter link':h.length>1?'Other link':'Direct';T('Open map',{来源:src,设备:innerWidth<760?'Mobile':'computer'})}if(recFromHash())return;if(/game=guess/.test(location.hash)){guessStart();return}if(/game=daily/.test(location.hash)){dailyStart();return}if(/game=endless/.test(location.hash)){guessStart('endless');return}if(/game=duel/.test(location.hash)){duelStart();return}if(/game=(menu|1)/.test(location.hash)){gameMenu();return}if(location.hash.length<2||/tour=1/.test(location.hash))setTimeout(()=>tourMaybe(/tour=1/.test(location.hash)),1300);applyHash()},50);
-requestAnimationFrame(()=>requestAnimationFrame(()=>{const l=document.getElementById('loader');if(l){l.classList.add('out');setTimeout(()=>l.remove(),700)}}));
+requestAnimationFrame(()=>requestAnimationFrame(function go(){if(window.__baseWait){setTimeout(go,40);return}const l=document.getElementById('loader');if(l){l.classList.add('out');setTimeout(()=>l.remove(),700)}}));
 // deep link: #city=深圳
 const m=location.hash.match(/city=([^&]+)/);if(m){const c=cities.find(x=>x.short===decodeURIComponent(m[1]));if(c)setTimeout(()=>fly(c),300)}
 const __CL={"btn": "Result card", "right": "correct", "streak": "streak", "ans": "Answer", "scan": "Scan to play", "save": "Long-press to save, or download and share", "dl": "⬇ Download", "share": "📤 Share", "close": "Close", "played": "Played", "win": "Win rate", "cur": "Streak", "of": "rounds", "guess": "Score", "endless": "Correct", "duel": "Best streak"},__MAPNAME="Saint Lucia Civ Map";
@@ -3284,9 +3284,10 @@ const DEN=2600,hexA=2.598*R*R;
 ;(()=>{try{
 if(typeof TER==='undefined'||typeof HX==='undefined'||typeof nbrs!=='function'||/[#&]water=0/.test(location.hash))return;
 const WAT=t=>t===0||t===1||t===11;
-function nbAcross(k,a){const[x,y]=hc(k);const b=(a+1)%6;const mx=x+(HX[a]+HX[b])/2,my=y+(HY[a]+HY[b])/2;const px=2*mx-x,py=2*my-y;let best=-1,bd=R*R*0.3;for(const n of nbrs(k)){const[nx,ny]=hc(n);const d=(nx-px)**2+(ny-py)**2;if(d<bd){bd=d;best=n}}return best}
+const _NO=[[1,0],[1,1],[0,1],[-1,0],[0,-1],[1,-1]],_NE=[[1,0],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1]];
+function nbAcross(k,a){const j=(k/COLS)|0,i=k-j*COLS,d=(j&1?_NO:_NE)[a],ii=i+d[0],jj=j+d[1];return ii>=0&&ii<COLS&&jj>=0&&jj<ROWS?jj*COLS+ii:-1}
 // 陆地边界环（只取和水相邻的边；出界的边不算海岸，用于填充时补齐）
-const seg=new Map(),key=(x,y)=>Math.round(x*4)+','+Math.round(y*4);
+const seg=new Map(),key=(x,y)=>Math.round(x*4)*67108864+Math.round(y*4);
 const IW=k=>WAT(TER[k])&&!(typeof URB!=='undefined'&&URB[k]);
 for(let k=0;k<N;k++){if(IW(k))continue;const[x,y]=hc(k);for(let a=0;a<6;a++){const n=nbAcross(k,a);if(n>=0&&!IW(n))continue;const b=(a+1)%6;const p0=[x+HX[a],y+HY[a]],p1=[x+HX[b],y+HY[b],n<0?1:0];const k0=key(p0[0],p0[1]);(seg.get(k0)||seg.set(k0,[]).get(k0)).push([p0,p1])}}
 const RINGS=[];for(const[k0,arr]of seg){while(arr.length){const[s0,s1]=arr.pop();const r=[s0,s1];let cur=s1,g=0;while(g++<400000){const kk=key(cur[0],cur[1]);const nx=seg.get(kk);if(!nx||!nx.length)break;const[,q1]=nx.pop();r.push(q1);cur=q1;if(kk===k0)break}RINGS.push(r)}}
@@ -3329,7 +3330,7 @@ function draw(c,s,ox,oy,pat,vis,landTiles){const px=1/s;const CP=coast(vis[0],vi
  {const NL=Math.max(14,Math.min(32,Math.round(R*s*0.3))),KA=16/NL;for(let i=0;i<NL;i++){const u=i/(NL-1),w=4.6-4.35*Math.pow(u,0.8);const r=Math.round(36+(150-36)*u*u),g=Math.round(118+(228-118)*u),b=Math.round(168+(214-168)*u);c.strokeStyle='rgba('+r+','+g+','+b+','+((0.075+0.05*u)*KA).toFixed(4)+')';c.lineWidth=R*w;c.stroke(CP)}}
  if(R*s<7){c.strokeStyle='rgba(240,250,248,.42)';c.lineWidth=1.6*px;c.stroke(CP)}else{const f1=foam(c,1),f2=foam(c,2);c.strokeStyle='rgba(214,240,234,.20)';c.lineWidth=R*0.34;c.stroke(CP);c.globalAlpha=0.55;c.strokeStyle=f1;c.lineWidth=R*0.26;c.stroke(CP);c.globalAlpha=0.9;c.strokeStyle=f2;c.lineWidth=R*0.13;c.stroke(CP);c.globalAlpha=1}c.restore()}
 // 通用：任意格子集合 → 平滑区域 Path2D（城区底图等用）
-function region(pred,it){const sg=new Map();for(let k=0;k<N;k++){if(!pred(k))continue;const[x,y]=hc(k);for(let a=0;a<6;a++){const n=NBA[k*6+a];if(n>=0&&pred(n))continue;const b=(a+1)%6;const p0=[x+HX[a],y+HY[a]],p1=[x+HX[b],y+HY[b]];const k0=key(p0[0],p0[1]);(sg.get(k0)||sg.set(k0,[]).get(k0)).push([p0,p1])}}
+function region(pred,it){const sg=new Map(),F=new Uint8Array(N);for(let k=0;k<N;k++)F[k]=pred(k)?1:0;for(let k=0;k<N;k++){if(!F[k])continue;const[x,y]=hc(k);for(let a=0;a<6;a++){const n=NBA[k*6+a];if(n>=0&&F[n])continue;const b=(a+1)%6;const p0=[x+HX[a],y+HY[a]],p1=[x+HX[b],y+HY[b]];const k0=key(p0[0],p0[1]);(sg.get(k0)||sg.set(k0,[]).get(k0)).push([p0,p1])}}
  const P=new Path2D();for(const[k0,arr]of sg){while(arr.length){const[s0,s1]=arr.pop();const r=[s0,s1];let cur=s1,g=0;while(g++<400000){const kk=key(cur[0],cur[1]);const nx=sg.get(kk);if(!nx||!nx.length)break;const[,q1]=nx.pop();r.push(q1);cur=q1;if(kk===k0)break}const p=chaikin(r,it||3);if(p.length<3)continue;P.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length;i++)P.lineTo(p[i][0],p[i][1]);P.closePath()}}return P}
 const NBA=new Int32Array(N*6);for(let k=0;k<N;k++)for(let a=0;a<6;a++)NBA[k*6+a]=nbAcross(k,a);
 // 河流平滑：折线做 2 次 Chaikin，去掉生硬的折角
@@ -3343,9 +3344,16 @@ window.__W={foam,LAND,WATER,coast,draw,SM,region,dbg:{TER,hexAt,hc,nbrs,URB,citi
 let on=true;try{const h=location.hash.match(/art=([01])/);if(h)localStorage.setItem('civ_art',h[1]);on=localStorage.getItem('civ_art')!=='0'}catch(e){}
 if(!on)return;
 const TS=[[124, 111], [123, 124], [124, 109], [124, 116], [123, 124], [124, 115], [124, 124], [123, 124], [124, 100], [124, 89], [124, 101], [124, 86], [124, 92], [124, 104], [124, 97], [124, 99]],CS=[[188, 153], [188, 153], [188, 154], [188, 153], [188, 154], [188, 154], [188, 169], [188, 162], [188, 159], [188, 165], [188, 166], [188, 166], [188, 172], [188, 171], [188, 170], [188, 168]],CELL=128,MID="lc",CON=52,ASIA=MID==='cn'||MID==='jp'||MID==='kr';const GH=()=>typeof GAME!=='undefined'&&GAME&&GAME.hide;
-const ti=new Image(),ci=new Image();ti.src='/map/terrain.webp?v=1';ci.src='/map/cities_eu.webp?v='+(MID==='cn'?1:3);
-const gi=new Image();gi.src='/map/ground.webp?v=1';const wi=new Image();wi.src='/map/water.webp?v=1';
-const ok=im=>im.complete&&im.naturalWidth>0;ti.onload=ci.onload=gi.onload=wi.onload=()=>{try{for(const k in cache)delete cache[k]}catch(e){}draw()};
+const ti=new Image(),ci=new Image();
+const gi=new Image(),wi=new Image();
+const ok=im=>im.complete&&im.naturalWidth>0;
+// 贴图到齐后，底图只画一遍；有预制底图（basepre.py）就先用图，校验码对不上（城区变化、数据更新）自动退回现场计算
+const PRE={"sig": 315199311, "src": "/map/base_lc.webp?v=cb37a82013"};let pim=null;if(PRE&&!/[#&](water|relief|ridge|tvar|blend|ovp|gpat|art|prebase)=/.test(location.hash)){pim=new Image()}
+const baseSig=()=>{let h=7;for(let k=0;k<N;k++){h=Math.imul(h,31)+TER[k]|0;h=Math.imul(h,31)+URB[k]|0;h=Math.imul(h,31)+PREF[k]|0;h=Math.imul(h,31)+ELV[k]|0}return h>>>0};window.__baseSig=baseSig;window.__baseCv=()=>getCache('terrain');
+window.__baseWait=true;const baseGo=()=>{if(!window.__baseWait)return;window.__baseWait=false;for(const k in cache)if(k==='terrain')delete cache[k];draw()};requestAnimationFrame(()=>setTimeout(baseGo,15000));setTimeout(()=>{if(document.hidden)setTimeout(baseGo,15000)},0);
+const loadIm=(im,src)=>new Promise(r=>{im.onload=()=>{draw();r()};im.onerror=()=>r();im.src=src});
+const loadArt=()=>Promise.all([loadIm(ti,'/map/terrain.webp?v=1'),loadIm(ci,'/map/cities_eu.webp?v='+(MID==='cn'?1:3)),loadIm(gi,'/map/ground.webp?v=1'),loadIm(wi,'/map/water.webp?v=1'),loadIm(fti,'/map/fields_t.webp?v=1')]).then(()=>{delete GPAT[0];if(cache.terrain&&!cache.terrain.__pre)delete cache.terrain;if(window.__baseWait)baseGo();else draw()});
+const _gc0=getCache;let _blank=null;getCache=function(L){if(L==='terrain'&&window.__baseWait){if(!_blank){_blank=document.createElement('canvas');_blank.width=_blank.height=2}return _blank}return _gc0(L)};
 // 纬度 ↔ 世界 y 线性拟合，用来分南北（针叶/阔叶、梯田、蒙古包）
 let a=0,b=0;{let n=0,sx=0,sy=0,sxx=0,sxy=0;cities.forEach(c=>{if(c.lat==null)return;n++;sx+=c.lat;sy+=c.y;sxx+=c.lat*c.lat;sxy+=c.lat*c.y});b=(n*sxy-sx*sy)/(n*sxx-sx*sx);a=(sy-b*sx)/n}
 const latOf=k=>(hc(k)[1]-a)/b;
@@ -3407,7 +3415,7 @@ function urbanUnder(s){if(!window.__W||/[#&]urb=0/.test(location.hash))return;le
  ctx.save();ctx.clip(_uP,'evenodd');ctx.strokeStyle='rgba(30,26,20,.22)';ctx.lineWidth=R*0.18;ctx.stroke(_uP);ctx.restore();ctx.restore()}
 
 // 地面连续铺贴：同一种地面（农田/稻田/草原…）合成平滑区域，用世界坐标对齐的镜像无缝贴图填充 → 没有一格一格的接缝
-const GPAT={};const fti=new Image();fti.src='/map/fields_t.webp?v=1';fti.onload=()=>{delete GPAT[0];try{for(const k in cache)delete cache[k]}catch(e){}draw()};
+const GPAT={};const fti=new Image();
 const gpat=gg=>{if(GPAT[gg]!==undefined)return GPAT[gg];if(gg===0&&ok(fti)){const p=ctx.createPattern(fti,'repeat');p.__w=fti.naturalWidth/2.6;return GPAT[0]=p}if(!ok(gi))return null;const GS=288,win=Math.round(GS*0.72),gx=(gg%3)*GS+(GS-win)/2,gy=Math.floor(gg/3)*GS+(GS-win)/2;
  const c=document.createElement('canvas');c.width=c.height=win*2;const g=c.getContext('2d');for(let q=0;q<4;q++){g.save();g.translate(q&1?win*2:0,q&2?win*2:0);g.scale(q&1?-1:1,q&2?-1:1);g.drawImage(gi,gx,gy,win,win,0,0,win,win);g.restore()}
  const p=ctx.createPattern(c,'repeat');p.__w=win*2;return GPAT[gg]=p};
@@ -3432,7 +3440,7 @@ function groundRegions(s,C,OX,OY,ALL){const c2=C||ctx;OX=OX==null?sx(0):OX;OY=OY
 // 平滑地形晕渲：按格高程生成低分辨率高程栅格 → 模糊 → 西北光照晕渲，用 overlay 叠在地面上（取代按格的明暗块）
 let RLF=null;const NORIDGE=/[#&]ridge=0/.test(location.hash),NORELIEF=/[#&]relief=0/.test(location.hash);
 function relief(){if(RLF!==null)return RLF;RLF=false;try{if(typeof ELV==='undefined')return false;const ext=[M.minx-HW,M.miny-R,M.minx+COLS*HW,M.miny+ROWS*VH+R];const KM=Math.max((ext[2]-ext[0])/1400,(ext[3]-ext[1])/1400,R/3);const RW=Math.ceil((ext[2]-ext[0])/KM),RH=Math.ceil((ext[3]-ext[1])/KM);
- const E=new Float32Array(RW*RH),L=new Uint8Array(RW*RH);for(let y=0;y<RH;y++)for(let x=0;x<RW;x++){const k=hexAt(ext[0]+(x+0.5)*KM,ext[1]+(y+0.5)*KM);if(k<0)continue;const tt=TER[k];if(tt===0||tt===1||tt===11)continue;E[y*RW+x]=ELV[k]*10;L[y*RW+x]=1}
+ const E=new Float32Array(RW*RH),L=new Uint8Array(RW*RH);for(let y=0;y<RH;y++){const wyy=ext[1]+(y+0.5)*KM,J=Math.round((wyy-M.miny)/VH);for(let x=0;x<RW;x++){const wxx=ext[0]+(x+0.5)*KM;let k=-1,bd=1e9;for(let jj=J-1;jj<=J+1;jj++){if(jj<0||jj>=ROWS)continue;const of=(jj&1)?HW/2:0,i0=Math.round((wxx-M.minx-of)/HW),ii=i0<0?(i0<-1?-1:0):i0>=COLS?(i0>COLS?-1:COLS-1):i0;if(ii<0)continue;const u=M.minx+ii*HW+of-wxx,v=M.miny+jj*VH-wyy,d=u*u+v*v;if(d<bd){bd=d;k=jj*COLS+ii}}if(k<0)continue;const tt=TER[k];if(tt===0||tt===1||tt===11)continue;E[y*RW+x]=ELV[k]*10;L[y*RW+x]=1}}
  const blur=(A,r)=>{const B=new Float32Array(A.length);for(let y=0;y<RH;y++){let s=0;for(let x=-r;x<RW+r;x++){const xa=Math.min(RW-1,Math.max(0,x+r)),xb=Math.min(RW-1,Math.max(0,x-r-1));s+=A[y*RW+xa]-(x-r-1>=0?A[y*RW+xb]:A[y*RW]);if(x>=0&&x<RW)B[y*RW+x]=s/(2*r+1)}}
   for(let x=0;x<RW;x++){let s=0;for(let y=-r;y<RH+r;y++){const ya=Math.min(RH-1,Math.max(0,y+r)),yb=Math.min(RH-1,Math.max(0,y-r-1));s+=B[ya*RW+x]-(y-r-1>=0?B[yb*RW+x]:B[x]);if(y>=0&&y<RH)A[y*RW+x]=s/(2*r+1)}}};
  const r=Math.max(1,Math.round(R/KM*0.6));blur(E,r);blur(E,r);
@@ -3475,6 +3483,8 @@ drawCity=function(k,x,y,hs){if(!ok(ci)||GH())return _dc(k,x,y,hs);
  const t=UT[k],ctr=URB[k]===2;const row=ctr?[1,1,2,3,3][t]:[0,0,1,2,2][t];const i=row*4+((k*7)%4);
  ctx.save();if(!window.__W){ctx.fillStyle='rgba(60,45,25,.28)';ctx.beginPath();hexPath(ctx,x,y,hs/R,0.82);ctx.fill()}
  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';spr(ci,CS,i,x,y+hs*0.62,hs*(ctr?1.85:1.6));ctx.restore()};
+const _bt=buildCache;buildCache=function(L){if(L==='terrain'&&pim&&ok(pim)&&baseSig()===PRE.sig){const c=document.createElement('canvas');c.width=pim.naturalWidth;c.height=pim.naturalHeight;c.getContext('2d').drawImage(pim,0,0);c.__pre=1;return c}return _bt(L)};
+if(pim)loadIm(pim,PRE.src).then(()=>{if(ok(pim)&&baseSig()===PRE.sig)baseGo();loadArt()});else loadArt();
 }catch(e){console.warn('tiles',e)}})();
 
 ;(()=>{try{
@@ -3488,11 +3498,12 @@ const DIST=new Int16Array(N).fill(999);{const q=[];for(let k=0;k<N;k++)if(OWN(TE
 const EXP=new Uint8Array(N);for(let k=0;k<N;k++){const t=TER[k];EXP[k]=OWN(t)||(WAT(t)&&DIST[k]<=4)?1:0}window.__EXP=EXP;
 // 每条边的邻居（-1 = 出界）
 const cen=k=>hc(k);
-function nbAcross(k,a){const[x,y]=cen(k);const b=(a+1)%6;const mx=x+(HX[a]+HX[b])/2,my=y+(HY[a]+HY[b])/2;const px=2*mx-x,py=2*my-y;let best=-1,bd=R*R*0.3;for(const n of nbrs(k)){const[nx,ny]=cen(n);const d=(nx-px)**2+(ny-py)**2;if(d<bd){bd=d;best=n}}return best}
+const _NO=[[1,0],[1,1],[0,1],[-1,0],[0,-1],[1,-1]],_NE=[[1,0],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1]];
+function nbAcross(k,a){const j=(k/COLS)|0,i=k-j*COLS,d=(j&1?_NO:_NE)[a],ii=i+d[0],jj=j+d[1];return ii>=0&&ii<COLS&&jj>=0&&jj<ROWS?jj*COLS+ii:-1}
 const NB=new Int32Array(N*6);for(let k=0;k<N;k++)for(let a=0;a<6;a++)NB[k*6+a]=nbAcross(k,a);
 // 区域边界串成闭合环（世界坐标）
-function rings(pred){const seg=new Map();const key=(x,y)=>Math.round(x*4)+','+Math.round(y*4);
- for(let k=0;k<N;k++){if(!pred(k))continue;const[x,y]=cen(k);for(let a=0;a<6;a++){const n=NB[k*6+a];if(n>=0&&pred(n))continue;const b=(a+1)%6;const p0=[x+HX[a],y+HY[a]],p1=[x+HX[b],y+HY[b]];const k0=key(p0[0],p0[1]);(seg.get(k0)||seg.set(k0,[]).get(k0)).push([p0,p1])}}
+function rings(pred){const seg=new Map();const key=(x,y)=>Math.round(x*4)*67108864+Math.round(y*4);
+ const F=new Uint8Array(N);for(let k=0;k<N;k++)F[k]=pred(k)?1:0;for(let k=0;k<N;k++){if(!F[k])continue;const[x,y]=cen(k);for(let a=0;a<6;a++){const n=NB[k*6+a];if(n>=0&&F[n])continue;const b=(a+1)%6;const p0=[x+HX[a],y+HY[a]],p1=[x+HX[b],y+HY[b]];const k0=key(p0[0],p0[1]);(seg.get(k0)||seg.set(k0,[]).get(k0)).push([p0,p1])}}
  const out=[];for(const [k0,arr] of seg){while(arr.length){const[s0,s1]=arr.pop();const r=[s0,s1];let cur=s1,guard=0;while(guard++<200000){const kk=key(cur[0],cur[1]);const nx=seg.get(kk);if(!nx||!nx.length)break;const[q0,q1]=nx.pop();r.push(q1);cur=q1;if(kk===k0)break}out.push(r)}}return out}
 function edges(f){const P=new Path2D();for(let k=0;k<N;k++){const[x,y]=cen(k);for(let a=0;a<3;a++){}for(let a=0;a<6;a++){const n=NB[k*6+a];if(n<0||n<k)continue;if(!f(k,n))continue;const b=(a+1)%6;P.moveTo(x+HX[a],y+HY[a]);P.lineTo(x+HX[b],y+HY[b])}}return P}
 const toPath=(rs,P)=>{P=P||new Path2D();for(const r of rs){P.moveTo(r[0][0],r[0][1]);for(let i=1;i<r.length;i++)P.lineTo(r[i][0],r[i][1]);P.closePath()}return P};
@@ -3659,7 +3670,7 @@ if(typeof cities==='undefined'||typeof TER==='undefined'||/[#&]wx=0/.test(locati
 const S={"src": "Live weather: Open-Meteo.com"};let on=true,WX=null;
 const OWN=t=>!(t===0||t===1||t===11||t===12);
 const CL=cities.filter(c=>c.lon!=null&&c.lat!=null&&c.x!=null&&!c.isProv);if(CL.length<2)return;
-const ll=(x,y)=>{let b=null,bd=1e18;for(const c of CL){const d=(c.x-x)**2+(c.y-y)**2;if(d<bd){bd=d;b=c}}const lat=b.lat-(y-b.y)/110.57;return[b.lon+(x-b.x)/(111.32*Math.cos(lat*Math.PI/180)),lat]};
+const CX=Float64Array.from(CL,c=>c.x),CY=Float64Array.from(CL,c=>c.y);const ll=(x,y)=>{let bi=0,bd=1e18;for(let i=0;i<CX.length;i++){const u=CX[i]-x,v=CY[i]-y,d=u*u+v*v;if(d<bd){bd=d;bi=i}}const b=CL[bi];const lat=b.lat-(y-b.y)/110.57;return[b.lon+(x-b.x)/(111.32*Math.cos(lat*Math.PI/180)),lat]};
 // 采样点：先按人口取城市，再用本国陆地格补空白；间距按国土面积定，最多 ~180 点
 let nOwn=0,bx=[1e9,1e9,-1e9,-1e9];for(let k=0;k<N;k++)if(OWN(TER[k])){nOwn++;const[x,y]=hc(k);if(x<bx[0])bx[0]=x;if(y<bx[1])bx[1]=y;if(x>bx[2])bx[2]=x;if(y>bx[3])bx[3]=y}
 const D=Math.max(22,Math.sqrt(nOwn*2.598*R*R/170));const P=[];const far=(x,y)=>P.every(p=>(p[0]-x)**2+(p[1]-y)**2>D*D);
@@ -3779,7 +3790,7 @@ if(/[#&]dn=0/.test(location.hash))return;
 const S={"tzn": "", "tz": "UTC", "loc": "en-GB", "live": "Live day & night", "now": "Now", "off": "Off", "play": "▶ Play 24 h"};let on=true,off=0,playing=null;  // off = 预览偏移（小时）
 // 世界坐标(km) → 经纬度：用最近城市局部换算
 const CL=cities.filter(c=>c.lon!=null&&c.lat!=null&&c.x!=null);if(CL.length<2)return;
-const ll=(x,y)=>{let b=null,bd=1e18;for(const c of CL){const d=(c.x-x)**2+(c.y-y)**2;if(d<bd){bd=d;b=c}}const lat=b.lat-(y-b.y)/110.57;return[b.lon+(x-b.x)/(111.32*Math.cos(lat*Math.PI/180)),lat]};
+const CX=Float64Array.from(CL,c=>c.x),CY=Float64Array.from(CL,c=>c.y);const ll=(x,y)=>{let bi=0,bd=1e18;for(let i=0;i<CX.length;i++){const u=CX[i]-x,v=CY[i]-y,d=u*u+v*v;if(d<bd){bd=d;bi=i}}const b=CL[bi];const lat=b.lat-(y-b.y)/110.57;return[b.lon+(x-b.x)/(111.32*Math.cos(lat*Math.PI/180)),lat]};
 const OWN=t=>!(t===0||t===1||t===11||t===12);
 const sunEl=(lon,lat,t)=>{const d=new Date(t);const n=(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())-Date.UTC(d.getUTCFullYear(),0,0))/864e5;
  const g=2*Math.PI/365*(n-1+(d.getUTCHours()-12)/24);const eot=229.18*(0.000075+0.001868*Math.cos(g)-0.032077*Math.sin(g)-0.014615*Math.cos(2*g)-0.040849*Math.sin(2*g));
@@ -4061,7 +4072,7 @@ window.__postFlags=()=>{const s=view.s;if(s<0.75||(typeof GAME!=='undefined'&&GA
 const mm=document.createElement('div');mm.id='miniMap';mm.title=TT.mm;const mc=document.createElement('canvas');mm.appendChild(mc);document.body.appendChild(mm);document.body.classList.add('mmL');
 const MW=420,MH=300;mc.width=MW;mc.height=MH;const mx=mc.getContext('2d');
 const wW=COLS*HW+HW,wH=ROWS*VH+R*2;const k=Math.min(MW/wW,MH/wH),ox=(MW-wW*k)/2,oy=(MH-wH*k)/2;
-const drawMM=()=>{let c;try{c=getCache('terrain')}catch(e){return}mx.fillStyle='#16324f';mx.fillRect(0,0,MW,MH);mx.drawImage(c,ox,oy,wW*k,wH*k);
+const drawMM=()=>{if(!mm.offsetWidth||window.__baseWait)return;let c;try{c=getCache('terrain')}catch(e){return}mx.fillStyle='#16324f';mx.fillRect(0,0,MW,MH);mx.drawImage(c,ox,oy,wW*k,wH*k);
  const x0=wx(0),y0=wy(0),x1=wx(W),y1=wy(H);const X=ox+(x0-M.minx+HW/2)*k,Yy=oy+(y0-M.miny+R)*k,Wd=(x1-x0)*k,Hd=(y1-y0)*k;
  if(Wd<MW*0.97||Hd<MH*0.97){mx.fillStyle='rgba(255,216,107,.12)';mx.fillRect(X,Yy,Wd,Hd);mx.strokeStyle='#ffd86b';mx.lineWidth=3;mx.strokeRect(X,Yy,Wd,Hd)}};
 let mmT=0;const f0=window.__fog;window.__fog=()=>{if(f0)f0();cancelAnimationFrame(mmT);mmT=requestAnimationFrame(drawMM)};
@@ -4247,7 +4258,7 @@ cv.addEventListener('touchend',()=>{tch=null},{passive:true});
 const zo=document.getElementById('zout');if(zo)zo.addEventListener('click',()=>{if(atMin())setTimeout(()=>prog(0.34),0)});
 }catch(e){console.warn('globelink',e)}})();
 
-;(()=>{try{const L=document.getElementById('lens');if(!L||L.querySelector('.lgs'))return;const GR={"eco":"gdp pc gr fis prod food","pop":"density urb pv_old migBtn edu","life":"inc pv_wage_np hp afford bed","sci":"tech pv_rd cult","nat":"elev tmp pre","tra":"apBtn hsr infBtn pv_elec","tool":"lvBtn tlBtn wd recBtn"},NM=["Economy","People","Living","Science","Nature","Transport","Tools"],IC=["💰","👥","🏠","🔬","🌿","🚄","🧰"],WD=false;
+;(()=>{try{const L=document.getElementById('lens');if(!L||L.querySelector('.lgs'))return;const GR={"eco":"gdp pc gr fis prod food pv_cereal","pop":"pv_pop density urb pv_old migBtn edu","life":"inc pv_wage_np hp afford bed","sci":"tech pv_rd cult","nat":"elev tmp pre","tra":"apBtn hsr infBtn pv_elec","tool":"lvBtn tlBtn wd recBtn"},NM=["Economy","People","Living","Science","Nature","Transport","Tools"],IC=["💰","👥","🏠","🔬","🌿","🚄","🧰"],WD=false;
 const st=document.createElement('style');st.textContent="#lens .lgs{display:flex;gap:4px;flex:none;align-items:center}\n#lens .lg{display:flex;align-items:center;gap:5px;padding:7px 10px;border-radius:18px;font-size:12.5px;white-space:nowrap;cursor:pointer;color:#cfc4a8;border:1px solid transparent;user-select:none;-webkit-tap-highlight-color:transparent}\n#lens .lg i{font-style:normal;font-size:14px}#lens .lg:hover,#lens .lg:focus-visible{border-color:rgba(217,178,95,.5);outline:0}\n#lens .lg.cur{background:rgba(217,178,95,.16);color:#ffe7a8;border-color:rgba(227,184,90,.75)}#lens .lg.has:not(.cur){color:#ffd86b}#lens .lg.has i{filter:drop-shadow(0 0 4px rgba(255,216,107,.9))}\n#lens .lgd{width:1px;align-self:stretch;margin:5px 4px;background:rgba(217,178,95,.45);flex:none}#lens .gh,#lens .lsep{display:none!important}\n@media(min-width:761px) and (max-width:1500px){#lens{gap:2px}#lens button{padding:3px 8px 3px 3px;gap:4px;font-size:12px}#lens button .md{width:23px;height:23px;font-size:12px}#lens .lg{padding:6px 8px;font-size:12px}#lens .lg i{display:none}}\n@media(max-width:760px){#lens{flex-wrap:wrap;justify-content:center;overflow:visible!important;-webkit-mask-image:none!important;mask-image:none!important;left:8px!important;right:8px!important;max-width:none!important;transform:none!important;padding:5px!important;gap:5px!important}\n#lens .lgs{order:9;width:100%;justify-content:space-between;gap:1px}#lens .lgd{display:none}#lens .lg{flex:1 1 0;min-width:0;flex-direction:column;gap:1px;padding:4px 1px;border-radius:10px;font-size:10.5px;overflow:hidden}#lens .lg i{font-size:17px;line-height:1.2}#lens .lg span{max-width:100%;overflow:hidden;text-overflow:ellipsis}\n#lens:not(.open) button{display:none!important}#lens.open{z-index:31;box-shadow:0 -12px 40px rgba(0,0,0,.65)}#lens.open button{flex:1 1 30%;justify-content:flex-start;min-height:40px;border-color:rgba(217,178,95,.28)!important;font-size:13px}\n#lens:not(.open) .lg.cur:not(.has){background:none;border-color:transparent;color:#cfc4a8}}";document.head.appendChild(st);const mob=()=>innerWidth<=760;
 const key=b=>b.id&&b.id!=='wdBtn'&&b.id!=='hsrBtn'?b.id:b.dataset.l||b.id,TOG=new Set(['wd','hsr']);
 const map={};for(const g in GR)GR[g].split(' ').forEach(k=>map[k]=g);
@@ -4307,10 +4318,10 @@ const src=openCompare.toString(),lab=k=>{const m=src.match(new RegExp("row\\('((
 const clean=t=>String(t).replace(/\s*[（(][^）)]*[）)]\s*$/,'');
 const X=window.__PVD;
 // 所有可比的行：{k,g,t,f,v(P),r(P)名次}
-let ROWS=null;function rows(){if(ROWS)return ROWS;const R=[];const L=document.getElementById('lens');
+let ROWS=null;function rows(){if(ROWS)return ROWS;if(window.__pt&&__pt.cur())return __pt.raw(rows);const R=[];const L=document.getElementById('lens');
  const add=(k,g,t,v,f)=>{const q={};PVm.forEach(P=>{let x=null;try{x=v(P)}catch(e){}q[P.idx]=ok(x)?x:null});const a=Object.values(q).filter(ok);if(a.length<2||a.every(x=>x===0))return;R.push({k,g,t,f,v:P=>q[P.idx],r:P=>ok(q[P.idx])?1+a.filter(y=>y>q[P.idx]).length:null})};
  const pb=document.querySelector('#board .tabs button[data-k="pop"]');
- [...L.querySelectorAll('button[data-l]')].forEach(b=>{const k=b.dataset.l,l=LENS[k];if(!l||typeof l.val!=='function'||!l.unit)return;const m=b.querySelector('.md+span');const t=(m?m.textContent:b.textContent.replace(/^[^\p{L}]+/u,'')).trim();
+ [...L.querySelectorAll('button[data-l]')].forEach(b=>{const k=b.dataset.l,l=LENS[k];if(!l||typeof l.val!=='function'||!l.unit||k==='pv_pop'||k==='pv_cereal')return;const m=b.querySelector('.md+span');const t=(m?m.textContent:b.textContent.replace(/^[^\p{L}]+/u,'')).trim();
   const t2=k==='gr'&&X?(ZH?'年均名义增速 2019–25':'Avg nominal growth 2019–25'):t;add(k,b.dataset.g||'eco',t2,P=>l.val(P),l.unit);if(k==='gdp'){add('pop','eco',lab('pop')||(pb?pb.textContent.trim():''),P=>P.pop,fmtW);if(X&&X.DT.p_gr)add('p_gr','eco',X.lab('p_gr'),P=>X.last('p_gr',P.idx),v=>X.fmt('p_gr',v))}
   if(X&&k==='pv_wage_np')['p_wage_np_net','p_wage_p','p_wage_p_net'].forEach(q=>add(q,b.dataset.g||'life',X.lab(q),P=>X.last(q,P.idx),v=>X.fmt(q,v)))});
  if(X)add('p_cereal','eco',X.lab('p_cereal'),P=>X.last('p_cereal',P.idx),v=>X.fmt('p_cereal',v));

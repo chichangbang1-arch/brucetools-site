@@ -3339,7 +3339,7 @@ const ti=new Image(),ci=new Image();
 const gi=new Image(),wi=new Image();
 const ok=im=>im.complete&&im.naturalWidth>0;
 // 贴图到齐后，底图只画一遍；有预制底图（basepre.py）就先用图，校验码对不上（城区变化、数据更新）自动退回现场计算
-const PRE={"src": "/map/base_cn.webp?v=33653dd9ac", "sig": 3439603299};let pim=null;if(PRE&&!/[#&](water|relief|ridge|tvar|blend|ovp|gpat|art|prebase)=/.test(location.hash)){pim=new Image()}
+const PRE={"sig": 3439603299, "src": "/map/base_cn.webp?v=33653dd9ac"};let pim=null;if(PRE&&!/[#&](water|relief|ridge|tvar|blend|ovp|gpat|art|prebase)=/.test(location.hash)){pim=new Image()}
 const baseSig=()=>{let h=7;for(let k=0;k<N;k++){h=Math.imul(h,31)+TER[k]|0;h=Math.imul(h,31)+URB[k]|0;h=Math.imul(h,31)+PREF[k]|0;h=Math.imul(h,31)+ELV[k]|0}return h>>>0};window.__baseSig=baseSig;window.__baseCv=()=>getCache('terrain');
 window.__baseWait=true;const baseGo=()=>{if(!window.__baseWait)return;window.__baseWait=false;for(const k in cache)if(k==='terrain')delete cache[k];draw()};requestAnimationFrame(()=>setTimeout(baseGo,15000));setTimeout(()=>{if(document.hidden)setTimeout(baseGo,15000)},0);
 const loadIm=(im,src)=>new Promise(r=>{im.onload=()=>{draw();r()};im.onerror=()=>r();im.src=src});
