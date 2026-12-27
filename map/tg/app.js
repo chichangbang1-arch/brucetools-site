@@ -299,7 +299,7 @@ function drawFlags(){const s=view.s;flagRects=[];const occ=[];const lim=(s<0.32?
  const _ord=(showWD?wdOrder:flagOrder);const _pri=[sel,sel2].filter(Boolean);for(const c of _pri.concat(_ord.filter(x=>!_pri.includes(x)))){if(n>=lim)break;const X=sx(c.x),Y=sy(c.y)+(R*s>30&&!(typeof GAME!=='undefined'&&GAME&&GAME.hide)?Math.min(R*s*0.85,R*s-20):0);if(X<-120||X>W+120||Y<-40||Y>H+40)continue;
   const name=c.short;ctx.font=`700 ${fs}px "Noto Serif SC","Songti SC",serif`;const nw=ctx.measureText(name).width;
   const badge=c.pop?(c.pop<1?Math.round(c.pop*1e4)+'':c.pop>=1000?(c.pop/1000).toFixed(1)+'千万':Math.round(c.pop)+'万'):'—';ctx.font=`600 ${fs-3}px sans-serif`;const bw=ctx.measureText(badge).width+12;
-  const h=fs+9,hasW=c.wd&&c.wd.length>0,mw=hasW?h-1:0,w=bw+nw+16+(c.capital?12:0)+mw;const x0=X-w/2,y0=Y-h-6;const tagOn=hasW&&(showWD||c===sel||s>4.5);let tagT='',tagW=0;if(tagOn){tagT=c.wd.slice(0,s>1.6?2:1).map(t=>t[0]+' '+t[1]).join('  ');ctx.font=`600 ${fs-2}px sans-serif`;tagW=ctx.measureText(tagT).width+14}const extra=(tagOn?17:0)+((c===sel||s>5)&&c.gdp?16:0);
+  const h=fs+9,hasW=c.wd&&c.wd.length>0,mw=hasW?h-1:0,w=bw+nw+16+(c.capital?12:0)+mw;const x0=W<=760&&X>=0&&X<=W?Math.max(4,Math.min(W-w-4,X-w/2)):X-w/2,y0=Y-h-6;const tagOn=hasW&&(showWD||c===sel||s>4.5);let tagT='',tagW=0;if(tagOn){tagT=c.wd.slice(0,s>1.6?2:1).map(t=>t[0]+' '+t[1]).join('  ');ctx.font=`600 ${fs-2}px sans-serif`;tagW=ctx.measureText(tagT).width+14}const extra=(tagOn?17:0)+((c===sel||s>5)&&c.gdp?16:0);
   const rect=[Math.min(x0,X-tagW/2)-2,y0-2,Math.max(x0+w,X+tagW/2)+2,y0+h+2+extra];if(occ.some(o=>!(rect[2]<o[0]||rect[0]>o[2]||rect[3]<o[1]||rect[1]>o[3])))continue;occ.push(rect);n++;
   // pin
   ctx.fillStyle='rgba(0,0,0,.5)';ctx.beginPath();ctx.arc(X,Y,3.5,0,7);ctx.fill();ctx.fillStyle=c.capital?'#ffe08a':'#e9dcc0';ctx.beginPath();ctx.arc(X,Y,2.4,0,7);ctx.fill();
@@ -358,7 +358,7 @@ window.__close=()=>{panel.style.display='none';document.body.classList.remove('p
 function drawProvFlags(){const s=view.s;flagRects=[];const fs=Math.round(Math.max(12,Math.min(15,10+s*6)));ctx.textBaseline='middle';const occ=[];
  PV.slice().sort((a,b)=>(b.gdp||0)-(a.gdp||0)).forEach(p=>{const c=provCenter[p.name];if(!c||!p.gdp)return;let X=sx(c[0]),Y=sy(c[1]);
   if(['北京市','天津市','上海市','香港','澳门'].includes(p.name)){X=sx(p.cap.x);Y=sy(p.cap.y)}
-  ctx.font=`700 ${fs}px "Noto Serif SC","Songti SC",serif`;const nw=ctx.measureText(p.short).width;const g=fmtG(gAt(p));ctx.font=`600 ${fs-3}px sans-serif`;const gw=ctx.measureText(g).width+12;const h=fs+10,w=nw+gw+18;const x0=X-w/2,y0=Y-h/2;
+  ctx.font=`700 ${fs}px "Noto Serif SC","Songti SC",serif`;const nw=ctx.measureText(p.short).width;const g=fmtG(gAt(p));ctx.font=`600 ${fs-3}px sans-serif`;const gw=ctx.measureText(g).width+12;const h=fs+10,w=nw+gw+18;const x0=W<=760&&X>=0&&X<=W?Math.max(4,Math.min(W-w-4,X-w/2)):X-w/2,y0=Y-h/2;
   const rect=[x0-2,y0-2,x0+w+2,y0+h+2];if(occ.some(o=>!(rect[2]<o[0]||rect[0]>o[2]||rect[3]<o[1]||rect[1]>o[3])))return;occ.push(rect);
   const gr=ctx.createLinearGradient(0,y0,0,y0+h);gr.addColorStop(0,'#4a2a10');gr.addColorStop(1,'#2a1606');ctx.fillStyle=gr;rr(x0,y0,w,h,6);ctx.fill();ctx.strokeStyle=selP===p?'#fff3c4':'#e9c46a';ctx.lineWidth=selP===p?2.2:1.3;rr(x0,y0,w,h,6);ctx.stroke();
   ctx.fillStyle='#f6ecd3';ctx.font=`700 ${fs}px "Noto Serif SC","Songti SC",serif`;ctx.textAlign='left';ctx.fillText(p.short,x0+8,y0+h/2+0.5);
@@ -2862,7 +2862,7 @@ async function lbView(game,period){game=game||'daily';period=period||'all';T('�
 function tourMaybe(force){let seen=false;try{seen=localStorage.getItem('tgciv_tour')==='1'}catch(e){}if((seen&&!force)||REC)return;
  const bj=cities.find(c=>c.short==='滨海区')||cities[0];
  const steps=[
-  {t:'👆 点大区，看详细数据',d:'点地图上任意大区的旗帜，右边会弹出它的 GDP、人口、面积、特产、历年变化，还能和别的大区对比。',tg:()=>{const X=sx(bj.x)+OX,Y=sy(bj.y)+OY;return {x:X-46,y:Y-34,w:92,h:68,r:34}}},
+  {t:'👆 点大区，看详细数据',d:'点地图上任意大区的旗帜，就会弹出它的 GDP、人口、面积、特产、历年变化，还能和别的大区对比。',tg:()=>{const X=sx(bj.x)+OX,Y=sy(bj.y)+OY;return {x:X-46,y:Y-34,w:92,h:68,r:34}}},
   {t:'🎨 底栏切换图层',d:'GDP、人口密度、人均 GDP、房价、气温、科技、文化……点一下，整张地图换一种颜色看多哥。',tg:()=>document.getElementById('lens')},
   {t:'🎮 玩小游戏、上排行榜',d:'每日一大区、猜大区、大区对决，看看你对多哥各省有多熟，成绩还能上全多哥排行榜。',tg:()=>document.getElementById('gameBtn')}];
  let k=0;const ov=document.createElement('div');ov.id='tour';document.body.appendChild(ov);
