@@ -1,11 +1,11 @@
 {
-  "version": "0.9.6",
+  "version": "0.9.7",
   "min_supported_version": "0.2.0",
   "release_date": "2026-12-27",
   "channel": "stable",
-  "notes_zh": "可以读自己 X（推特）帖子的数据了。1）在“设置 → X 官方接口”填上自己开发者应用的 Client ID，点“连接 X”并在浏览器里授权一次，以后每日采集自动读你自己帖子的展示次数、点赞、回复、转发、收藏、链接点击、主页点击，视频还有看到一半和看完的比例，汇总进“我的作品”和 AI 分析。设置页有“怎么申请”的步骤。2）X 禁止用脚本操作网页，所以雷达只走 X 官方接口；只申请读权限，不能发帖、删帖。登录令牌用 Windows 加密保存在你电脑上。3）X 官方接口按量收费，由 X 直接向你收取，读自己的帖子 1000 条约 1 美元（以 X 官网为准）。雷达平时只读最近 7 天，每周读一次近 29 天，并设有每月条数上限（默认 3000 条，可改）；建议在 X 开发者后台再设一个消费上限。不连接就不会产生费用。",
-  "installer_url": "https://download.brucetools.com/BlueWhaleRadar_Setup_v0.9.6.exe",
-  "installer_sha256": "e26c32c5a5a5698c7ecb564b1e0bd5c490fa8232c1645a9d0fda3a10efa0c43c",
-  "installer_size": 40161047,
-  "signature": "+5POdr6P3W3C6l8tlsBPxB7jtcCWuBxG4UixukSASgmZCbQv8sqoYq/EFX8P+pzeKZFF8qHZ1mUc7xMZTLW3DA=="
+  "notes_zh": "修正 X 官方接口。1）授权成功但没读到帖子时，以前只显示“已连接”或“0 条”，看不出原因；现在会直接写明是读取失败（和 X 给的原因）、还没读过，还是近期确实没有原创帖子。设置页新增“现在读一次”。2）X 不给链接点击、视频看完人数这类详细数据时，自动改读展示、点赞等公开数据，不再整页漏掉。3）视频号登录很快过期，等你重新扫码期间，每周只弹一次通知，不再天天提醒；导出的表格能补近 30 天数据，每周扫一次码就不会漏。",
+  "installer_url": "https://download.brucetools.com/BlueWhaleRadar_Setup_v0.9.7.exe",
+  "installer_sha256": "177af64b5705b575b2d6fff19821a725cdfacea24d056344df1673767396ce0b",
+  "installer_size": 40161583,
+  "signature": "9KfAmZdajRZ7PnoE4cuZp4ksVodPZl5CWQI8s/gDWNYMHunvLLlyPmgTLMEDI+8eNwM0Vt9b5RBPbtPakP2fBA=="
 }
