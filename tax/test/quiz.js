@@ -58,6 +58,7 @@
     reta_unsure: "查一下有没有登记过 autónomo（社保局 Import@ss 可以查）",
     imv_unsure: "问一下家人有没有领 IMV",
     payers_unsure: CERT, second_unsure: CERT, wage_unsure: CERT,
+    wage_conflict: "有两题对不上：「其他几家加起来超过 1.500 欧」和「全年一共不到 1.000 欧」不会同时成立，请返回改一下",
     wage_no_withholding: "没扣 IRPF 的工资（比如国外公司发的），免报线可能是 15.876 欧，要看原因",
     total_unsure: "把全年收入加一加，看有没有超过 1.000 欧",
     es_over_or_unsure: "看银行年初给的 información fiscal，确认金额和有没有扣税",

@@ -26,6 +26,8 @@
     var w = a.payers === '0' ? 'le1000' : a.wage;
     if (a.payers === 'unsure' && w !== 'gt22000' && w !== 'le1000' && w !== 'le15876') check.push('payers_unsure');
     if (a.payers !== '0') {
+      /* 第二家起就超过 1.500，全年合计不可能不到 1.000：回答对不上，不能返回 no */
+      if (a.payers === '2' && a.second === 'gt1500' && w === 'le1000') check.push('wage_conflict');
       if (w === 'gt22000') yes.push('wage_over_22000');
       else if (w === 'le22000') {
         if (a.payers === '2' && a.second === 'gt1500') yes.push('wage_two_payers');
@@ -50,7 +52,8 @@
     return out('no', ['under_limits'], a);
   }
   function out(result, reasons, a) {
-    return { result: result, reasons: reasons, m720: a.abroad === 'yes' ? 'maybe' : a.abroad === 'no' ? 'no' : 'check' };
+    /* 720 只要求税务居民报，非居民不提示 */
+    return { result: result, reasons: reasons, m720: result === 'nonresident' ? 'no' : a.abroad === 'yes' ? 'maybe' : a.abroad === 'no' ? 'no' : 'check' };
   }
   root.TaxQuiz = { decide: decide, LIMITS: LIMITS };
   if (typeof module !== 'undefined') module.exports = root.TaxQuiz;
