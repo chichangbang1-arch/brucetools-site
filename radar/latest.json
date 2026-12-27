@@ -1,11 +1,11 @@
 {
-  "version": "0.9.7",
+  "version": "0.9.8",
   "min_supported_version": "0.2.0",
   "release_date": "2026-12-27",
   "channel": "stable",
-  "notes_zh": "修正 X 官方接口。1）授权成功但没读到帖子时，以前只显示“已连接”或“0 条”，看不出原因；现在会直接写明是读取失败（和 X 给的原因）、还没读过，还是近期确实没有原创帖子。设置页新增“现在读一次”。2）X 不给链接点击、视频看完人数这类详细数据时，自动改读展示、点赞等公开数据，不再整页漏掉。3）视频号登录很快过期，等你重新扫码期间，每周只弹一次通知，不再天天提醒；导出的表格能补近 30 天数据，每周扫一次码就不会漏。",
-  "installer_url": "https://download.brucetools.com/BlueWhaleRadar_Setup_v0.9.7.exe",
-  "installer_sha256": "177af64b5705b575b2d6fff19821a725cdfacea24d056344df1673767396ce0b",
-  "installer_size": 40161583,
-  "signature": "9KfAmZdajRZ7PnoE4cuZp4ksVodPZl5CWQI8s/gDWNYMHunvLLlyPmgTLMEDI+8eNwM0Vt9b5RBPbtPakP2fBA=="
+  "notes_zh": "修正扫码连接抖音、视频号、B站后台时的一个问题：扫码成功后，如果在雷达读完数据之前关掉了窗口，以前会报“浏览器窗口已经关闭”，这次扫码就白费了。现在扫码一成功就先记住登录；窗口关早了，雷达会自动在后台接着读，不用重新扫。提示也写清楚了：扫完先别关窗口，读完会自己关。",
+  "installer_url": "https://download.brucetools.com/BlueWhaleRadar_Setup_v0.9.8.exe",
+  "installer_sha256": "411bffb99d79305b8bdb619b1b3aac65c39b713e07cbbb0167344c5a472f37a8",
+  "installer_size": 40153144,
+  "signature": "5sJVndbHRBnJ1JFt1bZdkMd0xCzhgtYrMELxN1DRVIUrXWKpf2ak/kXt4TE2MF8/tCkkExRMD1Y/Xw2OT0MJCA=="
 }
