@@ -1,11 +1,11 @@
 {
-  "version": "0.9.3",
+  "version": "0.9.9",
   "min_supported_version": "0.2.0",
-  "release_date": "2026-12-26",
+  "release_date": "2026-12-27",
   "channel": "stable",
-  "notes_zh": "抖音、视频号后台数据可以全自动读了。1）在“我的作品”页点“连接抖音”“连接视频号”，用手机扫码登录一次，以后每日采集会自动读你自己后台的作品数据（抖音近 90 天、视频号近 30 天的播放、完播率、平均播放时长、涨粉等），按平台、栏目和话题汇总，列出最近涨得最多的作品，写进选题报告并给 AI 出题参考，不用再手动导出导入。2）雷达会用电脑上的 Edge 或 Chrome 开一个独立窗口，不碰密码，登录状态只存在你电脑上；只点平台自带的导出按钮，不发布、不删除、不改设置；登录过期或出现验证码会停下，弹 Windows 通知请你重新扫码。这个功能默认关闭，可随时断开；平台可能不允许自动读取，是否使用由你决定。3）“我的作品表现”提到报告最前面，内容多时也不会被截掉。",
-  "installer_url": "https://download.brucetools.com/BlueWhaleRadar_Setup_v0.9.3.exe",
-  "installer_sha256": "c5eb6ff18d2b4d7d0a97a7cbd60a1f2f2df786c07377cc13e6333fc086d80fcb",
-  "installer_size": 40114894,
-  "signature": "20Dwo9oE/hDMGahdYNEMrcNDgxtreb/9PUDH4C+5b6T0eePtWdUd6x51qcARVxuH/Yk16QSciUiNKQFINsfZCQ=="
+  "notes_zh": "YouTube 改为读整个频道。1）以前只读选题池里带链接的 YouTube 视频，不在选题池里的会漏掉；现在认出你的频道后，每天自动读频道里全部公开视频的播放、点赞、评论，写进“我的作品”和 AI 分析。用你已经填好的 YouTube API Key，不用登录，每次只花很少的免费额度。2）“我的作品”页会显示“YouTube N 条”。频道自动从选题池的链接里认，也可以在“我的账号名”里直接填 @频道名 或频道链接。3）YouTube、B站作品按时长分组，方便看多长的视频播放高。",
+  "installer_url": "https://download.brucetools.com/BlueWhaleRadar_Setup_v0.9.9.exe",
+  "installer_sha256": "d2f0c67ebef1b81bf45d58a36f81384dc2608803eda81e94c46f9e9b6894dda3",
+  "installer_size": 40166295,
+  "signature": "8rjQ8nD9k9NBwJwbZUXEjfiaJTdspS+AyZ3H5yUB3MROGmHQJxp74m+7eIqmJkroz+6kwmKNNlirrvjhq7+BDA=="
 }
