@@ -12,7 +12,7 @@
    *   wage: 'le1000'|'le15876'|'le22000'|'gt22000'|'unsure',   payers 不是 '0' 时才问
    *   wageTax: 'yes'|'no'|'unsure',         工资单上有没有扣 IRPF；wage='le22000' 且没有触发多雇主线时才问
    *   extra: [],                            rent, foreign, business, es, sold, home, other；空数组 = 都没有
-   *   esOk: 'yes'|'no'|'unsure',            选了 es 才问：都扣过税，而且一年合计不超过 1.600
+   *   esOk: 'yes'|'over'|'untaxed'|'unsure', 选了 es 才问：yes 都扣过税且一年合计不超过 1.600；over 扣过税的合计超过 1.600；untaxed 没超过但有的没扣税
    *   total: 'le1000'|'gt1000'|'unsure',    选了 rent / foreign / business，而且工资不超过 1.000 时才问
    *   abroad: 'yes'|'no'|'unsure'           境外三类资产有没有哪一类超过 5 万欧
    * } */
@@ -43,7 +43,11 @@
         if (has('foreign')) yes.push('foreign');
       } else if (over !== 'le1000') check.push('total_unsure');
     }
-    if (has('es') && a.esOk !== 'yes') check.push('es_over_or_unsure');
+    if (has('es')) {
+      if (a.esOk === 'over') yes.push('es_over');
+      else if (a.esOk === 'untaxed') check.push('es_untaxed');
+      else if (a.esOk !== 'yes') check.push('es_unsure');
+    }
     if (has('sold')) check.push('sold');
     if (has('home')) check.push('home');
     if (has('other')) check.push('other');
