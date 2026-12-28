@@ -1,11 +1,11 @@
 {
-  "version": "3.3.32",
+  "version": "3.3.33",
   "min_supported_version": "3.2.0",
-  "release_date": "2026-12-26",
+  "release_date": "2026-12-28",
   "channel": "stable",
-  "notes_zh": "新增：文字稿支持外语。下载完自动出文字稿时会自动识别视频说的是哪种语言（英语、日语、韩语、西班牙语等），也可以在「保存与格式」里指定。修复：以前外语视频的文字稿会变成无意义的中文。",
-  "installer_url": "https://download.brucetools.com/BlueWhaleDownloader_Setup_v3.3.32_preview_20261226.exe",
-  "installer_sha256": "bb974fe55e10ccc7caa3da5e9a70a58c753ac73d09ecc53aa0c8b4f376242b3a",
-  "installer_size": 201053070,
-  "signature": "mnncKgmzosafocnpn6+P+nPAKY89uurcBbydiRGLPsyLt0NJt3mDQSF/IT0cyVS9uu0TnKPV4P/RnUDefVcWAA=="
+  "notes_zh": "安全：安装包和主程序从这一版起带有代码签名，可以在文件属性的「数字签名」里核对发布者。功能与 3.3.32 相同。",
+  "installer_url": "https://download.brucetools.com/BlueWhaleDownloader_Setup_v3.3.33.exe",
+  "installer_sha256": "58c4e0f4fffbe2738f618177f03fbf38c3490753ea5a845a503f6b20a68158f1",
+  "installer_size": 201077416,
+  "signature": "ImM1lg5xiebJjCCM89HEdcwkqgFR7uX8NpVY5dmVpDV167r3x4TdNCDJFYB/P1NRkqk3tP7PcHjQOehw4+fOAw=="
 }
