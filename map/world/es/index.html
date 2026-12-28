@@ -32,7 +32,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#05080d;color:var(--tx
 #lens{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;display:flex;max-width:calc(100% - 24px);overflow-x:auto;gap:6px;padding:6px;background:var(--panel);border:1px solid var(--line);border-radius:12px;z-index:5;scrollbar-width:none}
 #lens button{background:transparent;border:1px solid transparent;color:var(--txt);padding:7px 12px;border-radius:8px;font-size:13px;cursor:pointer;white-space:nowrap;font-family:inherit}
 #lens button:hover{border-color:var(--line)}
-@media (max-width:760px){#legend .lsrc{display:none}}
+@media (max-width:900px),(max-width:1000px) and (max-height:480px),(max-width:1000px) and (orientation:portrait){#legend .lsrc{display:none}}
 #lens .lsep{align-self:center;flex:none;color:var(--gold);font-size:11px;opacity:.75;padding:0 2px 0 8px;border-left:1px solid var(--line)}
 #lens button.on{background:linear-gradient(#3a2e14,#2a210f);border-color:var(--gold);color:var(--gold2)}
 #tl{position:fixed;left:50%;transform:translateX(-50%);bottom:70px;display:none;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px;z-index:6;width:min(620px,calc(100% - 24px))}#tl button{background:var(--gold,#d9b25f);color:#1a1408;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer}#tl input{flex:1}#tl b{font-size:18px;color:#ffd86b;min-width:48px;text-align:center}
@@ -40,7 +40,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#05080d;color:var(--tx
 #tlTop{position:fixed;right:14px;top:60px;width:250px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;z-index:5;display:none;font-size:12.5px}#tlTop .r{display:grid;grid-template-columns:18px 1fr auto;gap:6px;align-items:center;margin:3px 0}#tlTop .r i{display:block;height:5px;background:#d9b25f;border-radius:3px;grid-column:2/4}
 body.tlon #tools,body.tlon #hint{display:none}
 #tlTop{right:62px!important}
-@media (max-width:700px){#tl{bottom:58px}#tlYear{font-size:36px;top:92px}#tlTop{top:auto;bottom:112px;right:8px!important;width:150px;font-size:10.5px;padding:6px 8px}#tlTop .r:nth-of-type(n+7){display:none}#tlTop .tln{display:none}body.tlon #legend{bottom:112px!important;max-width:200px}}
+@media (max-width:900px),(max-width:1000px) and (max-height:480px),(max-width:1000px) and (orientation:portrait){#tl{bottom:58px}#tlYear{font-size:36px;top:92px}#tlTop{top:auto;bottom:112px;right:8px!important;width:150px;font-size:10.5px;padding:6px 8px}#tlTop .r:nth-of-type(n+7){display:none}#tlTop .tln{display:none}body.tlon #legend{bottom:112px!important;max-width:200px}}
 body.tlpast #legend .lsrc{display:none}#tlTop .tlm{color:#ffb38a;font-size:11px;margin-top:5px}
 #legend{position:fixed;left:14px;bottom:76px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:12px;z-index:5;min-width:200px;max-width:260px}
 #legend .t{color:var(--gold2);font-weight:600;margin-bottom:6px}
@@ -69,7 +69,7 @@ body.tlpast #legend .lsrc{display:none}#tlTop .tlm{color:#ffb38a;font-size:11px;
 #tip{position:fixed;pointer-events:none;background:rgba(10,15,22,.92);border:1px solid var(--line);border-radius:7px;padding:6px 9px;font-size:12px;z-index:8;display:none;white-space:nowrap}
 #src{position:fixed;left:14px;bottom:2px;font-size:10px;color:#6c757b;z-index:4;max-width:calc(100% - 28px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #hint{position:fixed;left:50%;top:58px;transform:translateX(-50%);font-size:12px;color:var(--dim);background:rgba(10,15,22,.7);padding:5px 12px;border-radius:12px;z-index:4;pointer-events:none;transition:opacity .6s}
-@media (max-width:700px){
+@media (max-width:900px),(max-width:1000px) and (max-height:480px),(max-width:1000px) and (orientation:portrait){
  #top{gap:8px;padding:0 8px}#top .logo{font-size:15px;letter-spacing:1px}#top .stat{display:none}#search{width:110px}
  #top a.sw{padding:3px 5px;font-size:13px}#top{gap:6px}#top .lg2{display:none}#search{width:96px;padding:5px 9px}
  #legend.terr{display:none}#legend .bar{height:7px}
@@ -101,14 +101,14 @@ body.tlpast #legend .lsrc{display:none}#tlTop .tlm{color:#ffb38a;font-size:11px;
 .card .lb b{width:24px;text-align:right;color:var(--dim);font-weight:400}.card .lb span:nth-child(2){flex:1}.card .lb span:last-child{color:var(--gold2)}
 .card .x{position:absolute;right:8px;top:4px;background:none;border:none;color:var(--dim);font-size:22px;cursor:pointer}
 body.game #lens,body.game #legend,body.game #panel,body.game #rank,body.game #bRank,body.game #hint,body.game #search{display:none!important}
-@media (max-width:700px){#gbox{top:52px;padding:8px 10px;min-width:0;width:calc(100% - 16px)}#gbox .q{font-size:15px;margin:4px 0 6px}#gbox button{padding:7px 6px;font-size:13px}}
+@media (max-width:900px),(max-width:1000px) and (max-height:480px),(max-width:1000px) and (orientation:portrait){#gbox{top:52px;padding:8px 10px;min-width:0;width:calc(100% - 16px)}#gbox .q{font-size:15px;margin:4px 0 6px}#gbox button{padding:7px 6px;font-size:13px}}
 #gbox .clues{text-align:left;font-size:13px;margin:4px 0;max-height:34vh;overflow:auto}#gbox .clues div{padding:3px 0;border-bottom:1px dashed rgba(255,255,255,.07)}#gbox .clues b{color:var(--gold2);font-weight:600}
 #gbox .gin{display:flex;gap:6px;margin-top:6px;position:relative}#gbox .gin input{flex:1;background:#0b121a;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:7px 10px;font-size:14px;outline:none;min-width:0}
 #gbox .gs{position:absolute;left:0;right:60px;top:38px;background:#101820;border:1px solid var(--line);border-radius:8px;z-index:3;text-align:left;max-height:180px;overflow:auto;display:none}#gbox .gs div{padding:6px 10px;font-size:13px;cursor:pointer}#gbox .gs div:hover{background:rgba(217,178,95,.15)}
 #gbox .gl{font-size:12px;text-align:left;margin-top:5px}#gbox .gl div{display:flex;justify-content:space-between;padding:2px 0;color:#f0a090}
 .card .big.hot{border-color:var(--gold);background:linear-gradient(#2c2412,#1a160c)}
 #ctyMenu{position:fixed;top:52px;right:8px;z-index:40;display:none;max-height:72vh;overflow:auto;background:#101822;border:1px solid rgba(212,168,76,.6);border-radius:10px;padding:8px;grid-template-columns:repeat(2,minmax(120px,1fr));gap:4px;box-shadow:0 8px 24px rgba(0,0,0,.5)}#ctyMenu.on{display:grid}#ctyMenu a.sw{display:block;white-space:nowrap;margin:0!important;color:#e9e2cf!important;text-decoration:none!important;padding:5px 9px;border-radius:7px;font-size:13px;background:transparent!important;border:0!important}#ctyMenu a.sw:hover{background:rgba(217,178,95,.2)!important;color:#ffe7a3!important}#ctyMenu .lg2{display:inline!important}#ctyMenuBtn{flex:none;cursor:pointer;font:inherit}
-#langSw{display:flex;flex:none;gap:2px;background:rgba(20,26,34,.92);border:1px solid rgba(217,178,95,.6);border-radius:14px;padding:3px;font-size:12px}#langSw a{color:#e9e2cf;text-decoration:none;padding:3px 8px;border-radius:10px}#langSw a.on{background:#d9b25f;color:#1a1408;font-weight:700}#langSw a:hover:not(.on){background:rgba(217,178,95,.2)}body.game #langSw{display:none}@media (max-width:760px){#langSw{position:fixed;top:52px;right:8px;z-index:6;font-size:11px}}@media (max-width:1500px){#top a.sw .lg2{display:none}}@media (max-width:1150px){#top .stat:nth-of-type(3){display:none}}</style>
+#langSw{display:flex;flex:none;gap:2px;background:rgba(20,26,34,.92);border:1px solid rgba(217,178,95,.6);border-radius:14px;padding:3px;font-size:12px}#langSw a{color:#e9e2cf;text-decoration:none;padding:3px 8px;border-radius:10px}#langSw a.on{background:#d9b25f;color:#1a1408;font-weight:700}#langSw a:hover:not(.on){background:rgba(217,178,95,.2)}body.game #langSw{display:none}@media (max-width:900px),(max-width:1000px) and (max-height:480px),(max-width:1000px) and (orientation:portrait){#langSw{position:fixed;top:52px;right:8px;z-index:6;font-size:11px}}@media (max-width:1500px){#top a.sw .lg2{display:none}}@media (max-width:1150px){#top .stat:nth-of-type(3){display:none}}</style>
 </head>
 <body>
 <canvas id="map"></canvas>
@@ -129,7 +129,7 @@ body.game #lens,body.game #legend,body.game #panel,body.game #rank,body.game #bR
 <div id="hint">Arrastra para girar · rueda o pellizco para hacer zoom · toca un país para ver sus datos</div>
 <div id="src">Importes en euros al tipo medio de 2025 (1 € ≈ 1,131 $, Reserva Federal G.5A; la PPA en dólares internacionales) · Datos: Banco Mundial WDI (2025 o último año, actualización nov. 2026; CO₂ de EDGAR) · Región de Taiwán: FMI · Relieve: Esri/Impact Observatory Sentinel-2 + elevación Terrarium · Fronteras: Natural Earth (vista de China) + línea discontinua del mar de China Meridional de Tianditu, trazadas según la posición oficial de China; esquemático, no acredita soberanía</div>
 <script src="/map/world/es/data.js?v=a55cb4481f"></script>
-<script src="/map/world/es/app.js?v=bf92562c08"></script>
+<script src="/map/world/es/app.js?v=8e1eea74cb"></script>
 <script src="/assets/la.js?v=2" defer></script>
 
 </body>
