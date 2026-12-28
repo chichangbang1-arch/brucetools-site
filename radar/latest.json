@@ -1,11 +1,11 @@
 {
-  "version": "0.9.9",
+  "version": "0.9.10",
   "min_supported_version": "0.2.0",
-  "release_date": "2026-12-27",
+  "release_date": "2026-12-28",
   "channel": "stable",
-  "notes_zh": "YouTube 改为读整个频道。1）以前只读选题池里带链接的 YouTube 视频，不在选题池里的会漏掉；现在认出你的频道后，每天自动读频道里全部公开视频的播放、点赞、评论，写进“我的作品”和 AI 分析。用你已经填好的 YouTube API Key，不用登录，每次只花很少的免费额度。2）“我的作品”页会显示“YouTube N 条”。频道自动从选题池的链接里认，也可以在“我的账号名”里直接填 @频道名 或频道链接。3）YouTube、B站作品按时长分组，方便看多长的视频播放高。",
-  "installer_url": "https://download.brucetools.com/BlueWhaleRadar_Setup_v0.9.9.exe",
-  "installer_sha256": "d2f0c67ebef1b81bf45d58a36f81384dc2608803eda81e94c46f9e9b6894dda3",
-  "installer_size": 40166295,
-  "signature": "8rjQ8nD9k9NBwJwbZUXEjfiaJTdspS+AyZ3H5yUB3MROGmHQJxp74m+7eIqmJkroz+6kwmKNNlirrvjhq7+BDA=="
+  "notes_zh": "安装包和主程序加上了 Windows 代码签名，功能没有变化。1）安装时会显示签名者 CHANGBANG CHI，不再是“未知发布者”。2）右键安装包 → 属性 → 数字签名，可以核对文件没被改过。3）证书刚启用，Windows 开头一段时间可能仍会弹出提醒，属于正常情况。",
+  "installer_url": "https://download.brucetools.com/BlueWhaleRadar_Setup_v0.9.10.exe",
+  "installer_sha256": "ee00260609610b9af777dcd7cf5c73627bbe17a05569268c6d1c05fb4cdb525e",
+  "installer_size": 40212088,
+  "signature": "wMhufkfrzHDPZYRcyPafPDggN37ffjD7ZErICE7IUByE/K6DEsuSlkzMTWRujHJnvJGgHDElxewQDk07L6vhBg=="
 }
