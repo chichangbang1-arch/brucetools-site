@@ -1,9 +1,9 @@
 {
   "app": "spain-tax-helper",
-  "version": "3.53.4",
-  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.53.4.exe",
-  "sha256": "cfd09ddce9570c303fede938ec5244227fbb9412d78f5118cd060244ed9e19d9",
-  "size": 85335733,
-  "notes": "修正四处算错：境外房租已缴税可以抵扣、低工资扣除按官方规则（含合并申报和税额封顶）、工资减除 1 分钱尾差；Modelo 720 地址不再被截断、共有房产必须核对持有比例；窗口刚打开就关不再报错",
-  "published": "2026-12-22"
+  "version": "3.53.5",
+  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.53.5.exe",
+  "sha256": "a5c753bf78697c063c35574c72220dd2764cb3303a28d14cd89dacc7432cf332",
+  "size": 84360088,
+  "notes": "安装包和程序加上代码签名；修好杀毒软件检查时软件可能打不开的问题；Unicaja 新版证明的账户尾号显示正确；两笔一模一样的利息会先请你确认；判断要不要申报时出错不再显示绿色，年底定存换算不了汇率时会写明合计不完整",
+  "published": "2026-12-28"
 }
