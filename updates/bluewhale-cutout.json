@@ -1,0 +1,9 @@
+{
+  "app": "bluewhale-cutout",
+  "version": "0.4.8",
+  "url": "https://download.brucetools.com/BlueWhaleCutout_Setup_v0.4.8.exe",
+  "sha256": "5537c51c26cccf39ade830f1a9f179e3074208171f0d9e98c129031038e3ef71",
+  "size": 167073360,
+  "notes": "新增自动更新：有新版时提示，点一下就能下载、核对签名并装好。",
+  "published": "2026-12-28"
+}

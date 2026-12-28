@@ -188,7 +188,7 @@ main .wrap{grid-template-columns:minmax(0,1fr)}.panel,.phead>div{min-width:0}@me
     <div class="brand">
       <img src="/assets/cutout-icon.png" alt="蓝鲸 AI 工具箱图标" width="54" height="54">
       <div>
-        <div class="brand-name"><b>蓝鲸 AI 工具箱</b><span class="chip">v0.4.7</span><span class="chip">免费版</span></div>
+        <div class="brand-name"><b>蓝鲸 AI 工具箱</b><span class="chip">v0.4.8</span><span class="chip">免费版</span></div>
         <div class="sub">Windows 图片工具 · 本机处理 · 图片不上传</div>
       </div>
     </div>
@@ -197,7 +197,7 @@ main .wrap{grid-template-columns:minmax(0,1fr)}.panel,.phead>div{min-width:0}@me
     <p class="lede">一键去背景换底色；随手拍的正脸照自动做成合格证件照；在图上框出文字，直接改成新的字，字体、大小、颜色、发光都跟原图对上。<b>全部在你电脑上处理，图片不上传，免费使用。</b></p>
 
     <div class="get">
-      <a class="btn" href="https://download.brucetools.com/BlueWhaleCutout_Setup_v0.4.7.exe">
+      <a class="btn" href="https://download.brucetools.com/BlueWhaleCutout_Setup_v0.4.8.exe">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 20h16"/>
         </svg>
@@ -207,7 +207,7 @@ main .wrap{grid-template-columns:minmax(0,1fr)}.panel,.phead>div{min-width:0}@me
     </div>
 
     <ul class="meta">
-      <li><b>约 159 MB（167,070,376 字节）</b></li>
+      <li><b>约 159 MB（167,073,360 字节）</b></li>
       <li>Windows 10 / 11（64 位）</li>
       <li>2026-12-28 更新</li>
       <li>免费 · 不用注册</li>
@@ -250,8 +250,8 @@ main .wrap{grid-template-columns:minmax(0,1fr)}.panel,.phead>div{min-width:0}@me
         <p>抠图、证件照、改字、一键大片、批量、压缩都在你自己电脑上算，不联网、不上传图片，结果保存到你选的文件夹。抠图用开源模型（rembg + u2netp），装好就能离线用。</p>
       </div>
       <div class="block">
-        <h3>只有点「AI 重画」才会联网</h3>
-        <p>你填了 Key 并点「AI 重画」时，框住的那一小块图片会发送给你选的 AI 服务商处理，结果再贴回原图。Key 只用 Windows 用户加密保存在本机。点右上角「意见反馈」时，只发送你写的话和你勾选的诊断信息（不含 Key、不含图片）。</p>
+        <h3>哪些时候会联网</h3>
+        <p>软件启动时会到官网查一下有没有新版（只读版本信息，不带图片，可以关掉），你点「现在更新」才会下载安装包。发送意见反馈时也会联网。图片只有在点「AI 重画」时才会发出去：你填了 Key 并点「AI 重画」时，框住的那一小块图片会发送给你选的 AI 服务商处理，结果再贴回原图。Key 只用 Windows 用户加密保存在本机。点右上角「意见反馈」时，只发送你写的话和你勾选的诊断信息（不含 Key、不含图片）。</p>
       </div>
       <div class="block">
         <img class="shot" src="/assets/cutout-convert.webp" alt="蓝鲸 AI 工具箱压缩转格式页面：三张图片转成 WEBP，总大小减小 95%" width="1222" height="810" loading="lazy">
@@ -284,10 +284,10 @@ main .wrap{grid-template-columns:minmax(0,1fr)}.panel,.phead>div{min-width:0}@me
       <div class="block">
         <h3>下完可以核对一下文件</h3>
         <p>在下载目录里按住 Shift 右键，选「在此处打开 PowerShell 窗口」，粘贴这条回车：</p>
-        <code class="cmd">Get-FileHash .\BlueWhaleCutout_Setup_v0.4.7.exe -Algorithm SHA256</code>
+        <code class="cmd">Get-FileHash .\BlueWhaleCutout_Setup_v0.4.8.exe -Algorithm SHA256</code>
         <p>出来的那串应该和下面这串一模一样：</p>
         <div class="hash">
-          <code id="sha">dcb37db9050234051655ba54498e9a6ea42ead72eae47c0fda7e6691f6f6bc6f</code>
+          <code id="sha">5537c51c26cccf39ade830f1a9f179e3074208171f0d9e98c129031038e3ef71</code>
           <button class="copy" id="copy" type="button">复制校验值</button>
         </div>
       </div>
