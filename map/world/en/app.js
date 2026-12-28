@@ -9,7 +9,7 @@ function makeGrid(f){
   const F=[[0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],[1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],[3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],[4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]];
   const P=[],key=new Map(),T=[];
   function idx(x,y,z){const n=Math.sqrt(x*x+y*y+z*z);x/=n;y/=n;z/=n;
-    const k=Math.round(x*1e6)+','+Math.round(y*1e6)+','+Math.round(z*1e6);let i=key.get(k);
+    const k=((Math.round(x*1e6)+1e6)*2000001+Math.round(y*1e6)+1e6)*2+(Math.round(z*1e6)<0?1:0);let i=key.get(k);
     if(i===undefined){i=P.length/3;key.set(k,i);P.push(x,y,z)}return i}
   for(const [a,b,c] of F){const A=V[a],B=V[b],C=V[c];const g=[];
     for(let i=0;i<=f;i++){g.push([]);for(let j=0;j<=f-i;j++){
@@ -35,7 +35,7 @@ function makeGrid(f){
 
 const $=id=>document.getElementById(id);
 const cv=$('map'),ctx=cv.getContext('2d');let W=0,H=0,DPR=1;
-window.__H0=location.hash+'&'+location.search.slice(1);const G=makeGrid(D.f),N=G.N;
+window.__H0=location.hash+'&'+location.search.slice(1);const G=makeGrid(D.f),N=G.N;G.P=Float64Array.from(G.P);
 function b64(s){const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
 const CC=b64(D.cc),TER=b64(D.ter),ELV=b64(D.elv);const C=D.ctry;const NC=C.length;
 const OCEAN=255;
@@ -157,7 +157,7 @@ const PX=new Float32Array(N),PY=new Float32Array(N),PZ=new Float32Array(N);
 const NT=G.TC.length/3,TX=new Float32Array(NT),TY=new Float32Array(NT),TZ=new Float32Array(NT);
 let cx=0,cy=0,R=0;
 function project(){const l=view.lon*Math.PI/180,p=view.lat*Math.PI/180;const cl=Math.cos(l),sl=Math.sin(l),cp=Math.cos(p),sp=Math.sin(p);R=baseR*view.z;
- const f=(src,X,Y,Z,n)=>{for(let i=0;i<n;i++){const x=src[i*3],y=src[i*3+1],z=src[i*3+2];const x1=x*cl+y*sl,y1=-x*sl+y*cl;const x2=x1*cp+z*sp,z2=-x1*sp+z*cp;X[i]=cx+R*y1;Y[i]=cy-R*z2;Z[i]=x2}};
+ const f=(src,X,Y,Z,n)=>{for(let i=0;i<n;i++){const x=src[i*3],y=src[i*3+1],z=src[i*3+2];const x1=x*cl+y*sl,y1=-x*sl+y*cl;const x2=x1*cp+z*sp;if(n===NT&&x2<-0.1){Z[i]=x2;continue}const z2=-x1*sp+z*cp;X[i]=cx+R*y1;Y[i]=cy-R*z2;Z[i]=x2}};
  f(G.P,PX,PY,PZ,N);f(G.TC,TX,TY,TZ,NT)}
 function unproject(X,Y){const y1=(X-cx)/R,z2=-(Y-cy)/R,d=y1*y1+z2*z2;if(d>1)return null;const x2=Math.sqrt(1-d);
  const l=view.lon*Math.PI/180,p=view.lat*Math.PI/180;const cl=Math.cos(l),sl=Math.sin(l),cp=Math.cos(p),sp=Math.sin(p);
@@ -477,11 +477,11 @@ function hover(e){if(e.pointerType==='touch')return;if(GAME){$('tip').style.disp
 function click(e){if(GAME){const v=unproject(e.clientX,e.clientY);if(v)gameClick(v);return}if(lens==='cities'){const h=gcHit(e.clientX,e.clientY);if(h){spin=false;openGC(h);return}}const k=cellAt(e);if(k<0||CC[k]===OCEAN){if(panelOpen())closePanel();return}spin=false;openPanel(CC[k])}
 // animation loop (spin / inertia / fly)
 let looping=false;function loop(){if(looping)return;looping=true;requestAnimationFrame(step)}
-function step(now){let active=false;
+let spT=-1e9;const spinNow=()=>spin&&!drag&&!fly&&performance.now()-spT<900;const COARSE=matchMedia('(pointer:coarse)').matches;function step(now){let active=false;
  if(fly){const t=Math.min(1,(now-fly.t0)/1100),e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;view.lon=((fly.l0+fly.dl*e+540)%360)-180;view.lat=fly.a0+(fly.a1-fly.a0)*e;const zmid=Math.min(fly.z0,fly.z1,1)*0.9;view.z=t<.5?fly.z0+(zmid-fly.z0)*(e*2):zmid+(fly.z1-zmid)*((e-.5)*2);if(Math.abs(fly.dl)<25&&Math.abs(fly.a1-fly.a0)<20)view.z=fly.z0+(fly.z1-fly.z0)*e;if(t>=1)fly=null;active=true}
  else if(!drag&&(Math.abs(vel.lon)>0.01||Math.abs(vel.lat)>0.01)){view.lon=((view.lon+vel.lon+540)%360)-180;view.lat=Math.max(-85,Math.min(85,view.lat+vel.lat));vel.lon*=0.94;vel.lat*=0.94;active=true}
- else if(spin&&!drag&&now-lastInteract>2500){view.lon=((view.lon+0.06+540)%360)-180;active=true}
- else if(spin)active=true;
+ else if(spin&&!drag&&now-lastInteract>2500){let dt=now-spT;if(COARSE&&dt<30){requestAnimationFrame(step);return}if(dt>500)dt=16.7;spT=now;view.lon=((view.lon+0.0036*Math.min(100,dt)+540)%360)-180;active=true}
+ else if(spin){requestAnimationFrame(step);return}
  render();if(active){requestAnimationFrame(step)}else looping=false}
 // search
 const S=$('search'),SG=$('sugg');
@@ -746,12 +746,13 @@ let SKY=true;try{SKY=localStorage.getItem('globe_sky')!=='0'}catch(e){}
 const sunVec=()=>{const d=new Date();const doy=(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())-Date.UTC(d.getUTCFullYear(),0,0))/864e5;const dec=23.44*Math.sin(2*Math.PI*(284+doy)/365)*Math.PI/180;const hrs=d.getUTCHours()+d.getUTCMinutes()/60;const lon=(-15*(hrs-12))*Math.PI/180;return[Math.cos(dec)*Math.cos(lon),Math.cos(dec)*Math.sin(lon),Math.sin(dec)]};
 // 3D 值噪声
 const hh=(x,y,z)=>{let h=(x*374761393+y*668265263+z*1440662683)|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296};
+const hr=q=>{let h=q|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296};
 const vn=(x,y,z)=>{const i=Math.floor(x),j=Math.floor(y),k=Math.floor(z),fx=x-i,fy=y-j,fz=z-k;const u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy),w=fz*fz*(3-2*fz);
- const l=(a,b,t)=>a+(b-a)*t;return l(l(l(hh(i,j,k),hh(i+1,j,k),u),l(hh(i,j+1,k),hh(i+1,j+1,k),u),v),l(l(hh(i,j,k+1),hh(i+1,j,k+1),u),l(hh(i,j+1,k+1),hh(i+1,j+1,k+1),u),v),w)};
+ const l=(a,b,t)=>a+(b-a)*t;const X0=i*374761393,X1=(i+1)*374761393,Y0=j*668265263,Y1=(j+1)*668265263,Z0=k*1440662683,Z1=(k+1)*1440662683;return l(l(l(hr(X0+Y0+Z0),hr(X1+Y0+Z0),u),l(hr(X0+Y1+Z0),hr(X1+Y1+Z0),u),v),l(l(hr(X0+Y0+Z1),hr(X1+Y0+Z1),u),l(hr(X0+Y1+Z1),hr(X1+Y1+Z1),u),v),w)};
 const fbm=(x,y,z)=>vn(x,y,z)*0.55+vn(x*2.1,y*2.1,z*2.1)*0.3+vn(x*4.3,y*4.3,z*4.3)*0.15;
 const oc=document.createElement('canvas'),ox=oc.getContext('2d');let oimg=null;
 const LIGHTS=(D.gc||[]).map(r=>({lon:r[5],lat:r[4],p:r[6]}));
-let skyKey='';
+let skyKey='';const LSC=[];const LSP=n=>{if(LSC[n])return LSC[n];const a=n/32,c=document.createElement('canvas');c.width=c.height=48;const x=c.getContext('2d'),g=x.createRadialGradient(24,24,0,24,24,24);g.addColorStop(0,`rgba(255,214,140,${0.85*a})`);g.addColorStop(0.35,`rgba(255,170,80,${0.35*a})`);g.addColorStop(1,'rgba(255,150,60,0)');x.fillStyle=g;x.fillRect(0,0,48,48);return LSC[n]=c};
 window.__gSky=(cellPx,vis)=>{if(!SKY||document.body.classList.contains('been')||window.__realOn||(typeof GAME!=='undefined'&&GAME))return;const S=sunVec();
  const x0=Math.max(0,Math.floor(cx-R)),x1=Math.min(W,Math.ceil(cx+R)),y0=Math.max(0,Math.floor(cy-R)),y1=Math.min(H,Math.ceil(cy+R));if(x1<=x0||y1<=y0)return;
  const bw=x1-x0,bh=y1-y0,step=Math.max(2,Math.sqrt(bw*bh/(window.__MOV?5000:22000)));const key=[view.lon.toFixed(2),view.lat.toFixed(2),view.z.toFixed(3),W,H,Math.floor(performance.now()/1500)].join();const fresh=key!==skyKey;skyKey=key;const gw=Math.ceil(bw/step),gh=Math.ceil(bh/step);if(oc.width!==gw||oc.height!==gh){oc.width=gw;oc.height=gh;oimg=null}if(!oimg)oimg=ox.createImageData(gw,gh);const A=oimg.data;
@@ -768,11 +769,11 @@ window.__gSky=(cellPx,vis)=>{if(!SKY||document.body.classList.contains('been')||
  ox.putImageData(oimg,0,0)}ctx.save();ctx.imageSmoothingEnabled=true;ctx.drawImage(oc,0,0,gw,gh,x0,y0,gw*step,gh*step);ctx.restore();
  // 夜晚城市灯光
  ctx.save();ctx.globalCompositeOperation='lighter';for(const c of LIGHTS){const q=geoProj(c.lon,c.lat);if(q[2]<0.05||q[0]<-20||q[0]>W+20||q[1]<-20||q[1]>H+20)continue;const la=c.lat*Math.PI/180,lo=c.lon*Math.PI/180;const dd=Math.cos(la)*Math.cos(lo)*S[0]+Math.cos(la)*Math.sin(lo)*S[1]+Math.sin(la)*S[2];if(dd>0.05)continue;
-  const a=Math.min(1,(0.05-dd)/0.2)*nf;const r=Math.max(2,Math.min(R*0.03,1.5+Math.sqrt(c.p/1e6)*Math.max(1.2,cellPx*0.35)));const g=ctx.createRadialGradient(q[0],q[1],0,q[0],q[1],r);g.addColorStop(0,`rgba(255,214,140,${0.85*a})`);g.addColorStop(0.35,`rgba(255,170,80,${0.35*a})`);g.addColorStop(1,'rgba(255,150,60,0)');ctx.fillStyle=g;ctx.fillRect(q[0]-r,q[1]-r,r*2,r*2)}ctx.restore();
+  const a=Math.min(1,(0.05-dd)/0.2)*nf;const r=Math.max(2,Math.min(R*0.03,1.5+Math.sqrt(c.p/1e6)*Math.max(1.2,cellPx*0.35)));const n=Math.round(a*32);if(n>0)ctx.drawImage(LSP(n),q[0]-r,q[1]-r,r*2,r*2)}ctx.restore();
  // 太阳在海面的反光
  const sx=S[0],sy=S[1],sz=S[2];const x1s=sx*cl+sy*sl,y1s=-sx*sl+sy*cl;const x2s=x1s*cp+sz*sp,z2s=-x1s*sp+sz*cp;if(x2s>0){const hx=cx+R*y1s*0.92,hy=cy-R*z2s*0.92;const g=ctx.createRadialGradient(hx,hy,0,hx,hy,R*0.35);g.addColorStop(0,'rgba(255,245,215,.16)');g.addColorStop(1,'rgba(255,245,215,0)');ctx.save();ctx.globalCompositeOperation='screen';ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,R,0,7);ctx.fill();ctx.restore()}};
 // 云层慢慢飘：地球静止时也每 1.5 秒重画一次
-setInterval(()=>{if(SKY&&!document.hidden)draw()},1500);
+setInterval(()=>{if(SKY&&!document.hidden&&!spinNow())draw()},1500);
 // ---------- ④ 实时图层：地震、空气质量 ----------
 const bar=document.createElement('div');bar.id='plusBar';document.body.appendChild(bar);
 const mkB=(ic,ti,on,f)=>{const b=document.createElement('button');b.textContent=ic;b.title=ti;b.classList.toggle('on',on);b.onclick=()=>f(b);bar.appendChild(b);return b};
@@ -1407,7 +1408,7 @@ S.onkeydown=e=>{if(e.key==='Enter'){const d=SG.querySelector('[data-i],[data-p],
 // ---------- 流畅度：转动/拖动/飞行时降低云层精度、跳过地面纹理和浪花虚线，停下 0.3 秒后补一帧高清 ----------
 ;(()=>{try{let last='',lastT=0,tm=0;const _r=render;
 render=function(){const k=view.lon.toFixed(3)+','+view.lat.toFixed(3)+','+view.z.toFixed(4);const now=performance.now();if(k!==last){last=k;lastT=now}
- window.__MOV=now-lastT<250;_r();if(window.__MOV){clearTimeout(tm);tm=setTimeout(()=>{window.__MOV=false;lastT=0;_r()},320)}};
+ window.__MOV=now-lastT<250;_r();if(window.__MOV){clearTimeout(tm);tm=setTimeout(()=>{if(spinNow())return;window.__MOV=false;lastT=0;_r()},320)}};
 }catch(e){console.warn('perf',e)}})();
 // ---------- 历史疆域：Cliopatria（Seshat，CC BY 4.0）历代政权范围，拖时间轴看公元前 3400 年到 1945 年 ----------
 ;(()=>{try{
@@ -1670,7 +1671,7 @@ const h=new URLSearchParams((window.__H0||'').replace(/^#/,'')).get('xy');if(h){
 
 ;(()=>{try{const T=["Drag · pinch to zoom · tap a country", "Details"];const st=document.createElement('style');st.textContent="@media (max-width:900px),(max-width:1000px) and (max-height:480px),(max-width:1000px) and (orientation:portrait){\n#lens .lg{font-size:var(--lgz,10.5px)!important;flex:1 1 auto!important}\n#langSw{font-size:12.5px!important}#langSw a{padding:7px 10px!important}\n#embBtn,#ctyMenuBtn{height:34px;min-width:38px;background:rgba(20,26,34,.92);border:1px solid var(--line);color:var(--txt);border-radius:16px;padding:0 8px!important;font-size:14px!important}\n#search{height:34px}\n#panel .x{width:38px;height:38px;right:4px;top:4px}\n#hint{top:96px;white-space:nowrap}body.po #hint{display:none}\n#lens{bottom:20px!important;padding:3px 5px!important}#lens .lg{padding:2px 1px!important}#lens .lg i{line-height:1.05!important}\n#src{bottom:3px;z-index:6;color:#8b959b}#src.on{white-space:normal;left:8px;right:8px;max-width:none;bottom:8px;z-index:40;font-size:12px;line-height:1.6;color:#d8d2c0;background:rgba(12,18,26,.97);border:1px solid var(--line);border-radius:10px;padding:10px 12px}\n#tl button{min-height:36px}\n}\n@media (max-width:900px),(max-width:1000px) and (max-height:480px),(max-width:1000px) and (orientation:portrait){\n#panel.cmp .cB{position:sticky;bottom:-14px;margin:8px -16px 0;padding:8px 16px 10px;background:#101822;border-top:1px solid var(--line);z-index:2}\nbody.tlon #panel{bottom:116px;max-height:46%}body.tlon.po #tlTop{display:none!important}\n#tlTop{width:172px;font-size:11.5px}body.tlon #enterPill{display:none!important}\n}\n@media (max-width:1000px) and (max-height:480px){\n#panel{left:auto!important;right:8px!important;top:52px!important;bottom:8px!important;width:min(350px,50vw)!important;max-height:none!important;z-index:30}\n#plusBar{top:58px;flex-wrap:wrap;max-height:calc(100vh - 135px);align-content:flex-start}\n#hint{top:58px}#legend{max-height:calc(100vh - 200px);overflow:auto}\nbody.tlon #plusBar,body.tlon header~#langSw,body.tlon #langSw{display:none!important}\n}\n@media (min-width:901px) and (max-width:1150px){#embBtn{display:none!important}#search{width:100px!important}}\n#mPill{position:fixed;left:50%;transform:translateX(-50%);top:142px;z-index:6;display:none;align-items:center;gap:8px;max-width:calc(100vw - 110px);min-height:38px;padding:6px 14px;border-radius:20px;background:rgba(16,24,34,.95);border:1.5px solid var(--gold);color:var(--txt);font:600 14px/1.3 inherit;font-family:inherit;box-shadow:0 4px 16px rgba(0,0,0,.5);cursor:pointer;white-space:nowrap}\n#mPill b{color:var(--gold2)}#mPill i{font-style:normal;color:var(--dim);font-size:12px;font-weight:400}body.game #mPill,body.po #mPill{display:none!important}";document.head.appendChild(st);
 const lgs=()=>{const A=[...document.querySelectorAll('#lens .lg span')];if(!(innerWidth<=900||innerWidth<=1000&&(innerHeight<=480||innerHeight>=innerWidth))||!A.length)return;for(const z of [12.5,12,11.5,11,10.5]){document.documentElement.style.setProperty('--lgz',z+'px');if(A.every(a=>a.scrollWidth<=a.clientWidth))break}};
-lgs();setTimeout(lgs,1200);setTimeout(lgs,4500);addEventListener('resize',lgs);{const L=document.getElementById('lens');if(L)new MutationObserver(()=>lgs()).observe(L,{childList:true,subtree:true})}
+let _lr=0;const lgq=()=>{if(!_lr)_lr=requestAnimationFrame(()=>{_lr=0;lgs()})};lgq();setTimeout(lgs,1200);setTimeout(lgs,4500);addEventListener('resize',lgs);{const L=document.getElementById('lens');if(L)new MutationObserver(lgq).observe(L,{childList:true,subtree:true})}
 
 const touch=matchMedia('(pointer:coarse)').matches;const hi=document.getElementById('hint');if(touch&&hi)hi.textContent=T[0];
 {const s=document.getElementById('src');if(s)s.addEventListener('click',()=>{if((innerWidth<=900||innerWidth<=1000&&(innerHeight<=480||innerHeight>=innerWidth)))s.classList.toggle('on')})}
