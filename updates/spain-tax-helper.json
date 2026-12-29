@@ -1,9 +1,9 @@
 {
   "app": "spain-tax-helper",
-  "version": "3.53.5",
-  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.53.5.exe",
-  "sha256": "a5c753bf78697c063c35574c72220dd2764cb3303a28d14cd89dacc7432cf332",
-  "size": 84360088,
-  "notes": "安装包和程序加上代码签名；修好杀毒软件检查时软件可能打不开的问题；Unicaja 新版证明的账户尾号显示正确；两笔一模一样的利息会先请你确认；判断要不要申报时出错不再显示绿色，年底定存换算不了汇率时会写明合计不完整",
-  "published": "2026-12-28"
+  "version": "3.53.6",
+  "url": "https://download.brucetools.com/SpainTaxHelper_Setup_v3.53.6.exe",
+  "sha256": "1dd244a2dda2eeb369af5217b186cd34cb0593c558f04a7be42774532b886276",
+  "size": 84359776,
+  "notes": "已婚家庭选个人或夫妻合并申报后，子女免税额和合并减除自动按规定算，不用再选；以前个人申报可能把退税算多，升级后会自动改正；渣打月结单不再误报可能遗漏记录",
+  "published": "2026-12-29"
 }
