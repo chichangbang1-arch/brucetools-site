@@ -204,6 +204,7 @@ main .wrap{grid-template-columns:minmax(0,1fr)}.panel,.phead>div{min-width:0}@me
         下载 Windows 版
       </a>
       <span class="alt"><a href="#guide">安装与校验说明</a></span>
+      <span class="alt"><a href="#smartscreen">弹出蓝色窗口怎么办</a></span>
     </div>
 
     <ul class="meta">
@@ -275,9 +276,11 @@ main .wrap{grid-template-columns:minmax(0,1fr)}.panel,.phead>div{min-width:0}@me
       </div>
 
       <div class="block">
-        <div class="caution">
-          <h3>安装包签名与文件校验</h3>
-          <p>安装包已做代码签名，签名人显示为 CHANGBANG CHI（Certum 签发）。新证书还在积累信誉，Windows 或安全软件仍可能弹出提示；请核对签名人，也可以用下面的 SHA-256 校验值核对文件。</p>
+        <div class="caution" id="smartscreen">
+          <h3>弹出「Windows 已保护你的电脑」怎么办</h3>
+          <p>安装包已做代码签名（Certum 签发），但软件较新，下载的人还不多，Windows 可能会弹出蓝色窗口，说这是「无法识别的应用」。这表示 Windows 还不熟悉这个文件，不等于查出了病毒。</p>
+          <p>1. 点窗口里的「更多信息」。<br>2. 核对应用是 <b>BlueWhaleCutout_Setup_v0.4.8.exe</b>，发行者是 <b>CHANGBANG CHI</b>。<br>3. 两项都对，再点「仍要运行」。</p>
+          <p>如果发行者显示「未知发布者」或别的名字，请不要运行，回到本页重新下载。不需要关闭杀毒软件或 Windows 的任何保护。</p>
         </div>
       </div>
 
